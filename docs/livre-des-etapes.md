@@ -36,6 +36,14 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 17 | Première partie guidée | À faire |
 | 18 | Recyclage des cartes en boosters | À faire |
 | 19 | Retours des joueurs | À faire |
+| 20 | Échanges entre amis | À faire |
+| 21 | Défi du jour | À faire |
+| 22 | Historique et statistiques de combat | À faire |
+| 23 | Succès | À faire |
+| 24 | Garantie de rareté dans les boosters | À faire |
+| 25 | Sons et vibrations | À faire |
+| 26 | Animations de combat | À faire |
+| 27 | Écran d'accueil | À faire |
 
 États possibles : À faire, En cours, Validée, Plus tard.
 
@@ -257,3 +265,69 @@ Demandée par Mity le 2026-09-30.
 **Livrables.** Un bouton « Donner mon avis » accessible partout, qui envoie un message (type : bug, idée, autre), avec l'onglet ouvert, la version de l'appli et l'appareil, enregistré dans Firebase. Une façon simple pour Mity de lire ces retours.
 
 **Validation.** Un testeur envoie un retour depuis son téléphone et Mity le lit.
+
+## Étape 20 : Échanges entre amis
+
+Proposée par Claude et retenue par Mity le 2026-09-30, comme les étapes 21 à 27.
+
+**Objectif.** Échanger des cartes avec ses amis, le cœur d'un jeu de cartes à collectionner.
+
+**Livrables.** Depuis la page d'un ami : proposer une de ses cartes (dans une rareté précise) contre une des siennes. L'ami accepte ou refuse ; celui qui propose peut annuler tant que ce n'est pas accepté. La carte proposée est mise de côté pendant l'attente, pour qu'elle ne soit pas échangée deux fois. Liste des échanges en cours dans l'onglet Compte.
+
+**Validation.** Deux comptes échangent une carte ; chacun a la carte de l'autre, sur tous ses appareils.
+
+## Étape 21 : Défi du jour
+
+**Objectif.** Une raison de revenir chaque jour.
+
+**Livrables.** Chaque jour, une partie contre l'ordinateur avec des decks imposés, la même pour tous les joueurs (tirée d'une graine liée à la date). Une victoire donne une récompense, une fois par jour. Réglages (récompense, taille des decks) dans les données.
+
+**Validation.** Deux joueurs ont le même défi le même jour, un défi différent le lendemain, et la récompense ne se gagne qu'une fois.
+
+## Étape 22 : Historique et statistiques de combat
+
+**Objectif.** Voir ses progrès en combat.
+
+**Livrables.** Chaque partie finie est enregistrée (date, mode, adversaire, résultat, nombre de tours, cartes jouées) et sauvegardée en ligne. L'onglet Compte montre victoires, défaites, série en cours et carte la plus jouée ; la page d'un ami montre ses victoires.
+
+**Validation.** Après quelques parties, les chiffres du Compte correspondent aux parties jouées, aussi sur un autre appareil.
+
+## Étape 23 : Succès
+
+**Objectif.** Des objectifs à long terme, dans l'humour du jeu.
+
+**Livrables.** Des succès décrits dans les données (nom, texte, condition), par exemple « Redoublant » (perdre 10 parties) ou « Major de promo » (gagner sans perdre de moyenne). Ils se débloquent automatiquement, s'affichent dans le Compte et sur la page d'un ami.
+
+**Validation.** Un succès se débloque au bon moment, une seule fois, et reste débloqué après rechargement.
+
+## Étape 24 : Garantie de rareté dans les boosters
+
+**Objectif.** Éviter les longues séries de boosters sans carte rare.
+
+**Livrables.** Après un nombre de boosters sans carte d'une rareté minimale (valeurs dans `data/boosters.json`, par exemple Full Art ou mieux tous les 10 boosters), le booster suivant en contient une. Le compteur est sauvegardé avec les boosters.
+
+**Validation.** Test sur des milliers de tirages : jamais plus de N boosters d'affilée sans la rareté garantie, et les probabilités affichées restent justes.
+
+## Étape 25 : Sons et vibrations
+
+**Objectif.** Rendre l'ouverture des boosters et les combats plus vivants.
+
+**Livrables.** Sons à l'ouverture d'un booster et au retournement des cartes, plus marqués pour les raretés hautes ; vibrations sur téléphone (plus fortes pour les cartes rares). Un réglage pour couper le son.
+
+**Validation.** Sur téléphone, une carte Secrète sonne et vibre plus fort qu'une Commune ; le réglage coupe tout.
+
+## Étape 26 : Animations de combat
+
+**Objectif.** Que les coups se voient.
+
+**Livrables.** La carte qui attaque s'avance vers sa cible, les dégâts s'affichent en chiffres qui s'envolent, la barre de moyenne tremble quand elle baisse, une carte qui meurt disparaît avec un effet.
+
+**Validation.** Une partie contre l'ordinateur montre chaque attaque et chaque perte de moyenne, sans ralentir le jeu.
+
+## Étape 27 : Écran d'accueil
+
+**Objectif.** Une entrée soignée dans le jeu.
+
+**Livrables.** Écran de démarrage avec le logo « Merge Conflict » pendant le chargement (configuration Expo), puis une courte animation d'entrée.
+
+**Validation.** Au lancement, sur le web et sur téléphone, le logo s'affiche avant les onglets.

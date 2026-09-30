@@ -50,10 +50,14 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Étape 20 : échanges entre amis | `src/echanges/` (nouveau), `src/amis/`, `src/collection/`, `src/app/(onglets)/ami.tsx`, `src/app/(onglets)/compte.tsx`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · livre des étapes (suite)
+- Ajouté les étapes 20 à 27 retenues par Mity : échanges entre amis, défi du jour, historique de combat, succès, garantie de rareté, sons et vibrations, animations de combat, écran d'accueil.
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · livre des étapes
 - Ajouté les étapes 16 (outil d'équilibrage : parties ordinateur contre ordinateur et rapport par carte), 17 (première partie guidée), 18 (recyclage des cartes en points pour acheter des boosters, précisé par Mity) et 19 (retours des joueurs), retenues par Mity.
