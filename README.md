@@ -4,7 +4,7 @@
 
 On ouvre des boosters, on complète sa collection, on construit un deck et on affronte les autres joueurs dans des parties d'environ 5 minutes.
 
-> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)).
+> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)). La feuille de route est dans le [livre des étapes](docs/livre-des-etapes.md).
 
 ## Stack technique
 
@@ -71,6 +71,7 @@ merge-conflict-tcg/
 ├── app.json                Configuration Expo
 ├── package.json
 ├── docs/                   Documentation du jeu
+│   ├── livre-des-etapes.md Feuille de route du développement
 │   ├── regles.md           Système de combat
 │   ├── application.md      Les cinq onglets de l'application
 │   ├── cartes.md           Présentation des cartes et des raretés
