@@ -44,7 +44,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-43wxbf` | Étape 7 (fin) : gain de boosters (1 gratuit par jour, provisoire) | `data/boosters.json`, `src/donnees/` (champ `boosters_gratuits_par_jour` seulement), `src/boosters/`, `src/app/(onglets)/index.tsx` |
 
 ## Journal des sessions
 
