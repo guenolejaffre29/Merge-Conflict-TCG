@@ -50,7 +50,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-nwnj7d` | Étape 13 : amis et photo de profil | `src/amis/` (nouveau), `src/profil/`, `src/enLigne/`, `src/components/Avatar.tsx`, `src/app/(onglets)/compte.tsx`, `src/app/(onglets)/ami.tsx` (nouveau), `firestore.rules` |
 
 ## Journal des sessions
 
