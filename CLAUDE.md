@@ -50,6 +50,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-tys06y` | Étape 15 : peaufinage graphique (cartes, catalogue, boosters, puis les autres onglets sauf Compte) | `src/components/carte/`, `src/components/ui.tsx`, `src/theme/`, `src/app/(onglets)/index.tsx`, `src/app/(onglets)/collection.tsx`, `src/app/(onglets)/cartes.tsx` (nouveau), `src/app/(onglets)/quetes.tsx`, `src/app/(onglets)/decks.tsx`, `src/app/(onglets)/_layout.tsx`, `docs/graphisme.md` |
 | `claude/project-thread-nwnj7d` | Étape 13 : amis et photo de profil | `src/amis/` (nouveau), `src/profil/`, `src/enLigne/`, `src/components/Avatar.tsx`, `src/app/(onglets)/compte.tsx`, `src/app/(onglets)/ami.tsx` (nouveau), `firestore.rules` |
 
 ## Journal des sessions
