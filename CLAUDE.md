@@ -22,7 +22,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 
 - 2026-09-30 (Mity) : web + Android + iOS avec Expo (React Native), TypeScript, Expo Router.
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
-- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` (fusionné avec la PR #2) ; le lire avant de choisir quoi faire.
+- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
@@ -54,6 +54,9 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - L'appli affiche les erreurs de données à la place des onglets ; l'onglet Combat liste provisoirement la vie et l'attaque des personnages. `npm run verifier-cartes`, guide `docs/modifier-les-cartes.md`.
 - Appris : les données réelles ont des `description`, textes d'effet et effets de sorts à `null` ; la validation les accepte comme « pas encore écrit ».
 - Reste : fusion de la PR de l'étape 1, puis étape 2 (moteur de partie, plateau et circulation des cartes), après décision sur les actions par tour et la main de départ.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` (suite)
+- PR #2 et #3 fusionnées ; tableau des travaux en cours vidé. Prochaine étape du livre : étape 1.
 
 ### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, fusionnée)
 - Rédigé `docs/livre-des-etapes.md` : 16 étapes avec objectif, livrables, validation, tableau d'avancement et décisions à trancher avant chaque étape.
