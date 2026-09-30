@@ -4,7 +4,22 @@
 
 On ouvre des boosters, on complète sa collection, on construit un deck et on affronte les autres joueurs dans des parties d'environ 5 minutes.
 
-> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)). Aucune stack technique n'est encore choisie.
+> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)).
+
+## Stack technique
+
+L'application tourne sur **web, Android et iOS** à partir d'un seul code, avec [Expo](https://expo.dev) (React Native) en **TypeScript** et [Expo Router](https://docs.expo.dev/router/introduction/) pour la navigation entre les onglets.
+
+## Lancer le projet
+
+Il faut [Node.js](https://nodejs.org) 20 ou plus récent.
+
+```bash
+npm install
+npm run web        # dans le navigateur
+npm start          # puis scanner le QR code avec l'appli Expo Go sur téléphone
+npm run typecheck  # vérification TypeScript
+```
 
 ## L'application
 
@@ -53,24 +68,29 @@ Détails : [docs/cartes.md](docs/cartes.md). Les données brutes sont dans [data
 ```
 merge-conflict-tcg/
 ├── README.md
+├── app.json                Configuration Expo
+├── package.json
 ├── docs/                   Documentation du jeu
 │   ├── regles.md           Système de combat
 │   ├── application.md      Les cinq onglets de l'application
 │   ├── cartes.md           Présentation des cartes et des raretés
 │   └── questions-ouvertes.md  Ce qui reste à décider
-├── data/                   Données du jeu, indépendantes de la stack
+├── data/                   Données du jeu
 │   ├── boosters.json       Raretés et probabilités
 │   └── cartes/
 │       ├── personnages.json
 │       └── sorts.json
-├── src/                    Code de l'application, un dossier par module
+├── src/
+│   ├── app/                Écrans (un fichier = une route Expo Router)
+│   │   ├── _layout.tsx
+│   │   └── (onglets)/      Les cinq onglets : index (Boosters), collection, combat, quetes, compte
+│   ├── components/         Composants d'interface partagés
 │   ├── combat/             Moteur de partie et construction de deck
 │   ├── boosters/           Tirage des boosters
 │   ├── collection/         Collection du joueur
 │   ├── quetes/             Quêtes
 │   └── compte/             Compte, amis, profil
-└── assets/
-    └── cartes/             Illustrations des cartes
+└── assets/                 Icônes de l'appli et illustrations des cartes
 ```
 
 ## Noms envisagés

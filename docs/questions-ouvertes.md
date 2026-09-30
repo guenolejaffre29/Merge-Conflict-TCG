@@ -19,6 +19,5 @@ Points que le document de départ ne tranche pas encore.
 
 ## Technique
 
-- Plateforme visée (web, mobile, les deux ?).
-- Stack technique.
+- Plateforme : web et mobile, avec Expo (React Native), décidé le 30/09/2026.
 - Hébergement et base de données (comptes Google, collection, classement).
