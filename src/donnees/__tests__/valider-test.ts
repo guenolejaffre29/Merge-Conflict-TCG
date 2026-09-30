@@ -1,0 +1,173 @@
+import { validerDonnees } from '..';
+import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from '../valider';
+
+const personnage = {
+  id: 'kamp',
+  nom: 'Kamp',
+  vie: 5,
+  attaque: 2,
+  effet: { nom: 'Tu parles trop !', texte: 'Déplace une carte adverse' },
+  secrete: false,
+  description: 'Vieille école mais très bon prof.',
+};
+
+const sort = { id: 'alternance', nom: 'Alternance', categorie: 'moyenne', effet: '+2 de moyenne', type: 'bonus' };
+
+const regles = {
+  moyenne_depart: 20,
+  places_salle_de_classe: 3,
+  actions_par_tour: 3,
+  main_depart: 5,
+  pioche_debut_tour: 1,
+  taille_deck: 20,
+  exemplaires_max_par_carte: 2,
+  premier_joueur: 'hasard',
+};
+
+const boosters = {
+  cartes_par_booster: 5,
+  raretes: [
+    { nom: 'Commune', chance: 60, chance_derniere_carte: 50 },
+    { nom: 'Secrète', chance: 40, chance_derniere_carte: 50 },
+  ],
+};
+
+function erreurs(resultat: { ok: true } | { ok: false; erreurs: string[] }): string[] {
+  return resultat.ok ? [] : resultat.erreurs;
+}
+
+describe('validerPersonnages', () => {
+  it('accepte une carte correcte', () => {
+    expect(validerPersonnages([personnage]).ok).toBe(true);
+  });
+
+  it('accepte une vie et une attaque pas encore décidées', () => {
+    expect(validerPersonnages([{ ...personnage, vie: null, attaque: null }]).ok).toBe(true);
+  });
+
+  it('accepte une carte sans effet', () => {
+    expect(validerPersonnages([{ ...personnage, effet: null }]).ok).toBe(true);
+  });
+
+  it('accepte une attaque de 0', () => {
+    expect(validerPersonnages([{ ...personnage, attaque: 0 }]).ok).toBe(true);
+  });
+
+  it.each([
+    ['du texte', 'trois'],
+    ['un nombre entre guillemets', '3'],
+    ['un nombre à virgule', 2.5],
+    ['un nombre négatif', -1],
+  ])("refuse une attaque donnée en %s", (_cas, attaque) => {
+    expect(erreurs(validerPersonnages([{ ...personnage, attaque }]))).toEqual([
+      `data/cartes/personnages.json, carte "Kamp" : "attaque" doit être un nombre entier d'au moins 0, ou null tant que la valeur n’est pas décidée (reçu : ${JSON.stringify(attaque)}).`,
+    ]);
+  });
+
+  it('refuse une vie de 0', () => {
+    expect(erreurs(validerPersonnages([{ ...personnage, vie: 0 }]))[0]).toContain('"vie" doit être un nombre entier d\'au moins 1');
+  });
+
+  it('signale un champ manquant', () => {
+    const { vie: _vie, ...sansVie } = personnage;
+    expect(erreurs(validerPersonnages([sansVie]))[0]).toContain('"vie" doit être');
+    expect(erreurs(validerPersonnages([sansVie]))[0]).toContain('(champ absent)');
+  });
+
+  it('signale un champ mal orthographié', () => {
+    expect(erreurs(validerPersonnages([{ ...personnage, attaqe: 3 }]))).toEqual([
+      'data/cartes/personnages.json, carte "Kamp" : champ "attaqe" inconnu (champs possibles : id, nom, vie, attaque, effet, secrete, description).',
+    ]);
+  });
+
+  it('signale un effet incomplet', () => {
+    expect(erreurs(validerPersonnages([{ ...personnage, effet: { nom: 'Tu parles trop !' } }]))[0]).toContain(
+      'carte "Kamp", effet : "texte" doit être un texte non vide, ou null tant qu’il n’est pas écrit (champ absent)',
+    );
+  });
+
+  it('accepte un texte d\'effet et une description pas encore écrits', () => {
+    const carte = { ...personnage, description: null, effet: { nom: 'PASDENOM', texte: null } };
+    expect(validerPersonnages([carte]).ok).toBe(true);
+  });
+
+  it('signale un identifiant en double', () => {
+    expect(erreurs(validerPersonnages([personnage, { ...personnage, nom: 'Kamp bis' }]))).toEqual([
+      'data/cartes/personnages.json, carte "Kamp bis" : l\'identifiant "kamp" est déjà utilisé par la carte "Kamp".',
+    ]);
+  });
+
+  it('signale un identifiant mal formé', () => {
+    expect(erreurs(validerPersonnages([{ ...personnage, id: 'Général Kamp' }]))[0]).toContain('"id" doit être en minuscules');
+  });
+
+  it('nomme la carte par sa position quand elle n\'a pas de nom', () => {
+    expect(erreurs(validerPersonnages([personnage, { ...personnage, id: 'x', nom: '' }]))[0]).toContain('carte n°2');
+  });
+
+  it('donne toutes les erreurs d\'un coup', () => {
+    expect(erreurs(validerPersonnages([{ ...personnage, vie: 'dix', attaque: -2 }]))).toHaveLength(2);
+  });
+
+  it('refuse un fichier qui n\'est pas une liste', () => {
+    expect(validerPersonnages({}).ok).toBe(false);
+  });
+});
+
+describe('validerSorts', () => {
+  it('accepte un sort correct, avec ou sans type', () => {
+    expect(validerSorts([sort, { ...sort, id: 'eduroam', type: null }]).ok).toBe(true);
+  });
+
+  it('refuse une catégorie inconnue', () => {
+    expect(erreurs(validerSorts([{ ...sort, categorie: 'moyennes' }]))[0]).toContain('"categorie" doit valoir "moyenne", "actions"');
+  });
+});
+
+describe('validerRegles', () => {
+  it('accepte des règles correctes', () => {
+    expect(validerRegles(regles).ok).toBe(true);
+  });
+
+  it('refuse un nombre d\'actions nul', () => {
+    expect(erreurs(validerRegles({ ...regles, actions_par_tour: 0 }))).toEqual([
+      'data/regles.json : "actions_par_tour" doit être un nombre entier d\'au moins 1 (reçu : 0).',
+    ]);
+  });
+
+  it('refuse une main de départ plus grande que le deck', () => {
+    expect(erreurs(validerRegles({ ...regles, main_depart: 30 }))[0]).toContain('"main_depart" ne peut pas dépasser "taille_deck"');
+  });
+});
+
+describe('validerBoosters', () => {
+  it('accepte des chances qui totalisent 100', () => {
+    expect(validerBoosters(boosters).ok).toBe(true);
+  });
+
+  it('refuse des chances qui ne totalisent pas 100', () => {
+    const faux = { ...boosters, raretes: [{ nom: 'Commune', chance: 60, chance_derniere_carte: 100 }] };
+    expect(erreurs(validerBoosters(faux))).toEqual([
+      'data/boosters.json : les "chance" des raretés doivent totaliser 100 (total actuel : 60).',
+    ]);
+  });
+});
+
+describe('validerDonnees', () => {
+  it('refuse un sort qui reprend l\'identifiant d\'un personnage', () => {
+    const resultat = validerDonnees({ personnages: [personnage], sorts: [{ ...sort, id: 'kamp' }], regles, boosters });
+    expect(erreurs(resultat)).toEqual([
+      'data/cartes/sorts.json, carte "Alternance" : l\'identifiant "kamp" est déjà utilisé par un personnage.',
+    ]);
+  });
+
+  it('réunit les erreurs de tous les fichiers', () => {
+    const resultat = validerDonnees({
+      personnages: [{ ...personnage, vie: -1 }],
+      sorts: [sort],
+      regles: { ...regles, taille_deck: 'vingt' },
+      boosters,
+    });
+    expect(erreurs(resultat)).toHaveLength(2);
+  });
+});

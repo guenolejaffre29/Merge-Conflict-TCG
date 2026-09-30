@@ -1,0 +1,239 @@
+// Validation des fichiers de data/ : chaque erreur est décrite en français, avec le fichier,
+// la carte et le champ concernés, pour que les données puissent être corrigées sans lire le code.
+
+import {
+  Boosters,
+  CATEGORIES_SORT,
+  Personnage,
+  PREMIERS_JOUEURS,
+  Rarete,
+  Regles,
+  Resultat,
+  Sort,
+  TYPES_SORT,
+} from './types';
+
+const FORMAT_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+type Objet = Record<string, unknown>;
+
+function estObjet(valeur: unknown): valeur is Objet {
+  return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur);
+}
+
+function decrire(valeur: unknown): string {
+  return valeur === undefined ? 'champ absent' : `reçu : ${JSON.stringify(valeur)}`;
+}
+
+function estEntier(valeur: unknown, minimum: number): valeur is number {
+  return typeof valeur === 'number' && Number.isInteger(valeur) && valeur >= minimum;
+}
+
+function estTexte(valeur: unknown): valeur is string {
+  return typeof valeur === 'string' && valeur.trim() !== '';
+}
+
+// Accumule les erreurs d'un objet sous un même préfixe (fichier et carte).
+class Controle {
+  constructor(
+    private readonly prefixe: string,
+    private readonly objet: Objet,
+    private readonly erreurs: string[],
+  ) {}
+
+  erreur(champ: string, attendu: string) {
+    this.erreurs.push(`${this.prefixe} : "${champ}" ${attendu} (${decrire(this.objet[champ])}).`);
+  }
+
+  texte(champ: string, nullAccepte = false) {
+    const valeur = this.objet[champ];
+    if (nullAccepte && valeur === null) return;
+    if (!estTexte(valeur)) {
+      this.erreur(champ, `doit être un texte non vide${nullAccepte ? ', ou null tant qu’il n’est pas écrit' : ''}`);
+    }
+  }
+
+  entier(champ: string, minimum: number, nullAccepte = false) {
+    const valeur = this.objet[champ];
+    if (nullAccepte && valeur === null) return;
+    if (!estEntier(valeur, minimum)) {
+      const suite = nullAccepte ? ', ou null tant que la valeur n’est pas décidée' : '';
+      this.erreur(champ, `doit être un nombre entier d'au moins ${minimum}${suite}`);
+    }
+  }
+
+  parmi(champ: string, valeurs: readonly unknown[], nullAccepte = false) {
+    const valeur = this.objet[champ];
+    if (nullAccepte && valeur === null) return;
+    if (!valeurs.includes(valeur)) {
+      const liste = valeurs.map((v) => JSON.stringify(v)).join(', ');
+      this.erreur(champ, `doit valoir ${liste}${nullAccepte ? ' ou null' : ''}`);
+    }
+  }
+
+  // Signale les champs mal orthographiés ou en trop.
+  champsConnus(attendus: readonly string[]) {
+    for (const champ of Object.keys(this.objet)) {
+      if (!attendus.includes(champ)) {
+        this.erreurs.push(
+          `${this.prefixe} : champ "${champ}" inconnu (champs possibles : ${attendus.join(', ')}).`,
+        );
+      }
+    }
+  }
+}
+
+// Valide une liste de cartes : forme de la liste, identifiants uniques, puis chaque carte.
+function validerListe<T>(
+  donnees: unknown,
+  fichier: string,
+  validerCarte: (carte: Objet, controle: Controle, erreurs: string[]) => void,
+  champs: readonly string[],
+): Resultat<T[]> {
+  if (!Array.isArray(donnees)) {
+    return { ok: false, erreurs: [`${fichier} : le fichier doit contenir une liste de cartes entre [ et ].`] };
+  }
+  const erreurs: string[] = [];
+  const ids = new Map<string, string>();
+  donnees.forEach((carte, index) => {
+    if (!estObjet(carte)) {
+      erreurs.push(`${fichier}, carte n°${index + 1} : ce n'est pas une carte entre { et } (${decrire(carte)}).`);
+      return;
+    }
+    const nom = estTexte(carte.nom) ? `"${carte.nom}"` : `n°${index + 1}`;
+    const controle = new Controle(`${fichier}, carte ${nom}`, carte, erreurs);
+    if (typeof carte.id !== 'string' || !FORMAT_ID.test(carte.id)) {
+      controle.erreur('id', 'doit être en minuscules, sans accents ni espaces, avec des tirets (par exemple "tuffigo-en-arret")');
+    } else if (ids.has(carte.id)) {
+      erreurs.push(`${fichier}, carte ${nom} : l'identifiant "${carte.id}" est déjà utilisé par la carte ${ids.get(carte.id)}.`);
+    } else {
+      ids.set(carte.id, nom);
+    }
+    controle.texte('nom');
+    validerCarte(carte, controle, erreurs);
+    controle.champsConnus(champs);
+  });
+  return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as T[] };
+}
+
+const CHAMPS_PERSONNAGE = ['id', 'nom', 'vie', 'attaque', 'effet', 'secrete', 'description'] as const;
+const CHAMPS_EFFET = ['nom', 'texte'] as const;
+
+export function validerPersonnages(
+  donnees: unknown,
+  fichier = 'data/cartes/personnages.json',
+): Resultat<Personnage[]> {
+  return validerListe<Personnage>(
+    donnees,
+    fichier,
+    (carte, controle, erreurs) => {
+      controle.entier('vie', 1, true);
+      controle.entier('attaque', 0, true);
+      if (typeof carte.secrete !== 'boolean') controle.erreur('secrete', 'doit valoir true ou false');
+      controle.texte('description', true);
+      const effet = carte.effet;
+      if (effet === null) return;
+      if (!estObjet(effet)) {
+        controle.erreur('effet', 'doit être null ou { "nom": "...", "texte": "..." }');
+        return;
+      }
+      const nom = estTexte(carte.nom) ? `"${carte.nom}"` : 'sans nom';
+      const controleEffet = new Controle(`${fichier}, carte ${nom}, effet`, effet, erreurs);
+      controleEffet.texte('nom');
+      controleEffet.texte('texte', true);
+      controleEffet.champsConnus(CHAMPS_EFFET);
+    },
+    CHAMPS_PERSONNAGE,
+  );
+}
+
+const CHAMPS_SORT = ['id', 'nom', 'categorie', 'effet', 'type'] as const;
+
+export function validerSorts(donnees: unknown, fichier = 'data/cartes/sorts.json'): Resultat<Sort[]> {
+  return validerListe<Sort>(
+    donnees,
+    fichier,
+    (_carte, controle) => {
+      controle.parmi('categorie', CATEGORIES_SORT);
+      controle.texte('effet', true);
+      controle.parmi('type', TYPES_SORT, true);
+    },
+    CHAMPS_SORT,
+  );
+}
+
+const CHAMPS_REGLES = [
+  'moyenne_depart',
+  'places_salle_de_classe',
+  'actions_par_tour',
+  'main_depart',
+  'pioche_debut_tour',
+  'taille_deck',
+  'exemplaires_max_par_carte',
+  'premier_joueur',
+] as const;
+
+export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): Resultat<Regles> {
+  if (!estObjet(donnees)) {
+    return { ok: false, erreurs: [`${fichier} : le fichier doit contenir un objet entre { et }.`] };
+  }
+  const erreurs: string[] = [];
+  const controle = new Controle(fichier, donnees, erreurs);
+  controle.entier('moyenne_depart', 1);
+  controle.entier('places_salle_de_classe', 1);
+  controle.entier('actions_par_tour', 1);
+  controle.entier('main_depart', 0);
+  controle.entier('pioche_debut_tour', 0);
+  controle.entier('taille_deck', 1);
+  controle.entier('exemplaires_max_par_carte', 1);
+  controle.parmi('premier_joueur', PREMIERS_JOUEURS);
+  controle.champsConnus(CHAMPS_REGLES);
+  if (
+    erreurs.length === 0 &&
+    (donnees.main_depart as number) > (donnees.taille_deck as number)
+  ) {
+    erreurs.push(`${fichier} : "main_depart" ne peut pas dépasser "taille_deck".`);
+  }
+  return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Regles };
+}
+
+const CHAMPS_BOOSTERS = ['cartes_par_booster', 'raretes'] as const;
+const CHAMPS_RARETE = ['nom', 'chance', 'chance_derniere_carte'] as const;
+
+export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'): Resultat<Boosters> {
+  if (!estObjet(donnees)) {
+    return { ok: false, erreurs: [`${fichier} : le fichier doit contenir un objet entre { et }.`] };
+  }
+  const erreurs: string[] = [];
+  const controle = new Controle(fichier, donnees, erreurs);
+  controle.entier('cartes_par_booster', 1);
+  controle.champsConnus(CHAMPS_BOOSTERS);
+  if (!Array.isArray(donnees.raretes) || donnees.raretes.length === 0) {
+    controle.erreur('raretes', 'doit être une liste non vide de raretés');
+    return { ok: false, erreurs };
+  }
+  const raretes = donnees.raretes as unknown[];
+  raretes.forEach((rarete, index) => {
+    if (!estObjet(rarete)) {
+      erreurs.push(`${fichier}, rareté n°${index + 1} : ce n'est pas une rareté entre { et } (${decrire(rarete)}).`);
+      return;
+    }
+    const nom = estTexte(rarete.nom) ? `"${rarete.nom}"` : `n°${index + 1}`;
+    const controleRarete = new Controle(`${fichier}, rareté ${nom}`, rarete, erreurs);
+    controleRarete.texte('nom');
+    for (const champ of ['chance', 'chance_derniere_carte']) {
+      const valeur = rarete[champ];
+      if (typeof valeur !== 'number' || valeur < 0) controleRarete.erreur(champ, 'doit être un nombre positif ou nul');
+    }
+    controleRarete.champsConnus(CHAMPS_RARETE);
+  });
+  if (erreurs.length === 0) {
+    for (const champ of ['chance', 'chance_derniere_carte'] as const) {
+      const total = (raretes as Rarete[]).reduce((somme, rarete) => somme + rarete[champ], 0);
+      if (Math.abs(total - 100) > 0.001) {
+        erreurs.push(`${fichier} : les "${champ}" des raretés doivent totaliser 100 (total actuel : ${total}).`);
+      }
+    }
+  }
+  return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Boosters };
+}

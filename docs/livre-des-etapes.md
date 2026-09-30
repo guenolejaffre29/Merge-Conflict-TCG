@@ -6,24 +6,24 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 
 ## Comment ce livre est utilisé
 
-- **Une étape = une pull request** (ou quelques-unes si l'étape est grosse). Rien n'est poussé directement sur `main`.
-- Une étape n'est **validée** que lorsque tous ses critères de validation sont remplis, que `npx expo lint`, `npm run typecheck` et les tests passent, et que le propriétaire du projet a fusionné la PR.
+- **Chaque étape est poussée directement sur `main`** (consigne du propriétaire, plus de pull requests), en un ou quelques commits clairs, après `git pull --rebase` et une vérification complète (`npm run verifier`).
+- Une étape n'est **validée** que lorsque tous ses critères de validation sont remplis et que `npm run verifier` (lint, typecheck, tests) passe, en local et dans la CI de `main`.
 - Avant de commencer une étape, Claude vérifie que les **décisions à trancher** qui la concernent (voir plus bas) ont une réponse. Sinon, il pose la question et, en attendant, prend une valeur par défaut clairement signalée comme provisoire, rangée dans un fichier de configuration pour être changée sans toucher au code.
 - Après chaque étape, Claude met à jour le **tableau d'avancement** ci-dessous et, si besoin, les docs (`README.md`, `docs/`).
-- Si une étape doit changer d'ordre ou de contenu, le livre est modifié dans la même PR, avec la raison.
+- Si une étape doit changer d'ordre ou de contenu, le livre est modifié dans le même commit, avec la raison.
 
 ## Tableau d'avancement
 
 | # | Étape | État |
 | --- | --- | --- |
-| 0 | Socle technique | En cours |
-| 1 | Données des cartes modifiables et validées | À faire |
+| 0 | Socle technique | Validée |
+| 1 | Données des cartes modifiables et validées | Validée |
 | 2 | Moteur de partie : plateau et circulation des cartes | À faire |
 | 3 | Moteur de partie : tours, actions, attaques, victoire | À faire |
 | 4 | Effets des personnages et des sorts | À faire |
 | 5 | Partie jouable en local (deux joueurs sur le même appareil) | À faire |
 | 6 | Adversaire contrôlé par l'ordinateur | À faire |
-| 7 | Boosters | À faire |
+| 7 | Boosters | En cours (tirage et bouton faits ; reste l'écran d'ouverture et le gain de boosters) |
 | 8 | Collection | À faire |
 | 9 | Construction de deck | À faire |
 | 10 | Comptes et sauvegarde en ligne | À faire |
@@ -47,7 +47,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 | Qui commence | Étape 3 | Tirage au sort |
 | Pioche automatique en début de tour, en plus de l'action « piocher » | Étape 3 | 1 carte |
 | Effets manquants (Kamp Eclipse, Raut en CDI, Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, Mathis, Sixteven, Hétéroouieau, C'est trivial, Etanyahou) | Étape 4 | Carte sans effet |
-| Effets marqués « ? » (Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation) | Étape 4 | Interprétation la plus simple du texte, signalée dans la PR |
+| Effets marqués « ? » (Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation) | Étape 4 | Interprétation la plus simple du texte, signalée dans le journal de `CLAUDE.md` |
 | Nom de l'effet de Général Kamp (« PASDENOM ») | Étape 4 | Garder « PASDENOM » |
 | Durée de l'effet du Sommier (« x tours ») | Étape 4 | 2 tours |
 | Effets de Semestre à l'étranger et d'Eduroam | Étape 4 | Carte sans effet |
@@ -76,7 +76,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 **Livrables.**
 - Le fichier [data/cartes/personnages.json](../data/cartes/personnages.json) devient la **seule source** des stats : aucun nombre de vie ou d'attaque n'est écrit en dur dans le code. Chaque carte reçoit un identifiant stable (`id`) pour que renommer une carte ne casse pas les collections et les decks.
 - Un court guide [docs/modifier-les-cartes.md](modifier-les-cartes.md) : où est le fichier, quels champs changer, exemples, comment vérifier son changement.
-- Un **module de chargement** (`src/cartes/`) qui lit les JSON et les **valide au chargement** : champs obligatoires présents, vie entière et supérieure ou égale à 1, attaque entière et supérieure ou égale à 0 (ou `null` tant que la carte n'est pas finie), identifiants uniques, rareté et catégorie connues.
+- Un **module de chargement** (`src/donnees/`, qui couvre aussi les règles et les boosters) qui lit les JSON et les **valide au chargement** : champs obligatoires présents, vie entière et supérieure ou égale à 1, attaque entière et supérieure ou égale à 0 (ou `null` tant que la carte n'est pas finie), identifiants uniques, rareté et catégorie connues.
 - En cas d'erreur, un message clair en français qui nomme la carte et le champ fautif (par exemple : « Carte "Kamp" : l'attaque doit être un nombre entier positif, reçu "trois" »), affiché au démarrage de l'appli plutôt qu'un plantage.
 - La même validation lancée par un script (`npm run verifier-cartes`) et par la CI, pour qu'une erreur de saisie soit repérée avant fusion.
 - Les réglages de partie qui restent à trancher (actions par tour, main de départ, taille du deck…) rangés de la même façon dans un fichier `data/regles.json`, validé lui aussi.
@@ -119,7 +119,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 - Les effets de chaque personnage et chaque sort, décrits dans les données (type d'effet et paramètres) plutôt qu'écrits un par un dans le code quand c'est possible, pour qu'on puisse aussi ajuster leurs valeurs (par exemple « -3 de moyenne ») dans le JSON.
 - Liste des cartes dont l'effet reste provisoire.
 
-**Validation.** Un test par effet ; les décisions de l'étape sont tranchées ou leurs valeurs provisoires signalées dans la PR.
+**Validation.** Un test par effet ; les décisions de l'étape sont tranchées ou leurs valeurs provisoires signalées dans le journal de `CLAUDE.md`.
 
 ## Étape 5 : Partie jouable en local
 

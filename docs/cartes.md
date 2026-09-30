@@ -6,6 +6,7 @@ Liste complète : [data/cartes/personnages.json](../data/cartes/personnages.json
 
 Chaque personnage a :
 
+- un **identifiant** (`id`) stable, qui ne change jamais ;
 - un **nom** ;
 - une **vie** et une **attaque** (pas encore définies, sauf Tuffigo en arrêt : 3 / 0) ;
 - un **effet**, avec un nom et un texte, utilisable une fois par partie ;

@@ -1,5 +1,6 @@
 [
   {
+    "id": "kamp",
     "nom": "Kamp",
     "vie": null,
     "attaque": null,
@@ -11,6 +12,7 @@
     "description": "Vieille école mais très bon prof."
   },
   {
+    "id": "general-kamp",
     "nom": "Général Kamp",
     "vie": null,
     "attaque": null,
@@ -22,6 +24,7 @@
     "description": "Ne pas le respecter peut vous coûter la vie."
   },
   {
+    "id": "kamp-eclipse",
     "nom": "Kamp Eclipse",
     "vie": null,
     "attaque": null,
@@ -30,6 +33,7 @@
     "description": "Eclipse"
   },
   {
+    "id": "staddon",
     "nom": "Staddon",
     "vie": null,
     "attaque": null,
@@ -41,6 +45,7 @@
     "description": "Adorable et toujours prêt à aider."
   },
   {
+    "id": "edward-torvalds",
     "nom": "Edward Torvalds",
     "vie": null,
     "attaque": null,
@@ -52,6 +57,7 @@
     "description": "N’abimez pas les ESP32 si vous tenez à la vie."
   },
   {
+    "id": "le-sommer",
     "nom": "Le Sommer",
     "vie": null,
     "attaque": null,
@@ -63,6 +69,7 @@
     "description": "Avec lui on bosse pareil que sans."
   },
   {
+    "id": "le-sommier",
     "nom": "Le Sommier",
     "vie": null,
     "attaque": null,
@@ -74,6 +81,7 @@
     "description": "Le nom parle de lui-même."
   },
   {
+    "id": "baudont",
     "nom": "Baudont",
     "vie": null,
     "attaque": null,
@@ -85,6 +93,7 @@
     "description": "Simplement rien à dire."
   },
   {
+    "id": "maire-de-scrumcity",
     "nom": "Maire de ScrumCity",
     "vie": null,
     "attaque": null,
@@ -96,6 +105,7 @@
     "description": "Toujours au téléphone"
   },
   {
+    "id": "lolive",
     "nom": "Lolive",
     "vie": null,
     "attaque": null,
@@ -107,6 +117,7 @@
     "description": "On se demande s’il bosse plus que ses étudiants."
   },
   {
+    "id": "tonin",
     "nom": "Tonin",
     "vie": null,
     "attaque": null,
@@ -118,6 +129,7 @@
     "description": "Ne rentrez pas dans un débat avec lui si vous voulez faire de l’anglais en cours."
   },
   {
+    "id": "tonin-aviateur",
     "nom": "Tonin Aviateur",
     "vie": null,
     "attaque": null,
@@ -129,6 +141,7 @@
     "description": "Son passé militaire nous fait parfois peur."
   },
   {
+    "id": "tonin-conteur",
     "nom": "Tonin Conteur",
     "vie": null,
     "attaque": null,
@@ -140,6 +153,7 @@
     "description": "Finis toujours par parler de Trump en cours."
   },
   {
+    "id": "tonin-de",
     "nom": "Tonin DE",
     "vie": null,
     "attaque": null,
@@ -151,6 +165,7 @@
     "description": "Attristé des démissions mais reste fort en toutes circonstances."
   },
   {
+    "id": "godin",
     "nom": "Godin",
     "vie": null,
     "attaque": null,
@@ -162,6 +177,7 @@
     "description": "Parle si fort qu’on l'entend jusqu’à Rennes."
   },
   {
+    "id": "paf-godin",
     "nom": "Paf Godin",
     "vie": null,
     "attaque": null,
@@ -173,6 +189,7 @@
     "description": null
   },
   {
+    "id": "naert",
     "nom": "Naert",
     "vie": null,
     "attaque": null,
@@ -184,6 +201,7 @@
     "description": null
   },
   {
+    "id": "roirand",
     "nom": "Roirand",
     "vie": null,
     "attaque": null,
@@ -195,6 +213,7 @@
     "description": "Ne lui demandez pas si le TP est à jour, il sais pas non plus."
   },
   {
+    "id": "t-shirt-de-roirand",
     "nom": "T-shirt de Roirand",
     "vie": null,
     "attaque": null,
@@ -206,6 +225,7 @@
     "description": "Observez par vous-même."
   },
   {
+    "id": "bouchelaghem",
     "nom": "Bouchelaghem",
     "vie": null,
     "attaque": null,
@@ -217,6 +237,7 @@
     "description": "Bon courage au partiel. Genre vraiment."
   },
   {
+    "id": "kerbellec",
     "nom": "Kerbellec",
     "vie": null,
     "attaque": null,
@@ -228,6 +249,7 @@
     "description": "Très sympa et on ne peut plus zen."
   },
   {
+    "id": "kerballec",
     "nom": "Kerballec",
     "vie": null,
     "attaque": null,
@@ -239,6 +261,7 @@
     "description": "Mais on l’aime quand même."
   },
   {
+    "id": "tuffigo",
     "nom": "Tuffigo",
     "vie": null,
     "attaque": null,
@@ -250,6 +273,7 @@
     "description": null
   },
   {
+    "id": "tuffigo-en-arret",
     "nom": "Tuffigo en arrêt",
     "vie": 3,
     "attaque": 0,
@@ -261,6 +285,7 @@
     "description": "Tu m' vois, tu m' vois plus. Tu m’vois plus, tu m’vois !"
   },
   {
+    "id": "raut",
     "nom": "Raut",
     "vie": null,
     "attaque": null,
@@ -272,6 +297,7 @@
     "description": null
   },
   {
+    "id": "raut-en-cdi",
     "nom": "Raut en CDI",
     "vie": null,
     "attaque": null,
@@ -280,6 +306,7 @@
     "description": null
   },
   {
+    "id": "tibermacine",
     "nom": "Tibermacine",
     "vie": null,
     "attaque": null,
@@ -288,6 +315,7 @@
     "description": null
   },
   {
+    "id": "evenas",
     "nom": "Evenas",
     "vie": null,
     "attaque": null,
@@ -299,6 +327,7 @@
     "description": null
   },
   {
+    "id": "fleurquin",
     "nom": "Fleurquin",
     "vie": null,
     "attaque": null,
@@ -310,6 +339,7 @@
     "description": null
   },
   {
+    "id": "cest-trivial",
     "nom": "C’est trivial",
     "vie": null,
     "attaque": null,
@@ -321,6 +351,7 @@
     "description": null
   },
   {
+    "id": "lalande",
     "nom": "Lalande",
     "vie": null,
     "attaque": null,
@@ -332,6 +363,7 @@
     "description": null
   },
   {
+    "id": "lemonnier",
     "nom": "Lemonnier",
     "vie": null,
     "attaque": null,
@@ -343,6 +375,7 @@
     "description": null
   },
   {
+    "id": "lemaitre",
     "nom": "Lemaître",
     "vie": null,
     "attaque": null,
@@ -354,6 +387,7 @@
     "description": null
   },
   {
+    "id": "la-maitre",
     "nom": "LA Maître",
     "vie": null,
     "attaque": null,
@@ -365,6 +399,7 @@
     "description": null
   },
   {
+    "id": "lamari",
     "nom": "Lamari",
     "vie": null,
     "attaque": null,
@@ -376,6 +411,7 @@
     "description": null
   },
   {
+    "id": "munoz",
     "nom": "Munoz",
     "vie": null,
     "attaque": null,
@@ -384,6 +420,7 @@
     "description": null
   },
   {
+    "id": "ndreveloarisoa",
     "nom": "Ndreveloarisoa",
     "vie": null,
     "attaque": null,
@@ -392,6 +429,7 @@
     "description": null
   },
   {
+    "id": "merciol",
     "nom": "Merciol",
     "vie": null,
     "attaque": null,
@@ -400,6 +438,7 @@
     "description": "Il est juste costaud"
   },
   {
+    "id": "papa-nours",
     "nom": "Papa Nours",
     "vie": null,
     "attaque": null,
@@ -408,6 +447,7 @@
     "description": "Il est encore plus costaud"
   },
   {
+    "id": "lelain",
     "nom": "Lelain",
     "vie": null,
     "attaque": null,
@@ -416,6 +456,7 @@
     "description": null
   },
   {
+    "id": "quilan",
     "nom": "Quilan",
     "vie": null,
     "attaque": null,
@@ -427,6 +468,7 @@
     "description": null
   },
   {
+    "id": "samuel",
     "nom": "Samuel",
     "vie": null,
     "attaque": null,
@@ -438,6 +480,7 @@
     "description": null
   },
   {
+    "id": "pham",
     "nom": "Pham",
     "vie": null,
     "attaque": null,
@@ -449,6 +492,7 @@
     "description": null
   },
   {
+    "id": "pham-a-chypre",
     "nom": "Pham à Chypre",
     "vie": null,
     "attaque": null,
@@ -460,6 +504,7 @@
     "description": null
   },
   {
+    "id": "mathis",
     "nom": "Mathis",
     "vie": null,
     "attaque": null,
@@ -468,6 +513,7 @@
     "description": "Le seul créateur qui a une meuf."
   },
   {
+    "id": "etanyahou",
     "nom": "Etanyahou",
     "vie": null,
     "attaque": null,
@@ -479,6 +525,7 @@
     "description": "Le créateur le plus politique."
   },
   {
+    "id": "sixteven",
     "nom": "Sixteven",
     "vie": null,
     "attaque": null,
@@ -487,6 +534,7 @@
     "description": "Le créateur le plus moustachu."
   },
   {
+    "id": "heteroouieau",
     "nom": "Hétéroouieau",
     "vie": null,
     "attaque": null,

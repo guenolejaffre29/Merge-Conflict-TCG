@@ -27,11 +27,12 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
+- 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
 
 ## Conventions
 
 - Code, commits, docs et interface en français.
-- Une branche par session (`claude/...`), fusion dans `main` par pull request.
+- 2026-09-30 (GornSoup) : plus de pull requests. On pousse directement sur `main` : `git pull --rebase origin main` juste avant, `npm run verifier` vert, puis `git push origin HEAD:main`. Garder des commits petits et clairs.
 - Avant de déclarer une tâche finie : `npm run verifier` (lint + typecheck + tests, comme la CI GitHub Actions).
 - Tests : dans des dossiers `__tests__/` à côté du code testé (jamais dans `src/app/`), fichiers en `-test.ts`.
 - Dans le conteneur cloud de Claude, `api.expo.dev` est bloqué : lancer `npx expo install` et `npx expo lint` avec `EXPO_OFFLINE=1` (versions tirées du SDK installé).
@@ -43,7 +44,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 7 (partie 1) : tirage des boosters et bouton d'ouverture, sans collection ni validation du JSON | `src/boosters/`, `src/app/(onglets)/index.tsx`, `docs/questions-ouvertes.md` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
@@ -53,12 +54,19 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Tirage des boosters en logique pure dans `src/boosters/tirage.ts` (hasard injectable, graine mulberry32), testé : bornes, probabilités sur 200 000 tirages, dernière carte, cartes secrètes.
 - Onglet Boosters : bouton « Ouvrir un booster » qui affiche les 5 cartes et leur rareté (rien n'est encore sauvegardé).
 - Modèle confirmé par Mity : rareté Secrète = carte `secrete`, les autres raretés = versions d'une carte non secrète. Reste ouvert : les sorts sont-ils dans les boosters (oui pour l'instant).
-- Laissé à l'étape 1 (autre session) : validation de `data/boosters.json` au chargement et `id` stables ; le tirage identifie encore les cartes par leur `nom`.
+- Rebasé sur l'étape 1 : le tirage lit les cartes via `donnees()` et garde leur `id`. Passé par la PR #5 : le push direct sur `main` est bloqué pour cette session.
+
+### 2026-09-30 · `claude/project-thread-upi5j2` · étape 1
+- Ajouté un `id` stable à chaque carte (`data/cartes/*.json`), créé `data/regles.json` (valeurs provisoires) et `src/donnees/` : validation de tous les fichiers de `data/` avec messages en français (fichier, carte, champ, valeur reçue), `donnees()` et `estJouable()`.
+- L'appli affiche les erreurs de données à la place des onglets ; l'onglet Combat liste provisoirement la vie et l'attaque des personnages. `npm run verifier-cartes`, guide `docs/modifier-les-cartes.md`.
+- Appris : les données réelles ont des `description`, textes d'effet et effets de sorts à `null` ; la validation les accepte comme « pas encore écrit ».
+- Poussé directement sur `main` (plus de PR, consigne de GornSoup) ; la PR #6 est donc close par ce push.
+- Reste : étape 2 (moteur de partie, plateau et circulation des cartes), après décision sur les actions par tour et la main de départ.
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` (suite)
 - PR #2 et #3 fusionnées ; tableau des travaux en cours vidé. Prochaine étape du livre : étape 1.
 
-### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, en draft)
+### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, fusionnée)
 - Rédigé `docs/livre-des-etapes.md` : 16 étapes avec objectif, livrables, validation, tableau d'avancement et décisions à trancher avant chaque étape.
 - Étape 0 : ESLint (`eslint-config-expo`, flat config), Jest (`jest-expo` 57, Jest 29, `@react-native/jest-preset` 0.86.3), premier test sur `data/boosters.json`, workflow `.github/workflows/verification.yml` (Node 22).
 - Appris : `npx expo lint` et `npx expo install` échouent sans `EXPO_OFFLINE=1` dans le conteneur ; `@types/jest` doit rester en 29 pour coller à Jest 29.

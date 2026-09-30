@@ -22,6 +22,7 @@ npm run typecheck  # vérification TypeScript
 npm run lint       # lint (ESLint, configuration Expo)
 npm test           # tests unitaires (Jest)
 npm run verifier   # les trois à la suite, comme la CI
+npm run verifier-cartes  # vérifie seulement les fichiers de data/
 ```
 
 Chaque pull request est vérifiée automatiquement par GitHub Actions (lint, typecheck, tests). Les tests se trouvent dans des dossiers `__tests__/` à côté du code qu'ils testent (jamais dans `src/app/`), avec des noms en `-test.ts`.
@@ -66,7 +67,7 @@ Raretés des boosters :
 | Alternative Full Art | 4,5 % | 8 % |
 | Secrète | 0,5 % | 1 % |
 
-Détails : [docs/cartes.md](docs/cartes.md). Les données brutes sont dans [data/](data/).
+Détails : [docs/cartes.md](docs/cartes.md). Les données brutes sont dans [data/](data/) : la vie, l'attaque, les effets et les règles de partie se modifient directement dans ces fichiers, sans toucher au code (voir [docs/modifier-les-cartes.md](docs/modifier-les-cartes.md)).
 
 ## Organisation du dépôt
 
@@ -81,9 +82,11 @@ merge-conflict-tcg/
 │   ├── regles.md           Système de combat
 │   ├── application.md      Les cinq onglets de l'application
 │   ├── cartes.md           Présentation des cartes et des raretés
+│   ├── modifier-les-cartes.md  Guide pour changer vie, attaque, effets et règles
 │   └── questions-ouvertes.md  Ce qui reste à décider
 ├── data/                   Données du jeu
 │   ├── boosters.json       Raretés et probabilités
+│   ├── regles.json         Réglages de partie (actions par tour, taille du deck…)
 │   └── cartes/
 │       ├── personnages.json
 │       └── sorts.json
@@ -92,6 +95,7 @@ merge-conflict-tcg/
 │   │   ├── _layout.tsx
 │   │   └── (onglets)/      Les cinq onglets : index (Boosters), collection, combat, quetes, compte
 │   ├── components/         Composants d'interface partagés
+│   ├── donnees/            Chargement et validation des fichiers de data/
 │   ├── combat/             Moteur de partie et construction de deck
 │   ├── boosters/           Tirage des boosters
 │   ├── collection/         Collection du joueur

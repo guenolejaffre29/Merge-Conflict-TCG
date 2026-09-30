@@ -1,20 +1,19 @@
 import { useState } from 'react';
 import { Button, Text } from 'react-native';
 
-import boosters from '../../../data/boosters.json';
-import personnages from '../../../data/cartes/personnages.json';
-import sorts from '../../../data/cartes/sorts.json';
 import { CarteTirable, CarteTiree, tirerBooster } from '../../boosters/tirage';
 import { Ecran } from '../../components/Ecran';
-
-// Les sorts n'ont pas de marqueur « secrète » : aucun n'est secret.
-const cartes: CarteTirable[] = [
-  ...personnages.map((carte) => ({ nom: carte.nom, secrete: carte.secrete })),
-  ...sorts.map((carte) => ({ nom: carte.nom, secrete: false })),
-];
+import { donnees } from '../../donnees';
 
 export default function Boosters() {
+  const { boosters, personnages, sorts } = donnees();
   const [booster, setBooster] = useState<CarteTiree<CarteTirable>[]>([]);
+
+  // Les sorts n'ont pas de marqueur « secrète » : aucun n'est secret.
+  const cartes: CarteTirable[] = [
+    ...personnages.map(({ id, nom, secrete }) => ({ id, nom, secrete })),
+    ...sorts.map(({ id, nom }) => ({ id, nom, secrete: false })),
+  ];
 
   return (
     <Ecran titre="Boosters">

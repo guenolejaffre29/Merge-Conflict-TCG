@@ -5,18 +5,10 @@
 // - les autres raretés (Commune, Holographique…) sont des finitions d'une
 //   carte non secrète tirée au hasard (les sorts en font partie, provisoirement).
 
-export type Rarete = {
-  nom: string;
-  chance: number;
-  chance_derniere_carte: number;
-};
-
-export type ConfigBoosters = {
-  cartes_par_booster: number;
-  raretes: Rarete[];
-};
+import type { Boosters, Rarete } from '../donnees';
 
 export type CarteTirable = {
+  id: string;
   nom: string;
   secrete: boolean;
 };
@@ -51,7 +43,7 @@ function choisir<T>(liste: T[], aleatoire: Aleatoire): T {
 
 export function tirerBooster<C extends CarteTirable>(
   cartes: C[],
-  config: ConfigBoosters,
+  config: Boosters,
   aleatoire: Aleatoire = Math.random,
 ): CarteTiree<C>[] {
   const secretes = cartes.filter((carte) => carte.secrete);

@@ -1,11 +1,13 @@
-import boosters from '../../../data/boosters.json';
+import { donnees } from '../../donnees';
 import { aleatoireAvecGraine, CarteTirable, RARETE_SECRETE, tirerBooster, tirerRarete } from '../tirage';
 
+const { boosters } = donnees();
+
 const cartes: CarteTirable[] = [
-  { nom: 'Kamp', secrete: false },
-  { nom: 'Staddon', secrete: false },
-  { nom: 'Alternance', secrete: false },
-  { nom: 'Général Kamp', secrete: true },
+  { id: 'kamp', nom: 'Kamp', secrete: false },
+  { id: 'staddon', nom: 'Staddon', secrete: false },
+  { id: 'alternance', nom: 'Alternance', secrete: false },
+  { id: 'general-kamp', nom: 'Général Kamp', secrete: true },
 ];
 
 describe('tirerRarete', () => {
@@ -65,6 +67,6 @@ describe('tirerBooster', () => {
   });
 
   it('refuse de tirer sans carte non secrète', () => {
-    expect(() => tirerBooster([{ nom: 'Samuel', secrete: true }], boosters)).toThrow();
+    expect(() => tirerBooster([{ id: 'samuel', nom: 'Samuel', secrete: true }], boosters)).toThrow();
   });
 });

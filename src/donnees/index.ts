@@ -1,0 +1,68 @@
+// Point d'entrée des données du jeu : tout le code lit les cartes et les règles ici,
+// jamais en dur. Les fichiers de data/ sont validés au chargement.
+
+import boostersJson from '../../data/boosters.json';
+import personnagesJson from '../../data/cartes/personnages.json';
+import sortsJson from '../../data/cartes/sorts.json';
+import reglesJson from '../../data/regles.json';
+import { Donnees, Personnage, Resultat } from './types';
+import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from './valider';
+
+export * from './types';
+
+type Sources = {
+  personnages: unknown;
+  sorts: unknown;
+  regles: unknown;
+  boosters: unknown;
+};
+
+const SOURCES: Sources = {
+  personnages: personnagesJson,
+  sorts: sortsJson,
+  regles: reglesJson,
+  boosters: boostersJson,
+};
+
+export function validerDonnees(sources: Sources): Resultat<Donnees> {
+  const personnages = validerPersonnages(sources.personnages);
+  const sorts = validerSorts(sources.sorts);
+  const regles = validerRegles(sources.regles);
+  const boosters = validerBoosters(sources.boosters);
+  if (!personnages.ok || !sorts.ok || !regles.ok || !boosters.ok) {
+    const erreurs = [personnages, sorts, regles, boosters].flatMap((r) => (r.ok ? [] : r.erreurs));
+    return { ok: false, erreurs };
+  }
+  // Un deck mélange personnages et sorts : leurs identifiants ne doivent pas se croiser.
+  const idsPersonnages = new Set(personnages.valeur.map((p) => p.id));
+  const erreurs = sorts.valeur
+    .filter((s) => idsPersonnages.has(s.id))
+    .map((s) => `data/cartes/sorts.json, carte "${s.nom}" : l'identifiant "${s.id}" est déjà utilisé par un personnage.`);
+  if (erreurs.length > 0) return { ok: false, erreurs };
+  return {
+    ok: true,
+    valeur: {
+      personnages: personnages.valeur,
+      sorts: sorts.valeur,
+      regles: regles.valeur,
+      boosters: boosters.valeur,
+    },
+  };
+}
+
+// Résultat de la validation des fichiers de data/, calculé une fois au démarrage.
+export const chargement = validerDonnees(SOURCES);
+
+// Données validées. À n'utiliser qu'une fois l'appli démarrée : l'écran racine
+// affiche les erreurs à la place de l'appli quand chargement.ok est faux.
+export function donnees(): Donnees {
+  if (!chargement.ok) {
+    throw new Error(`Données invalides :\n${chargement.erreurs.join('\n')}`);
+  }
+  return chargement.valeur;
+}
+
+// Une carte personnage ne peut être jouée que si sa vie et son attaque sont décidées.
+export function estJouable(personnage: Personnage): personnage is Personnage & { vie: number; attaque: number } {
+  return personnage.vie !== null && personnage.attaque !== null;
+}
