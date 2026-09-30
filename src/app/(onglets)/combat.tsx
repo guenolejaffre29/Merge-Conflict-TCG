@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { aleatoireAvecGraine } from '../../boosters/tirage';
@@ -16,8 +16,18 @@ import {
   Partie,
 } from '../../combat/partie';
 import { cartesDuDeck, catalogueDePartie, deckAuHasard, personnagesEnEssai } from '../../combat/preparation';
+import {
+  BarreAnimee,
+  CarteAnimee,
+  ChiffreFlottant,
+  Disparition,
+  DUREE_SCENE,
+  SceneJouee,
+  Secousse,
+} from '../../components/combat/Animations';
 import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance } from '../../components/combat/CarteJeu';
 import { CLE_MOYENNE, clePlace, rangerActions } from '../../components/combat/cibles';
+import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
 import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { erreursDeck } from '../../decks/decks';
 import { partieDuDefi } from '../../defi/defi';
@@ -27,12 +37,16 @@ import { donnees } from '../../donnees';
 import { useHistorique } from '../../historique/HistoriqueProvider';
 import { jouerTourOrdinateur } from '../../ordinateur/ordinateur';
 import { useQuetes } from '../../quetes/QuetesProvider';
+import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, degrades } from '../../theme/theme';
 
 type Mode = 'ordinateur' | 'deux';
 
 // Délai avant que l'ordinateur joue, pour laisser voir le plateau.
 const DELAI_ORDINATEUR = 700;
+// L'ordinateur joue ses actions une à une : un peu plus d'attente après un coup, pour le voir.
+const DELAI_ACTION = 450;
+const DELAI_APRES_COUP = 850;
 
 export default function Combat() {
   const { personnages, sorts, regles } = donnees();
@@ -66,6 +80,11 @@ export default function Combat() {
   const [devant, setDevant] = useState<0 | 1>(0);
   // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
   const [defiEnCours, setDefiEnCours] = useState<{ jour: string; dejaGagne: boolean } | null>(null);
+  // Dernière action jouée, pour ses animations.
+  const [scene, setScene] = useState<SceneJouee | null>(null);
+  // Actions du tour de l'ordinateur qui restent à montrer.
+  const [fileOrdinateur, setFileOrdinateur] = useState<Action[]>([]);
+  const numeroScene = useRef(0);
   const signalee = useRef(false);
 
   // Deck du joueur 1 : le deck choisi s'il est valide (les cartes sans stats jouent avec les valeurs d'essai).
@@ -78,9 +97,33 @@ export default function Combat() {
     signalee.current = false;
     setSelection(null);
     setChoixCible(null);
+    setScene(null);
+    setFileOrdinateur([]);
     setDevant(nouvelle.actif);
     setPartie(nouvelle);
   };
+
+  const quitter = () => {
+    setFileOrdinateur([]);
+    setPartie(null);
+  };
+
+  // Joue une action (du joueur ou de l'ordinateur) avec ses animations, son son et sa vibration.
+  const appliquer = useCallback(
+    (avant: Partie, action: Action): boolean => {
+      const resultat = jouer(avant, action);
+      if (!resultat.ok) return false;
+      const evenements = evenementsVisuels(avant, resultat.partie, action);
+      const { son, vibration } = retourDAction(action, evenements, mode === 'ordinateur' ? 0 : null);
+      if (son) jouerSon(son);
+      if (vibration) vibrer(vibration);
+      numeroScene.current += 1;
+      setScene({ ...evenements, id: numeroScene.current });
+      setPartie(resultat.partie);
+      return true;
+    },
+    [mode],
+  );
 
   // Le défi du jour se joue contre l'ordinateur, avec les decks du jour.
   const commencerDefi = () => {
@@ -104,12 +147,38 @@ export default function Combat() {
     );
   };
 
-  // Tour de l'ordinateur (joueur 2), ou sa réaction à un effet du joueur 1.
+  // Tour de l'ordinateur (joueur 2), ou sa réaction à un effet du joueur 1 : il choisit tout son tour,
+  // puis ses actions sont jouées une à une pour qu'on voie chaque coup.
+  const coupVisible = scene !== null && (scene.attaquant !== null || scene.variations.length > 0);
   useEffect(() => {
-    if (!partie || mode !== 'ordinateur' || joueurQuiJoue(partie) !== 1 || partie.vainqueur !== null) return;
-    const minuteur = setTimeout(() => setPartie(jouerTourOrdinateur(partie).partie), DELAI_ORDINATEUR);
+    if (!partie || mode !== 'ordinateur' || partie.vainqueur !== null) return;
+    if (fileOrdinateur.length > 0) {
+      const minuteur = setTimeout(
+        () => {
+          const [action, ...reste] = fileOrdinateur;
+          setFileOrdinateur(reste);
+          appliquer(partie, action);
+        },
+        coupVisible ? DELAI_APRES_COUP : DELAI_ACTION,
+      );
+      return () => clearTimeout(minuteur);
+    }
+    if (joueurQuiJoue(partie) !== 1) return;
+    const minuteur = setTimeout(() => {
+      const [action, ...reste] = jouerTourOrdinateur(partie).actions;
+      if (!action) return;
+      setFileOrdinateur(reste);
+      appliquer(partie, action);
+    }, DELAI_ORDINATEUR);
     return () => clearTimeout(minuteur);
-  }, [partie, mode]);
+  }, [partie, mode, fileOrdinateur, appliquer, coupVisible]);
+
+  // Les cartes licenciées restent affichées le temps de leur animation.
+  useEffect(() => {
+    if (!scene) return;
+    const minuteur = setTimeout(() => setScene(null), DUREE_SCENE);
+    return () => clearTimeout(minuteur);
+  }, [scene]);
 
   // Fin de partie, une seule fois par partie : quêtes, défi du jour et historique.
   useEffect(() => {
@@ -119,6 +188,12 @@ export default function Combat() {
     if (mode === 'ordinateur' && partie.vainqueur === 0) signaler({ type: 'gagner_combats' });
     if (defiEnCours && partie.vainqueur === 0) victoire(defiEnCours.jour);
     enregistrer(partie, defiEnCours ? 'defi' : mode);
+    // À deux, il y a toujours un gagnant devant l'écran.
+    const gagne = mode === 'deux' || partie.vainqueur === 0;
+    setTimeout(() => {
+      jouerSon(gagne ? 'victoire' : 'defaite');
+      vibrer(gagne ? 'succes' : 'forte');
+    }, 450);
   }, [partie, mode, signaler, defiEnCours, victoire, enregistrer]);
 
   if (!partie) {
@@ -233,11 +308,9 @@ export default function Combat() {
   const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
 
   const faire = (action: Action) => {
-    const resultat = jouer(partie, action);
-    if (!resultat.ok) return;
+    if (!appliquer(partie, action)) return;
     setSelection(null);
     setChoixCible(null);
-    setPartie(resultat.partie);
   };
 
   // Toucher une cible : on joue l'action, ou on demande laquelle si plusieurs la visent.
@@ -257,7 +330,7 @@ export default function Combat() {
   const largeurCarte = Math.min(118, Math.floor((largeurUtile - 2 * 10) / 3));
   const largeurMain = Math.min(104, largeurCarte);
 
-  const carte = (c: CarteEnJeu, choisissable: boolean, largeur = largeurCarte) => {
+  const carte = (c: CarteEnJeu, indice: 0 | 1, choisissable: boolean, largeur = largeurCarte) => {
     const cible = parCible.has(c.uid);
     const surbrillance: Surbrillance = cible ? 'cible' : selection === c.uid ? 'selection' : null;
     const onPress = cible
@@ -266,34 +339,53 @@ export default function Combat() {
         ? () => choisir(selection === c.uid ? null : c.uid)
         : undefined;
     return (
-      <CarteJeu
-        key={c.uid}
-        partie={partie}
-        carte={c}
-        essai={enEssai.has(c.idCarte)}
-        largeur={largeur}
-        surbrillance={surbrillance}
-        attenuee={selection !== null && !cible && selection !== c.uid && parCible.size > 0}
-        onPress={onPress}
-      />
+      <CarteAnimee key={c.uid} scene={scene} uid={c.uid} versLeHaut={indice === moi} largeur={largeur}>
+        <CarteJeu
+          partie={partie}
+          carte={c}
+          essai={enEssai.has(c.idCarte)}
+          largeur={largeur}
+          surbrillance={surbrillance}
+          attenuee={selection !== null && !cible && selection !== c.uid && parCible.size > 0}
+          onPress={onPress}
+        />
+      </CarteAnimee>
     );
   };
 
+  // Carte licenciée par la dernière action, qui s'efface à sa place.
+  const fantome = (mort: Mort, largeur: number, style?: object) => (
+    <Disparition key={`fantome-${mort.carte.uid}`} style={style}>
+      <CarteAnimee scene={scene} uid={mort.carte.uid} versLeHaut={mort.joueur === moi} largeur={largeur}>
+        <CarteJeu partie={partie} carte={mort.carte} essai={enEssai.has(mort.carte.idCarte)} largeur={largeur} />
+      </CarteAnimee>
+    </Disparition>
+  );
+  const mortsDe = (indice: 0 | 1, zone: Mort['zone']) =>
+    (scene?.morts ?? []).filter((m) => m.joueur === indice && m.zone === zone);
+
   const salleDeClasse = (indice: 0 | 1) => {
     const miens = indice === moi && peutChoisir;
+    const morts = mortsDe(indice, 'classe');
     return (
-      <View style={styles.rangee}>
+      <View style={[styles.rangee, scene?.attaquant?.joueur === indice && styles.rangeeDevant]}>
         {partie.joueurs[indice].salleDeClasse.map((c, place) => {
-          if (c) return carte(c, miens);
-          const cible = miens && parCible.has(clePlace(place));
+          const cible = !c && miens && parCible.has(clePlace(place));
+          const mort = morts.find((m) => m.place === place);
           return (
-            <PlaceVide
-              key={`place-${place}`}
-              numero={place + 1}
-              largeur={largeurCarte}
-              cible={cible}
-              onPress={cible ? () => viser(clePlace(place)) : undefined}
-            />
+            <View key={`place-${place}`}>
+              {c ? (
+                carte(c, indice, miens)
+              ) : (
+                <PlaceVide
+                  numero={place + 1}
+                  largeur={largeurCarte}
+                  cible={cible}
+                  onPress={cible ? () => viser(clePlace(place)) : undefined}
+                />
+              )}
+              {mort ? fantome(mort, largeurCarte, styles.fantome) : null}
+            </View>
           );
         })}
       </View>
@@ -301,14 +393,16 @@ export default function Combat() {
   };
 
   const salleDesProfs = (indice: 0 | 1) => {
-    const cartes = partie.joueurs[indice].salleDesProfs;
+    const cartes = partie.joueurs[indice].salleDesProfs.map((c) =>
+      carte(c, indice, indice === moi && peutChoisir, largeurMain),
+    );
+    // Les cartes licenciées s'effacent à la place qu'elles avaient.
+    for (const mort of [...mortsDe(indice, 'profs')].sort((a, b) => a.place - b.place)) {
+      cartes.splice(mort.place, 0, fantome(mort, largeurMain));
+    }
     return (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
-        {cartes.length > 0 ? (
-          cartes.map((c) => carte(c, indice === moi && peutChoisir, largeurMain))
-        ) : (
-          <Text style={styles.vide}>Salle des profs vide</Text>
-        )}
+        {cartes.length > 0 ? cartes : <Text style={styles.vide}>Salle des profs vide</Text>}
       </ScrollView>
     );
   };
@@ -316,39 +410,40 @@ export default function Combat() {
   const enTete = (indice: 0 | 1) => {
     const joueur = partie.joueurs[indice];
     const visee = indice === autre && parCible.has(CLE_MOYENNE);
+    const variation = variationDe(scene, cleMoyenneDe(indice));
     return (
-      <Pressable
-        onPress={visee ? () => viser(CLE_MOYENNE) : undefined}
-        disabled={!visee}
-        accessibilityLabel={visee ? 'Attaquer la moyenne adverse' : undefined}
-        style={[styles.enTete, partie.actif === indice && styles.enTeteActif, visee && styles.enTeteVise]}
-      >
-        <View style={styles.enTeteLigne}>
-          <Text style={styles.joueurNom}>{nomJoueur(indice)}</Text>
-          {partie.actif === indice && partie.vainqueur === null ? <Pastille or>À son tour</Pastille> : null}
-          <View style={styles.moyenne}>
-            {visee ? <Text style={styles.viseur}>🎯</Text> : null}
-            <Text style={[styles.moyenneValeur, joueur.moyenne < 8 && styles.moyenneBasse]}>{joueur.moyenne}</Text>
-            <Text style={styles.moyenneSur}>/{regles.moyenne_depart}</Text>
+      <Secousse jeton={variation < 0 && scene ? scene.id : null} amplitude={8} style={styles.devantSiBouge}>
+        <Pressable
+          onPress={visee ? () => viser(CLE_MOYENNE) : undefined}
+          disabled={!visee}
+          accessibilityLabel={visee ? 'Attaquer la moyenne adverse' : undefined}
+          style={[styles.enTete, partie.actif === indice && styles.enTeteActif, visee && styles.enTeteVise]}
+        >
+          <View style={styles.enTeteLigne}>
+            <Text style={styles.joueurNom}>{nomJoueur(indice)}</Text>
+            {partie.actif === indice && partie.vainqueur === null ? <Pastille or>À son tour</Pastille> : null}
+            <View style={styles.moyenne}>
+              {visee ? <Text style={styles.viseur}>🎯</Text> : null}
+              <Text style={[styles.moyenneValeur, joueur.moyenne < 8 && styles.moyenneBasse]}>{joueur.moyenne}</Text>
+              <Text style={styles.moyenneSur}>/{regles.moyenne_depart}</Text>
+              {variation !== 0 && scene ? (
+                <ChiffreFlottant key={scene.id} valeur={variation} style={styles.chiffreMoyenne} />
+              ) : null}
+            </View>
           </View>
-        </View>
-        <View style={styles.barre}>
-          <LinearGradient
-            colors={joueur.moyenne < 8 ? ['#F07A8C', couleurs.rouge] : degrades.or}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={{
-              width: `${Math.max(0, Math.min(1, joueur.moyenne / regles.moyenne_depart)) * 100}%`,
-              height: '100%',
-            }}
-          />
-        </View>
-        <Text style={styles.compteurs}>
-          {visee
-            ? 'Touche ici pour attaquer la moyenne'
-            : `Main ${joueur.main.length} · Pioche ${joueur.pioche.length} · Licenciés ${joueur.licenciement.length}`}
-        </Text>
-      </Pressable>
+          <View style={styles.barre}>
+            <BarreAnimee
+              part={Math.max(0, Math.min(1, joueur.moyenne / regles.moyenne_depart))}
+              colors={joueur.moyenne < 8 ? ['#F07A8C', couleurs.rouge] : degrades.or}
+            />
+          </View>
+          <Text style={styles.compteurs}>
+            {visee
+              ? 'Touche ici pour attaquer la moyenne'
+              : `Main ${joueur.main.length} · Pioche ${joueur.pioche.length} · Licenciés ${joueur.licenciement.length}`}
+          </Text>
+        </Pressable>
+      </Secousse>
     );
   };
 
@@ -388,12 +483,14 @@ export default function Combat() {
           {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
           <View style={styles.choixRangee}>
             <Bouton titre="Rejouer" onPress={defiEnCours ? commencerDefi : commencer} style={styles.flex} />
-            <Bouton titre="Retour" variante="violet" onPress={() => setPartie(null)} style={styles.flex} />
+            <Bouton titre="Retour" variante="violet" onPress={quitter} style={styles.flex} />
           </View>
         </Panneau>
       ) : (
         <View style={styles.bandeau}>
-          <Text style={styles.tour}>{defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}</Text>
+          <Text style={styles.tour}>
+            {defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}
+          </Text>
           <Text style={styles.bandeauTexte}>
             {reaction
               ? aMoi
@@ -440,7 +537,7 @@ export default function Combat() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
         {partie.joueurs[moi].main.length > 0 ? (
-          partie.joueurs[moi].main.map((c) => carte(c, peutChoisir, largeurMain))
+          partie.joueurs[moi].main.map((c) => carte(c, moi, peutChoisir, largeurMain))
         ) : (
           <Text style={styles.vide}>Main vide</Text>
         )}
@@ -544,9 +641,7 @@ export default function Combat() {
           ))}
       </Panneau>
 
-      {vainqueur === null ? (
-        <Bouton titre="Abandonner la partie" variante="danger" onPress={() => setPartie(null)} />
-      ) : null}
+      {vainqueur === null ? <Bouton titre="Abandonner la partie" variante="danger" onPress={quitter} /> : null}
     </EcranDefilant>
   );
 }
@@ -760,6 +855,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     paddingTop: 6,
+  },
+  // La rangée de la carte qui attaque passe au-dessus du reste du plateau pendant son élan.
+  rangeeDevant: {
+    zIndex: 2,
+  },
+  fantome: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
+  devantSiBouge: {
+    zIndex: 1,
+  },
+  chiffreMoyenne: {
+    right: 0,
+    top: -10,
   },
   defile: {
     gap: 8,

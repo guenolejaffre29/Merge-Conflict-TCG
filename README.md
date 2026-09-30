@@ -93,18 +93,19 @@ merge-conflict-tcg/
 │   └── cartes/
 │       ├── personnages.json
 │       └── sorts.json
+├── outils/                 Scripts qui fabriquent les sons et le logo provisoires
 ├── src/
 │   ├── app/                Écrans (un fichier = une route Expo Router)
-│   │   ├── _layout.tsx
+│   │   ├── _layout.tsx     Racine : écran d'accueil animé au lancement
 │   │   └── (onglets)/      Les cinq onglets : index (Boosters), collection, combat, quetes, compte
-│   ├── components/         Composants d'interface partagés
+│   ├── components/         Composants d'interface partagés (combat/ : cartes de partie et animations)
 │   ├── donnees/            Chargement et validation des fichiers de data/
 │   ├── combat/             Moteur de partie et construction de deck
 │   ├── boosters/           Tirage des boosters
 │   ├── collection/         Collection du joueur
 │   ├── quetes/             Quêtes
 │   └── compte/             Compte, amis, profil
-└── assets/                 Icônes de l'appli et illustrations des cartes
+└── assets/                 Logo, icônes de l'appli, sons et illustrations des cartes
 ```
 
 ## Noms envisagés

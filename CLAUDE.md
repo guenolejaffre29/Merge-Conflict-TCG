@@ -52,11 +52,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étapes 25 à 27 : sons et vibrations, animations de combat, écran d'accueil | `src/sons/` (nouveau), `assets/`, `app.json`, `package.json`, `src/app/(onglets)/index.tsx`, `combat.tsx`, `compte.tsx`, `src/components/combat/`, `src/app/_layout.tsx` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étapes 26 et 27 (animations de combat, écran d'accueil)
+- `evenementsVisuels(avant, apres, action)` de `src/components/combat/scene.ts` (testé) dit ce qu'une action change à l'écran : attaquant, vies et moyennes qui bougent, cartes licenciées avec leur place ; `retourDAction()` en tire le son et la vibration.
+- `src/components/combat/Animations.tsx` : élan de l'attaquant, secousse et éclat rouge, chiffres qui s'envolent, moyenne qui tremble et barre qui glisse, carte licenciée qui s'efface à sa place. Dans `combat.tsx`, toute action passe par `appliquer()` ; l'ordinateur calcule son tour puis le rejoue action par action (`fileOrdinateur`).
+- Écran d'accueil : `expo-splash-screen` réglé dans `app.json` (fond `#160920`), relayé par `src/components/EcranAccueil.tsx` monté dans `src/app/_layout.tsx`. Logo et icônes provisoires fabriqués par `outils/generer-logo.mjs` (Playwright).
+- Vérifié dans le navigateur (partie complète contre l'ordinateur, écran d'accueil). Reste : essai sur téléphone (vibrations, écran de démarrage natif), vrai logo si Mity en a un.
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 25 (sons et vibrations)
 - `expo-audio`, `expo-haptics` (et `expo-splash-screen` pour l'étape 27) installés avec `EXPO_OFFLINE=1 npx expo install` ; `docs.expo.dev` est bloqué dans le conteneur, les API ont été lues dans `node_modules/*/build/*.d.ts`.

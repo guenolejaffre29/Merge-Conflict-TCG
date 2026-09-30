@@ -1,11 +1,40 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StyleSheet, View } from 'react-native';
 
+import { EcranAccueil } from '../components/EcranAccueil';
 import { ErreursDonnees } from '../components/ErreursDonnees';
 import { chargement } from '../donnees';
+import { couleurs } from '../theme/theme';
+
+// L'écran de démarrage (app.json) reste affiché jusqu'au premier affichage de l'appli,
+// où l'écran d'accueil prend le relais avec le même logo.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+SplashScreen.setOptions({ duration: 200, fade: true });
+
+const cacherDemarrage = () => {
+  SplashScreen.hideAsync().catch(() => {});
+};
 
 export default function RootLayout() {
   if (!chargement.ok) {
-    return <ErreursDonnees erreurs={chargement.erreurs} />;
+    return (
+      <View style={styles.racine} onLayout={cacherDemarrage}>
+        <ErreursDonnees erreurs={chargement.erreurs} />
+      </View>
+    );
   }
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <View style={styles.racine} onLayout={cacherDemarrage}>
+      <Stack screenOptions={{ headerShown: false }} />
+      <EcranAccueil />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  racine: {
+    flex: 1,
+    backgroundColor: couleurs.nuit,
+  },
+});

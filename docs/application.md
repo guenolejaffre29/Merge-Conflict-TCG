@@ -15,6 +15,7 @@ Affichage de toutes les cartes obtenues, avec un tri par rareté.
 - Un classement.
 - Peut-être un gros bouton « Partir en partiel » pour lancer une partie.
 - Défi du jour : une partie contre l'ordinateur avec des decks imposés, la même pour tous les joueurs ce jour-là, avec une variante tirée dans `data/defi.json` ; la première victoire du jour rapporte un booster bonus.
+- Chaque coup se voit et s'entend : la carte qui attaque s'élance, les dégâts s'envolent en chiffres, la moyenne tremble (détail dans [graphisme.md](graphisme.md)).
 
 ## Quêtes
 
