@@ -33,6 +33,8 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
 - 2026-09-30 (provisoire, en attendant les stats de GornSoup) : un personnage sans vie ni attaque joue avec `partie_essai` de `data/regles.json` (3 / 2), en partie comme dans les decks ; l'écran l'affiche « essai ». Passer par `catalogueDePartie()` de `src/combat/preparation.ts`.
 
+- 2026-09-30 (Mity) : comptes et sauvegarde en ligne avec Firebase (projet `merge-conflict-tcg`, Authentication Google + Firestore). Le code passe par `src/enLigne/` ; règles de sécurité dans `firestore.rules`, à publier dans la console par Mity.
+
 ## Conventions
 
 - Code, commits, docs et interface en français.
@@ -48,7 +50,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étape 10 : comptes Google et sauvegarde en ligne (Firebase) | `src/enLigne/` (nouveau), les `*Provider.tsx` (collection, decks, profil, quêtes, boosters), `src/app/(onglets)/_layout.tsx`, `src/app/(onglets)/compte.tsx`, `package.json` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
@@ -59,6 +61,12 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Demande de Mity : on vise en touchant la carte (ou la moyenne, ou une place libre) au lieu de boutons ; tri des actions par cible dans `src/components/combat/cibles.ts` (testé). Les réactions de l'étape 4 gardent leurs boutons.
 - Intégré la fin de l'étape 4 (réactions, `joueurQuiJoue`) sans toucher `src/combat/`.
 - Reste : animations d'attaque, photos des profs.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 10 (début)
+- Firebase (`firebase` 12) : `src/enLigne/` avec `CompteProvider` (au-dessus des autres fournisseurs dans `(onglets)/_layout.tsx`) et `useSauvegardeEnLigne()`, branché dans les 5 fournisseurs (collection, decks, profil, quêtes, boosters). Document `joueurs/{uid}/sauvegardes/{nom}`, contenu en JSON.
+- Première connexion : l'appareil part en ligne ; sinon la copie en ligne remplace celle de l'appareil ; ensuite synchronisation en direct (`onSnapshot`). Règles pures dans `synchro.ts`, testées.
+- Onglet Compte : bouton « Se connecter avec Google » (web seulement, fenêtre Google). Pas pu tester la connexion dans le conteneur (Google bloqué pour le navigateur) : à vérifier par Mity.
+- Reste : publier `firestore.rules`, connexion Google sur téléphone (étape 14, identifiants Android et iOS), amis et photo (étape 13).
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 4 (fin : réactions)
 - Réactions dans le moteur : un effet ou un sort adverse attend (`partie.reaction`) si l'adversaire a une réaction utile ; il répond par `reagir` ou `laisser_passer`. `joueurQuiJoue(partie)` dit qui doit jouer (le joueur actif, ou celui qui réagit).

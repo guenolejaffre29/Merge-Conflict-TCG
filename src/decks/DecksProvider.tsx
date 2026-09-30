@@ -1,7 +1,8 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
+import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
 import { Deck } from './decks';
-import { chargerDecks, SauvegardeDecks, sauvegarderDecks } from './stockage';
+import { chargerDecks, lireSauvegardeDecks, SauvegardeDecks, sauvegarderDecks } from './stockage';
 
 type ContexteDecks = {
   decks: Deck[];
@@ -30,6 +31,8 @@ export function DecksProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (charge) sauvegarderDecks(etat).catch(() => {});
   }, [etat, charge]);
+
+  useSauvegardeEnLigne({ nom: 'decks', valeur: etat, charge, lire: lireSauvegardeDecks, remplacer: setEtat });
 
   const enregistrer = (deck: Deck) =>
     setEtat((actuel) => ({

@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-import { ajouterCartes, CarteObtenue, Collection, COLLECTION_VIDE } from './collection';
+import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
+import { ajouterCartes, CarteObtenue, Collection, COLLECTION_VIDE, lireCollection } from './collection';
 import { chargerCollection, sauvegarderCollection } from './stockage';
 
 type ContexteCollection = {
@@ -27,6 +28,8 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (chargee) sauvegarderCollection(collection).catch(() => {});
   }, [collection, chargee]);
+
+  useSauvegardeEnLigne({ nom: 'collection', valeur: collection, charge: chargee, lire: lireCollection, remplacer: setCollection });
 
   const ajouter = useCallback((cartes: CarteObtenue[]) => {
     setCollection((actuelle) => ajouterCartes(actuelle, cartes));

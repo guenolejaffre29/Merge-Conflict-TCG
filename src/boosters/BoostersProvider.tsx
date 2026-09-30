@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { donnees } from '../donnees';
+import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
 import {
   ajouterBonus,
   AUCUN_BOOSTER_OUVERT,
@@ -8,6 +9,7 @@ import {
   BoostersDuJour,
   gratuitsRestants,
   jourLocal,
+  lireBoostersDuJour,
   noterOuverture,
 } from './boostersDuJour';
 import { BOOSTERS_ILLIMITES } from './modeTest';
@@ -45,6 +47,8 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (charge) sauvegarderBoostersDuJour(etat).catch(() => {});
   }, [etat, charge]);
+
+  useSauvegardeEnLigne({ nom: 'boosters', valeur: etat, charge, lire: lireBoostersDuJour, remplacer: setEtat });
 
   const aujourdhui = jourLocal(new Date());
   const disponibles = boostersDisponibles(etat, aujourdhui, parJour);

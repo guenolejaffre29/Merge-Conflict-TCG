@@ -5,7 +5,8 @@ import { nombreExemplaires } from '../collection/collection';
 import { useCollection } from '../collection/CollectionProvider';
 import { donnees } from '../donnees';
 import { chargerSuivi, sauvegarderSuivi } from './stockage';
-import { Evenement, reclamer as reclamerQuete, signaler as signalerQuetes, Suivi, SUIVI_VIDE } from './progression';
+import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
+import { Evenement, lireSuivi, reclamer as reclamerQuete, signaler as signalerQuetes, Suivi, SUIVI_VIDE } from './progression';
 
 type ContexteQuetes = {
   suivi: Suivi;
@@ -37,6 +38,8 @@ export function QuetesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (charge) sauvegarderSuivi(suivi).catch(() => {});
   }, [suivi, charge]);
+
+  useSauvegardeEnLigne({ nom: 'quetes', valeur: suivi, charge, lire: lireSuivi, remplacer: setSuivi });
 
   const signaler = (evenement: Evenement) =>
     setSuivi((actuel) => signalerQuetes(actuel, quetes, evenement, new Date()));
