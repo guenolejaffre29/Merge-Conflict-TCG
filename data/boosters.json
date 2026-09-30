@@ -1,5 +1,6 @@
 {
   "cartes_par_booster": 5,
+  "boosters_gratuits_par_jour": 1,
   "raretes": [
     {
       "nom": "Commune",
