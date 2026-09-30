@@ -1,11 +1,14 @@
 // Types des données du jeu, lues dans les fichiers de data/.
 
+import type { RegleEffet } from './effets';
 import type { Quete } from './quetes';
 
 export type Effet = {
   nom: string;
   // null tant que le texte de l'effet n'est pas écrit.
   texte: string | null;
+  // Effet programmé (voir src/donnees/effets.ts) ; absent tant qu'il ne l'est pas.
+  regle?: RegleEffet;
 };
 
 export type Personnage = {
@@ -32,6 +35,8 @@ export type Sort = {
   // null tant que l'effet n'est pas décidé.
   effet: string | null;
   type: TypeSort | null;
+  // Effet programmé (voir src/donnees/effets.ts) ; absent tant qu'il ne l'est pas.
+  regle?: RegleEffet;
 };
 
 export const PREMIERS_JOUEURS = ['hasard'] as const;

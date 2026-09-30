@@ -52,6 +52,10 @@ function score(partie: Partie, action: Action): number {
       return (
         600 + force(carteParUid(partie, action.carte)) - action.place * 0.01
       );
+    case "effet":
+    case "sort":
+      // Provisoire : effets et sorts passent après les attaques, avant les poses.
+      return 300;
     case "poser":
       return 200 + force(carteParUid(partie, action.carte));
     case "piocher":

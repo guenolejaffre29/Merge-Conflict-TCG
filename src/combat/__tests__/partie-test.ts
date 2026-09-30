@@ -1,6 +1,7 @@
 import type { Personnage, Regles, Sort } from '../../donnees';
 import { Action, actionsPossibles, creerPartie, jouer, Partie } from '../partie';
 import { aleatoireAvecGraine } from '../../boosters/tirage';
+import { construirePlateau } from '../plateauDeTest';
 
 const regles: Regles = {
   moyenne_depart: 20,
@@ -57,32 +58,12 @@ function plateau(options: {
   pioche?: string[];
   moyenneAdverse?: number;
 }): Partie {
-  let compteur = 0;
-  const carte = (idCarte: string) => {
-    const def = catalogue.personnages.find((p) => p.id === idCarte);
-    return def
-      ? { uid: `${idCarte}-${compteur++}`, idCarte, nom: idCarte, genre: 'personnage' as const, vie: def.vie!, attaque: def.attaque!, aAttaque: false }
-      : { uid: `${idCarte}-${compteur++}`, idCarte, nom: idCarte, genre: 'sort' as const, vie: 0, attaque: 0, aAttaque: false };
-  };
-  const classe = (ids: (string | null)[] = []) =>
-    Array.from({ length: 3 }, (_, i) => (ids[i] ? carte(ids[i]!) : null));
-  const partie = nouvellePartie();
-  partie.actif = 0;
-  partie.joueurs[0] = {
-    ...partie.joueurs[0],
-    main: (options.main ?? []).map(carte),
-    salleDesProfs: (options.profs ?? []).map(carte),
-    salleDeClasse: classe(options.classe),
-    pioche: (options.pioche ?? ['faible']).map(carte),
-    premierePoseGratuite: false,
-  };
-  partie.joueurs[1] = {
-    ...partie.joueurs[1],
-    salleDesProfs: (options.profsAdverses ?? []).map(carte),
-    salleDeClasse: classe(options.classeAdverse),
-    moyenne: options.moyenneAdverse ?? 20,
-  };
-  return partie;
+  return construirePlateau(
+    catalogue,
+    regles,
+    { main: options.main, profs: options.profs, classe: options.classe, pioche: options.pioche ?? ['faible'] },
+    { profs: options.profsAdverses, classe: options.classeAdverse, moyenne: options.moyenneAdverse, pioche: ['faible'] },
+  );
 }
 
 const uid = (partie: Partie, zone: 'main' | 'salleDesProfs' | 'salleDeClasse', joueur: 0 | 1 = 0, index = 0) =>
@@ -125,9 +106,9 @@ describe('circulation des cartes', () => {
     expect(partie.actionsRestantes).toBe(2);
   });
 
-  it('refuse de poser un sort pour l’instant', () => {
+  it('refuse de poser un sort (il se joue)', () => {
     const partie = plateau({ main: ['ru'] });
-    expect(erreur(partie, { type: 'poser', carte: uid(partie, 'main') })).toContain('sorts');
+    expect(erreur(partie, { type: 'poser', carte: uid(partie, 'main') })).toContain('sort se joue');
   });
 
   it('avance une carte de la salle des profs en salle de classe pour 1 action', () => {
@@ -214,7 +195,7 @@ describe('tours et actions', () => {
   it('limite le nombre d’actions par tour', () => {
     let partie = plateau({ pioche: ['faible', 'faible', 'faible', 'faible'] });
     partie = appliquer(partie, { type: 'piocher' }, { type: 'piocher' }, { type: 'piocher' });
-    expect(erreur(partie, { type: 'piocher' })).toBe('Plus aucune action ce tour-ci.');
+    expect(erreur(partie, { type: 'piocher' })).toBe('Plus assez d’actions ce tour-ci.');
     expect(actionsPossibles(partie)).toEqual([{ type: 'finir_tour' }]);
   });
 

@@ -4,98 +4,174 @@
     "nom": "Alternance",
     "categorie": "moyenne",
     "effet": "+2 de moyenne (+3 si effet Raut)",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": 2,
+      "joueur": "soi"
+    }
   },
   {
     "id": "stage",
     "nom": "Stage",
     "categorie": "moyenne",
     "effet": "+1 de moyenne (+2 si effet Raut)",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": 1,
+      "joueur": "soi"
+    }
   },
   {
     "id": "absence-injustifiee",
     "nom": "Absence injustifiée",
     "categorie": "moyenne",
     "effet": "-1 de moyenne",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": -1,
+      "joueur": "adverse"
+    }
   },
   {
     "id": "absence-justifiee",
     "nom": "Absence justifiée",
     "categorie": "moyenne",
     "effet": "+1 de moyenne",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": 1,
+      "joueur": "soi"
+    }
   },
   {
     "id": "meilleur-cv-toton",
     "nom": "Meilleur CV (Toton)",
     "categorie": "moyenne",
     "effet": "+1 de moyenne (buff sur le prochain sort)",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": 1,
+      "joueur": "soi"
+    }
   },
   {
     "id": "lendemain-de-soiree",
     "nom": "Lendemain de soirée",
     "categorie": "moyenne",
     "effet": "-2 de moyenne",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": -2,
+      "joueur": "adverse"
+    }
   },
   {
     "id": "conseil-de-discipline",
     "nom": "Conseil de discipline",
     "categorie": "moyenne",
     "effet": "-1 de moyenne, sauf si Tonin, Naert et Evenas sont dans la salle de classe : alors -5",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": -1,
+      "joueur": "adverse"
+    }
   },
   {
     "id": "nuit-blanche",
     "nom": "Nuit Blanche",
     "categorie": "moyenne",
     "effet": "-1 de moyenne",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "moyenne",
+      "valeur": -1,
+      "joueur": "adverse"
+    }
   },
   {
     "id": "multiprise",
     "nom": "Multiprise",
     "categorie": "actions",
     "effet": "+1 action",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "actions",
+      "valeur": 1,
+      "joueur": "soi",
+      "quand": "maintenant"
+    }
   },
   {
     "id": "token-claude",
     "nom": "Token Claude",
     "categorie": "actions",
     "effet": "+1 action",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "actions",
+      "valeur": 1,
+      "joueur": "soi",
+      "quand": "maintenant"
+    }
   },
   {
     "id": "panne-de-claude",
     "nom": "Panne de Claude",
     "categorie": "actions",
     "effet": "-1 action",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "actions",
+      "valeur": -1,
+      "joueur": "adverse",
+      "quand": "prochain_tour"
+    }
   },
   {
     "id": "fin-des-cours-a-19h",
     "nom": "Fin des cours à 19h",
     "categorie": "actions",
     "effet": "-1 action",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "actions",
+      "valeur": -1,
+      "joueur": "adverse",
+      "quand": "prochain_tour"
+    }
   },
   {
     "id": "twix-au-distrib",
     "nom": "Twix au distrib’",
     "categorie": "actions",
     "effet": "+1 action",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "actions",
+      "valeur": 1,
+      "joueur": "soi",
+      "quand": "maintenant"
+    }
   },
   {
     "id": "revision-le-matin-meme",
     "nom": "Révision le matin même",
     "categorie": "actions",
     "effet": "-1 action",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "actions",
+      "valeur": -1,
+      "joueur": "adverse",
+      "quand": "prochain_tour"
+    }
   },
   {
     "id": "bareme-revise",
@@ -109,70 +185,123 @@
     "nom": "3 SAÉ à rendre dans la semaine",
     "categorie": "actions",
     "effet": "-1 action",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "actions",
+      "valeur": -1,
+      "joueur": "adverse",
+      "quand": "prochain_tour"
+    }
   },
   {
     "id": "greve-de-ru",
     "nom": "Grève de RU",
     "categorie": "bancs_adverses",
     "effet": "-1",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "degats",
+      "valeur": 1,
+      "cible": "carte_adverse"
+    }
   },
   {
     "id": "enceinte-dans-lamphi",
     "nom": "Enceinte dans l’amphi",
     "categorie": "bancs_adverses",
     "effet": "-1 attaque à un prof de la salle de classe",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "stats",
+      "vie": 0,
+      "attaque": -1,
+      "cible": "carte_adverse_classe"
+    }
   },
   {
     "id": "sowesign",
     "nom": "SoWeSign",
     "categorie": "bancs_adverses",
     "effet": "Défausse d’une carte de la salle des profs",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "tuer",
+      "cible": "carte_adverse_profs"
+    }
   },
   {
     "id": "travaux-a-liut",
     "nom": "Travaux à l’IUT",
     "categorie": "bancs_adverses",
     "effet": "-1 attaque (-3 sur Tonin)",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "stats",
+      "vie": 0,
+      "attaque": -1,
+      "cible": "carte_adverse"
+    }
   },
   {
     "id": "plus-de-cafe-en-salle-des-profs",
     "nom": "Plus de café en salle des profs",
     "categorie": "bancs_adverses",
     "effet": "Pas d’effets jouables depuis la salle des profs",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "bloquer_effets_profs",
+      "tours": 1
+    }
   },
   {
     "id": "encore-une-question-en-amphi",
     "nom": "Encore une question en amphi",
     "categorie": "bancs_adverses",
     "effet": "Si la salle des profs ou la salle de classe est complète, -2 à une carte de celle concernée",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "degats",
+      "valeur": 2,
+      "cible": "carte_adverse_classe",
+      "condition": "salle_de_classe_adverse_pleine"
+    }
   },
   {
     "id": "moins-de-budget-pour-leducation",
     "nom": "Moins de budget pour l'éducation",
     "categorie": "bancs_adverses",
     "effet": "Défausse une carte du banc ennemi (lequel ?)",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "tuer",
+      "cible": "carte_adverse"
+    }
   },
   {
     "id": "ru",
     "nom": "RU",
     "categorie": "ses_bancs",
     "effet": "+1 vie",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "stats",
+      "vie": 1,
+      "attaque": 0,
+      "cible": "carte_alliee"
+    }
   },
   {
     "id": "partage-de-co",
     "nom": "Partage de co",
     "categorie": "ses_bancs",
     "effet": "+1 vie (sauf si Le Sommer est en face)",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "stats",
+      "vie": 1,
+      "attaque": 0,
+      "cible": "carte_alliee"
+    }
   },
   {
     "id": "semestre-a-letranger",
@@ -186,14 +315,23 @@
     "nom": "Intervenant de com",
     "categorie": "ses_bancs",
     "effet": "(3) +1 d’attaque au prochain tour pour chaque carte dans la salle de classe",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "stats",
+      "vie": 0,
+      "attaque": 1,
+      "cible": "salle_de_classe_alliee"
+    }
   },
   {
     "id": "esp-32",
     "nom": "ESP 32",
     "categorie": "autres",
     "effet": "Rechercher une carte dans le deck",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "chercher"
+    }
   },
   {
     "id": "eduroam",
@@ -207,14 +345,21 @@
     "nom": "Kiosque pour Florence Henry",
     "categorie": "autres",
     "effet": "Saute le tour de l’adversaire et consomme 2 actions",
-    "type": null
+    "type": null,
+    "regle": {
+      "type": "passer_tour",
+      "cout": 2
+    }
   },
   {
     "id": "rattrapage",
     "nom": "Rattrapage",
     "categorie": "autres",
     "effet": "Pioche dans la défausse au choix",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "recuperer"
+    }
   },
   {
     "id": "godin-corrige-levaluation",
@@ -228,6 +373,11 @@
     "nom": "Queue du RU",
     "categorie": "autres",
     "effet": "Empêche la carte de faire son effet pendant 3 tours",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "sans_effet",
+      "tours": 3,
+      "cible": "carte_adverse"
+    }
   }
 ]

@@ -46,11 +46,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-upi5j2` | Étape 4 : effets des personnages et des sorts | `src/combat/`, `data/cartes/`, `src/donnees/`, `docs/` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-upi5j2` · étape 4
+- Effets décrits dans les données : champ `regle` (effet de personnage) ou `regle` (sort) dans `data/cartes/`, 23 types (`src/donnees/effets.ts`, validés au chargement), appliqués par `src/combat/effets.ts`. Référence et interprétations provisoires : `docs/effets.md`.
+- Moteur : actions `effet` (personnage posé, 1 fois par partie) et `sort` (depuis la main, part au licenciement) ; états temporaires (endormie, immunisée, sans effet, moyenne gelée…) arrêtés quand leur source est licenciée ; hasard reproductible dans `partie.hasard`.
+- 33 effets de personnages sur 37 et 29 sorts sur 33 programmés, un test par effet, parties au hasard avec toutes les cartes. `src/ordinateur/` : score provisoire de 300 pour effets et sorts.
+- Reste : réactions (Général Kamp, Fleurquin, Godin corrige l'évaluation), Barème révisé, effets sans texte ; puis étape 5 (partie jouable dans l'onglet Combat).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 6
 - Adversaire ordinateur dans `src/ordinateur/ordinateur.ts` : `choisirAction(partie)` choisit parmi `actionsPossibles` (moyenne, puis éliminer, avancer, attaquer, poser, piocher, finir) ; `jouerTourOrdinateur(partie)` joue tout un tour.
