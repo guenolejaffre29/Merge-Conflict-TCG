@@ -39,6 +39,16 @@ Chaque tour, le joueur a un nombre limité d'actions (par exemple 3 ou 4) à ré
 5. Piocher une carte supplémentaire.
 6. Poser une carte à effet (sort).
 
+## 5 bis. Choix provisoires du moteur
+
+En attendant une décision, le moteur de partie (`src/combat/partie.ts`) applique ces règles, listées aussi dans [questions-ouvertes.md](questions-ouvertes.md) :
+
+- 3 actions par tour, 5 cartes en main au départ, 1 carte piochée au début de chaque tour sauf le tout premier ; ces nombres se changent dans [data/regles.json](../data/regles.json).
+- La moyenne adverse ne peut être attaquée que si sa salle de classe est vide.
+- Une carte attaque au plus une fois par tour ; la carte attaquée perd autant de vie que l'attaque reçue, sans riposter.
+- Le remplaçant gratuit d'une carte morte est la première carte arrivée en salle des profs.
+- Une pioche vide ne fait pas perdre.
+
 ## 6. Les effets de cartes
 
 - Chaque effet de personnage ne peut servir qu'**une fois par partie** ; la partie concernée de la carte est grisée.

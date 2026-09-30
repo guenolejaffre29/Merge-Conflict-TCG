@@ -27,6 +27,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
 - 2026-09-30 : pour faire avancer les quêtes, le code appelle `signaler()` de `useQuetes()` (`src/quetes/QuetesProvider.tsx`). Le moteur de combat devra signaler `{ type: 'jouer_combats' }` à chaque partie finie et `{ type: 'gagner_combats' }` à chaque victoire.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
+- 2026-09-30 (provisoire, sans réponse de GornSoup) : 3 actions par tour et main de départ de 5 cartes ; autres choix provisoires du moteur listés dans `docs/regles.md` (section 5 bis) et `docs/questions-ouvertes.md`.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
 
@@ -45,11 +46,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-upi5j2` | Étapes 2 et 3 : moteur de partie (plateau, circulation, tours, actions, attaques, victoire) | `src/combat/`, `data/regles.json`, `docs/` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-upi5j2` · étapes 2 et 3
+- Moteur de partie en logique pure dans `src/combat/partie.ts` : `creerPartie`, `actionsPossibles`, `jouer` (état immuable, erreurs en français), hasard injectable (`aleatoireAvecGraine` de `src/boosters/tirage.ts`).
+- Couvre poser (première carte gratuite), avancer, attaquer (carte ou moyenne), piocher, finir le tour, remplacement gratuit après une mort, victoire sous 1 de moyenne. 23 tests, dont des parties complètes simulées.
+- Règles provisoires (GornSoup n'a pas répondu) : voir `docs/regles.md` section 5 bis. Les sorts ne se jouent pas encore.
+- Reste : étape 4 (effets et sorts), puis étape 5 (partie jouable dans l'onglet Combat, avec le deck choisi `useDecks().choisi` et `signaler()` des quêtes en fin de partie).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 13 (hors ligne)
 - Onglet Compte : pseudo, statistiques tirées de la collection et vitrine de 6 cartes (provisoire), sauvegardés sur l'appareil (`src/profil/`, clé `merge-conflict/profil/v1`, `useProfil()`).

@@ -7,6 +7,13 @@ Points que le document de départ ne tranche pas encore.
 - Nombre exact d'actions par tour (3 ou 4 ?).
 - Taille du deck, taille de la main de départ, qui commence.
 - Combien de cartes on pioche par tour, en plus de l'action « piocher ».
+- Valeurs provisoires utilisées par le moteur (étapes 2 et 3), dans `data/regles.json` : 3 actions par tour, main de départ de 5, 1 carte piochée en début de tour, premier joueur tiré au sort.
+- Choix provisoires du moteur, à confirmer :
+  - on ne peut attaquer la moyenne adverse que si sa salle de classe est vide ;
+  - chaque carte attaque au plus une fois par tour, et la carte attaquée ne riposte pas ;
+  - quand une carte de la salle de classe meurt, c'est la carte arrivée en premier en salle des profs qui la remplace (le joueur ne choisit pas) ;
+  - le premier joueur ne pioche pas à son tout premier tour ;
+  - une pioche vide ne fait pas perdre : on ne pioche simplement plus.
 
 ## Cartes
 

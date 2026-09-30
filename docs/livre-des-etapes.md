@@ -18,8 +18,8 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | --- | --- | --- |
 | 0 | Socle technique | Validée |
 | 1 | Données des cartes modifiables et validées | Validée |
-| 2 | Moteur de partie : plateau et circulation des cartes | À faire |
-| 3 | Moteur de partie : tours, actions, attaques, victoire | À faire |
+| 2 | Moteur de partie : plateau et circulation des cartes | Validée |
+| 3 | Moteur de partie : tours, actions, attaques, victoire | Validée, avec des règles provisoires (voir « Règles du combat » plus bas) |
 | 4 | Effets des personnages et des sorts | À faire |
 | 5 | Partie jouable en local (deux joueurs sur le même appareil) | À faire |
 | 6 | Adversaire contrôlé par l'ordinateur | À faire |
@@ -46,6 +46,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 | Taille de la main de départ | Étape 3 | 5 cartes |
 | Qui commence | Étape 3 | Tirage au sort |
 | Pioche automatique en début de tour, en plus de l'action « piocher » | Étape 3 | 1 carte |
+| Règles du combat : attaque directe de la moyenne seulement quand la salle de classe adverse est vide ; une attaque par carte et par tour ; pas de riposte ; le remplaçant d'une carte morte est la première carte arrivée en salle des profs ; le premier joueur ne pioche pas à son premier tour ; rien ne se passe quand la pioche est vide | Étape 5 | Appliquées telles quelles dans `src/combat/partie.ts` |
 | Effets manquants (Kamp Eclipse, Raut en CDI, Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, Mathis, Sixteven, Hétéroouieau, C'est trivial, Etanyahou) | Étape 4 | Carte sans effet |
 | Effets marqués « ? » (Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation) | Étape 4 | Interprétation la plus simple du texte, signalée dans le journal de `CLAUDE.md` |
 | Nom de l'effet de Général Kamp (« PASDENOM ») | Étape 4 | Garder « PASDENOM » |
