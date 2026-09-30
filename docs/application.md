@@ -2,7 +2,7 @@
 
 ## Boosters
 
-Boosters de 5 cartes tirées complètement au hasard. Les probabilités de chaque rareté sont dans [data/boosters.json](../data/boosters.json) ; la dernière carte du booster a de meilleures chances de tomber sur une carte rare. Garantie : au plus tard tous les 10 boosters, un booster contient une carte Alternative Full Art ou plus rare (réglage `garantie` du même fichier).
+Boosters de 5 cartes tirées complètement au hasard. Les probabilités de chaque rareté sont dans [data/boosters.json](../data/boosters.json) ; la dernière carte du booster a de meilleures chances de tomber sur une carte rare. Une garantie de rareté existe (réglage `garantie` du même fichier) mais elle est désactivée pour l'instant.
 
 ## Collection
 

@@ -40,7 +40,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 21 | Défi du jour | Fait, à valider par Mity (récompense et variantes provisoires dans `data/defi.json`) |
 | 22 | Historique et statistiques de combat | Fait, à valider par Mity |
 | 23 | Succès | Fait, à valider par Mity (14 succès d'exemple dans `data/succes.json`) |
-| 24 | Garantie de rareté dans les boosters | Fait, à valider par Mity (Alternative Full Art ou mieux tous les 10 boosters) |
+| 24 | Garantie de rareté dans les boosters | Faite puis désactivée par Mity le 2026-09-30, à reprendre plus tard (remettre `garantie` dans `data/boosters.json`) |
 | 25 | Sons et vibrations | À faire |
 | 26 | Animations de combat | À faire |
 | 27 | Écran d'accueil | À faire |

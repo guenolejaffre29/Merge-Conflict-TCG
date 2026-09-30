@@ -33,6 +33,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
 - 2026-09-30 (provisoire, en attendant les stats de GornSoup) : un personnage sans vie ni attaque joue avec `partie_essai` de `data/regles.json` (3 / 2), en partie comme dans les decks ; l'écran l'affiche « essai ». Passer par `catalogueDePartie()` de `src/combat/preparation.ts`.
 
+- 2026-09-30 (Mity) : garantie de rareté des boosters désactivée pour l'instant, on en reparlera ; le code reste (bloc `garantie` à remettre dans `data/boosters.json`).
 - 2026-09-30 (Mity) : comptes et sauvegarde en ligne avec Firebase (projet `merge-conflict-tcg`, Authentication Google + Firestore). Le code passe par `src/enLigne/` ; règles de sécurité dans `firestore.rules`, à publier dans la console par Mity.
 
 ## Conventions
