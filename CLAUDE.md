@@ -46,7 +46,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-upi5j2` | Étape 4 : effets des personnages et des sorts | `src/combat/`, `data/cartes/`, `src/donnees/`, `docs/` |
 
 ## Journal des sessions
 
