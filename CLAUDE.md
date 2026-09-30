@@ -46,7 +46,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-upi5j2` | Étape 5 : partie jouable dans l'onglet Combat | `src/app/(onglets)/combat.tsx`, `src/combat/`, `src/components/`, `data/regles.json`, `src/donnees/` |
 
 ## Journal des sessions
 
