@@ -1,7 +1,7 @@
 // Profil du joueur, en logique pure : pseudo, vitrine de cartes et statistiques
 // tirées de la collection.
 
-import { Collection } from "../collection/collection";
+import { Collection } from '../collection/collection';
 
 // Valeurs provisoires (voir docs/questions-ouvertes.md).
 export const TAILLE_VITRINE = 6;
@@ -15,16 +15,14 @@ export type Profil = {
   vitrine: CarteExposee[];
 };
 
-export const PROFIL_VIDE: Profil = { pseudo: "", vitrine: [] };
+export const PROFIL_VIDE: Profil = { pseudo: '', vitrine: [] };
 
 export function changerPseudo(profil: Profil, pseudo: string): Profil {
   return { ...profil, pseudo: pseudo.slice(0, LONGUEUR_MAX_PSEUDO) };
 }
 
 export function estExposee(profil: Profil, carte: CarteExposee): boolean {
-  return profil.vitrine.some(
-    (c) => c.idCarte === carte.idCarte && c.rarete === carte.rarete,
-  );
+  return profil.vitrine.some((c) => c.idCarte === carte.idCarte && c.rarete === carte.rarete);
 }
 
 // Ajoute la carte à la vitrine, ou l'en retire si elle y est déjà.
@@ -33,29 +31,19 @@ export function basculerVitrine(profil: Profil, carte: CarteExposee): Profil {
   if (estExposee(profil, carte)) {
     return {
       ...profil,
-      vitrine: profil.vitrine.filter(
-        (c) => c.idCarte !== carte.idCarte || c.rarete !== carte.rarete,
-      ),
+      vitrine: profil.vitrine.filter((c) => c.idCarte !== carte.idCarte || c.rarete !== carte.rarete),
     };
   }
   if (profil.vitrine.length >= TAILLE_VITRINE) return profil;
   return {
     ...profil,
-    vitrine: [
-      ...profil.vitrine,
-      { idCarte: carte.idCarte, rarete: carte.rarete },
-    ],
+    vitrine: [...profil.vitrine, { idCarte: carte.idCarte, rarete: carte.rarete }],
   };
 }
 
 // Cartes de la vitrine encore présentes dans la collection.
-export function vitrineVisible(
-  profil: Profil,
-  collection: Collection,
-): CarteExposee[] {
-  return profil.vitrine.filter(
-    (c) => (collection[c.idCarte]?.[c.rarete] ?? 0) > 0,
-  );
+export function vitrineVisible(profil: Profil, collection: Collection): CarteExposee[] {
+  return profil.vitrine.filter((c) => (collection[c.idCarte]?.[c.rarete] ?? 0) > 0);
 }
 
 export type Statistiques = {
@@ -66,11 +54,7 @@ export type Statistiques = {
   parRarete: { rarete: string; exemplaires: number }[];
 };
 
-export function statistiques(
-  collection: Collection,
-  raretes: string[],
-  idsCartes: string[],
-): Statistiques {
+export function statistiques(collection: Collection, raretes: string[], idsCartes: string[]): Statistiques {
   const ids = new Set(idsCartes);
   let cartesDifferentes = 0;
   let exemplaires = 0;
@@ -99,20 +83,15 @@ export function statistiques(
 
 // Relit un profil sauvegardé ; ce qui n'a pas la bonne forme est ignoré.
 export function lireProfil(brut: unknown): Profil {
-  if (typeof brut !== "object" || brut === null || Array.isArray(brut))
-    return PROFIL_VIDE;
+  if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return PROFIL_VIDE;
   const { pseudo, vitrine } = brut as Record<string, unknown>;
-  let profil = changerPseudo(
-    PROFIL_VIDE,
-    typeof pseudo === "string" ? pseudo : "",
-  );
+  let profil = changerPseudo(PROFIL_VIDE, typeof pseudo === 'string' ? pseudo : '');
   if (Array.isArray(vitrine)) {
     for (const carte of vitrine) {
-      if (typeof carte !== "object" || carte === null) continue;
+      if (typeof carte !== 'object' || carte === null) continue;
       const { idCarte, rarete } = carte as Record<string, unknown>;
-      if (typeof idCarte !== "string" || typeof rarete !== "string") continue;
-      if (!estExposee(profil, { idCarte, rarete }))
-        profil = basculerVitrine(profil, { idCarte, rarete });
+      if (typeof idCarte !== 'string' || typeof rarete !== 'string') continue;
+      if (!estExposee(profil, { idCarte, rarete })) profil = basculerVitrine(profil, { idCarte, rarete });
     }
   }
   return profil;

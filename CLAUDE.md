@@ -27,6 +27,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
 - 2026-09-30 : pour faire avancer les quêtes, le code appelle `signaler()` de `useQuetes()` (`src/quetes/QuetesProvider.tsx`). Le moteur de combat devra signaler `{ type: 'jouer_combats' }` à chaque partie finie et `{ type: 'gagner_combats' }` à chaque victoire.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
+- 2026-09-30 (Mity) : le graphisme est lancé, dans le style de ses cartes d'exemple (violet et lavande, or pour les raretés hautes) ; décrit dans `docs/graphisme.md`. Les écrans utilisent `src/theme/theme.ts` et les briques de `src/components/ui.tsx`.
 - 2026-09-30 (provisoire, sans réponse de GornSoup) : 3 actions par tour et main de départ de 5 cartes ; autres choix provisoires du moteur listés dans `docs/regles.md` (section 5 bis) et `docs/questions-ouvertes.md`.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
@@ -51,6 +52,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (début)
+- Thème (`src/theme/theme.ts`), carte dessinée par rareté (`src/components/carte/CarteVisuelle.tsx`, `infosCarte()`), briques d'écran (`src/components/ui.tsx`), `expo-linear-gradient` pour les dégradés.
+- Écrans Boosters (paquet, cartes à retourner), Collection (grille, zoom), Decks, Quêtes, Compte habillés ; vérifiés dans le navigateur en 400 px de large. `combat.tsx` n'est pas touché : il garde un en-tête sombre.
+- Pour l'étape 5 : l'écran Combat peut réutiliser `CarteVisuelle` (prop `miniature` pour le plateau) et les briques de `ui.tsx`.
+- Reste : photos des profs (initiales en attendant), écran Combat, animations.
 
 ### 2026-09-30 · `claude/project-thread-upi5j2` · étape 4
 - Effets décrits dans les données : champ `regle` (effet de personnage) ou `regle` (sort) dans `data/cartes/`, 23 types (`src/donnees/effets.ts`, validés au chargement), appliqués par `src/combat/effets.ts`. Référence et interprétations provisoires : `docs/effets.md`.

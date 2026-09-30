@@ -1,19 +1,7 @@
-import {
-  createContext,
-  ReactNode,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
-import {
-  basculerVitrine,
-  CarteExposee,
-  changerPseudo,
-  Profil,
-  PROFIL_VIDE,
-} from "./profil";
-import { chargerProfil, sauvegarderProfil } from "./stockage";
+import { basculerVitrine, CarteExposee, changerPseudo, Profil, PROFIL_VIDE } from './profil';
+import { chargerProfil, sauvegarderProfil } from './stockage';
 
 type ContexteProfil = {
   profil: Profil;
@@ -40,22 +28,16 @@ export function ProfilProvider({ children }: { children: ReactNode }) {
     if (charge) sauvegarderProfil(profil).catch(() => {});
   }, [profil, charge]);
 
-  const renommer = (pseudo: string) =>
-    setProfil((actuel) => changerPseudo(actuel, pseudo));
-  const basculer = (carte: CarteExposee) =>
-    setProfil((actuel) => basculerVitrine(actuel, carte));
+  const renommer = (pseudo: string) => setProfil((actuel) => changerPseudo(actuel, pseudo));
+  const basculer = (carte: CarteExposee) => setProfil((actuel) => basculerVitrine(actuel, carte));
 
-  return (
-    <Contexte.Provider value={{ profil, charge, renommer, basculer }}>
-      {children}
-    </Contexte.Provider>
-  );
+  return <Contexte.Provider value={{ profil, charge, renommer, basculer }}>{children}</Contexte.Provider>;
 }
 
 export function useProfil(): ContexteProfil {
   const contexte = useContext(Contexte);
   if (contexte === null) {
-    throw new Error("useProfil doit être utilisé sous <ProfilProvider>.");
+    throw new Error('useProfil doit être utilisé sous <ProfilProvider>.');
   }
   return contexte;
 }

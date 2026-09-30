@@ -1,10 +1,10 @@
 // Sauvegarde du profil sur l'appareil.
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { lireProfil, Profil, PROFIL_VIDE } from "./profil";
+import { lireProfil, Profil, PROFIL_VIDE } from './profil';
 
-export const CLE_PROFIL = "merge-conflict/profil/v1";
+export const CLE_PROFIL = 'merge-conflict/profil/v1';
 
 export async function chargerProfil(): Promise<Profil> {
   const texte = await AsyncStorage.getItem(CLE_PROFIL);

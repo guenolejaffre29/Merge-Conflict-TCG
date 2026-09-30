@@ -1,26 +1,16 @@
-import { useState } from "react";
-import {
-  Button,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { lignesParRarete } from "../../collection/collection";
-import { useCollection } from "../../collection/CollectionProvider";
-import { useDecks } from "../../decks/DecksProvider";
-import { donnees } from "../../donnees";
-import {
-  estExposee,
-  LONGUEUR_MAX_PSEUDO,
-  statistiques,
-  TAILLE_VITRINE,
-  vitrineVisible,
-} from "../../profil/profil";
-import { useProfil } from "../../profil/ProfilProvider";
+import { lignesParRarete } from '../../collection/collection';
+import { useCollection } from '../../collection/CollectionProvider';
+import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
+import { infosCarte } from '../../components/carte/infosCarte';
+import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
+import { useDecks } from '../../decks/DecksProvider';
+import { donnees } from '../../donnees';
+import { estExposee, LONGUEUR_MAX_PSEUDO, statistiques, TAILLE_VITRINE, vitrineVisible } from '../../profil/profil';
+import { useProfil } from '../../profil/ProfilProvider';
+import { couleurs, estRareteOr } from '../../theme/theme';
 
 export default function Compte() {
   const { personnages, sorts, boosters } = donnees();
@@ -28,87 +18,100 @@ export default function Compte() {
   const { decks } = useDecks();
   const { profil, charge, renommer, basculer } = useProfil();
   const [edition, setEdition] = useState(false);
+  const { width } = useWindowDimensions();
 
-  const cartes = [...personnages, ...sorts];
-  const noms = new Map(cartes.map((c) => [c.id, c.nom]));
+  const ids = [...personnages, ...sorts].map((c) => c.id);
   const raretes = boosters.raretes.map((r) => r.nom);
-  const stats = statistiques(
-    collection,
-    raretes,
-    cartes.map((c) => c.id),
-  );
+  const stats = statistiques(collection, raretes, ids);
   const vitrine = vitrineVisible(profil, collection);
+  const largeurVitrine = Math.min(130, (Math.min(width, 900) - 32 - 28 - 2 * 10) / 3);
 
   if (!charge) {
-    return <Text style={styles.contenu}>Chargement du profil…</Text>;
+    return (
+      <EcranDefilant>
+        <Texte doux>Chargement du profil…</Texte>
+      </EcranDefilant>
+    );
   }
 
   return (
-    <ScrollView style={styles.fond} contentContainerStyle={styles.contenu}>
-      <Text style={styles.titre}>Compte</Text>
-      <TextInput
-        style={styles.champ}
-        value={profil.pseudo}
-        onChangeText={renommer}
-        placeholder="Ton pseudo"
-        maxLength={LONGUEUR_MAX_PSEUDO}
-        accessibilityLabel="Pseudo"
-      />
+    <EcranDefilant>
+      <Titre>Compte</Titre>
+      <Panneau style={styles.profil}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarTexte}>{profil.pseudo.trim()[0]?.toUpperCase() ?? '?'}</Text>
+        </View>
+        <TextInput
+          style={styles.champ}
+          value={profil.pseudo}
+          onChangeText={renommer}
+          placeholder="Ton pseudo"
+          placeholderTextColor={couleurs.texteDoux}
+          maxLength={LONGUEUR_MAX_PSEUDO}
+          accessibilityLabel="Pseudo"
+        />
+      </Panneau>
 
-      <Text style={styles.sousTitre}>Statistiques</Text>
-      <Text>
-        Cartes différentes : {stats.cartesDifferentes} sur{" "}
-        {stats.cartesExistantes}
-      </Text>
-      <Text>Exemplaires : {stats.exemplaires}</Text>
-      {stats.parRarete.map(({ rarete, exemplaires }) => (
-        <Text key={rarete}>
-          {rarete} : {exemplaires}
-        </Text>
-      ))}
-      <Text>Decks : {decks.length}</Text>
-      <Text style={styles.discret}>
-        Les statistiques de combat arriveront avec le moteur de partie.
-      </Text>
+      <SousTitre>Statistiques</SousTitre>
+      <View style={styles.tuiles}>
+        <Tuile valeur={`${stats.cartesDifferentes}/${stats.cartesExistantes}`} libelle="Cartes différentes" />
+        <Tuile valeur={String(stats.exemplaires)} libelle="Exemplaires" />
+        <Tuile valeur={String(decks.length)} libelle="Decks" />
+      </View>
+      {stats.parRarete.length > 0 ? (
+        <Panneau>
+          {stats.parRarete.map(({ rarete, exemplaires }) => (
+            <View key={rarete} style={styles.ligne}>
+              <Texte style={estRareteOr(rarete) && { color: couleurs.orClair }}>{rarete}</Texte>
+              <Texte>{exemplaires}</Texte>
+            </View>
+          ))}
+        </Panneau>
+      ) : null}
+      <Texte doux>Les statistiques de combat arriveront avec le moteur de partie.</Texte>
 
-      <Text style={styles.sousTitre}>
+      <SousTitre>
         Vitrine ({vitrine.length}/{TAILLE_VITRINE})
-      </Text>
-      {vitrine.length === 0 ? <Text>Aucune carte exposée.</Text> : null}
-      {vitrine.map((c) => (
-        <Text key={`${c.idCarte}/${c.rarete}`}>
-          {noms.get(c.idCarte) ?? c.idCarte} ({c.rarete})
-        </Text>
-      ))}
-      <Button
-        title={edition ? "Terminer" : "Modifier la vitrine"}
+      </SousTitre>
+      <Panneau or>
+        {vitrine.length === 0 ? <Texte doux>Aucune carte exposée.</Texte> : null}
+        <View style={styles.vitrine}>
+          {vitrine.map((c) => {
+            const infos = infosCarte(c.idCarte);
+            return infos ? (
+              <CarteVisuelle
+                key={`${c.idCarte}/${c.rarete}`}
+                carte={infos}
+                rarete={c.rarete}
+                largeur={largeurVitrine}
+                miniature
+              />
+            ) : null;
+          })}
+        </View>
+      </Panneau>
+      <Bouton
+        titre={edition ? 'Terminer' : 'Modifier la vitrine'}
+        variante="violet"
         onPress={() => setEdition(!edition)}
       />
       {edition ? (
-        <View>
-          {stats.exemplaires === 0 ? (
-            <Text>Ouvre des boosters pour avoir des cartes à exposer !</Text>
-          ) : null}
-          {lignesParRarete(
-            collection,
-            raretes,
-            cartes.map((c) => c.id),
-          ).flatMap(({ lignes }) =>
+        <View style={styles.liste}>
+          {stats.exemplaires === 0 ? <Texte doux>Ouvre des boosters pour avoir des cartes à exposer !</Texte> : null}
+          {lignesParRarete(collection, raretes, ids).flatMap(({ lignes }) =>
             lignes.map(({ idCarte, rarete }) => {
               const exposee = estExposee(profil, { idCarte, rarete });
               return (
                 <Pressable
                   key={`${idCarte}/${rarete}`}
-                  style={styles.ligne}
+                  style={[styles.choix, exposee && styles.choixActif]}
                   onPress={() => basculer({ idCarte, rarete })}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: exposee }}
                 >
-                  <Text style={styles.nom}>
-                    {exposee ? "★ " : "☆ "}
-                    {noms.get(idCarte) ?? idCarte}
-                  </Text>
-                  <Text>{rarete}</Text>
+                  <Text style={[styles.etoile, exposee && { color: couleurs.or }]}>{exposee ? '★' : '☆'}</Text>
+                  <Text style={styles.nom}>{infosCarte(idCarte)?.nom ?? idCarte}</Text>
+                  <Texte doux>{rarete}</Texte>
                 </Pressable>
               );
             }),
@@ -116,51 +119,107 @@ export default function Compte() {
         </View>
       ) : null}
 
-      <Text style={styles.sousTitre}>Connexion et amis</Text>
-      <Text style={styles.discret}>
-        La connexion Google, les amis et la photo de profil arriveront avec les
-        comptes en ligne (étape 10).
-      </Text>
-    </ScrollView>
+      <SousTitre>Connexion et amis</SousTitre>
+      <Texte doux>
+        La connexion Google, les amis et la photo de profil arriveront avec les comptes en ligne (étape 10).
+      </Texte>
+    </EcranDefilant>
+  );
+}
+
+function Tuile({ valeur, libelle }: { valeur: string; libelle: string }) {
+  return (
+    <Panneau style={styles.tuile}>
+      <Text style={styles.tuileValeur}>{valeur}</Text>
+      <Texte doux style={styles.tuileLibelle}>
+        {libelle}
+      </Texte>
+    </Panneau>
   );
 }
 
 const styles = StyleSheet.create({
-  fond: {
-    backgroundColor: "#fff",
+  profil: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
   },
-  contenu: {
-    padding: 16,
-    gap: 6,
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: couleurs.violet,
+    borderWidth: 3,
+    borderColor: couleurs.or,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  titre: {
+  avatarTexte: {
+    color: couleurs.orClair,
     fontSize: 24,
-    fontWeight: "bold",
-  },
-  sousTitre: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginTop: 12,
+    fontWeight: '900',
   },
   champ: {
-    fontSize: 20,
-    fontWeight: "bold",
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    flex: 1,
+    minWidth: 0,
+    color: couleurs.texte,
+    fontSize: 22,
+    fontWeight: '800',
+    borderBottomWidth: 2,
+    borderBottomColor: couleurs.violet,
     paddingVertical: 4,
   },
-  discret: {
-    color: "#666",
+  tuiles: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  tuile: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 6,
+  },
+  tuileValeur: {
+    color: couleurs.orClair,
+    fontSize: 22,
+    fontWeight: '900',
+  },
+  tuileLibelle: {
+    fontSize: 12,
+    textAlign: 'center',
   },
   ligne: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#ccc",
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  vitrine: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'center',
+  },
+  liste: {
+    gap: 6,
+  },
+  choix: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: couleurs.panneau,
+  },
+  choixActif: {
+    borderWidth: 1.5,
+    borderColor: couleurs.or,
+  },
+  etoile: {
+    color: couleurs.texteDoux,
+    fontSize: 20,
   },
   nom: {
-    flexShrink: 1,
-    fontWeight: "600",
+    flex: 1,
+    color: couleurs.texte,
+    fontWeight: '700',
   },
 });
