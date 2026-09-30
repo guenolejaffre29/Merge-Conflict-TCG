@@ -23,6 +23,15 @@ const TITRES: Record<PeriodeQuete, string> = {
   unique: 'Objectifs',
 };
 
+// Icône et rythme de renouvellement de chaque section.
+const ENTETES: Record<PeriodeQuete, { icone: string; rythme: string }> = {
+  jour: { icone: '☀', rythme: 'Renouvelées chaque jour' },
+  semaine: { icone: '◷', rythme: 'Renouvelées chaque lundi' },
+  mois: { icone: '◐', rythme: 'Renouvelées chaque mois' },
+  evenement: { icone: '✦', rythme: 'Pour un temps limité' },
+  unique: { icone: '♛', rythme: 'Une seule fois' },
+};
+
 const OBJECTIFS: Record<Quete['objectif']['type'], string> = {
   ouvrir_boosters: 'Ouvrir des boosters',
   jouer_combats: 'Jouer des combats',
@@ -37,23 +46,46 @@ export default function Quetes() {
 
   const sections = (Object.keys(TITRES) as PeriodeQuete[])
     .map((periode) => ({
+      periode,
       titre: TITRES[periode],
       quetes: quetes.filter((q) => q.periode === periode && estActive(q, maintenant)),
     }))
     .filter((section) => section.quetes.length > 0);
 
+  const aRecuperer = sections
+    .flatMap((section) => section.quetes)
+    .filter((q) => estTerminee(suivi, q, maintenant) && !suiviActuel(suivi, q, maintenant).recompenseRecue).length;
+
   return (
     <EcranDefilant>
       <Titre>Quêtes</Titre>
+      {aRecuperer > 0 ? (
+        <Panneau or style={styles.annonce}>
+          <Text style={styles.annonceIcone}>🎁</Text>
+          <Texte style={styles.annonceTexte}>
+            {aRecuperer} récompense{aRecuperer > 1 ? 's' : ''} à récupérer
+          </Texte>
+        </Panneau>
+      ) : null}
       {sections.map((section) => (
         <View key={section.titre} style={styles.section}>
-          <SousTitre>{section.titre}</SousTitre>
+          <View style={styles.entete}>
+            <View style={styles.pictogramme}>
+              <Text style={styles.pictogrammeTexte}>{ENTETES[section.periode].icone}</Text>
+            </View>
+            <View style={styles.enteteTexte}>
+              <SousTitre>{section.titre}</SousTitre>
+              <Texte doux style={styles.rythme}>
+                {ENTETES[section.periode].rythme}
+              </Texte>
+            </View>
+          </View>
           {section.quetes.map((quete) => {
             const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
             const terminee = estTerminee(suivi, quete, maintenant);
             const recompense = `${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
             return (
-              <Panneau key={quete.id} or={terminee && !recompenseRecue}>
+              <Panneau key={quete.id} or={terminee && !recompenseRecue} style={recompenseRecue && styles.finie}>
                 <View style={styles.ligne}>
                   <Text style={styles.nom}>{quete.nom}</Text>
                   <Pastille or>{`+ ${recompense}`}</Pastille>
@@ -87,6 +119,45 @@ export default function Quetes() {
 const styles = StyleSheet.create({
   section: {
     gap: 10,
+  },
+  entete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  pictogramme: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: couleurs.violet,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pictogrammeTexte: {
+    color: couleurs.orClair,
+    fontSize: 18,
+  },
+  enteteTexte: {
+    flex: 1,
+  },
+  rythme: {
+    fontSize: 12,
+  },
+  annonce: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  annonceIcone: {
+    fontSize: 22,
+  },
+  annonceTexte: {
+    flex: 1,
+    color: couleurs.orClair,
+    fontWeight: '800',
+  },
+  finie: {
+    opacity: 0.6,
   },
   ligne: {
     flexDirection: 'row',

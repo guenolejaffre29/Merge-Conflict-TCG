@@ -31,7 +31,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 12 | Quêtes | Validée |
 | 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques, vitrine, photo de profil et amis avec code ami faits ; restent le défi entre amis, qui attend l'étape 11, et la personnalisation du plateau) |
 | 14 | Publication (web, Android, iOS) | À faire |
-| 15 | Graphisme | En cours (thème, cartes par rareté et écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs, l'écran Combat et les animations) |
+| 15 | Graphisme | En cours (thème, cartes par rareté, catalogue, boosters et tous les écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs et les animations d'attaque) |
 
 États possibles : À faire, En cours, Validée, Plus tard.
 

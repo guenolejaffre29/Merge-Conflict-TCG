@@ -1,6 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { ajouterCartes, COLLECTION_VIDE, lignesParRarete, lireCollection, nombreExemplaires } from '../collection';
+import {
+  ajouterCartes,
+  COLLECTION_VIDE,
+  lignesParRarete,
+  lireCollection,
+  nombreExemplaires,
+  plusHauteRarete,
+} from '../collection';
 import { chargerCollection, CLE_COLLECTION, sauvegarderCollection } from '../stockage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -75,5 +82,18 @@ describe('stockage', () => {
     expect(await chargerCollection()).toEqual({});
     await AsyncStorage.setItem(CLE_COLLECTION, '{pas du json');
     expect(await chargerCollection()).toEqual({});
+  });
+});
+
+describe('plusHauteRarete', () => {
+  const ordre = ['Commune', 'Holographique', 'Full Art'];
+
+  it('renvoie la rareté la plus rare possédée', () => {
+    expect(plusHauteRarete({ kamp: { Commune: 2, 'Full Art': 1, Holographique: 1 } }, 'kamp', ordre)).toBe('Full Art');
+  });
+
+  it('ignore les raretés à zéro et les cartes absentes', () => {
+    expect(plusHauteRarete({ kamp: { Commune: 1, 'Full Art': 0 } }, 'kamp', ordre)).toBe('Commune');
+    expect(plusHauteRarete({}, 'kamp', ordre)).toBeNull();
   });
 });

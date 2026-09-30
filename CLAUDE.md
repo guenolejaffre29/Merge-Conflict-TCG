@@ -50,11 +50,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-tys06y` | Étape 15 : peaufinage graphique (cartes, catalogue, boosters, puis les autres onglets sauf Compte) | `src/components/carte/`, `src/components/ui.tsx`, `src/theme/`, `src/app/(onglets)/index.tsx`, `src/app/(onglets)/collection.tsx`, `src/app/(onglets)/cartes.tsx` (nouveau), `src/app/(onglets)/quetes.tsx`, `src/app/(onglets)/decks.tsx`, `src/app/(onglets)/_layout.tsx`, `docs/graphisme.md` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-tys06y` · étape 15 (peaufinage : Collection, Decks, Quêtes)
+- Collection : barre de progression, pastilles par rareté, sections avec symbole, état vide avec pile de cartes ; bouton « Catalogue » vers l'écran Cartes.
+- Decks : aperçu en éventail dans la liste, éditeur en grille de cartes (plus haute rareté possédée, via `plusHauteRarete()` de `src/collection/collection.ts`, testée).
+- Quêtes : en-têtes de section avec icône et rythme, encadré des récompenses à récupérer, quêtes finies atténuées.
+- Chantier graphique libéré dans le tableau. Reste : Compte (étape 13) et Combat laissés à leurs sessions, illustrations des profs, maquette Figma si Mity en fournit une (ajuster `gabarit.ts`).
 
 ### 2026-09-30 · `claude/project-thread-tys06y` · étape 15 (peaufinage : cartes et boosters)
 - Cartes redessinées : cotes dans `src/components/carte/gabarit.ts` (maquette 260 × 364, à ajuster là si une maquette Figma arrive), illustration de hauteur fixe, noms longs sur deux lignes, symbole de rareté au pied, filigrane dans le bloc effet.

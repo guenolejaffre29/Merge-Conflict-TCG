@@ -4,11 +4,11 @@ import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 
 import { lignesParRarete, nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
-import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
+import { CarteVisuelle, DosDeCarte } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { BarreProgression, Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { donnees } from '../../donnees';
-import { couleurs, estRareteOr } from '../../theme/theme';
+import { couleurs, estRareteOr, styleRarete } from '../../theme/theme';
 
 type Ouverte = { idCarte: string; rarete: string; exemplaires: number };
 
@@ -49,21 +49,52 @@ export default function Collection() {
         <View style={styles.boutons}>
           <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} style={styles.bouton} />
           <Bouton
-            titre="Toutes les cartes"
+            titre="Catalogue"
             variante="violet"
             onPress={() => router.push('/cartes')}
             style={styles.bouton}
           />
         </View>
+        {sections.length > 0 ? (
+          <View style={styles.resume}>
+            {sections.map(({ rarete, lignes }) => (
+              <View key={rarete} style={[styles.puce, estRareteOr(rarete) && styles.puceOr]}>
+                <Text style={[styles.puceSymbole, estRareteOr(rarete) && { color: couleurs.or }]}>
+                  {styleRarete(rarete).symbole}
+                </Text>
+                <Text style={styles.puceTexte}>{lignes.length}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
       </Panneau>
 
-      {chargee && sections.length === 0 ? <Texte doux>Aucune carte pour l’instant : ouvre un booster !</Texte> : null}
+      {chargee && sections.length === 0 ? (
+        <View style={styles.vide}>
+          <View style={styles.pile}>
+            <View style={{ transform: [{ rotate: '-10deg' }, { translateX: -18 }] }}>
+              <DosDeCarte largeur={96} />
+            </View>
+            <View style={[styles.pileDessus, { transform: [{ rotate: '6deg' }, { translateX: 18 }] }]}>
+              <DosDeCarte largeur={96} />
+            </View>
+          </View>
+          <Texte doux style={styles.centreTexte}>
+            Aucune carte pour l’instant : ouvre un booster pour commencer ta collection !
+          </Texte>
+          <Bouton titre="Ouvrir un booster" onPress={() => router.push('/')} />
+        </View>
+      ) : null}
 
       {sections.map(({ rarete, lignes }) => (
         <View key={rarete} style={styles.section}>
-          <SousTitre style={estRareteOr(rarete) && { color: couleurs.orClair }}>
-            {rarete} · {lignes.length}
-          </SousTitre>
+          <View style={styles.titreSection}>
+            <SousTitre style={estRareteOr(rarete) && { color: couleurs.orClair }}>
+              {styleRarete(rarete).symbole} {rarete}
+            </SousTitre>
+            <View style={[styles.trait, estRareteOr(rarete) && { backgroundColor: couleurs.orFonce }]} />
+            <Text style={styles.nombre}>{lignes.length}</Text>
+          </View>
           <View style={styles.grille}>
             {lignes.map((ligne) => {
               const infos = infosCarte(ligne.idCarte);
@@ -141,6 +172,66 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: 10,
+  },
+  vide: {
+    alignItems: 'center',
+    gap: 16,
+    paddingVertical: 20,
+  },
+  pile: {
+    height: 150,
+    width: 180,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pileDessus: {
+    position: 'absolute',
+  },
+  centreTexte: {
+    textAlign: 'center',
+  },
+  titreSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  trait: {
+    flex: 1,
+    height: 1,
+    backgroundColor: couleurs.violet,
+  },
+  nombre: {
+    color: couleurs.texteDoux,
+    fontWeight: '900',
+    fontSize: 15,
+  },
+  resume: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  puce: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: couleurs.violet,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  puceOr: {
+    borderColor: couleurs.orFonce,
+  },
+  puceSymbole: {
+    color: couleurs.violetVif,
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  puceTexte: {
+    color: couleurs.texte,
+    fontSize: 13,
+    fontWeight: '800',
   },
   grille: {
     flexDirection: 'row',

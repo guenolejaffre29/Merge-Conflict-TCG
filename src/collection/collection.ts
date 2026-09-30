@@ -67,3 +67,12 @@ export function lireCollection(brut: unknown): Collection {
   }
   return collection;
 }
+
+// Rareté la plus haute possédée pour une carte, selon l'ordre donné (de la plus commune à la plus rare).
+export function plusHauteRarete(collection: Collection, idCarte: string, ordre: string[]): string | null {
+  const possedees = Object.entries(collection[idCarte] ?? {})
+    .filter(([, n]) => n > 0)
+    .map(([rarete]) => rarete);
+  if (possedees.length === 0) return null;
+  return possedees.reduce((m, r) => (ordre.indexOf(r) > ordre.indexOf(m) ? r : m));
+}

@@ -52,6 +52,10 @@ L'onglet Boosters montre les boosters gratuits et bonus disponibles, le sachet q
 
 Fond nuit (dégradé violet très foncé), titres en capitales or clair, blocs encadrés de violet (or quand ils demandent l'attention), boutons or pour l'action principale et violets pour le reste. Les briques communes sont dans [src/components/ui.tsx](../src/components/ui.tsx) : `EcranDefilant`, `Titre`, `SousTitre`, `Texte`, `Panneau`, `Bouton`, `Pastille`, `BarreProgression`.
 
+- Collection : compteur, barre de progression, pastilles par rareté (symbole et nombre), sections titrées avec le symbole de la rareté ; une pile de dos de cartes et un bouton vers les boosters quand elle est vide.
+- Decks : chaque deck montre ses premières cartes en éventail ; l'éditeur est une grille de cartes (dans la plus haute rareté possédée), grisées si elles ne sont pas dans le deck, avec le nombre d'exemplaires dans le deck, « essai » pour les profs sans stats, et des boutons − et +.
+- Quêtes : une pastille par section (☀ jour, ◷ semaine, ◐ mois, ✦ événement, ♛ unique) avec le rythme de renouvellement, un encadré or quand des récompenses attendent, et les quêtes finies atténuées.
+
 ## Le combat
 
 Le plateau est en miroir : l'adversaire en haut (moyenne, salle des profs, salle de classe), soi en bas, la main en dessous. Les cartes de partie ([src/components/combat/CarteJeu.tsx](../src/components/combat/CarteJeu.tsx)) reprennent le style des cartes : attaque dans le badge or, vie dans le cœur (rouge quand la carte est blessée), pastille « EFFET » tant que l'effet n'a pas servi, états en icônes (💤 ne peut pas attaquer, 🛡 immunisée, ⊘ effet bloqué, ⚖ condamnée, ✓ a attaqué).
