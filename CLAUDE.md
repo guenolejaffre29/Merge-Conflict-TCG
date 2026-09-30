@@ -44,7 +44,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 8 : collection (stockage sur l'appareil, onglet Collection) | `src/collection/`, `src/app/(onglets)/collection.tsx`, `src/app/(onglets)/index.tsx`, `package.json` (stockage local) |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
