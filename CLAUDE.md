@@ -47,6 +47,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-43wxbf` | Étape 15 (suite) : DA plus poussée, dos de carte, ouverture façon vrai booster, boosters illimités pour les tests | `src/components/carte/`, `src/components/ui.tsx`, `src/theme/`, `src/boosters/`, `src/app/(onglets)/index.tsx`, `docs/graphisme.md` (l'étape 5 peut utiliser ces composants sans les modifier ; me laisser une note ici si un changement est nécessaire) |
 | `claude/project-thread-upi5j2` | Étape 5 : partie jouable dans l'onglet Combat | `src/app/(onglets)/combat.tsx`, `src/combat/`, `src/components/`, `data/regles.json`, `src/donnees/` |
 
 ## Journal des sessions
