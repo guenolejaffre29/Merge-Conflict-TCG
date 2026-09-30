@@ -8,6 +8,7 @@ import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { useDecks } from '../../decks/DecksProvider';
 import { donnees } from '../../donnees';
+import { useCompte } from '../../enLigne/CompteProvider';
 import { estExposee, LONGUEUR_MAX_PSEUDO, statistiques, TAILLE_VITRINE, vitrineVisible } from '../../profil/profil';
 import { useProfil } from '../../profil/ProfilProvider';
 import { couleurs, estRareteOr } from '../../theme/theme';
@@ -17,6 +18,7 @@ export default function Compte() {
   const { collection } = useCollection();
   const { decks } = useDecks();
   const { profil, charge, renommer, basculer } = useProfil();
+  const { utilisateur, pret, connexionPossible, erreur, connecter, deconnecter } = useCompte();
   const [edition, setEdition] = useState(false);
   const { width } = useWindowDimensions();
 
@@ -37,6 +39,28 @@ export default function Compte() {
   return (
     <EcranDefilant>
       <Titre>Compte</Titre>
+      <Panneau style={styles.enLigne}>
+        {!pret ? (
+          <Texte doux>Connexion…</Texte>
+        ) : utilisateur ? (
+          <>
+            <Texte>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
+            <Texte doux>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
+            <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />
+          </>
+        ) : (
+          <>
+            <Texte doux>
+              Connecte-toi pour sauvegarder ta collection en ligne et la retrouver sur tes autres appareils.
+            </Texte>
+            <Bouton titre="Se connecter avec Google" onPress={connecter} desactive={!connexionPossible} />
+            {!connexionPossible ? (
+              <Texte doux>La connexion Google arrivera sur téléphone avec la publication de l’application.</Texte>
+            ) : null}
+          </>
+        )}
+        {erreur ? <Texte style={{ color: couleurs.rouge }}>{erreur}</Texte> : null}
+      </Panneau>
       <Panneau style={styles.profil}>
         <View style={styles.avatar}>
           <Text style={styles.avatarTexte}>{profil.pseudo.trim()[0]?.toUpperCase() ?? '?'}</Text>
@@ -119,10 +143,8 @@ export default function Compte() {
         </View>
       ) : null}
 
-      <SousTitre>Connexion et amis</SousTitre>
-      <Texte doux>
-        La connexion Google, les amis et la photo de profil arriveront avec les comptes en ligne (étape 10).
-      </Texte>
+      <SousTitre>Amis</SousTitre>
+      <Texte doux>Les amis et la photo de profil arriveront plus tard.</Texte>
     </EcranDefilant>
   );
 }
@@ -139,6 +161,9 @@ function Tuile({ valeur, libelle }: { valeur: string; libelle: string }) {
 }
 
 const styles = StyleSheet.create({
+  enLigne: {
+    gap: 8,
+  },
   profil: {
     flexDirection: 'row',
     alignItems: 'center',

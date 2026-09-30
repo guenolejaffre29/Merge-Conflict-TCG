@@ -26,7 +26,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 7 | Boosters | Validée |
 | 8 | Collection | Validée |
 | 9 | Construction de deck | Validée |
-| 10 | Comptes et sauvegarde en ligne | À faire |
+| 10 | Comptes et sauvegarde en ligne | En cours (connexion Google sur le web et sauvegarde Firestore de la collection, des decks, du profil, des quêtes et des boosters, voir `src/enLigne/README.md` ; reste la connexion sur téléphone, qui attend l'étape 14) |
 | 11 | Parties en ligne et classement | À faire |
 | 12 | Quêtes | Validée |
 | 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques et vitrine faits sur l'appareil ; photo, amis et personnalisation du plateau attendent les comptes en ligne) |

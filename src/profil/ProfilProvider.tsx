@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
-import { basculerVitrine, CarteExposee, changerPseudo, Profil, PROFIL_VIDE } from './profil';
+import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
+import { basculerVitrine, CarteExposee, changerPseudo, lireProfil, Profil, PROFIL_VIDE } from './profil';
 import { chargerProfil, sauvegarderProfil } from './stockage';
 
 type ContexteProfil = {
@@ -27,6 +28,8 @@ export function ProfilProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (charge) sauvegarderProfil(profil).catch(() => {});
   }, [profil, charge]);
+
+  useSauvegardeEnLigne({ nom: 'profil', valeur: profil, charge, lire: lireProfil, remplacer: setProfil });
 
   const renommer = (pseudo: string) => setProfil((actuel) => changerPseudo(actuel, pseudo));
   const basculer = (carte: CarteExposee) => setProfil((actuel) => basculerVitrine(actuel, carte));
