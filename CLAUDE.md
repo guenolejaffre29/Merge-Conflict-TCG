@@ -48,7 +48,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-nwnj7d` | Étape 4 (fin) : réactions (Général Kamp, Fleurquin, Godin corrige l'évaluation) et Barème révisé | `src/combat/`, `src/donnees/effets.ts`, `data/cartes/`, `src/ordinateur/`, `src/app/(onglets)/combat.tsx`, `docs/effets.md` |
 
 ## Journal des sessions
 
