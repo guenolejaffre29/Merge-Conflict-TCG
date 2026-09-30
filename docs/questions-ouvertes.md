@@ -26,6 +26,10 @@ Points que le document de départ ne tranche pas encore.
 - Récompenses : des boosters bonus pour l'instant. Faut-il aussi des cosmétiques (photo de profil, plateau) comme le dit la page Compte ?
 - Liste des quêtes : celles de `data/quetes.json` sont des exemples à remplacer.
 
+## Compte
+
+- Taille de la vitrine : 6 cartes pour l'instant (`TAILLE_VITRINE` dans `src/profil/profil.ts`), pseudo limité à 20 caractères. Faut-il plus ou moins ?
+
 ## Technique
 
 - Plateforme : web et mobile, avec Expo (React Native), décidé le 30/09/2026.

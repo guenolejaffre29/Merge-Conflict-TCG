@@ -29,7 +29,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 10 | Comptes et sauvegarde en ligne | À faire |
 | 11 | Parties en ligne et classement | À faire |
 | 12 | Quêtes | En cours (tout est fait sauf le suivi des combats, qui attend le moteur de partie) |
-| 13 | Compte : profil, amis, vitrine | À faire |
+| 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques et vitrine faits sur l'appareil ; photo, amis et personnalisation du plateau attendent les comptes en ligne) |
 | 14 | Publication (web, Android, iOS) | À faire |
 | 15 | Graphisme | Plus tard |
 

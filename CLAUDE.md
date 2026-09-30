@@ -51,6 +51,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 13 (hors ligne)
+- Onglet Compte : pseudo, statistiques tirées de la collection et vitrine de 6 cartes (provisoire), sauvegardés sur l'appareil (`src/profil/`, clé `merge-conflict/profil/v1`, `useProfil()`).
+- La vitrine garde une carte dans une rareté précise ; une carte qui n'est plus dans la collection n'est plus affichée.
+- Reste : photo de profil, amis et personnalisation du plateau (après l'étape 10), statistiques de combat (après le moteur).
+
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 9
 - Decks : logique dans `src/decks/` (`erreursDeck` lit `data/regles.json` et la collection), sauvegarde locale de plusieurs decks, `useDecks()`.
 - L'écran est `src/app/(onglets)/decks.tsx`, un onglet caché (`href: null`) ouvert depuis « Mes decks » dans Collection ; l'onglet Combat n'est pas touché.
