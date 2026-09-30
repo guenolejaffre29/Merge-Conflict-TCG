@@ -1,6 +1,28 @@
 // Textes des actions pour l'interface, du point de vue du joueur actif.
 
+import type { RegleEffet } from '../donnees';
 import { Action, CarteEnJeu, cartesDuPlateau, Partie } from './partie';
+
+const signe = (valeur: number) => `${valeur > 0 ? '+' : ''}${valeur}`;
+
+// Description courte d'un effet, pour les options d'un effet « choix » (Barème révisé).
+export function decrireEffet(regle: RegleEffet): string {
+  switch (regle.type) {
+    case 'moyenne':
+      return `${signe(regle.valeur)} de moyenne${regle.joueur === 'adverse' ? ' adverse' : ''}`;
+    case 'actions': {
+      const pluriel = Math.abs(regle.valeur) > 1 ? 's' : '';
+      if (regle.joueur === 'soi') {
+        return `${signe(regle.valeur)} action${pluriel} ${regle.quand === 'maintenant' ? 'ce tour-ci' : 'au prochain tour'}`;
+      }
+      return `${signe(regle.valeur)} action${pluriel} à l'adversaire au prochain tour`;
+    }
+    case 'piocher':
+      return `Piocher ${regle.nombre} carte${regle.nombre > 1 ? 's' : ''}`;
+    default:
+      return regle.type;
+  }
+}
 
 // Retrouve une carte de la partie (main, plateau ou licenciement) par son uid.
 export function carteParUid(partie: Partie, uid: string): CarteEnJeu | undefined {
@@ -30,10 +52,20 @@ export function libelleAction(partie: Partie, action: Action): string {
     case 'sort': {
       const carte = carteParUid(partie, action.carte);
       const quoi = action.type === 'sort' ? 'Jouer le sort' : `Effet « ${carte?.nomEffet ?? 'effet inconnu'} »`;
-      const cout = carte?.regle?.cout ?? 1;
+      const regle = carte?.regle;
+      const cout = regle?.cout ?? 1;
       const suite = cout === 1 ? '' : ` (${cout} action${cout > 1 ? 's' : ''})`;
+      if (regle?.type === 'choix' && action.option !== undefined) {
+        return `${quoi} : ${decrireEffet(regle.options[action.option])}${suite}`;
+      }
       return action.cible ? `${quoi} sur ${nom(action.cible)}${suite}` : `${quoi}${suite}`;
     }
+    case 'reagir': {
+      const carte = carteParUid(partie, action.carte);
+      return carte?.genre === 'sort' ? `Réagir avec le sort ${carte.nom}` : `Réagir avec ${nom(action.carte)} : « ${carte?.nomEffet ?? ''} »`;
+    }
+    case 'laisser_passer':
+      return 'Laisser passer';
     case 'piocher':
       return 'Piocher une carte';
     case 'finir_tour':

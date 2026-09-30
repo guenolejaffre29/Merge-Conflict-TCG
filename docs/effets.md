@@ -39,6 +39,15 @@ Une carte sans `regle` a un effet **pas encore programmé** : il ne peut pas êt
 | `bloquer_effets_profs` | `tours` | L'adversaire ne peut pas utiliser les effets de sa salle des profs |
 | `hasard` | `options` | Un effet tiré au hasard dans la liste |
 | `plusieurs` | `effets` | Tous les effets de la liste, dans l'ordre |
+| `choix` | `options` | Le joueur choisit un effet de la liste en jouant la carte |
+
+Réactions : ces effets ne se jouent pas pendant son tour, mais quand l'adversaire utilise un effet ou joue un sort, avant qu'il s'applique. Elles ne coûtent pas d'action. Une réaction n'est proposée que si elle sert à quelque chose contre l'effet adverse.
+
+| `type` | Champs | Ce qu'il fait |
+| --- | --- | --- |
+| `annuler_effet` | | L'effet adverse est annulé (il a quand même coûté ses actions) |
+| `attenuer` | `moyenne`, `actions`, `cartes` | Réduit les pertes causées par l'effet adverse : de `moyenne` points de moyenne, de `actions` actions, de `cartes` points de vie ou d'attaque par carte |
+| `condamner_lanceur` | `tours` | Proposé si l'effet adverse vise sa salle de classe. Pendant `tours` tours adverses, le lanceur meurt dès qu'il est attaqué |
 
 Champs possibles pour tous : `cout` (actions consommées, 1 par défaut), `puis_meurt` (`true` : la carte part au licenciement après son effet), `condition` (`"salle_de_classe_adverse_pleine"`).
 
@@ -72,9 +81,13 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 - **LA Maître** : le « banc » est la salle de classe.
 - **Lamari** : la carte de la main est tirée au hasard, celle du plateau est choisie.
 - **Tuffigo en arrêt** : tue la carte visée au lieu de l'attaquer, puis part au licenciement.
+- **Fleurquin** : annule tout l'effet adverse, y compris un « puis meurt » (Tuffigo en arrêt reste posé).
+- **Godin corrige l'évaluation** : seulement contre un effet ou un sort (pas contre une attaque) ; -1 sur une perte de moyenne ou d'actions, -2 sur une perte de vie ou d'attaque de chaque carte.
+- **Général Kamp** : réagit aux effets de personnage comme aux sorts qui visent sa salle de classe. Le « lanceur » est la carte qui a utilisé son effet ; pour un sort, toutes les cartes de la salle de classe de celui qui l'a joué. Elles meurent à la première attaque reçue pendant le tour suivant.
+- **Barème révisé** : au choix, +1 action ce tour-ci ou -1 action à l'adversaire à son prochain tour.
 - **Sorts** : le bonus lié à Raut (Alternance, Stage), le buff de Meilleur CV, le -5 de Conseil de discipline, la condition de Partage de co et le -3 sur Tonin de Travaux à l'IUT ne sont pas gérés. Grève de RU enlève 1 point de vie à une carte adverse. Intervenant de com donne +1 d'attaque pour de bon. ESP 32 prend le premier personnage de la pioche, Rattrapage la dernière carte licenciée. Moins de budget pour l'éducation vise une carte au choix du plateau adverse.
 
 ## Pas encore programmés
 
-- **Personnages** : Général Kamp et Fleurquin (ils réagissent à une action adverse, il faut un système de réaction), C'est trivial et Etanyahou (texte à écrire), et tous ceux qui n'ont pas encore d'effet.
-- **Sorts** : Barème révisé (choix +1 ou -1), Godin corrige l'évaluation (réaction), Semestre à l'étranger et Eduroam (effet à écrire).
+- **Personnages** : C'est trivial et Etanyahou (texte à écrire), et tous ceux qui n'ont pas encore d'effet.
+- **Sorts** : Semestre à l'étranger et Eduroam (effet à écrire).

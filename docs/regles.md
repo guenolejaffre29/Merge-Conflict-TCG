@@ -57,3 +57,4 @@ En attendant une décision, le moteur de partie (`src/combat/partie.ts`) appliqu
 - **Effets de longue durée** : notés sur la carte concernée avec un marqueur du nombre de tours restants (sinon la carte reste posée sur le terrain en attendant).
 - Si une carte part au Licenciement, ses effets de longue durée s'arrêtent.
 - Un effet de personnage s'utilise quand la carte est posée (salle des profs ou salle de classe) et coûte 1 action ; un sort se joue depuis la main, coûte 1 action (sauf indication) et part au licenciement. Détail de chaque effet : [effets.md](effets.md).
+- **Réactions** (provisoire) : quand un joueur utilise un effet ou joue un sort, l'adversaire peut répondre avant qu'il s'applique, s'il a une carte de réaction utile (Fleurquin ou Général Kamp posés, Godin corrige l'évaluation en main). Une réaction ne coûte pas d'action, une seule par effet, et on ne réagit pas à une réaction.

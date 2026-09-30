@@ -22,7 +22,11 @@
     "attaque": null,
     "effet": {
       "nom": "PASDENOM",
-      "texte": "Si la salle de classe subit un sort, le prochain tour si le lanceur est attaqué il meurt instantanément."
+      "texte": "Si la salle de classe subit un sort, le prochain tour si le lanceur est attaqué il meurt instantanément.",
+      "regle": {
+        "type": "condamner_lanceur",
+        "tours": 1
+      }
     },
     "secrete": true,
     "description": "Ne pas le respecter peut vous coûter la vie."
@@ -486,7 +490,10 @@
     "attaque": null,
     "effet": {
       "nom": "Non de Non",
-      "texte": "(activable n’importe quand) Annule un effet adverse quel qu’il soit (counterspell)"
+      "texte": "(activable n’importe quand) Annule un effet adverse quel qu’il soit (counterspell)",
+      "regle": {
+        "type": "annuler_effet"
+      }
     },
     "secrete": false,
     "description": null

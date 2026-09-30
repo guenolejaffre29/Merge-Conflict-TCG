@@ -29,6 +29,7 @@ export function etatsDeCarte(partie: Partie, carte: CarteEnJeu): string[] {
     aEtat(partie, carte, 'endormie') && 'ne peut pas attaquer',
     aEtat(partie, carte, 'immunisee') && 'immunisée',
     aEtat(partie, carte, 'sans_effet') && 'effet bloqué',
+    aEtat(partie, carte, 'condamnee') && 'condamnée',
     carte.aAttaque && 'a attaqué',
     carte.genre === 'personnage' && carte.effetUtilise && 'effet utilisé',
   ].filter((e): e is string => typeof e === 'string');
@@ -52,6 +53,7 @@ export function CarteJeu({
     aEtat(partie, carte, 'endormie') && '💤',
     aEtat(partie, carte, 'immunisee') && '🛡',
     aEtat(partie, carte, 'sans_effet') && '⊘',
+    aEtat(partie, carte, 'condamnee') && '⚖',
     carte.aAttaque && '✓',
   ].filter(Boolean);
 
@@ -129,7 +131,9 @@ export function CarteJeu({
         )}
       </LinearGradient>
       {surbrillance === 'cible' ? (
-        <View style={[styles.viseur, { width: 24 * f, height: 24 * f, borderRadius: 12 * f, top: -9 * f, right: -9 * f }]}>
+        <View
+          style={[styles.viseur, { width: 24 * f, height: 24 * f, borderRadius: 12 * f, top: -9 * f, right: -9 * f }]}
+        >
           <Text style={{ fontSize: 12 * f }}>🎯</Text>
         </View>
       ) : null}

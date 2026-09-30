@@ -211,4 +211,13 @@ describe('effets programmés ("regle")', () => {
       'ne peuvent pas demander de choisir une carte',
     );
   });
+
+  it('vérifie un "choix" et refuse une réaction dans une liste d’effets', () => {
+    expect(erreurs(avecRegle({ type: 'choix', options: [{ type: 'chercher' }, { type: 'recuperer' }] }))).toEqual([]);
+    expect(erreurs(avecRegle({ type: 'choix', options: [{ type: 'chercher' }] }))[0]).toContain('"options" doit être une liste');
+    expect(erreurs(avecRegle({ type: 'plusieurs', effets: [{ type: 'annuler_effet' }, { type: 'chercher' }] }))[0]).toContain(
+      'une réaction',
+    );
+    expect(erreurs(avecRegle({ type: 'attenuer', moyenne: 1, actions: 1 }))[0]).toContain('"cartes"');
+  });
 });

@@ -5,7 +5,16 @@ import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } fr
 import { aleatoireAvecGraine } from '../../boosters/tirage';
 import { useCollection } from '../../collection/CollectionProvider';
 import { carteDeLAction, carteParUid, libelleAction } from '../../combat/libelles';
-import { Action, actionsPossibles, CarteEnJeu, cartesDuPlateau, creerPartie, jouer, Partie } from '../../combat/partie';
+import {
+  Action,
+  actionsPossibles,
+  CarteEnJeu,
+  cartesDuPlateau,
+  creerPartie,
+  jouer,
+  joueurQuiJoue,
+  Partie,
+} from '../../combat/partie';
 import { cartesDuDeck, catalogueDePartie, deckAuHasard, personnagesEnEssai } from '../../combat/preparation';
 import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance } from '../../components/combat/CarteJeu';
 import { CLE_MOYENNE, clePlace, rangerActions } from '../../components/combat/cibles';
@@ -75,9 +84,9 @@ export default function Combat() {
     setPartie(nouvelle);
   };
 
-  // Tour de l'ordinateur (joueur 2).
+  // Tour de l'ordinateur (joueur 2), ou sa réaction à un effet du joueur 1.
   useEffect(() => {
-    if (!partie || mode !== 'ordinateur' || partie.actif !== 1 || partie.vainqueur !== null) return;
+    if (!partie || mode !== 'ordinateur' || joueurQuiJoue(partie) !== 1 || partie.vainqueur !== null) return;
     const minuteur = setTimeout(() => setPartie(jouerTourOrdinateur(partie).partie), DELAI_ORDINATEUR);
     return () => clearTimeout(minuteur);
   }, [partie, mode]);
@@ -135,29 +144,36 @@ export default function Combat() {
     );
   }
 
-  // Joueur dont on montre la main : toi contre l'ordinateur, le joueur actif à deux.
-  const moi: 0 | 1 = mode === 'ordinateur' ? 0 : partie.actif;
+  // Joueur qui doit jouer : le joueur actif, ou celui qui peut réagir à un effet.
+  const qui = joueurQuiJoue(partie);
+  // Joueur dont on montre la main : toi contre l'ordinateur, celui qui joue à deux.
+  const moi: 0 | 1 = mode === 'ordinateur' ? 0 : qui;
   const autre: 0 | 1 = moi === 0 ? 1 : 0;
   const nomJoueur = (indice: 0 | 1) =>
     mode === 'ordinateur' ? (indice === 0 ? 'Toi' : "L'ordinateur") : `Joueur ${indice + 1}`;
 
-  if (mode === 'deux' && partie.vainqueur === null && devant !== partie.actif) {
+  if (mode === 'deux' && partie.vainqueur === null && devant !== qui) {
     return (
       <EcranDefilant>
         <View style={styles.passage}>
-          <Titre style={styles.centreTexte}>Au tour du joueur {partie.actif + 1}</Titre>
+          <Titre style={styles.centreTexte}>
+            {partie.reaction ? `Le joueur ${qui + 1} peut réagir` : `Au tour du joueur ${qui + 1}`}
+          </Titre>
           <Texte doux style={styles.centreTexte}>
             Passe l’appareil sans regarder sa main.
           </Texte>
-          <Bouton titre={`Je suis le joueur ${partie.actif + 1}`} onPress={() => setDevant(partie.actif)} />
+          <Bouton titre={`Je suis le joueur ${qui + 1}`} onPress={() => setDevant(qui)} />
         </View>
       </EcranDefilant>
     );
   }
 
-  const aMoi = partie.actif === moi && partie.vainqueur === null;
+  const aMoi = qui === moi && partie.vainqueur === null;
+  const reaction = partie.reaction;
+  // Pendant une réaction, on répond avec les boutons : les cartes ne se choisissent pas.
+  const peutChoisir = aMoi && !reaction;
   const actions = aMoi ? actionsPossibles(partie) : [];
-  const actionsCarte = selection ? actions.filter((a) => carteDeLAction(a) === selection) : [];
+  const actionsCarte = selection && peutChoisir ? actions.filter((a) => carteDeLAction(a) === selection) : [];
 
   // Ce qu'on peut toucher pour jouer la carte choisie.
   const visibles = new Set([
@@ -216,7 +232,7 @@ export default function Combat() {
   };
 
   const salleDeClasse = (indice: 0 | 1) => {
-    const miens = indice === moi && aMoi;
+    const miens = indice === moi && peutChoisir;
     return (
       <View style={styles.rangee}>
         {partie.joueurs[indice].salleDeClasse.map((c, place) => {
@@ -241,7 +257,7 @@ export default function Combat() {
     return (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
         {cartes.length > 0 ? (
-          cartes.map((c) => carte(c, indice === moi && aMoi, largeurMain))
+          cartes.map((c) => carte(c, indice === moi && peutChoisir, largeurMain))
         ) : (
           <Text style={styles.vide}>Salle des profs vide</Text>
         )}
@@ -319,7 +335,15 @@ export default function Combat() {
       ) : (
         <View style={styles.bandeau}>
           <Text style={styles.tour}>Tour {partie.tour}</Text>
-          <Text style={styles.bandeauTexte}>{aMoi ? 'À toi de jouer' : `${nomJoueur(partie.actif)} joue…`}</Text>
+          <Text style={styles.bandeauTexte}>
+            {reaction
+              ? aMoi
+                ? 'À toi de réagir'
+                : `${nomJoueur(qui)} réfléchit…`
+              : aMoi
+                ? 'À toi de jouer'
+                : `${nomJoueur(partie.actif)} joue…`}
+          </Text>
           <View style={styles.pointsAction}>
             {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
               <View key={i} style={styles.pointAction} />
@@ -334,6 +358,7 @@ export default function Combat() {
       {/* Plateau : l'adversaire en haut, en miroir, et soi en bas. */}
       <LinearGradient colors={['#2A1238', '#1B0B26', '#2A1238']} style={styles.plateau}>
         {enTete(autre)}
+        <Text style={styles.zoneTitre}>Salle des profs</Text>
         {salleDesProfs(autre)}
         <Text style={styles.zoneTitre}>Salle de classe</Text>
         {salleDeClasse(autre)}
@@ -356,13 +381,34 @@ export default function Combat() {
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
         {partie.joueurs[moi].main.length > 0 ? (
-          partie.joueurs[moi].main.map((c) => carte(c, aMoi, largeurMain))
+          partie.joueurs[moi].main.map((c) => carte(c, peutChoisir, largeurMain))
         ) : (
           <Text style={styles.vide}>Main vide</Text>
         )}
       </ScrollView>
 
-      {aMoi ? (
+      {aMoi && reaction ? (
+        <Panneau or style={styles.reaction}>
+          <SousTitre>
+            {nomJoueur(partie.actif)}{' '}
+            {reaction.genre === 'sort'
+              ? `joue le sort ${reaction.source.nom}`
+              : `utilise l'effet de ${reaction.source.nom}`}
+          </SousTitre>
+          {textes.get(reaction.source.idCarte) ? <Texte>{textes.get(reaction.source.idCarte)}</Texte> : null}
+          <Texte doux>Tu peux réagir avant que l’effet s’applique.</Texte>
+          {actions.map((action, i) => (
+            <Bouton
+              key={i}
+              titre={libelleAction(partie, action)}
+              variante={action.type === 'laisser_passer' ? 'violet' : 'or'}
+              onPress={() => faire(action)}
+            />
+          ))}
+        </Panneau>
+      ) : null}
+
+      {peutChoisir ? (
         <Panneau or={carteChoisie !== null}>
           {carteChoisie === null ? (
             <Texte doux>Touche une de tes cartes pour voir ce qu’elle peut faire.</Texte>
@@ -684,6 +730,9 @@ const styles = StyleSheet.create({
   consigne: {
     color: '#F7A8B6',
     fontWeight: '700',
+  },
+  reaction: {
+    boxShadow: `0px 0px 18px rgba(216,169,59,0.45)`,
   },
   journal: {
     color: couleurs.texteDoux,

@@ -1,7 +1,7 @@
 // Application des effets programmés (champ "regle" des cartes, voir src/donnees/effets.ts).
 // Un effet se joue toujours pendant le tour de son propriétaire : « soi » est le joueur actif.
 
-import { cibleAChoisir, type Cible, type RegleEffet } from '../donnees/effets';
+import { cibleAChoisir, type Cible, type RegleEffet, type RegleReaction } from '../donnees/effets';
 import {
   adversaire,
   aEtat,
@@ -12,8 +12,16 @@ import {
   licencier,
   Partie,
   piocher,
+  ReactionEnAttente,
   tirerHasard,
 } from './partie';
+
+// Protection accordée à un joueur par une réaction « attenuer » (Godin corrige l'évaluation) :
+// les pertes de moyenne, d'actions et de vie ou d'attaque de ses cartes sont réduites.
+export type Attenuation = { joueur: 0 | 1; moyenne: number; actions: number; cartes: number };
+
+// Réduit une perte (valeur négative) de `reduction`, sans la changer en gain.
+const reduire = (valeur: number, reduction: number) => (valeur < 0 ? Math.min(0, valeur + reduction) : valeur);
 
 export function estImmunisee(partie: Partie, carte: CarteEnJeu): boolean {
   return aEtat(partie, carte, 'immunisee');
@@ -125,34 +133,52 @@ function remettreANeuf(carte: CarteEnJeu) {
   carte.etats = [];
 }
 
-export function appliquerEffet(partie: Partie, regle: RegleEffet, source: CarteEnJeu, choix: string | undefined) {
+export function appliquerEffet(
+  partie: Partie,
+  regle: RegleEffet,
+  source: CarteEnJeu,
+  choix: string | undefined,
+  attenuation?: Attenuation,
+) {
   const indiceSoi = partie.actif;
   const indiceAutre = adversaire(partie);
   const soi = partie.joueurs[indiceSoi];
   const autre = partie.joueurs[indiceAutre];
   const camp = (joueur: 'soi' | 'adverse') => (joueur === 'soi' ? indiceSoi : indiceAutre);
+  // Réduction d'une perte pour le joueur protégé (0 pour les autres).
+  const protege = (indice: 0 | 1 | undefined, champ: 'moyenne' | 'actions' | 'cartes') =>
+    attenuation && indice === attenuation.joueur ? attenuation[champ] : 0;
+  const proprietaire = (carte: CarteEnJeu) => trouverSurPlateau(partie, carte.uid)?.indice;
+  const moyenne = (indice: 0 | 1, valeur: number) => {
+    const reelle = reduire(valeur, protege(indice, 'moyenne'));
+    if (reelle !== 0) changerMoyenne(partie, indice, reelle);
+    else partie.journal.push(`La moyenne du joueur ${indice + 1} ne bouge pas.`);
+  };
 
   switch (regle.type) {
     case 'moyenne':
-      changerMoyenne(partie, camp(regle.joueur), regle.valeur);
+      moyenne(camp(regle.joueur), regle.valeur);
       break;
     case 'fixer_moyenne': {
       const indice = camp(regle.joueur);
-      changerMoyenne(partie, indice, regle.valeur - partie.joueurs[indice].moyenne);
+      moyenne(indice, regle.valeur - partie.joueurs[indice].moyenne);
       break;
     }
-    case 'actions':
+    case 'actions': {
+      const valeur = reduire(regle.valeur, protege(camp(regle.joueur), 'actions'));
       if (regle.joueur === 'soi' && regle.quand === 'maintenant') {
-        partie.actionsRestantes = Math.max(0, partie.actionsRestantes + regle.valeur);
+        partie.actionsRestantes = Math.max(0, partie.actionsRestantes + valeur);
       } else {
-        partie.joueurs[camp(regle.joueur)].actionsProchainTour += regle.valeur;
+        partie.joueurs[camp(regle.joueur)].actionsProchainTour += valeur;
       }
-      partie.journal.push(`Actions : ${regle.valeur > 0 ? '+' : ''}${regle.valeur} ${regle.quand === 'maintenant' && regle.joueur === 'soi' ? 'ce tour-ci' : 'au prochain tour'}.`);
+      partie.journal.push(`Actions : ${valeur > 0 ? '+' : ''}${valeur} ${regle.quand === 'maintenant' && regle.joueur === 'soi' ? 'ce tour-ci' : 'au prochain tour'}.`);
       break;
+    }
     case 'degats':
       for (const carte of touchees(partie, regle.cible, source, choix)) {
-        carte.vie -= regle.valeur;
-        partie.journal.push(`${carte.nom} perd ${regle.valeur} de vie.`);
+        const perte = Math.max(0, regle.valeur - protege(proprietaire(carte), 'cartes'));
+        carte.vie -= perte;
+        partie.journal.push(`${carte.nom} perd ${perte} de vie.`);
       }
       break;
     case 'tuer':
@@ -160,8 +186,9 @@ export function appliquerEffet(partie: Partie, regle: RegleEffet, source: CarteE
       break;
     case 'stats':
       for (const carte of touchees(partie, regle.cible, source, choix)) {
-        carte.vie += regle.vie;
-        carte.attaque = Math.max(0, carte.attaque + regle.attaque);
+        const reduction = protege(proprietaire(carte), 'cartes');
+        carte.vie += reduire(regle.vie, reduction);
+        carte.attaque = Math.max(0, carte.attaque + reduire(regle.attaque, reduction));
         partie.journal.push(`${carte.nom} : ${carte.vie} de vie, ${carte.attaque} d'attaque.`);
       }
       break;
@@ -261,11 +288,99 @@ export function appliquerEffet(partie: Partie, regle: RegleEffet, source: CarteE
       break;
     case 'hasard': {
       const option = regle.options[Math.floor(tirerHasard(partie) * regle.options.length)];
-      appliquerEffet(partie, option, source, choix);
+      appliquerEffet(partie, option, source, choix, attenuation);
       break;
     }
     case 'plusieurs':
-      for (const effet of regle.effets) appliquerEffet(partie, effet, source, choix);
+      for (const effet of regle.effets) appliquerEffet(partie, effet, source, choix, attenuation);
       break;
+    case 'choix':
+      // L'option choisie est appliquée par le moteur (action.option) : rien à faire ici.
+      break;
+    case 'annuler_effet':
+    case 'attenuer':
+    case 'condamner_lanceur':
+      // Réactions : appliquées par resoudreReaction, jamais comme effet direct.
+      break;
+  }
+}
+
+// Effets simples contenus dans un effet (dans un hasard, plusieurs ou choix).
+function effetsSimples(regle: RegleEffet): RegleEffet[] {
+  if (regle.type === 'plusieurs') return regle.effets.flatMap(effetsSimples);
+  if (regle.type === 'hasard' || regle.type === 'choix') return regle.options.flatMap(effetsSimples);
+  return [regle];
+}
+
+const CIBLES_ADVERSES: Cible[] = [
+  'carte_adverse',
+  'carte_adverse_classe',
+  'carte_adverse_profs',
+  'salle_de_classe_adverse',
+  'toutes_les_salles',
+];
+
+// Vrai si l'effet lancé peut faire perdre de la moyenne, des actions, de la vie ou de l'attaque
+// au joueur qui réagit (l'adverse du lanceur).
+function faitPerdre(partie: Partie, regle: RegleEffet, indiceReagit: 0 | 1): boolean {
+  return effetsSimples(regle).some((effet) => {
+    switch (effet.type) {
+      case 'moyenne':
+        return effet.joueur === 'adverse' && effet.valeur < 0;
+      case 'fixer_moyenne':
+        return effet.joueur === 'adverse' && effet.valeur < partie.joueurs[indiceReagit].moyenne;
+      case 'actions':
+        return effet.joueur === 'adverse' && effet.valeur < 0;
+      case 'degats':
+        return CIBLES_ADVERSES.includes(effet.cible);
+      case 'stats':
+        return CIBLES_ADVERSES.includes(effet.cible) && (effet.vie < 0 || effet.attaque < 0);
+      default:
+        return false;
+    }
+  });
+}
+
+// Vrai si l'effet lancé touche la salle de classe du joueur qui réagit.
+function toucheSalleDeClasse(partie: Partie, regle: RegleEffet, lance: Omit<ReactionEnAttente, 'joueur'>, indiceReagit: 0 | 1): boolean {
+  const classe = partie.joueurs[indiceReagit].salleDeClasse;
+  if (!classe.some(Boolean)) return false;
+  return effetsSimples(regle).some((effet) => {
+    if (!('cible' in effet)) return false;
+    if (effet.cible === 'carte_adverse_classe' || effet.cible === 'salle_de_classe_adverse' || effet.cible === 'toutes_les_salles') {
+      return true;
+    }
+    return effet.cible === 'carte_adverse' && classe.some((c) => c?.uid === lance.cible);
+  });
+}
+
+// Vrai si la réaction a un intérêt contre l'effet lancé (sinon elle n'est pas proposée).
+export function reactionUtile(partie: Partie, reaction: RegleReaction, lance: Omit<ReactionEnAttente, 'joueur'>): boolean {
+  const regle = lance.source.regle;
+  if (!regle) return false;
+  const effet = regle.type === 'choix' && lance.option !== undefined ? regle.options[lance.option] : regle;
+  const indiceReagit = adversaire(partie);
+  switch (reaction.type) {
+    case 'annuler_effet':
+      return true;
+    case 'attenuer':
+      return faitPerdre(partie, effet, indiceReagit);
+    case 'condamner_lanceur':
+      return toucheSalleDeClasse(partie, effet, lance, indiceReagit);
+  }
+}
+
+// Suite d'une réaction, une fois l'effet adverse appliqué (Général Kamp : le lanceur est condamné).
+export function resoudreReaction(partie: Partie, reaction: RegleReaction, carte: CarteEnJeu, lance: ReactionEnAttente) {
+  if (reaction.type !== 'condamner_lanceur') return;
+  const lanceur = partie.joueurs[partie.actif];
+  // Le lanceur d'un effet est la carte ; celui d'un sort, toute la salle de classe du joueur qui l'a joué.
+  const condamnees =
+    lance.genre === 'effet'
+      ? cartesDuPlateau(lanceur).filter((c) => c.uid === lance.source.uid)
+      : sansNull(lanceur.salleDeClasse);
+  for (const c of condamnees) {
+    c.etats.push({ genre: 'condamnee', jusquAuTour: partie.tour + 2 * reaction.tours, source: carte.uid });
+    partie.journal.push(`${c.nom} est condamnée : au prochain tour, elle meurt si elle est attaquée.`);
   }
 }

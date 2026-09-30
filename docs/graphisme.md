@@ -40,4 +40,8 @@ L'ouverture, dans l'onglet Boosters, se fait en trois temps : le sachet tremble 
 
 Fond nuit (dégradé violet très foncé), titres en capitales or clair, blocs encadrés de violet (or quand ils demandent l'attention), boutons or pour l'action principale et violets pour le reste. Les briques communes sont dans [src/components/ui.tsx](../src/components/ui.tsx) : `EcranDefilant`, `Titre`, `SousTitre`, `Texte`, `Panneau`, `Bouton`, `Pastille`, `BarreProgression`.
 
-L'écran Combat garde pour l'instant son allure d'origine : il sera habillé avec l'étape 5.
+## Le combat
+
+Le plateau est en miroir : l'adversaire en haut (moyenne, salle des profs, salle de classe), soi en bas, la main en dessous. Les cartes de partie ([src/components/combat/CarteJeu.tsx](../src/components/combat/CarteJeu.tsx)) reprennent le style des cartes : attaque dans le badge or, vie dans le cœur (rouge quand la carte est blessée), pastille « EFFET » tant que l'effet n'a pas servi, états en icônes (💤 ne peut pas attaquer, 🛡 immunisée, ⊘ effet bloqué, ⚖ condamnée, ✓ a attaqué).
+
+On joue en touchant : on touche une de ses cartes (liseré or), puis sa cible, entourée de rouge avec 🎯 (une carte, la moyenne adverse ou une place libre de la salle de classe). Si plusieurs actions visent la même cible, l'écran demande laquelle. Les actions sans cible (poser, effet ou sort sans cible) restent en boutons. Le tri est dans [src/components/combat/cibles.ts](../src/components/combat/cibles.ts).

@@ -178,7 +178,24 @@
     "nom": "Barème révisé",
     "categorie": "actions",
     "effet": "+/- 1 au choix",
-    "type": "au_choix"
+    "type": "au_choix",
+    "regle": {
+      "type": "choix",
+      "options": [
+        {
+          "type": "actions",
+          "valeur": 1,
+          "joueur": "soi",
+          "quand": "maintenant"
+        },
+        {
+          "type": "actions",
+          "valeur": -1,
+          "joueur": "adverse",
+          "quand": "prochain_tour"
+        }
+      ]
+    }
   },
   {
     "id": "3-sae-a-rendre-dans-la-semaine",
@@ -366,7 +383,13 @@
     "nom": "Godin corrige l’évaluation",
     "categorie": "autres",
     "effet": "(carte réaction) Réduit l’effet : si la moyenne ou les actions sont attaquées alors -1, si les cartes sont attaquées alors -2",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "attenuer",
+      "moyenne": 1,
+      "actions": 1,
+      "cartes": 2
+    }
   },
   {
     "id": "queue-du-ru",

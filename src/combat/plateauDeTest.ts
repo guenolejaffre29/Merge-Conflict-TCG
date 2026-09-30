@@ -42,6 +42,7 @@ export function construirePlateau(
     tour: 1,
     actionsRestantes: regles.actions_par_tour,
     vainqueur: null,
+    reaction: null,
     hasard: 1,
     copies: 0,
     journal: [],
