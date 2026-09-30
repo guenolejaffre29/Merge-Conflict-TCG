@@ -6,25 +6,37 @@ Le style vient des cartes d'exemple que Mity a montrées le 2026-09-30 (maquette
 
 Une carte ([src/components/carte/CarteVisuelle.tsx](../src/components/carte/CarteVisuelle.tsx)) a, de haut en bas :
 
-- un badge carré (attaque) à gauche, le nom en capitales au centre, un cœur (vie) à droite ;
-- l'illustration dans un cadre arrondi ;
-- le bloc effet : pastille « EFFET », nom de l'effet, texte, puis la description entre guillemets en italique ;
-- le pied : rareté, numéro (`001/81`) et « MERGE CONFLICT TCG ».
+- l'en-tête : badge carré (attaque) à gauche, le nom en capitales au centre (sur deux lignes, plus petit, s'il est long), un cœur (vie) à droite ;
+- la place de l'illustration, de hauteur fixe pour que toutes les cartes soient alignées ;
+- le bloc effet, qui prend le reste : pastille « EFFET », nom de l'effet, texte, puis la description entre guillemets en italique, calée en bas, avec l'emblème du jeu en filigrane ;
+- le pied : symbole et nom de la rareté, numéro (`001/81`) et « MERGE CONFLICT TCG ».
 
-Selon la rareté :
+Les sorts ont leur propre en-tête : l'icône de leur catégorie à la place de l'attaque (barres pour la moyenne, éclair pour les actions, cible pour les bancs adverses, bouclier pour ses bancs, étoile pour les autres), et à la place du cœur un bandeau BONUS (vert), MALUS (rouge) ou AU CHOIX (or). Leur illustration est bleu nuit, comme les sorts en partie.
 
-| Rareté | Cadre | Corps | Illustration |
-| --- | --- | --- | --- |
-| Commune | violet | lavande | dans le cadre |
-| Holographique | violet | lavande | dans le cadre, reflet arc-en-ciel |
-| Full Art | violet foncé | – | toute la carte, textes en blanc |
-| Alternative | or | noir violacé, textes or | dans le cadre |
-| Alternative Full Art | or | – | toute la carte |
-| Secrète | or | noir | toute la carte, reflet arc-en-ciel doré |
+### Gabarit réglable
+
+Toutes les cotes (marges, hauteur de l'illustration, tailles de texte…) sont dans [src/components/carte/gabarit.ts](../src/components/carte/gabarit.ts), en pixels pour une carte de 260 × 364, comme une maquette. La carte les met à l'échelle de la largeur demandée. Pour ajuster la mise en page d'après une maquette (Figma ou autre), on change ces valeurs, pas le composant.
+
+### Illustrations
+
+Tant qu'une carte n'a pas d'illustration, sa place montre un fond à points, une silhouette de prof avec ses initiales (ou une étoile pour un sort). Pour ajouter une illustration : mettre l'image dans `assets/cartes/` et ajouter une ligne dans [src/components/carte/illustrations.ts](../src/components/carte/illustrations.ts). Elle remplace alors la place réservée, dans toutes les raretés.
+
+### Selon la rareté
+
+| Rareté | Symbole | Cadre | Corps | Illustration |
+| --- | --- | --- | --- | --- |
+| Commune | ● | violet | lavande | dans le cadre |
+| Holographique | ◆ | violet | lavande | dans le cadre, reflet arc-en-ciel |
+| Full Art | ★ | violet foncé | – | toute la carte, textes en blanc |
+| Alternative | ★★ | or | noir violacé, textes or | dans le cadre |
+| Alternative Full Art | ★★★ | or | – | toute la carte |
+| Secrète | ♛ | or | noir | toute la carte, reflet arc-en-ciel doré |
 
 Les cadres et badges sont en dégradés (or métallique ou violet), le cœur de vie est dessiné en SVG, et les raretés brillantes (Holographique, Alternative, Secrète) ont un reflet de lumière en diagonale.
 
-En attendant les photos des profs, l'illustration affiche leurs initiales (✦ pour un sort). Les photos iront dans `assets/cartes/`.
+### Catalogue
+
+L'écran Cartes ([src/app/(onglets)/cartes.tsx](../src/app/(onglets)/cartes.tsx)), ouvert depuis « Toutes les cartes » dans la Collection, montre les 81 cartes, possédées ou non (✓ vert si on l'a), dans la rareté choisie, avec un filtre Profs, Sorts ou Secrètes. C'est l'endroit pour vérifier d'un coup d'œil le rendu de toutes les cartes.
 
 ## Le dos des cartes
 
@@ -32,9 +44,9 @@ En attendant les photos des profs, l'illustration affiche leurs initiales (✦ p
 
 ## Le booster
 
-Le sachet ([src/components/carte/Paquet.tsx](../src/components/carte/Paquet.tsx)) imite un booster Pokémon ou Magic : bords crantés, aluminium violet avec un reflet qui passe, logo, une carte vedette (Général Kamp en Secrète) et le bandeau « ÉDITION RENTRÉE 2026 ».
+Le sachet ([src/components/carte/Paquet.tsx](../src/components/carte/Paquet.tsx)) imite un booster Pokémon ou Magic : soudures argentées et crantées en haut et en bas, aluminium violet avec des plis sur les côtés et un reflet qui passe, logo, rayons dorés qui tournent lentement derrière un éventail de cartes (deux dos et la carte vedette, Général Kamp en Secrète), bandeau « ÉDITION RENTRÉE 2026 » et mention « 5 CARTES ».
 
-L'ouverture, dans l'onglet Boosters, se fait en trois temps : le sachet tremble et sa bande du haut se déchire, puis les cinq cartes arrivent face cachée une par une (toucher pour retourner, toucher encore pour la suivante ; les cartes rares s'affichent avec un halo et le nom de leur rareté), et enfin le récapitulatif du booster.
+L'onglet Boosters montre les boosters gratuits et bonus disponibles, le sachet qui flotte au-dessus d'un halo, et les chances de chaque rareté (lues dans `data/boosters.json`). L'ouverture se fait en trois temps : le sachet tremble et sa bande du haut se déchire, puis les cinq cartes arrivent face cachée une par une (des points en haut suivent l'avancée ; toucher pour retourner, toucher encore pour la suivante ; les cartes rares s'affichent avec des rayons, un halo et le nom de leur rareté), et enfin le récapitulatif du booster, avec sa plus haute rareté.
 
 ## Les écrans
 

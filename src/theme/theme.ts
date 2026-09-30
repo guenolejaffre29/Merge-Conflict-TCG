@@ -57,6 +57,8 @@ export type StyleRarete = {
   brillance: boolean;
   // Rareté noir et or.
   or: boolean;
+  // Symbole de rareté, dans le pied de la carte (comme sur les vraies cartes).
+  symbole: string;
 };
 
 const commune: StyleRarete = {
@@ -72,6 +74,7 @@ const commune: StyleRarete = {
   holo: null,
   brillance: false,
   or: false,
+  symbole: '●',
 };
 
 const alternative: StyleRarete = {
@@ -87,11 +90,12 @@ const alternative: StyleRarete = {
   holo: null,
   brillance: true,
   or: true,
+  symbole: '★★',
 };
 
 export const STYLES_RARETE: Record<string, StyleRarete> = {
   Commune: commune,
-  Holographique: { ...commune, holo: degrades.holo, brillance: true },
+  Holographique: { ...commune, holo: degrades.holo, brillance: true, symbole: '◆' },
   'Full Art': {
     ...commune,
     cadre: ['#7A3A93', '#3B1450', '#241030'],
@@ -100,15 +104,17 @@ export const STYLES_RARETE: Record<string, StyleRarete> = {
     effet: 'rgba(28,10,38,0.82)',
     pleineIllustration: true,
     brillance: true,
+    symbole: '★',
   },
   Alternative: alternative,
-  'Alternative Full Art': { ...alternative, effet: 'rgba(20,8,16,0.82)', pleineIllustration: true },
+  'Alternative Full Art': { ...alternative, effet: 'rgba(20,8,16,0.82)', pleineIllustration: true, symbole: '★★★' },
   Secrète: {
     ...alternative,
     corps: ['#1A0A16', '#07030A'],
     effet: 'rgba(12,4,10,0.85)',
     pleineIllustration: true,
     holo: degrades.holoOr,
+    symbole: '♛',
   },
 };
 
@@ -119,4 +125,18 @@ export function styleRarete(rarete: string): StyleRarete {
 // Les raretés noir et or : le texte des écrans les met en valeur.
 export function estRareteOr(rarete: string): boolean {
   return styleRarete(rarete).or;
+}
+
+// Couleur et libellé du type d'un sort (bandeau en haut à droite de la carte).
+export const STYLES_TYPE_SORT: Record<string, { libelle: string; couleurs: Degrade; texte: string }> = {
+  bonus: { libelle: 'BONUS', couleurs: ['#7EDDA5', '#2F8F5B'], texte: '#FFFFFF' },
+  malus: { libelle: 'MALUS', couleurs: ['#F08C9E', '#A0263C'], texte: '#FFFFFF' },
+  au_choix: { libelle: 'AU CHOIX', couleurs: ['#FBE7A1', '#B8862A'], texte: couleurs.encre },
+};
+
+// Fond de la place réservée à l'illustration : violet pour un prof, bleu nuit pour un sort
+// (comme les cartes de partie), noir et or pour les raretés hautes.
+export function degradeIllustration(sort: boolean, or: boolean): Degrade {
+  if (or) return sort ? ['#2B2350', '#120A20'] : ['#4A2340', '#1A0A16'];
+  return sort ? ['#8FB4E6', '#3E6FB0', '#1F3561'] : ['#C39BD8', '#7B3A9E', '#3B1450'];
 }

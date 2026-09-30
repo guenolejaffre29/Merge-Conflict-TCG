@@ -6,7 +6,7 @@ import { lignesParRarete, nombreExemplaires } from '../../collection/collection'
 import { useCollection } from '../../collection/CollectionProvider';
 import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
-import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
+import { BarreProgression, Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { donnees } from '../../donnees';
 import { couleurs, estRareteOr } from '../../theme/theme';
 
@@ -35,14 +35,26 @@ export default function Collection() {
     <EcranDefilant>
       <Titre>Collection</Titre>
       <Panneau style={styles.entete}>
-        <View style={styles.texteEntete}>
-          <Text style={styles.compteur}>
-            {possedees}
-            <Text style={styles.compteurTotal}> / {ids.length}</Text>
-          </Text>
-          <Texte doux>{chargee ? 'cartes différentes' : 'Chargement de la collection…'}</Texte>
+        <View style={styles.ligneEntete}>
+          <View style={styles.texteEntete}>
+            <Text style={styles.compteur}>
+              {possedees}
+              <Text style={styles.compteurTotal}> / {ids.length}</Text>
+            </Text>
+            <Texte doux>{chargee ? 'cartes différentes' : 'Chargement de la collection…'}</Texte>
+          </View>
+          <Text style={styles.pourcentage}>{Math.round((possedees / Math.max(1, ids.length)) * 100)} %</Text>
         </View>
-        <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} />
+        <BarreProgression valeur={possedees} max={ids.length} />
+        <View style={styles.boutons}>
+          <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} style={styles.bouton} />
+          <Bouton
+            titre="Toutes les cartes"
+            variante="violet"
+            onPress={() => router.push('/cartes')}
+            style={styles.bouton}
+          />
+        </View>
       </Panneau>
 
       {chargee && sections.length === 0 ? <Texte doux>Aucune carte pour l’instant : ouvre un booster !</Texte> : null}
@@ -95,9 +107,25 @@ export default function Collection() {
 
 const styles = StyleSheet.create({
   entete: {
+    gap: 10,
+  },
+  ligneEntete: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
+  },
+  pourcentage: {
+    color: couleurs.texteDoux,
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  boutons: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  bouton: {
+    flex: 1,
+    paddingHorizontal: 10,
   },
   texteEntete: {
     flexShrink: 1,

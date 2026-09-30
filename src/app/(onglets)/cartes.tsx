@@ -1,0 +1,202 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+import { nombreExemplaires } from '../../collection/collection';
+import { useCollection } from '../../collection/CollectionProvider';
+import { CarteVisuelle, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
+import { infosCarte } from '../../components/carte/infosCarte';
+import { Bouton, EcranDefilant, Texte, Titre } from '../../components/ui';
+import { donnees } from '../../donnees';
+import { couleurs, estRareteOr } from '../../theme/theme';
+
+type Filtre = 'tout' | 'profs' | 'sorts' | 'secretes';
+
+const FILTRES: { id: Filtre; titre: string }[] = [
+  { id: 'tout', titre: 'Tout' },
+  { id: 'profs', titre: 'Profs' },
+  { id: 'sorts', titre: 'Sorts' },
+  { id: 'secretes', titre: 'Secrètes' },
+];
+
+// Catalogue : toutes les cartes du jeu, dans la rareté choisie, qu'on les possède ou non.
+export default function Cartes() {
+  const { personnages, sorts, boosters } = donnees();
+  const { collection } = useCollection();
+  const { width, height } = useWindowDimensions();
+  const [filtre, setFiltre] = useState<Filtre>('tout');
+  const [rarete, setRarete] = useState('Commune');
+  const [ouverte, setOuverte] = useState<string | null>(null);
+
+  // Une carte secrète n'existe qu'en rareté Secrète, les autres jamais.
+  const raretes = boosters.raretes.map((r) => r.nom).filter((r) => r !== 'Secrète');
+  const ids = [
+    ...(filtre === 'sorts' ? [] : personnages.filter((p) => (filtre === 'secretes' ? p.secrete : true))),
+    ...(filtre === 'profs' || filtre === 'secretes' ? [] : sorts),
+  ].map((c) => c.id);
+
+  const rareteDe = (id: string) => (infosCarte(id)?.secrete ? 'Secrète' : rarete);
+
+  const largeurUtile = Math.min(width, 900) - 32;
+  const parLigne = largeurUtile > 700 ? 4 : largeurUtile > 360 ? 2 : 1;
+  const largeurCarte = (largeurUtile - (parLigne - 1) * 12) / parLigne;
+  const infosOuverte = ouverte ? infosCarte(ouverte) : null;
+
+  return (
+    <EcranDefilant>
+      <View style={styles.entete}>
+        <Titre>Cartes</Titre>
+        <Bouton titre="‹ Collection" variante="discret" onPress={() => router.push('/collection')} />
+      </View>
+      <Texte doux>
+        Les {personnages.length + sorts.length} cartes du jeu. Les cartes secrètes n’existent qu’en rareté Secrète.
+      </Texte>
+
+      <View style={styles.puces}>
+        {FILTRES.map((f) => (
+          <Puce key={f.id} titre={f.titre} active={filtre === f.id} onPress={() => setFiltre(f.id)} />
+        ))}
+      </View>
+      {filtre !== 'secretes' ? (
+        <View style={styles.puces}>
+          {raretes.map((r) => (
+            <Puce key={r} titre={r} or={estRareteOr(r)} active={rarete === r} onPress={() => setRarete(r)} />
+          ))}
+        </View>
+      ) : null}
+
+      <View style={styles.grille}>
+        {ids.map((id) => {
+          const infos = infosCarte(id);
+          if (!infos) return null;
+          const possedee = nombreExemplaires(collection, id) > 0;
+          return (
+            <Pressable key={id} onPress={() => setOuverte(id)} accessibilityLabel={`Agrandir ${infos.nom}`}>
+              <CarteVisuelle carte={infos} rarete={rareteDe(id)} largeur={largeurCarte} />
+              {possedee ? (
+                <View style={styles.possedee}>
+                  <Text style={styles.possedeeTexte}>✓</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Modal visible={ouverte !== null} transparent animationType="fade" onRequestClose={() => setOuverte(null)}>
+        <Pressable style={styles.voile} onPress={() => setOuverte(null)} accessibilityLabel="Fermer">
+          {ouverte && infosOuverte ? (
+            <View style={styles.zoom}>
+              <CarteVisuelle
+                carte={infosOuverte}
+                rarete={rareteDe(ouverte)}
+                largeur={Math.min(360, width - 48, (height - 140) / FORMAT_CARTE)}
+              />
+              <Bouton titre="Fermer" variante="discret" onPress={() => setOuverte(null)} />
+            </View>
+          ) : null}
+        </Pressable>
+      </Modal>
+    </EcranDefilant>
+  );
+}
+
+function Puce({
+  titre,
+  active,
+  or = false,
+  onPress,
+}: {
+  titre: string;
+  active: boolean;
+  or?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[styles.puce, or && styles.puceOr, active && (or ? styles.puceActiveOr : styles.puceActive)]}
+    >
+      <Text style={[styles.puceTexte, or && styles.puceTexteOr, active && styles.puceTexteActive]}>{titre}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  entete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  puces: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  puce: {
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: couleurs.violet,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: couleurs.panneau,
+  },
+  puceOr: {
+    borderColor: couleurs.orFonce,
+  },
+  puceActive: {
+    backgroundColor: couleurs.violetVif,
+    borderColor: couleurs.violetVif,
+  },
+  puceActiveOr: {
+    backgroundColor: couleurs.or,
+    borderColor: couleurs.or,
+  },
+  puceTexte: {
+    color: couleurs.texteDoux,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  puceTexteOr: {
+    color: couleurs.orClair,
+  },
+  puceTexteActive: {
+    color: '#FFFFFF',
+  },
+  grille: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  possedee: {
+    position: 'absolute',
+    right: -4,
+    top: -4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: couleurs.vert,
+    borderWidth: 2,
+    borderColor: couleurs.nuit,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  possedeeTexte: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    fontSize: 12,
+  },
+  voile: {
+    flex: 1,
+    backgroundColor: 'rgba(10,4,14,0.88)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  zoom: {
+    alignItems: 'center',
+    gap: 12,
+  },
+});

@@ -56,6 +56,13 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-tys06y` · étape 15 (peaufinage : cartes et boosters)
+- Cartes redessinées : cotes dans `src/components/carte/gabarit.ts` (maquette 260 × 364, à ajuster là si une maquette Figma arrive), illustration de hauteur fixe, noms longs sur deux lignes, symbole de rareté au pied, filigrane dans le bloc effet.
+- Sorts distincts : icône de catégorie à la place de l'attaque, bandeau BONUS / MALUS / AU CHOIX, illustration bleu nuit. `infosCarte()` donne `categorie`, `typeSort` et `secrete`.
+- Place réservée aux illustrations (silhouette et initiales) ; une image se branche dans `src/components/carte/illustrations.ts`.
+- Nouvel écran Cartes (`cartes.tsx`, onglet caché, bouton dans Collection) : les 81 cartes par rareté. Booster retravaillé (sachet, compteurs, chances par rareté, rayons sur les cartes rares).
+- Reste : peaufiner Quêtes, Decks et Collection ; Compte et Combat laissés aux autres sessions.
+
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 13 (amis et photo)
 - Photo de profil : `avatar` dans le profil (`initiale`, `google` ou `carte` = un prof possédé), composant `src/components/Avatar.tsx`, choix en touchant la photo dans l'onglet Compte. Pas d'envoi de photo : Firebase Storage demande le forfait Blaze.
 - Amis dans `src/amis/` : code ami de 6 caractères (`codes/{code}`), profil public publié à chaque changement (`profils/{uid}`), demandes et amis (`joueurs/{uid}/demandes`, `joueurs/{uid}/amis`). `AmisProvider` sous `ProfilProvider` ; page d'un ami `src/app/(onglets)/ami.tsx` (onglet caché) avec sa vitrine (`src/components/Vitrine.tsx`).

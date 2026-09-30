@@ -1,9 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { couleurs, StyleRarete, styleRarete } from '../../theme/theme';
-import { Coeur, IconeMerge, Rayures } from './dessins';
+import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
+import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
+import { GABARIT as G, tailleNom } from './gabarit';
+import { illustrationDe } from './illustrations';
 import { initiales, InfosCarte } from './infosCarte';
 
 type Props = {
@@ -15,104 +17,155 @@ type Props = {
   miniature?: boolean;
 };
 
-export const FORMAT_CARTE = 1.4;
+export const FORMAT_CARTE = G.format;
 
 // Une carte dessinée dans le style des cartes d'exemple (voir docs/graphisme.md).
-// En attendant les photos des profs, l'illustration montre les initiales.
-export function CarteVisuelle({ carte, rarete, largeur = 260, miniature = false }: Props) {
+// Les cotes viennent de gabarit.ts ; tant qu'une carte n'a pas d'illustration (illustrations.ts),
+// sa place est réservée par une silhouette et les initiales.
+export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = false }: Props) {
   const style = styleRarete(rarete);
-  const f = largeur / 260;
+  const f = largeur / G.largeur;
   // En petit, les textes et badges gardent une taille lisible.
   const t = (taille: number, minimum: number) => Math.max(minimum, taille * f);
-  const hauteur = largeur * FORMAT_CARTE;
-  const bord = Math.max(3, 8 * f);
-  const rayon = 12 * f;
+  const hauteur = largeur * G.format;
+  const bord = Math.max(3, G.cadre * f);
+  const rayon = G.rayon * f;
   const plein = style.pleineIllustration;
+  const sort = carte.genre === 'sort';
   const numero = `${String(carte.numero).padStart(3, '0')}/${carte.total}`;
   const couleurPied = plein ? couleurs.lavandeClaire : style.texte;
+  const fb = Math.max(f, miniature ? 0.42 : 0.6);
+  const typeSort = carte.typeSort ? STYLES_TYPE_SORT[carte.typeSort] : null;
+  const nom = tailleNom(carte.nom);
+  const petit = largeur < 80;
 
-  const badges = (
-    <View style={[styles.entete, { gap: 6 * f }]}>
-      <BadgeCarre f={Math.max(f, 0.6)} style={style}>
-        {carte.genre === 'sort' ? '✦' : (carte.attaque ?? '?')}
+  const entete = (
+    <View style={[styles.ligne, { height: G.entete.hauteur * fb, gap: 5 * f }]}>
+      <BadgeCarre f={fb} style={style}>
+        {sort ? (
+          <IconeCategorie categorie={carte.categorie ?? 'autres'} taille={17 * fb} couleur={style.badgeTexte} />
+        ) : (
+          <Text style={[styles.badgeTexte, { fontSize: 15 * fb, color: style.badgeTexte }]}>{carte.attaque ?? '?'}</Text>
+        )}
       </BadgeCarre>
       <Text
-        style={[styles.nom, { fontSize: t(19, 10), color: style.titre }, (plein || style.or) && styles.ombre]}
-        numberOfLines={1}
-        adjustsFontSizeToFit
+        style={[
+          styles.nom,
+          {
+            fontSize: t(nom.taille, miniature ? 6 : 8),
+            lineHeight: t(nom.taille, miniature ? 6 : 8) * 1.08,
+            color: style.titre,
+          },
+          (plein || style.or) && styles.ombre,
+        ]}
+        numberOfLines={miniature ? 1 : nom.lignes}
       >
         {carte.nom.toUpperCase()}
       </Text>
-      {carte.genre === 'personnage' ? (
-        <BadgeCoeur f={Math.max(f, 0.6)} style={style}>
+      {sort ? (
+        typeSort && !miniature ? (
+          <LinearGradient
+            colors={typeSort.couleurs}
+            style={[styles.typeSort, { borderRadius: 4 * f, paddingHorizontal: 4 * f, paddingVertical: 2 * f }]}
+          >
+            <Text style={[styles.typeSortTexte, { fontSize: t(7, 5.5), color: typeSort.texte }]}>{typeSort.libelle}</Text>
+          </LinearGradient>
+        ) : (
+          <View style={{ width: G.entete.badge * fb }} />
+        )
+      ) : (
+        <BadgeCoeur f={fb} style={style}>
           {carte.vie ?? '?'}
         </BadgeCoeur>
-      ) : (
-        <View style={{ width: 32 * Math.max(f, 0.6) }} />
       )}
     </View>
   );
 
+  const texteEffet = carte.texte ?? '';
+  const long = texteEffet.length > 100;
+  const couleurTexte = plein ? couleurs.lavandeClaire : style.texte;
   const effet =
-    !miniature && carte.texte ? (
+    !miniature && (carte.texte || carte.description) ? (
       <View
         style={[
           styles.effet,
+          !plein && styles.remplissage,
+          !carte.texte && styles.centreVertical,
           {
-            borderRadius: 9 * f,
-            padding: 9 * f,
+            borderRadius: G.effet.rayon * f,
+            padding: G.effet.marge * f,
             gap: 4 * f,
             borderColor: style.or ? couleurs.or : 'rgba(110,47,142,0.45)',
             backgroundColor: style.effet,
           },
         ]}
       >
-        <View style={[styles.ligne, { gap: 6 * f }]}>
-          <LinearGradient
-            colors={style.badge}
-            style={[styles.pastille, { borderRadius: 4 * f, paddingHorizontal: 5 * f, paddingVertical: 1.5 * f }]}
-          >
-            <Text style={[styles.pastilleTexte, { fontSize: t(7.5, 6), color: style.badgeTexte }]}>
-              {carte.genre === 'sort' ? 'SORT' : 'EFFET'}
-            </Text>
-          </LinearGradient>
-          {carte.etiquette ? (
-            <Text
-              style={[styles.effetNom, { fontSize: 12 * f, color: plein ? '#FFFFFF' : style.titre }]}
-              numberOfLines={1}
-            >
-              {carte.etiquette}
-            </Text>
-          ) : null}
+        {/* Filigrane de l'emblème, comme sur les cartes imprimées. */}
+        <View pointerEvents="none" style={[styles.filigrane, { right: 4 * f, bottom: 2 * f }]}>
+          <IconeMerge taille={64 * f} couleur={style.or || plein ? couleurs.orClair : couleurs.violet} />
         </View>
-        <Text
-          style={{ fontSize: 10.5 * f, lineHeight: 14 * f, color: plein ? couleurs.lavandeClaire : style.texte }}
-          numberOfLines={4}
-        >
-          {carte.texte}
-        </Text>
-        {carte.description ? (
+        {carte.texte ? (
           <>
-            <View style={[styles.separateur, { backgroundColor: style.accent }]} />
+            <View style={[styles.ligne, { gap: 6 * f }]}>
+              <LinearGradient
+                colors={style.badge}
+                style={[styles.pastille, { borderRadius: 4 * f, paddingHorizontal: 5 * f, paddingVertical: 1.5 * f }]}
+              >
+                <Text style={[styles.pastilleTexte, { fontSize: t(G.effet.pastille, 5.5), color: style.badgeTexte }]}>
+                  {sort ? 'SORT' : 'EFFET'}
+                </Text>
+              </LinearGradient>
+              {carte.etiquette ? (
+                <Text
+                  style={[styles.effetNom, { fontSize: G.effet.titre * f, color: plein ? '#FFFFFF' : style.titre }]}
+                  numberOfLines={1}
+                >
+                  {carte.etiquette}
+                </Text>
+              ) : null}
+            </View>
             <Text
-              style={[styles.citation, { fontSize: 9 * f, color: plein ? couleurs.texteDoux : style.texte }]}
-              numberOfLines={2}
+              style={{
+                fontSize: (long ? G.effet.texte - 1 : G.effet.texte) * f,
+                lineHeight: (long ? G.effet.interligne - 1.5 : G.effet.interligne) * f,
+                color: couleurTexte,
+              }}
+              numberOfLines={long ? 6 : 5}
+            >
+              {texteEffet}
+            </Text>
+          </>
+        ) : null}
+        {carte.description ? (
+          <View style={[styles.citationBloc, !plein && carte.texte ? styles.enBas : null, { gap: 4 * f }]}>
+            {carte.texte ? <View style={[styles.separateur, { backgroundColor: style.accent }]} /> : null}
+            <Text
+              style={[
+                styles.citation,
+                {
+                  fontSize: G.effet.citation * (carte.texte ? 1 : 1.25) * f,
+                  lineHeight: G.effet.citation * (carte.texte ? 1.3 : 1.6) * f,
+                  color: couleurTexte,
+                },
+                !carte.texte && styles.citationSeule,
+              ]}
+              numberOfLines={carte.texte ? 2 : 4}
             >
               « {carte.description} »
             </Text>
-          </>
+          </View>
         ) : null}
       </View>
     ) : null;
 
   const pied = !miniature ? (
-    <View style={styles.pied}>
-      <Text style={[styles.piedTexte, { fontSize: 6.5 * f, color: couleurPied }]}>
-        <Text style={{ color: style.accent }}>◆ </Text>
+    <View style={[styles.pied, { height: G.pied.hauteur * f }]}>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: couleurPied }]}>
+        <Text style={{ color: style.or ? couleurs.orClair : style.accent }}>{style.symbole} </Text>
         {rarete.toUpperCase()}
       </Text>
-      <Text style={[styles.piedTexte, { fontSize: 6.5 * f, color: couleurPied }]}>{numero}</Text>
-      <Text style={[styles.piedTexte, { fontSize: 6.5 * f, color: couleurPied }]}>MERGE CONFLICT TCG</Text>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: couleurPied }]}>{numero}</Text>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: couleurPied }]}>MERGE CONFLICT TCG</Text>
     </View>
   ) : null;
 
@@ -128,21 +181,25 @@ export function CarteVisuelle({ carte, rarete, largeur = 260, miniature = false 
         {plein ? <Illustration carte={carte} style={style} f={f} plein /> : null}
         {plein ? (
           <LinearGradient
-            colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(10,3,14,0.85)']}
-            locations={[0, 0.22, 0.45, 1]}
+            colors={['rgba(0,0,0,0.5)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(10,3,14,0.85)']}
+            locations={[0, 0.2, 0.42, 1]}
             style={StyleSheet.absoluteFill}
           />
         ) : null}
-        <View style={[styles.contenu, { padding: 8 * f, gap: 7 * f }]}>
-          {largeur >= 80 ? badges : null}
+        <View style={[styles.contenu, { padding: (petit ? 4 : G.marge) * f, gap: G.espace * f }]}>
+          {!petit ? entete : null}
           {plein ? (
             <View style={styles.remplissage} />
           ) : (
             <View
               style={[
                 styles.cadreIllustration,
-                styles.remplissage,
-                { borderRadius: 7 * f, borderWidth: Math.max(1.5, 2.5 * f), borderColor: style.accent },
+                miniature ? styles.remplissage : { height: G.illustration.hauteur * f },
+                {
+                  borderRadius: G.illustration.rayon * f,
+                  borderWidth: Math.max(1.5, G.illustration.bordure * f),
+                  borderColor: style.accent,
+                },
               ]}
             >
               <Illustration carte={carte} style={style} f={f} />
@@ -178,6 +235,7 @@ export function CarteVisuelle({ carte, rarete, largeur = 260, miniature = false 
   );
 }
 
+// Illustration de la carte, ou sa place réservée : silhouette de prof (ou étincelle de sort) et initiales.
 function Illustration({
   carte,
   style,
@@ -189,41 +247,68 @@ function Illustration({
   f: number;
   plein?: boolean;
 }) {
+  const sort = carte.genre === 'sort';
+  const image = illustrationDe(carte.id);
+  const encre = style.or ? couleurs.orClair : '#FFFFFF';
+  const taille = (plein ? 190 : 150) * f;
   return (
     <View style={StyleSheet.absoluteFill}>
       <LinearGradient
-        colors={style.or ? ['#4A2340', '#1A0A16'] : ['#B98ED0', '#6E2F8E', '#3B1450']}
+        colors={degradeIllustration(sort, style.or)}
         start={{ x: 0.2, y: 0 }}
         end={{ x: 0.8, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      {image ? (
+        <Image source={image} resizeMode="cover" style={StyleSheet.absoluteFill} />
+      ) : (
+        <>
+          <Points couleur={encre} ecart={Math.max(6, 11 * f)} opacite={0.18} />
+          <View
+            style={[StyleSheet.absoluteFill, sort ? styles.centre : styles.basCentre, plein && { bottom: '38%' }]}
+          >
+            {sort ? (
+              <Etincelle taille={taille * 0.85} couleur={encre} opacite={0.55} />
+            ) : (
+              <Silhouette taille={taille * 0.95} couleur={encre} opacite={0.22} />
+            )}
+          </View>
+          {!sort ? (
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                styles.basCentre,
+                { paddingBottom: taille * 0.14 },
+                plein && { bottom: '38%' },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.initiales,
+                  { fontSize: (plein ? 44 : 30) * f, color: encre, letterSpacing: 3 * f },
+                  styles.ombre,
+                ]}
+              >
+                {initiales(carte.nom)}
+              </Text>
+            </View>
+          ) : null}
+        </>
+      )}
       {style.holo ? (
         <LinearGradient
           colors={style.holo}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { opacity: 0.6 }]}
+          style={[StyleSheet.absoluteFill, { opacity: image ? 0.3 : 0.42 }]}
         />
       ) : null}
-      <View style={[StyleSheet.absoluteFill, styles.centre]}>
-        <Text
-          style={[
-            styles.initiales,
-            {
-              fontSize: (plein ? 110 : 64) * f,
-              color: style.or ? couleurs.orClair : 'rgba(255,255,255,0.9)',
-            },
-          ]}
-        >
-          {carte.genre === 'sort' ? '✦' : initiales(carte.nom)}
-        </Text>
-      </View>
     </View>
   );
 }
 
 function BadgeCarre({ f, style, children }: { f: number; style: StyleRarete; children: ReactNode }) {
-  const taille = 30 * f;
+  const taille = G.entete.badge * f;
   return (
     <LinearGradient
       colors={style.badge}
@@ -238,13 +323,13 @@ function BadgeCarre({ f, style, children }: { f: number; style: StyleRarete; chi
         },
       ]}
     >
-      <Text style={[styles.badgeTexte, { fontSize: 15 * f, color: style.badgeTexte }]}>{children}</Text>
+      {children}
     </LinearGradient>
   );
 }
 
 function BadgeCoeur({ f, style, children }: { f: number; style: StyleRarete; children: ReactNode }) {
-  const taille = 32 * f;
+  const taille = G.entete.coeur * f;
   return (
     <View style={[styles.centre, { width: taille, height: taille }]}>
       <View style={StyleSheet.absoluteFill}>
@@ -319,7 +404,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  entete: {
+  centreVertical: {
+    justifyContent: 'center',
+  },
+  basCentre: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  ligne: {
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -327,7 +419,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontWeight: '900',
-    letterSpacing: 0.8,
+    letterSpacing: 0.6,
   },
   ombre: {
     textShadowColor: 'rgba(0,0,0,0.7)',
@@ -337,22 +429,29 @@ const styles = StyleSheet.create({
   badgeTexte: {
     fontWeight: '900',
   },
+  typeSort: {
+    alignSelf: 'center',
+  },
+  typeSortTexte: {
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
   cadreIllustration: {
     overflow: 'hidden',
   },
   initiales: {
     fontWeight: '900',
-    letterSpacing: 2,
   },
   remplissage: {
     flex: 1,
   },
   effet: {
     borderWidth: 1,
+    overflow: 'hidden',
   },
-  ligne: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  filigrane: {
+    position: 'absolute',
+    opacity: 0.06,
   },
   pastille: {
     alignSelf: 'center',
@@ -365,6 +464,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: '800',
   },
+  citationBloc: {},
+  enBas: {
+    marginTop: 'auto',
+  },
   separateur: {
     height: StyleSheet.hairlineWidth,
     opacity: 0.5,
@@ -372,6 +475,9 @@ const styles = StyleSheet.create({
   citation: {
     fontStyle: 'italic',
     opacity: 0.85,
+  },
+  citationSeule: {
+    textAlign: 'center',
   },
   pied: {
     flexDirection: 'row',

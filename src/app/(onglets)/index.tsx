@@ -1,16 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useBoosters } from '../../boosters/BoostersProvider';
 import { CarteTirable, CarteTiree, tirerBooster } from '../../boosters/tirage';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
+import { Rayons } from '../../components/carte/dessins';
 import { Paquet } from '../../components/carte/Paquet';
-import { Bouton, EcranDefilant, Panneau, Pastille, Texte, Titre } from '../../components/ui';
+import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { donnees } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
-import { couleurs, styleRarete } from '../../theme/theme';
+import { couleurs, estRareteOr, styleRarete } from '../../theme/theme';
 
 // Déroulé d'une ouverture, comme un vrai booster : on déchire le sachet,
 // puis on découvre les cartes une par une (la cinquième a plus de chances d'être rare).
@@ -37,6 +38,19 @@ export default function Boosters() {
   const [retournement] = useState(() => new Animated.Value(1));
   const [glisse] = useState(() => new Animated.Value(0));
   const [eclat] = useState(() => new Animated.Value(0));
+  const [flotte] = useState(() => new Animated.Value(0));
+
+  // Le sachet flotte doucement en attendant qu'on l'ouvre.
+  useEffect(() => {
+    const boucle = Animated.loop(
+      Animated.sequence([
+        anime(flotte, 1, 1600, Easing.inOut(Easing.sin)),
+        anime(flotte, 0, 1600, Easing.inOut(Easing.sin)),
+      ]),
+    );
+    boucle.start();
+    return () => boucle.stop();
+  }, [flotte]);
 
   // Les sorts n'ont pas de marqueur « secrète » : aucun n'est secret.
   const cartes: CarteTirable[] = [
@@ -44,7 +58,7 @@ export default function Boosters() {
     ...sorts.map(({ id, nom }) => ({ id, nom, secrete: false })),
   ];
 
-  const largeurPaquet = Math.min(240, width - 80);
+  const largeurPaquet = Math.min(250, width - 80);
   const largeurCarte = Math.min(300, width - 64);
   const largeurUtile = Math.min(width, 900) - 32;
   const parLigne = largeurUtile > 700 ? 3 : 2;
@@ -105,13 +119,18 @@ export default function Boosters() {
   const brille = actuelle ? actuelle.rarete !== 'Commune' : false;
   const couleurHalo = actuelle && styleRarete(actuelle.rarete).or ? couleurs.orClair : couleurs.violetVif;
 
-  const compteur = !charge
+  const indications = !charge
     ? 'Chargement…'
-    : illimite
-      ? 'Boosters illimités pour les tests.'
-      : disponibles > 0
-        ? `Gratuits aujourd'hui : ${gratuits} · Bonus : ${bonus}`
-        : 'Plus de booster aujourd’hui : reviens demain ou termine des quêtes !';
+    : disponibles > 0
+      ? 'Touche le sachet pour l’ouvrir.'
+      : 'Plus de booster aujourd’hui : reviens demain ou termine des quêtes !';
+
+  // Rareté la plus haute du booster, pour le récapitulatif.
+  const ordreRaretes = boosters.raretes.map((r) => r.nom);
+  const meilleure = booster.reduce<string | null>(
+    (m, { rarete }) => (m === null || ordreRaretes.indexOf(rarete) > ordreRaretes.indexOf(m) ? rarete : m),
+    null,
+  );
 
   return (
     <EcranDefilant>
@@ -122,14 +141,27 @@ export default function Boosters() {
 
       {phase === 'paquet' || phase === 'ouverture' ? (
         <>
-          <Panneau>
-            <Texte>{compteur}</Texte>
-          </Panneau>
+          <View style={styles.compteurs}>
+            <Compteur titre="Gratuits" valeur={illimite ? '∞' : String(gratuits)} />
+            <Compteur titre="Bonus" valeur={illimite ? '∞' : String(bonus)} or />
+          </View>
           <View style={styles.scene}>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.socle,
+                {
+                  width: largeurPaquet * 0.8,
+                  opacity: flotte.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.35] }),
+                  transform: [{ scaleX: flotte.interpolate({ inputRange: [0, 1], outputRange: [1, 0.85] }) }],
+                },
+              ]}
+            />
             <Animated.View
               style={{
                 opacity: sortie.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
                 transform: [
+                  { translateY: flotte.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) },
                   { rotate: secousse.interpolate({ inputRange: [-1, 1], outputRange: ['-4deg', '4deg'] }) },
                   { translateY: sortie.interpolate({ inputRange: [0, 1], outputRange: [0, 260] }) },
                 ],
@@ -139,25 +171,77 @@ export default function Boosters() {
                 onPress={ouvrir}
                 disabled={!charge || disponibles === 0}
                 accessibilityLabel="Ouvrir le booster"
+                style={disponibles === 0 && charge ? styles.eteint : null}
               >
                 <Paquet largeur={largeurPaquet} vedette={infosCarte('general-kamp')} dechirure={dechirure} />
               </Pressable>
             </Animated.View>
           </View>
+          <Texte doux style={styles.centreTexte}>
+            {indications}
+          </Texte>
           <Bouton
             titre={phase === 'ouverture' ? 'Ouverture…' : 'Ouvrir un booster'}
             onPress={ouvrir}
             desactive={!charge || disponibles === 0 || phase === 'ouverture'}
           />
+          <Panneau>
+            <SousTitre>Chances par carte</SousTitre>
+            <Texte doux style={styles.petit}>
+              {boosters.cartes_par_booster} cartes par booster ; la dernière a plus de chances d’être rare.
+            </Texte>
+            <View style={styles.ligneChance}>
+              <Text style={styles.symbole} />
+              <Text style={styles.nomRarete} />
+              <Text style={styles.legende}>cartes 1 à {boosters.cartes_par_booster - 1}</Text>
+              <Text style={styles.legende}>dernière</Text>
+            </View>
+            {boosters.raretes.map((r) => (
+              <View key={r.nom} style={styles.ligneChance}>
+                <Text style={[styles.symbole, { color: estRareteOr(r.nom) ? couleurs.or : couleurs.violetVif }]}>
+                  {styleRarete(r.nom).symbole}
+                </Text>
+                <Text style={[styles.nomRarete, estRareteOr(r.nom) && { color: couleurs.orClair }]}>{r.nom}</Text>
+                <Text style={styles.chance}>{r.chance} %</Text>
+                <Text style={styles.chanceDerniere}>{r.chance_derniere_carte} %</Text>
+              </View>
+            ))}
+          </Panneau>
         </>
       ) : null}
 
       {phase === 'revelation' && actuelle ? (
         <>
+          <View style={styles.progression}>
+            {booster.map(({ rarete }, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.point,
+                  i < indice && { backgroundColor: estRareteOr(rarete) ? couleurs.or : couleurs.violetVif },
+                  i === indice && styles.pointActuel,
+                ]}
+              />
+            ))}
+          </View>
           <Texte doux style={styles.centreTexte}>
             Carte {indice + 1} sur {booster.length} · {face ? 'touche pour la suivante' : 'touche pour retourner'}
           </Texte>
-          <View style={[styles.scene, { minHeight: largeurCarte * FORMAT_CARTE + 60 }]}>
+          <View style={[styles.scene, styles.coupe, { minHeight: largeurCarte * FORMAT_CARTE + 60 }]}>
+            {face && brille ? (
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.halo,
+                  {
+                    opacity: eclat,
+                    transform: [{ scale: eclat.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
+                  },
+                ]}
+              >
+                <Rayons taille={largeurCarte * 1.45} couleur={couleurHalo} nombre={20} opacite={0.22} />
+              </Animated.View>
+            ) : null}
             {face && brille ? (
               <Animated.View
                 pointerEvents="none"
@@ -205,7 +289,21 @@ export default function Boosters() {
 
       {phase === 'resume' ? (
         <>
-          <Texte doux>Ton booster, ajouté à ta collection :</Texte>
+          <View style={styles.centre}>
+            <SousTitre>Ton booster</SousTitre>
+            <Texte doux>Ajouté à ta collection</Texte>
+            {meilleure && meilleure !== 'Commune' ? (
+              <Text
+                style={[
+                  styles.rarete,
+                  styles.meilleure,
+                  { color: estRareteOr(meilleure) ? couleurs.orClair : '#D9B8EE' },
+                ]}
+              >
+                ✦ {meilleure.toUpperCase()} ✦
+              </Text>
+            ) : null}
+          </View>
           <View style={styles.grille}>
             {booster.map(({ carte, rarete }, i) => {
               const infos = infosCarte(carte.id);
@@ -223,7 +321,115 @@ export default function Boosters() {
   );
 }
 
+function Compteur({ titre, valeur, or = false }: { titre: string; valeur: string; or?: boolean }) {
+  return (
+    <View style={[styles.compteur, or && styles.compteurOr]}>
+      <Text style={[styles.compteurValeur, or && { color: couleurs.orClair }]}>{valeur}</Text>
+      <Text style={styles.compteurTitre}>{titre}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  compteurs: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  compteur: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 8,
+    backgroundColor: couleurs.panneau,
+    borderWidth: 1.5,
+    borderColor: couleurs.violet,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  compteurOr: {
+    borderColor: couleurs.orFonce,
+  },
+  compteurValeur: {
+    color: couleurs.texte,
+    fontSize: 22,
+    fontWeight: '900',
+  },
+  compteurTitre: {
+    color: couleurs.texteDoux,
+    fontSize: 13,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  socle: {
+    position: 'absolute',
+    bottom: 10,
+    height: 14,
+    borderRadius: 999,
+    backgroundColor: 'rgba(139,63,178,0.45)',
+    boxShadow: '0px 0px 28px 14px rgba(139,63,178,0.35)',
+  },
+  eteint: {
+    opacity: 0.5,
+  },
+  petit: {
+    fontSize: 13,
+  },
+  ligneChance: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  symbole: {
+    width: 34,
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  nomRarete: {
+    flex: 1,
+    color: couleurs.texte,
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  chance: {
+    width: 64,
+    textAlign: 'right',
+    color: couleurs.texte,
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  chanceDerniere: {
+    width: 64,
+    textAlign: 'right',
+    color: couleurs.orClair,
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  legende: {
+    width: 64,
+    textAlign: 'right',
+    color: couleurs.texteDoux,
+    fontSize: 10,
+  },
+  progression: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  point: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: couleurs.panneauClair,
+  },
+  pointActuel: {
+    backgroundColor: couleurs.orClair,
+    transform: [{ scale: 1.3 }],
+  },
+  meilleure: {
+    marginTop: 4,
+  },
   entete: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -236,6 +442,9 @@ const styles = StyleSheet.create({
   },
   halo: {
     position: 'absolute',
+  },
+  coupe: {
+    overflow: 'hidden',
   },
   centre: {
     alignItems: 'center',

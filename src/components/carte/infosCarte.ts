@@ -1,6 +1,7 @@
 // Ce qu'il faut pour dessiner une carte, à partir de son identifiant.
 
 import { donnees } from '../../donnees';
+import type { CategorieSort, TypeSort } from '../../donnees/types';
 
 export type InfosCarte = {
   id: string;
@@ -12,9 +13,21 @@ export type InfosCarte = {
   etiquette: string | null;
   texte: string | null;
   description: string | null;
+  // Sorts seulement : catégorie (moyenne, actions…) et type (bonus, malus, au choix).
+  categorie: CategorieSort | null;
+  typeSort: TypeSort | null;
+  secrete: boolean;
   // Numéro de la carte dans le jeu, et nombre total de cartes.
   numero: number;
   total: number;
+};
+
+export const LIBELLES_CATEGORIE: Record<CategorieSort, string> = {
+  moyenne: 'Sort de moyenne',
+  actions: "Sort d'actions",
+  bancs_adverses: 'Contre les bancs adverses',
+  ses_bancs: 'Pour ses bancs',
+  autres: 'Sort spécial',
 };
 
 export function infosCarte(idCarte: string): InfosCarte | null {
@@ -32,6 +45,9 @@ export function infosCarte(idCarte: string): InfosCarte | null {
       etiquette: p.effet?.nom ?? null,
       texte: p.effet ? (p.effet.texte ?? 'Effet pas encore écrit.') : null,
       description: p.description,
+      categorie: null,
+      typeSort: null,
+      secrete: p.secrete,
       numero: iPerso + 1,
       total,
     };
@@ -45,9 +61,12 @@ export function infosCarte(idCarte: string): InfosCarte | null {
       genre: 'sort',
       attaque: null,
       vie: null,
-      etiquette: s.type ? `Sort ${s.type}` : 'Sort',
+      etiquette: LIBELLES_CATEGORIE[s.categorie],
       texte: s.effet ?? 'Effet pas encore écrit.',
       description: null,
+      categorie: s.categorie,
+      typeSort: s.type,
+      secrete: false,
       numero: personnages.length + iSort + 1,
       total,
     };

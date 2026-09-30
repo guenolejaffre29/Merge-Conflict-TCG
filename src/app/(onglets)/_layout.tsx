@@ -44,8 +44,9 @@ export default function OngletsLayout() {
                     <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔') }} />
                     <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★') }} />
                     <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺') }} />
-                    {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
+                    {/* Écrans ouverts depuis la Collection, sans bouton dans la barre d'onglets. */}
                     <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
+                    <Tabs.Screen name="cartes" options={{ title: 'Cartes', href: null }} />
                     {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
                     <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
                   </Tabs>
