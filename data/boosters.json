@@ -1,0 +1,35 @@
+{
+  "cartes_par_booster": 5,
+  "raretes": [
+    {
+      "nom": "Commune",
+      "chance": 50,
+      "chance_derniere_carte": 40
+    },
+    {
+      "nom": "Holographique",
+      "chance": 25,
+      "chance_derniere_carte": 20
+    },
+    {
+      "nom": "Full Art",
+      "chance": 10,
+      "chance_derniere_carte": 16
+    },
+    {
+      "nom": "Alternative",
+      "chance": 10,
+      "chance_derniere_carte": 15
+    },
+    {
+      "nom": "Alternative Full Art",
+      "chance": 4.5,
+      "chance_derniere_carte": 8
+    },
+    {
+      "nom": "Secrète",
+      "chance": 0.5,
+      "chance_derniere_carte": 1
+    }
+  ]
+}

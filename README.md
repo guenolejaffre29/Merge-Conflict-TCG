@@ -1,0 +1,78 @@
+# Merge Conflict
+
+**Merge Conflict** est un jeu de cartes à collectionner numérique, version IUT info : les cartes personnages sont les profs, et les cartes sorts sont les petits drames de la vie étudiante (RU, Eduroam, SAÉ à rendre, grève…).
+
+On ouvre des boosters, on complète sa collection, on construit un deck et on affronte les autres joueurs dans des parties d'environ 5 minutes.
+
+> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)). Aucune stack technique n'est encore choisie.
+
+## L'application
+
+L'application est organisée en cinq onglets :
+
+| Onglet | Contenu |
+| --- | --- |
+| **Boosters** | Ouverture de boosters de 5 cartes tirées au hasard, avec 6 raretés. |
+| **Collection** | Toutes les cartes obtenues, triables par rareté. |
+| **Combat** | Construction de deck, détail des effets, de la vie et de l'attaque des cartes, classement, et peut-être un gros bouton « Partir en partiel ». |
+| **Quêtes** | Quêtes journalières, hebdomadaires, mensuelles et d'événement (ouvertures de boosters, combats, collection). |
+| **Compte** | Connexion avec Google, nom et statistiques, photo de profil, personnalisation du plateau, amis, vitrine d'exposition. |
+
+Détails : [docs/application.md](docs/application.md).
+
+## Les règles en bref
+
+- Chaque joueur commence avec une **moyenne de 20/20** (ses points de vie). On gagne quand la moyenne adverse passe **sous 1**.
+- Le plateau de chaque joueur a trois zones : la **Salle de classe** (3 places, les seules cartes qui peuvent agir sur l'adversaire), la **Salle des profs** (la réserve) et le **Licenciement** (la défausse), plus la pioche et la main.
+- Une carte avance toujours dans le même sens, sans sauter d'étape : Main → Salle des profs → Salle de classe → Licenciement.
+- À chaque tour, le joueur dispose d'un nombre limité d'actions : poser une carte, avancer une carte, attaquer, activer un effet, piocher, jouer un sort.
+- L'effet d'un personnage ne sert qu'**une fois par partie**.
+
+Règles complètes : [docs/regles.md](docs/regles.md).
+
+## Les cartes
+
+- **Personnages** : les profs et le personnel (Kamp, Staddon, Tonin et ses variantes, Godin, Tuffigo, Fleurquin, Pham…), avec leurs versions secrètes et les quatre créateurs du jeu.
+- **Sorts** : bonus et malus sur la moyenne, sur les actions, sur ses bancs ou ceux de l'adversaire (Alternance, Lendemain de soirée, Token Claude, Grève de RU, Eduroam…).
+
+Raretés des boosters :
+
+| Rareté | Chance | Chance sur la dernière carte |
+| --- | --- | --- |
+| Commune | 50 % | 40 % |
+| Holographique | 25 % | 20 % |
+| Full Art | 10 % | 16 % |
+| Alternative | 10 % | 15 % |
+| Alternative Full Art | 4,5 % | 8 % |
+| Secrète | 0,5 % | 1 % |
+
+Détails : [docs/cartes.md](docs/cartes.md). Les données brutes sont dans [data/](data/).
+
+## Organisation du dépôt
+
+```
+merge-conflict-tcg/
+├── README.md
+├── docs/                   Documentation du jeu
+│   ├── regles.md           Système de combat
+│   ├── application.md      Les cinq onglets de l'application
+│   ├── cartes.md           Présentation des cartes et des raretés
+│   └── questions-ouvertes.md  Ce qui reste à décider
+├── data/                   Données du jeu, indépendantes de la stack
+│   ├── boosters.json       Raretés et probabilités
+│   └── cartes/
+│       ├── personnages.json
+│       └── sorts.json
+├── src/                    Code de l'application, un dossier par module
+│   ├── combat/             Moteur de partie et construction de deck
+│   ├── boosters/           Tirage des boosters
+│   ├── collection/         Collection du joueur
+│   ├── quetes/             Quêtes
+│   └── compte/             Compte, amis, profil
+└── assets/
+    └── cartes/             Illustrations des cartes
+```
+
+## Noms envisagés
+
+Merge Conflict a été retenu parmi Kernel panic, prof.exe et return 0.
