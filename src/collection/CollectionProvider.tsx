@@ -1,0 +1,53 @@
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+
+import { ajouterCartes, CarteObtenue, Collection, COLLECTION_VIDE } from './collection';
+import { chargerCollection, sauvegarderCollection } from './stockage';
+
+type ContexteCollection = {
+  collection: Collection;
+  // Faux tant que la collection sauvegardée n'est pas relue.
+  chargee: boolean;
+  ajouter: (cartes: CarteObtenue[]) => void;
+};
+
+const Contexte = createContext<ContexteCollection | null>(null);
+
+// Partage la collection entre les onglets et la sauvegarde à chaque changement.
+export function CollectionProvider({ children }: { children: ReactNode }) {
+  const [collection, setCollection] = useState<Collection>(COLLECTION_VIDE);
+  const [chargee, setChargee] = useState(false);
+
+  useEffect(() => {
+    chargerCollection()
+      .then((sauvegardee) => setCollection((actuelle) => ajouterCollection(sauvegardee, actuelle)))
+      .catch(() => {})
+      .finally(() => setChargee(true));
+  }, []);
+
+  useEffect(() => {
+    if (chargee) sauvegarderCollection(collection).catch(() => {});
+  }, [collection, chargee]);
+
+  const ajouter = useCallback((cartes: CarteObtenue[]) => {
+    setCollection((actuelle) => ajouterCartes(actuelle, cartes));
+  }, []);
+
+  return <Contexte.Provider value={{ collection, chargee, ajouter }}>{children}</Contexte.Provider>;
+}
+
+export function useCollection(): ContexteCollection {
+  const contexte = useContext(Contexte);
+  if (contexte === null) {
+    throw new Error('useCollection doit être utilisé sous <CollectionProvider>.');
+  }
+  return contexte;
+}
+
+// Cartes obtenues avant la fin du chargement : on les ajoute à la sauvegarde
+// plutôt que de les perdre.
+function ajouterCollection(base: Collection, enPlus: Collection): Collection {
+  const cartes: CarteObtenue[] = Object.entries(enPlus).flatMap(([id, exemplaires]) =>
+    Object.entries(exemplaires).flatMap(([rarete, n]) => Array(n).fill({ carte: { id }, rarete })),
+  );
+  return ajouterCartes(base, cartes);
+}

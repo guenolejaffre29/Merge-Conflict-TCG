@@ -44,11 +44,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 8 : collection (stockage sur l'appareil, onglet Collection) | `src/collection/`, `src/app/(onglets)/collection.tsx`, `src/app/(onglets)/index.tsx`, `package.json` (stockage local) |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 8
+- Collection en logique pure dans `src/collection/collection.ts` (exemplaires par carte `id` et par rareté), sauvegardée sur l'appareil avec `@react-native-async-storage/async-storage` (clé `merge-conflict/collection/v1`, marche aussi sur le web).
+- `CollectionProvider` (dans `src/app/(onglets)/_layout.tsx`) partage la collection entre onglets ; ouvrir un booster l'ajoute à la collection.
+- Onglet Collection : sections de la plus rare à la plus commune, compteur d'exemplaires, détail d'une carte au toucher. Vérifié dans le navigateur : la collection reste après rechargement.
+- Reste pour l'étape 7 : écran d'ouverture soigné et règles de gain de boosters (1 gratuit par jour, provisoire).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` (étape 7, partie 1)
 - Tirage des boosters en logique pure dans `src/boosters/tirage.ts` (hasard injectable, graine mulberry32), testé : bornes, probabilités sur 200 000 tirages, dernière carte, cartes secrètes.

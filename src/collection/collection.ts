@@ -1,0 +1,69 @@
+// Collection du joueur, en logique pure : combien d'exemplaires il possède
+// de chaque carte, dans chaque rareté.
+
+// Nombre d'exemplaires par rareté, pour une carte.
+export type ExemplairesParRarete = Record<string, number>;
+
+// Clé : identifiant stable de la carte (champ `id` de data/cartes/).
+export type Collection = Record<string, ExemplairesParRarete>;
+
+export type CarteObtenue = {
+  carte: { id: string };
+  rarete: string;
+};
+
+export const COLLECTION_VIDE: Collection = {};
+
+// Renvoie une nouvelle collection, sans modifier celle reçue.
+export function ajouterCartes(collection: Collection, cartes: CarteObtenue[]): Collection {
+  const resultat: Collection = { ...collection };
+  for (const { carte, rarete } of cartes) {
+    const exemplaires = { ...resultat[carte.id] };
+    exemplaires[rarete] = (exemplaires[rarete] ?? 0) + 1;
+    resultat[carte.id] = exemplaires;
+  }
+  return resultat;
+}
+
+export function nombreExemplaires(collection: Collection, idCarte: string): number {
+  return Object.values(collection[idCarte] ?? {}).reduce((somme, n) => somme + n, 0);
+}
+
+export type LigneCollection = {
+  idCarte: string;
+  rarete: string;
+  exemplaires: number;
+};
+
+// Lignes de la collection groupées par rareté, de la plus rare à la plus commune
+// (ordre inverse de data/boosters.json). Dans une rareté, l'ordre suit `ordreCartes`.
+export function lignesParRarete(
+  collection: Collection,
+  raretes: string[],
+  ordreCartes: string[],
+): { rarete: string; lignes: LigneCollection[] }[] {
+  return [...raretes].reverse().flatMap((rarete) => {
+    const lignes = ordreCartes
+      .filter((idCarte) => (collection[idCarte]?.[rarete] ?? 0) > 0)
+      .map((idCarte) => ({ idCarte, rarete, exemplaires: collection[idCarte][rarete] }));
+    return lignes.length > 0 ? [{ rarete, lignes }] : [];
+  });
+}
+
+// Relit une collection sauvegardée. Tout ce qui n'a pas la bonne forme est ignoré,
+// pour qu'une sauvegarde abîmée ne bloque pas l'appli.
+export function lireCollection(brut: unknown): Collection {
+  if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) {
+    return COLLECTION_VIDE;
+  }
+  const collection: Collection = {};
+  for (const [idCarte, exemplaires] of Object.entries(brut)) {
+    if (typeof exemplaires !== 'object' || exemplaires === null || Array.isArray(exemplaires)) continue;
+    const propres: ExemplairesParRarete = {};
+    for (const [rarete, n] of Object.entries(exemplaires)) {
+      if (typeof n === 'number' && Number.isInteger(n) && n > 0) propres[rarete] = n;
+    }
+    if (Object.keys(propres).length > 0) collection[idCarte] = propres;
+  }
+  return collection;
+}
