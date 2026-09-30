@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
+import { DecksProvider } from '../../decks/DecksProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
 
 export default function OngletsLayout() {
@@ -9,13 +10,17 @@ export default function OngletsLayout() {
     <CollectionProvider>
       <BoostersProvider>
         <QuetesProvider>
-          <Tabs>
-            <Tabs.Screen name="index" options={{ title: 'Boosters' }} />
-            <Tabs.Screen name="collection" options={{ title: 'Collection' }} />
-            <Tabs.Screen name="combat" options={{ title: 'Combat' }} />
-            <Tabs.Screen name="quetes" options={{ title: 'Quêtes' }} />
-            <Tabs.Screen name="compte" options={{ title: 'Compte' }} />
-          </Tabs>
+          <DecksProvider>
+            <Tabs>
+              <Tabs.Screen name="index" options={{ title: 'Boosters' }} />
+              <Tabs.Screen name="collection" options={{ title: 'Collection' }} />
+              <Tabs.Screen name="combat" options={{ title: 'Combat' }} />
+              <Tabs.Screen name="quetes" options={{ title: 'Quêtes' }} />
+              <Tabs.Screen name="compte" options={{ title: 'Compte' }} />
+              {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
+              <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
+            </Tabs>
+          </DecksProvider>
         </QuetesProvider>
       </BoostersProvider>
     </CollectionProvider>

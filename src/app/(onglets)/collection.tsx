@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 
@@ -34,6 +35,9 @@ export default function Collection() {
       ListHeaderComponent={
         <View style={styles.entete}>
           <Text style={styles.titre}>Collection</Text>
+          <Link href="/decks" style={styles.lien}>
+            Mes decks →
+          </Link>
           <Text>
             {chargee ? `${possedees} cartes différentes sur ${cartes.length}.` : 'Chargement de la collection…'}
           </Text>
@@ -89,6 +93,10 @@ const styles = StyleSheet.create({
   titre: {
     fontSize: 24,
     fontWeight: 'bold',
+  },
+  lien: {
+    color: '#1565c0',
+    fontWeight: '600',
   },
   rarete: {
     fontSize: 18,
