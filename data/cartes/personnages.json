@@ -1,0 +1,497 @@
+[
+  {
+    "nom": "Kamp",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Tu parles trop !",
+      "texte": "Déplace une carte adverse (inversion de 2 cartes)"
+    },
+    "secrete": false,
+    "description": "Vieille école mais très bon prof."
+  },
+  {
+    "nom": "Général Kamp",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "PASDENOM",
+      "texte": "Si la salle de classe subit un sort, le prochain tour si le lanceur est attaqué il meurt instantanément."
+    },
+    "secrete": true,
+    "description": "Ne pas le respecter peut vous coûter la vie."
+  },
+  {
+    "nom": "Kamp Eclipse",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": "Eclipse"
+  },
+  {
+    "nom": "Staddon",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "sudo rm -rf /",
+      "texte": "Tue une carte adverse instantanément"
+    },
+    "secrete": false,
+    "description": "Adorable et toujours prêt à aider."
+  },
+  {
+    "nom": "Edward Torvalds",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Kernel Panic !",
+      "texte": "-3 de moyenne"
+    },
+    "secrete": true,
+    "description": "N’abimez pas les ESP32 si vous tenez à la vie."
+  },
+  {
+    "nom": "Le Sommer",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Début d’amphi",
+      "texte": "Attaque +2 sur une carte isolée"
+    },
+    "secrete": false,
+    "description": "Avec lui on bosse pareil que sans."
+  },
+  {
+    "nom": "Le Sommier",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "3 h de TD ou 1h30 d’amphi",
+      "texte": "Endort une carte pour x tours"
+    },
+    "secrete": false,
+    "description": "Le nom parle de lui-même."
+  },
+  {
+    "nom": "Baudont",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Management",
+      "texte": "Déplace une carte adverse (inversion de 2 cartes)"
+    },
+    "secrete": false,
+    "description": "Simplement rien à dire."
+  },
+  {
+    "nom": "Maire de ScrumCity",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Il a des contacts",
+      "texte": "Retire les debuffs d’une carte ?"
+    },
+    "secrete": false,
+    "description": "Toujours au téléphone"
+  },
+  {
+    "nom": "Lolive",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Pédagogie inversée",
+      "texte": "+1 action au prochain tour"
+    },
+    "secrete": false,
+    "description": "On se demande s’il bosse plus que ses étudiants."
+  },
+  {
+    "nom": "Tonin",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Digression",
+      "texte": "Une carte de la salle de classe ne peut pas attaquer au prochain tour"
+    },
+    "secrete": false,
+    "description": "Ne rentrez pas dans un débat avec lui si vous voulez faire de l’anglais en cours."
+  },
+  {
+    "nom": "Tonin Aviateur",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Bombardement",
+      "texte": "Enlève 1 pv à toutes les cartes des salles"
+    },
+    "secrete": false,
+    "description": "Son passé militaire nous fait parfois peur."
+  },
+  {
+    "nom": "Tonin Conteur",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Trump ? fake news",
+      "texte": "Baisse de 2 les dégâts d’une carte"
+    },
+    "secrete": false,
+    "description": "Finis toujours par parler de Trump en cours."
+  },
+  {
+    "nom": "Tonin DE",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Création d’aménagement",
+      "texte": "+1 de pv et +1 dégât à une carte"
+    },
+    "secrete": true,
+    "description": "Attristé des démissions mais reste fort en toutes circonstances."
+  },
+  {
+    "nom": "Godin",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Pas besoin de micro",
+      "texte": "Immunise une carte contre tout pendant un tour"
+    },
+    "secrete": false,
+    "description": "Parle si fort qu’on l'entend jusqu’à Rennes."
+  },
+  {
+    "nom": "Paf Godin",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Paf Paf Paf",
+      "texte": "Duplique une carte"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Naert",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "QCM Java",
+      "texte": "½ d’avoir +1 de moyenne ou -1 de moyenne à l’adversaire"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Roirand",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Wooclap secret",
+      "texte": "Gambling sur les dégâts ?"
+    },
+    "secrete": false,
+    "description": "Ne lui demandez pas si le TP est à jour, il sais pas non plus."
+  },
+  {
+    "nom": "T-shirt de Roirand",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Erreur 404",
+      "texte": "Effet aléatoire entre plusieurs ?"
+    },
+    "secrete": true,
+    "description": "Observez par vous-même."
+  },
+  {
+    "nom": "Bouchelaghem",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Archi des ordinateurs",
+      "texte": "-1 de moyenne à l’adversaire"
+    },
+    "secrete": false,
+    "description": "Bon courage au partiel. Genre vraiment."
+  },
+  {
+    "nom": "Kerbellec",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Pas de café près du PC !",
+      "texte": "Aucun moyen que l’adversaire augmente sa moyenne au prochain tour"
+    },
+    "secrete": false,
+    "description": "Très sympa et on ne peut plus zen."
+  },
+  {
+    "nom": "Kerballec",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Demandez à Chat !",
+      "texte": "Piocher 2 cartes"
+    },
+    "secrete": false,
+    "description": "Mais on l’aime quand même."
+  },
+  {
+    "nom": "Tuffigo",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Mail Flamme",
+      "texte": "Enlève 2 pv à une carte"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Tuffigo en arrêt",
+    "vie": 3,
+    "attaque": 0,
+    "effet": {
+      "nom": "BurnOut",
+      "texte": "Attaque n’importe quelle carte du plateau et meurt instantanément"
+    },
+    "secrete": true,
+    "description": "Tu m' vois, tu m' vois plus. Tu m’vois plus, tu m’vois !"
+  },
+  {
+    "nom": "Raut",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Pas plus de 15 !",
+      "texte": "Rapproche la moyenne de l’adversaire ou de nous même à 15"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Raut en CDI",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Tibermacine",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Evenas",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Gentillesse",
+      "texte": "+1 d’attaque pour 3 cartes de la salle des profs"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Fleurquin",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Non de Non",
+      "texte": "(activable n’importe quand) Annule un effet adverse quel qu’il soit (counterspell)"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "C’est trivial",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Algèbre linéaire",
+      "texte": null
+    },
+    "secrete": true,
+    "description": null
+  },
+  {
+    "nom": "Lalande",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Pas plus de 16",
+      "texte": "-1 d’attaque pour la salle de classe adverse"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Lemonnier",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Désordonné",
+      "texte": "Ramène 1 ou 2 cartes de la salle des profs dans la main"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Lemaître",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Legos",
+      "texte": "Les cartes l’entourant (droite et gauche) gagnent +1 attaque"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "LA Maître",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Terstrat",
+      "texte": "Toutes les cartes du banc gagnent +1"
+    },
+    "secrete": true,
+    "description": null
+  },
+  {
+    "nom": "Lamari",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "3h de TD",
+      "texte": "L’adversaire défausse une carte de sa main et de son plateau"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Munoz",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Ndreveloarisoa",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Merciol",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": "Il est juste costaud"
+  },
+  {
+    "nom": "Papa Nours",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": "Il est encore plus costaud"
+  },
+  {
+    "nom": "Lelain",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Quilan",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Aveugle",
+      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe (s’il échange des cartes entre les salles, celle-ci pourra attaquer)"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Samuel",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Métamorphose",
+      "texte": "Copie une carte de son adversaire (dans quelles circonstances ?)"
+    },
+    "secrete": true,
+    "description": null
+  },
+  {
+    "nom": "Pham",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Clé primaire",
+      "texte": "Enlève tous les doublons du plateau adverse"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Pham à Chypre",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Remplacement",
+      "texte": "Revient dans la main et se remet full vie"
+    },
+    "secrete": false,
+    "description": null
+  },
+  {
+    "nom": "Mathis",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": true,
+    "description": "Le seul créateur qui a une meuf."
+  },
+  {
+    "nom": "Etanyahou",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "La fille de 2 ans",
+      "texte": null
+    },
+    "secrete": true,
+    "description": "Le créateur le plus politique."
+  },
+  {
+    "nom": "Sixteven",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": true,
+    "description": "Le créateur le plus moustachu."
+  },
+  {
+    "nom": "Hétéroouieau",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "secrete": true,
+    "description": "Le créateur le plus problématique."
+  }
+]
