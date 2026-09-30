@@ -23,12 +23,17 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 (Mity) : web + Android + iOS avec Expo (React Native), TypeScript, Expo Router.
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
 - 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` (PR #2, en attente de fusion) ; le lire avant de choisir quoi faire.
+- 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
+- 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
+- 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 
 ## Conventions
 
 - Code, commits, docs et interface en français.
 - Une branche par session (`claude/...`), fusion dans `main` par pull request.
-- Avant de déclarer une tâche finie : `npm run typecheck` (et `npx expo lint` quand il sera configuré).
+- Avant de déclarer une tâche finie : `npm run verifier` (lint + typecheck + tests, comme la CI GitHub Actions).
+- Tests : dans des dossiers `__tests__/` à côté du code testé (jamais dans `src/app/`), fichiers en `-test.ts`.
+- Dans le conteneur cloud de Claude, `api.expo.dev` est bloqué : lancer `npx expo install` et `npx expo lint` avec `EXPO_OFFLINE=1` (versions tirées du SDK installé).
 - Une règle de jeu qui change se reflète dans `docs/regles.md` ou `docs/questions-ouvertes.md` dans le même commit.
 
 ## Travaux en cours
@@ -37,11 +42,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-upi5j2` | Livre des étapes, feuille de route (PR #2) | `docs/livre-des-etapes.md`, `README.md` |
+| `claude/project-thread-upi5j2` | Livre des étapes et étape 0 : lint, tests, CI (PR #2) | `docs/livre-des-etapes.md`, `README.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `.github/workflows/`, `src/boosters/__tests__/` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, en draft)
+- Rédigé `docs/livre-des-etapes.md` : 16 étapes avec objectif, livrables, validation, tableau d'avancement et décisions à trancher avant chaque étape.
+- Étape 0 : ESLint (`eslint-config-expo`, flat config), Jest (`jest-expo` 57, Jest 29, `@react-native/jest-preset` 0.86.3), premier test sur `data/boosters.json`, workflow `.github/workflows/verification.yml` (Node 22).
+- Appris : `npx expo lint` et `npx expo install` échouent sans `EXPO_OFFLINE=1` dans le conteneur ; `@types/jest` doit rester en 29 pour coller à Jest 29.
+- Reste : CI verte et fusion de la PR, puis étape 1 (données des cartes modifiables et validées).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf`
 - Ajouté ce CLAUDE.md pour que les sessions Claude se passent le relais.

@@ -4,7 +4,7 @@
 
 On ouvre des boosters, on complète sa collection, on construit un deck et on affronte les autres joueurs dans des parties d'environ 5 minutes.
 
-> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)).
+> Projet en tout début de développement : les règles et les cartes ci-dessous viennent du document de départ et plusieurs points restent à trancher (voir [docs/questions-ouvertes.md](docs/questions-ouvertes.md)). La feuille de route est dans le [livre des étapes](docs/livre-des-etapes.md).
 
 ## Stack technique
 
@@ -19,7 +19,12 @@ npm install
 npm run web        # dans le navigateur
 npm start          # puis scanner le QR code avec l'appli Expo Go sur téléphone
 npm run typecheck  # vérification TypeScript
+npm run lint       # lint (ESLint, configuration Expo)
+npm test           # tests unitaires (Jest)
+npm run verifier   # les trois à la suite, comme la CI
 ```
+
+Chaque pull request est vérifiée automatiquement par GitHub Actions (lint, typecheck, tests). Les tests se trouvent dans des dossiers `__tests__/` à côté du code qu'ils testent (jamais dans `src/app/`), avec des noms en `-test.ts`.
 
 ## L'application
 
@@ -68,9 +73,11 @@ Détails : [docs/cartes.md](docs/cartes.md). Les données brutes sont dans [data
 ```
 merge-conflict-tcg/
 ├── README.md
+├── CLAUDE.md               Notes et journal de bord partagés entre les sessions Claude
 ├── app.json                Configuration Expo
 ├── package.json
 ├── docs/                   Documentation du jeu
+│   ├── livre-des-etapes.md Feuille de route du développement
 │   ├── regles.md           Système de combat
 │   ├── application.md      Les cinq onglets de l'application
 │   ├── cartes.md           Présentation des cartes et des raretés

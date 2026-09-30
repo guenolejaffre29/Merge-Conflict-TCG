@@ -1,0 +1,210 @@
+# Livre des étapes
+
+Feuille de route du développement de Merge Conflict. Claude la suit dans l'ordre, étape par étape, et la tient à jour au fil du projet.
+
+Le graphisme (illustrations, thème, animations) est volontairement hors périmètre pour l'instant : les écrans restent sobres et fonctionnels, et seront habillés plus tard (étape 15).
+
+## Comment ce livre est utilisé
+
+- **Une étape = une pull request** (ou quelques-unes si l'étape est grosse). Rien n'est poussé directement sur `main`.
+- Une étape n'est **validée** que lorsque tous ses critères de validation sont remplis, que `npx expo lint`, `npm run typecheck` et les tests passent, et que le propriétaire du projet a fusionné la PR.
+- Avant de commencer une étape, Claude vérifie que les **décisions à trancher** qui la concernent (voir plus bas) ont une réponse. Sinon, il pose la question et, en attendant, prend une valeur par défaut clairement signalée comme provisoire, rangée dans un fichier de configuration pour être changée sans toucher au code.
+- Après chaque étape, Claude met à jour le **tableau d'avancement** ci-dessous et, si besoin, les docs (`README.md`, `docs/`).
+- Si une étape doit changer d'ordre ou de contenu, le livre est modifié dans la même PR, avec la raison.
+
+## Tableau d'avancement
+
+| # | Étape | État |
+| --- | --- | --- |
+| 0 | Socle technique | En cours |
+| 1 | Données des cartes modifiables et validées | À faire |
+| 2 | Moteur de partie : plateau et circulation des cartes | À faire |
+| 3 | Moteur de partie : tours, actions, attaques, victoire | À faire |
+| 4 | Effets des personnages et des sorts | À faire |
+| 5 | Partie jouable en local (deux joueurs sur le même appareil) | À faire |
+| 6 | Adversaire contrôlé par l'ordinateur | À faire |
+| 7 | Boosters | À faire |
+| 8 | Collection | À faire |
+| 9 | Construction de deck | À faire |
+| 10 | Comptes et sauvegarde en ligne | À faire |
+| 11 | Parties en ligne et classement | À faire |
+| 12 | Quêtes | À faire |
+| 13 | Compte : profil, amis, vitrine | À faire |
+| 14 | Publication (web, Android, iOS) | À faire |
+| 15 | Graphisme | Plus tard |
+
+États possibles : À faire, En cours, Validée, Plus tard.
+
+## Décisions à trancher
+
+Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune doit avoir une réponse du propriétaire **avant l'étape indiquée**. Une valeur provisoire peut servir pour avancer, mais elle doit être remplacée avant que l'étape soit validée.
+
+| Décision | À trancher avant | Valeur provisoire proposée |
+| --- | --- | --- |
+| Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0) | Étape 5 | Aucune : le propriétaire les saisit dans le fichier de données de l'étape 1. Les cartes sans stats ne peuvent pas entrer dans un deck. |
+| Nombre d'actions par tour (3 ou 4) | Étape 3 | 3 |
+| Taille de la main de départ | Étape 3 | 5 cartes |
+| Qui commence | Étape 3 | Tirage au sort |
+| Pioche automatique en début de tour, en plus de l'action « piocher » | Étape 3 | 1 carte |
+| Effets manquants (Kamp Eclipse, Raut en CDI, Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, Mathis, Sixteven, Hétéroouieau, C'est trivial, Etanyahou) | Étape 4 | Carte sans effet |
+| Effets marqués « ? » (Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation) | Étape 4 | Interprétation la plus simple du texte, signalée dans la PR |
+| Nom de l'effet de Général Kamp (« PASDENOM ») | Étape 4 | Garder « PASDENOM » |
+| Durée de l'effet du Sommier (« x tours ») | Étape 4 | 2 tours |
+| Effets de Semestre à l'étranger et d'Eduroam | Étape 4 | Carte sans effet |
+| Taille du deck, nombre maximum d'exemplaires d'une même carte | Étape 9 | 20 cartes, 2 exemplaires maximum |
+| Hébergement et base de données (comptes Google, collection, classement) | Étape 10 | Firebase (Authentication + Firestore) |
+| Règles de gain de boosters (combien, comment on en obtient) | Étape 7 | 1 booster gratuit par jour |
+
+---
+
+## Étape 0 : Socle technique
+
+**Objectif.** Avoir de quoi vérifier automatiquement chaque changement avant d'aller plus loin.
+
+**Livrables.**
+- Configuration du lint Expo (`npx expo lint`).
+- Un outil de tests unitaires (Jest avec `jest-expo`, installé via `npx expo install`) et un premier test.
+- Une intégration continue GitHub Actions qui lance lint, typecheck et tests sur chaque PR.
+- Scripts `lint` et `test` dans `package.json`, documentés dans le README.
+
+**Validation.** Une PR de test déclenche la CI, qui passe au vert ; un test volontairement faux la fait passer au rouge.
+
+## Étape 1 : Données des cartes modifiables et validées
+
+**Objectif.** Sortir toutes les caractéristiques des cartes du code, pour que le propriétaire puisse modifier lui-même la **vie** et l'**attaque** des personnages (et plus tard les autres valeurs) sans jamais toucher au TypeScript.
+
+**Livrables.**
+- Le fichier [data/cartes/personnages.json](../data/cartes/personnages.json) devient la **seule source** des stats : aucun nombre de vie ou d'attaque n'est écrit en dur dans le code. Chaque carte reçoit un identifiant stable (`id`) pour que renommer une carte ne casse pas les collections et les decks.
+- Un court guide [docs/modifier-les-cartes.md](modifier-les-cartes.md) : où est le fichier, quels champs changer, exemples, comment vérifier son changement.
+- Un **module de chargement** (`src/cartes/`) qui lit les JSON et les **valide au chargement** : champs obligatoires présents, vie entière et supérieure ou égale à 1, attaque entière et supérieure ou égale à 0 (ou `null` tant que la carte n'est pas finie), identifiants uniques, rareté et catégorie connues.
+- En cas d'erreur, un message clair en français qui nomme la carte et le champ fautif (par exemple : « Carte "Kamp" : l'attaque doit être un nombre entier positif, reçu "trois" »), affiché au démarrage de l'appli plutôt qu'un plantage.
+- La même validation lancée par un script (`npm run verifier-cartes`) et par la CI, pour qu'une erreur de saisie soit repérée avant fusion.
+- Les réglages de partie qui restent à trancher (actions par tour, main de départ, taille du deck…) rangés de la même façon dans un fichier `data/regles.json`, validé lui aussi.
+
+**Validation.**
+- Changer la vie ou l'attaque d'un personnage dans le JSON suffit pour que la nouvelle valeur apparaisse dans l'appli après rechargement, sans autre modification.
+- Une valeur invalide (texte, nombre négatif, champ manquant) produit le message d'erreur attendu, dans l'appli et dans la CI.
+- Des tests couvrent chaque règle de validation.
+
+## Étape 2 : Moteur de partie, plateau et circulation des cartes
+
+**Objectif.** Représenter une partie en TypeScript pur (sans interface), dans `src/combat/`.
+
+**Livrables.**
+- Modèle de l'état d'une partie : deux joueurs, moyenne, pioche, main, salle des profs, salle de classe (3 places), licenciement.
+- Mise en place : mélange des decks, main de départ, choix du premier joueur (valeurs lues dans `data/regles.json`).
+- Déplacements autorisés : Main → Salle des profs → Salle de classe → Licenciement, sans saut d'étape, avec les exceptions de [regles.md](regles.md) (remplacement gratuit après une mort, première carte gratuite).
+- Hasard injectable (graine) pour rendre les parties reproductibles en test.
+
+**Validation.** Tests unitaires sur chaque déplacement autorisé et interdit, et sur les deux exceptions.
+
+## Étape 3 : Tours, actions, attaques et victoire
+
+**Objectif.** Pouvoir dérouler une partie complète sans effets spéciaux.
+
+**Livrables.**
+- Tour de jeu avec un budget d'actions : poser, avancer, attaquer, piocher, fin de tour.
+- Résolution des attaques avec la vie et l'attaque lues dans les données de l'étape 1 : une carte arrivée à 0 de vie part au licenciement, l'attaque directe baisse la moyenne adverse.
+- Fin de partie quand une moyenne passe sous 1.
+- Liste des actions possibles à un instant donné (servira à l'interface et à l'adversaire ordinateur).
+
+**Validation.** Une partie simulée entièrement par des tests arrive à une victoire ; aucune action illégale n'est acceptée ; les décisions de l'étape sont tranchées.
+
+## Étape 4 : Effets des personnages et des sorts
+
+**Objectif.** Faire fonctionner les effets décrits dans les cartes.
+
+**Livrables.**
+- Système d'effets : instantanés, de longue durée (compteur de tours), usage unique par partie pour les personnages, arrêt des effets quand la carte part au licenciement.
+- Les effets de chaque personnage et chaque sort, décrits dans les données (type d'effet et paramètres) plutôt qu'écrits un par un dans le code quand c'est possible, pour qu'on puisse aussi ajuster leurs valeurs (par exemple « -3 de moyenne ») dans le JSON.
+- Liste des cartes dont l'effet reste provisoire.
+
+**Validation.** Un test par effet ; les décisions de l'étape sont tranchées ou leurs valeurs provisoires signalées dans la PR.
+
+## Étape 5 : Partie jouable en local
+
+**Objectif.** Jouer une vraie partie dans l'onglet Combat, à deux sur le même appareil, avec une interface simple.
+
+**Livrables.**
+- Écran de plateau : zones des deux joueurs, main, moyenne, actions restantes, cartes avec leur nom, vie, attaque et effet.
+- Choix des actions à la souris ou au doigt, uniquement parmi les actions légales.
+- Decks de test générés à partir de toutes les cartes qui ont des stats.
+- Écran de fin de partie.
+
+**Validation.** Une partie complète se joue sur le web et sur téléphone (Expo Go) ; toutes les cartes utilisées ont une vie et une attaque saisies par le propriétaire.
+
+## Étape 6 : Adversaire contrôlé par l'ordinateur
+
+**Objectif.** Pouvoir jouer seul.
+
+**Livrables.** Un adversaire simple qui choisit parmi les actions légales avec quelques priorités (attaquer quand c'est possible, protéger sa moyenne), et un mode « Partir en partiel » contre lui.
+
+**Validation.** L'ordinateur termine toujours son tour sans erreur ; 100 parties simulées ordinateur contre ordinateur se terminent toutes.
+
+## Étape 7 : Boosters
+
+**Objectif.** Ouvrir des boosters dans l'onglet Boosters.
+
+**Livrables.** Tirage de 5 cartes selon [data/boosters.json](../data/boosters.json) (probabilités modifiables dans ce fichier, validées au chargement comme à l'étape 1), cas particulier de la dernière carte, écran d'ouverture.
+
+**Validation.** Un test statistique sur un grand nombre de tirages retrouve les probabilités du fichier ; la somme des chances est vérifiée au chargement.
+
+## Étape 8 : Collection
+
+**Objectif.** Garder les cartes obtenues et les afficher.
+
+**Livrables.** Collection stockée sur l'appareil, onglet Collection avec tri par rareté et compteur d'exemplaires, détail d'une carte (vie, attaque, effet).
+
+**Validation.** Les cartes d'un booster ouvert apparaissent dans la collection et y restent après redémarrage de l'appli.
+
+## Étape 9 : Construction de deck
+
+**Objectif.** Composer ses decks à partir de sa collection.
+
+**Livrables.** Écran de construction dans l'onglet Combat, règles de deck lues dans `data/regles.json`, sauvegarde de plusieurs decks, choix du deck avant une partie.
+
+**Validation.** Un deck invalide (trop de cartes, carte non possédée, carte sans stats) est refusé avec un message clair ; une partie se lance avec le deck choisi.
+
+## Étape 10 : Comptes et sauvegarde en ligne
+
+**Objectif.** Se connecter avec Google et retrouver sa collection sur tous ses appareils.
+
+**Livrables.** Connexion Google, stockage en ligne de la collection, des decks et des statistiques, reprise de la collection locale lors de la première connexion.
+
+**Validation.** Même compte sur le web et sur téléphone : même collection, mêmes decks.
+
+## Étape 11 : Parties en ligne et classement
+
+**Objectif.** Affronter d'autres joueurs.
+
+**Livrables.** Recherche d'adversaire, partie en ligne où le serveur vérifie les actions avec le moteur des étapes 2 à 4, classement affiché dans l'onglet Combat.
+
+**Validation.** Deux comptes jouent une partie complète en ligne ; une action illégale envoyée à la main est refusée ; le classement se met à jour.
+
+## Étape 12 : Quêtes
+
+**Objectif.** Remplir l'onglet Quêtes.
+
+**Livrables.** Quêtes journalières, hebdomadaires, mensuelles et d'événement, définies dans un fichier de données (objectif, récompense, durée) et suivies sur les boosters ouverts, les combats et la collection.
+
+**Validation.** Une quête se complète en jouant et donne sa récompense une seule fois ; elle se renouvelle à la bonne période.
+
+## Étape 13 : Compte, profil, amis, vitrine
+
+**Objectif.** Compléter l'onglet Compte.
+
+**Livrables.** Nom et statistiques, photo de profil, amis (ajout, liste, défi), vitrine d'exposition de cartes, choix de personnalisation du plateau (sans les visuels définitifs).
+
+**Validation.** Deux comptes deviennent amis et voient la vitrine l'un de l'autre.
+
+## Étape 14 : Publication
+
+**Objectif.** Mettre l'appli entre les mains des joueurs.
+
+**Livrables.** Version web en ligne, builds Android et iOS avec EAS (`eas build`, `eas submit`), mises à jour à distance avec `eas update`.
+
+**Validation.** L'appli s'installe depuis un lien de test sur Android et iOS et s'ouvre sur le web.
+
+## Étape 15 : Graphisme (plus tard)
+
+Illustrations des cartes (`assets/cartes/`), rendu des raretés (holographique, full art…), thème, animations. Hors périmètre tant que le propriétaire ne l'a pas ouverte.
