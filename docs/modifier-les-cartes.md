@@ -68,7 +68,7 @@ Les valeurs provisoires sont celles proposées dans le [livre des étapes](livre
 
 Trois façons, au choix :
 
-- **Sur GitHub** : modifie le fichier directement sur le site (crayon « Edit »), puis enregistre-le dans une pull request. La vérification automatique de la PR échoue et affiche le message d'erreur si une valeur est invalide.
+- **Sur GitHub** : modifie le fichier directement sur le site (crayon « Edit »), puis enregistre-le (« Commit changes »). La vérification automatique (onglet « Actions » du dépôt) échoue et affiche le message d'erreur si une valeur est invalide.
 - **Dans l'appli** : recharge-la. Si une valeur est invalide, l'appli affiche la liste des erreurs à la place des onglets.
 - **En ligne de commande** : `npm run verifier-cartes`.
 

@@ -31,7 +31,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 ## Conventions
 
 - Code, commits, docs et interface en français.
-- Une branche par session (`claude/...`), fusion dans `main` par pull request.
+- 2026-09-30 (GornSoup) : plus de pull requests. On pousse directement sur `main` : `git pull --rebase origin main` juste avant, `npm run verifier` vert, puis `git push origin HEAD:main`. Garder des commits petits et clairs.
 - Avant de déclarer une tâche finie : `npm run verifier` (lint + typecheck + tests, comme la CI GitHub Actions).
 - Tests : dans des dossiers `__tests__/` à côté du code testé (jamais dans `src/app/`), fichiers en `-test.ts`.
 - Dans le conteneur cloud de Claude, `api.expo.dev` est bloqué : lancer `npx expo install` et `npx expo lint` avec `EXPO_OFFLINE=1` (versions tirées du SDK installé).
@@ -43,7 +43,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-upi5j2` | Étape 1 : données des cartes modifiables et validées | `data/`, `src/donnees/`, `src/app/`, `src/components/`, `docs/`, `README.md`, `package.json`, `eslint.config.js` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
@@ -53,7 +53,8 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Ajouté un `id` stable à chaque carte (`data/cartes/*.json`), créé `data/regles.json` (valeurs provisoires) et `src/donnees/` : validation de tous les fichiers de `data/` avec messages en français (fichier, carte, champ, valeur reçue), `donnees()` et `estJouable()`.
 - L'appli affiche les erreurs de données à la place des onglets ; l'onglet Combat liste provisoirement la vie et l'attaque des personnages. `npm run verifier-cartes`, guide `docs/modifier-les-cartes.md`.
 - Appris : les données réelles ont des `description`, textes d'effet et effets de sorts à `null` ; la validation les accepte comme « pas encore écrit ».
-- Reste : fusion de la PR de l'étape 1, puis étape 2 (moteur de partie, plateau et circulation des cartes), après décision sur les actions par tour et la main de départ.
+- Poussé directement sur `main` (plus de PR, consigne de GornSoup) ; la PR #6 est donc close par ce push.
+- Reste : étape 2 (moteur de partie, plateau et circulation des cartes), après décision sur les actions par tour et la main de départ.
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` (suite)
 - PR #2 et #3 fusionnées ; tableau des travaux en cours vidé. Prochaine étape du livre : étape 1.
