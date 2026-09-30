@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
+import { catalogueDePartie } from '../../combat/preparation';
 import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
 import {
@@ -26,7 +27,8 @@ export default function Decks() {
   const { decks, choisi, charge, enregistrer, supprimer, choisir } = useDecks();
   const [ouvert, setOuvert] = useState<string | null>(null);
 
-  const contexte = { regles, personnages, sorts, collection };
+  // Les personnages sans vie ni attaque jouent avec les valeurs d'essai de data/regles.json.
+  const contexte = { regles, personnages: catalogueDePartie({ personnages, sorts }, regles).personnages, sorts, collection };
   const deck = decks.find((d) => d.id === ouvert) ?? null;
 
   const nouveau = () => {
@@ -135,7 +137,7 @@ export default function Decks() {
               <Text style={styles.nom}>{carte.nom}</Text>
               <Texte doux>
                 Possédées : {nombreExemplaires(collection, carte.id)}
-                {sansStats ? ' · pas encore de vie ni d’attaque' : ''}
+                {sansStats ? ` · jouera avec ${regles.partie_essai.vie} de vie et ${regles.partie_essai.attaque} d’attaque (essai)` : ''}
               </Texte>
             </View>
             <Bouton

@@ -19,6 +19,7 @@ const regles: Regles = {
   taille_deck: 4,
   exemplaires_max_par_carte: 2,
   premier_joueur: 'hasard',
+  partie_essai: { vie: 3, attaque: 2 },
 };
 const personnage = (id: string, nom: string, vie: number | null): Personnage => ({
   id,

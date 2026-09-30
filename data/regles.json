@@ -6,5 +6,6 @@
   "pioche_debut_tour": 1,
   "taille_deck": 20,
   "exemplaires_max_par_carte": 2,
-  "premier_joueur": "hasard"
+  "premier_joueur": "hasard",
+  "partie_essai": { "vie": 3, "attaque": 2 }
 }

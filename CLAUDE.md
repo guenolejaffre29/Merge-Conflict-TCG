@@ -31,6 +31,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 (provisoire, sans réponse de GornSoup) : 3 actions par tour et main de départ de 5 cartes ; autres choix provisoires du moteur listés dans `docs/regles.md` (section 5 bis) et `docs/questions-ouvertes.md`.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
+- 2026-09-30 (provisoire, en attendant les stats de GornSoup) : un personnage sans vie ni attaque joue avec `partie_essai` de `data/regles.json` (3 / 2), en partie comme dans les decks ; l'écran l'affiche « essai ». Passer par `catalogueDePartie()` de `src/combat/preparation.ts`.
 
 ## Conventions
 
@@ -47,12 +48,23 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 15 (suite) : DA plus poussée, dos de carte, ouverture façon vrai booster, boosters illimités pour les tests | `src/components/carte/`, `src/components/ui.tsx`, `src/theme/`, `src/boosters/`, `src/app/(onglets)/index.tsx`, `docs/graphisme.md` (l'étape 5 peut utiliser ces composants sans les modifier ; me laisser une note ici si un changement est nécessaire) |
-| `claude/project-thread-upi5j2` | Étape 5 : partie jouable dans l'onglet Combat | `src/app/(onglets)/combat.tsx`, `src/combat/`, `src/components/`, `data/regles.json`, `src/donnees/` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (suite)
+- Dos de carte (`DosDeCarte`) d'après le visuel de Mity, cartes plus travaillées (dégradés, cœur SVG, reflets), dessins dans `src/components/carte/dessins.tsx` avec `react-native-svg`.
+- Sachet de booster `Paquet` et ouverture en trois temps dans l'onglet Boosters : déchirure, cartes retournées une par une (halo pour les rares), récapitulatif.
+- Boosters illimités pour les tests : `BOOSTERS_ILLIMITES` dans `src/boosters/modeTest.ts`, à repasser à `false` avant l'étape 14 (noté dans le livre).
+- Reste : photos des profs, habillage de l'écran Combat avec ces composants.
+
+### 2026-09-30 · `claude/project-thread-upi5j2` · étape 5 (et fin des étapes 6, 9, 12)
+- Onglet Combat jouable : « Partir en partiel » contre l'ordinateur ou à deux sur l'appareil (écran qui se cache au changement de joueur), plateau, main, moyennes, actions restantes, journal, écran de fin. On touche une de ses cartes pour voir ses actions permises (`actionsPossibles`, textes dans `src/combat/libelles.ts`).
+- Joueur 1 prend le deck choisi (`useDecks().choisi`) s'il est valide, sinon un deck tiré au hasard (`deckAuHasard`). Fin de partie : `signaler` `jouer_combats`, et `gagner_combats` sur une victoire contre l'ordinateur.
+- Valeurs d'essai `partie_essai` dans `data/regles.json` (validées) pour les 47 personnages sans stats ; l'écran Decks les accepte aussi. Vérifié dans le navigateur : parties complètes contre l'ordinateur et à deux, quête « Jouer des combats » à 1/5.
+- Reste pour valider l'étape 5 : essai sur téléphone (Expo Go) et vraies stats des personnages. Ensuite : étape 10 (comptes en ligne) ou effets non programmés (réactions).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (début)
 - Thème (`src/theme/theme.ts`), carte dessinée par rareté (`src/components/carte/CarteVisuelle.tsx`, `infosCarte()`), briques d'écran (`src/components/ui.tsx`), `expo-linear-gradient` pour les dégradés.

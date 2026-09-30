@@ -177,6 +177,7 @@ const CHAMPS_REGLES = [
   'taille_deck',
   'exemplaires_max_par_carte',
   'premier_joueur',
+  'partie_essai',
 ] as const;
 
 export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): Resultat<Regles> {
@@ -194,6 +195,15 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   controle.entier('exemplaires_max_par_carte', 1);
   controle.parmi('premier_joueur', PREMIERS_JOUEURS);
   controle.champsConnus(CHAMPS_REGLES);
+  const essai = donnees.partie_essai;
+  if (!estObjet(essai)) {
+    controle.erreur('partie_essai', 'doit être un objet { "vie": ..., "attaque": ... }');
+  } else {
+    const controleEssai = new Controle(`${fichier}, "partie_essai"`, essai, erreurs);
+    controleEssai.entier('vie', 1);
+    controleEssai.entier('attaque', 0);
+    controleEssai.champsConnus(['vie', 'attaque']);
+  }
   if (
     erreurs.length === 0 &&
     (donnees.main_depart as number) > (donnees.taille_deck as number)
