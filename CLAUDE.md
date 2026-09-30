@@ -22,10 +22,11 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 
 - 2026-09-30 (Mity) : web + Android + iOS avec Expo (React Native), TypeScript, Expo Router.
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
-- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` (PR #2, en attente de fusion) ; le lire avant de choisir quoi faire.
+- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` (fusionné avec la PR #2) ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
+- 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
 
 ## Conventions
 
@@ -42,13 +43,19 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-upi5j2` | Livre des étapes et étape 0 : lint, tests, CI (PR #2) | `docs/livre-des-etapes.md`, `README.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `.github/workflows/`, `src/boosters/__tests__/` |
+| `claude/project-thread-upi5j2` | Étape 1 : données des cartes modifiables et validées | `data/`, `src/donnees/`, `src/app/`, `src/components/`, `docs/`, `README.md`, `package.json`, `eslint.config.js` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
-### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, en draft)
+### 2026-09-30 · `claude/project-thread-upi5j2` · étape 1
+- Ajouté un `id` stable à chaque carte (`data/cartes/*.json`), créé `data/regles.json` (valeurs provisoires) et `src/donnees/` : validation de tous les fichiers de `data/` avec messages en français (fichier, carte, champ, valeur reçue), `donnees()` et `estJouable()`.
+- L'appli affiche les erreurs de données à la place des onglets ; l'onglet Combat liste provisoirement la vie et l'attaque des personnages. `npm run verifier-cartes`, guide `docs/modifier-les-cartes.md`.
+- Appris : les données réelles ont des `description`, textes d'effet et effets de sorts à `null` ; la validation les accepte comme « pas encore écrit ».
+- Reste : fusion de la PR de l'étape 1, puis étape 2 (moteur de partie, plateau et circulation des cartes), après décision sur les actions par tour et la main de départ.
+
+### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, fusionnée)
 - Rédigé `docs/livre-des-etapes.md` : 16 étapes avec objectif, livrables, validation, tableau d'avancement et décisions à trancher avant chaque étape.
 - Étape 0 : ESLint (`eslint-config-expo`, flat config), Jest (`jest-expo` 57, Jest 29, `@react-native/jest-preset` 0.86.3), premier test sur `data/boosters.json`, workflow `.github/workflows/verification.yml` (Node 22).
 - Appris : `npx expo lint` et `npx expo install` échouent sans `EXPO_OFFLINE=1` dans le conteneur ; `@types/jest` doit rester en 29 pour coller à Jest 29.

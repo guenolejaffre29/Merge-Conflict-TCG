@@ -34,7 +34,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "jest",
-    "verifier": "npm run lint && npm run typecheck && npm test"
+    "verifier": "npm run lint && npm run typecheck && npm test",
+    "verifier-cartes": "jest src/donnees/__tests__/fichiers-test.ts"
   },
   "private": true,
   "jest": {

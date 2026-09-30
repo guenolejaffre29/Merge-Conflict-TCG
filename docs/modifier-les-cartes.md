@@ -1,0 +1,81 @@
+# Modifier les cartes et les règles
+
+Toutes les valeurs du jeu sont dans des fichiers JSON du dossier [data/](../data/), jamais dans le code. On peut les changer sans toucher au TypeScript : l'appli les relit à chaque démarrage et les vérifie.
+
+| Fichier | Contenu |
+| --- | --- |
+| [data/cartes/personnages.json](../data/cartes/personnages.json) | Les personnages : vie, attaque, effet, description |
+| [data/cartes/sorts.json](../data/cartes/sorts.json) | Les sorts : catégorie, effet, type |
+| [data/regles.json](../data/regles.json) | Les réglages de partie : actions par tour, main de départ, taille du deck… |
+| [data/boosters.json](../data/boosters.json) | La taille des boosters et les chances de chaque rareté |
+
+## Changer la vie et l'attaque d'un personnage
+
+Ouvre `data/cartes/personnages.json`, cherche la carte par son nom et remplace les valeurs de `vie` et `attaque` :
+
+```json
+{
+  "id": "kamp",
+  "nom": "Kamp",
+  "vie": 6,
+  "attaque": 3,
+  "effet": {
+    "nom": "Tu parles trop !",
+    "texte": "Déplace une carte adverse (inversion de 2 cartes)"
+  },
+  "secrete": false,
+  "description": "Vieille école mais très bon prof."
+}
+```
+
+Règles à respecter :
+
+- `vie` : un nombre entier, au moins 1 ;
+- `attaque` : un nombre entier, au moins 0 ;
+- les nombres s'écrivent **sans guillemets** (`3`, pas `"3"`) ;
+- `null` veut dire « pas encore décidé ». Une carte qui a encore `null` en vie ou en attaque s'affiche avec un « ? » et ne pourra pas entrer dans un deck.
+
+Tu peux aussi modifier le `nom`, la `description` et l'`effet` (`nom` et `texte`). Le texte de l'effet et la description peuvent valoir `null` tant qu'ils ne sont pas écrits, et `"effet": null` veut dire que la carte n'a pas d'effet.
+
+**Ne change pas l'`id`** d'une carte existante : c'est ce qui la relie aux collections et aux decks des joueurs. Pour une nouvelle carte, choisis un `id` en minuscules, sans accents ni espaces, avec des tirets (par exemple `"tuffigo-en-arret"`), différent de tous les autres.
+
+## Les sorts
+
+Dans `data/cartes/sorts.json` :
+
+- `categorie` : `"moyenne"`, `"actions"`, `"bancs_adverses"`, `"ses_bancs"` ou `"autres"` ;
+- `effet` : le texte de l'effet, ou `null` s'il n'est pas décidé ;
+- `type` : `"bonus"`, `"malus"`, `"au_choix"`, ou `null`.
+
+## Les règles de partie
+
+Dans `data/regles.json`, tous les nombres sont des entiers :
+
+| Champ | Sens | Valeur actuelle |
+| --- | --- | --- |
+| `moyenne_depart` | Moyenne (points de vie) de départ de chaque joueur | 20 |
+| `places_salle_de_classe` | Nombre de places en salle de classe | 3 |
+| `actions_par_tour` | Actions par tour | 3 (provisoire) |
+| `main_depart` | Cartes en main au début de la partie | 5 (provisoire) |
+| `pioche_debut_tour` | Cartes piochées automatiquement au début de chaque tour | 1 (provisoire) |
+| `taille_deck` | Nombre de cartes d'un deck | 20 (provisoire) |
+| `exemplaires_max_par_carte` | Exemplaires maximum d'une même carte dans un deck | 2 (provisoire) |
+| `premier_joueur` | Qui commence : pour l'instant seulement `"hasard"` | `"hasard"` (provisoire) |
+
+Les valeurs provisoires sont celles proposées dans le [livre des étapes](livre-des-etapes.md) en attendant ta décision.
+
+## Vérifier son changement
+
+Trois façons, au choix :
+
+- **Sur GitHub** : modifie le fichier directement sur le site (crayon « Edit »), puis enregistre-le dans une pull request. La vérification automatique de la PR échoue et affiche le message d'erreur si une valeur est invalide.
+- **Dans l'appli** : recharge-la. Si une valeur est invalide, l'appli affiche la liste des erreurs à la place des onglets.
+- **En ligne de commande** : `npm run verifier-cartes`.
+
+Chaque message d'erreur nomme le fichier, la carte et le champ, par exemple :
+
+```
+data/cartes/personnages.json, carte "Kamp" : "attaque" doit être un nombre entier d'au moins 0, ou null tant que la valeur n’est pas décidée (reçu : "trois").
+```
+
+Les champs mal orthographiés (`"attaqe"`) et les identifiants en double sont aussi signalés.

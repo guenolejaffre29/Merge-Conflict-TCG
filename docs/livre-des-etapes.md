@@ -16,8 +16,8 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 
 | # | Étape | État |
 | --- | --- | --- |
-| 0 | Socle technique | En cours |
-| 1 | Données des cartes modifiables et validées | À faire |
+| 0 | Socle technique | Validée |
+| 1 | Données des cartes modifiables et validées | En cours |
 | 2 | Moteur de partie : plateau et circulation des cartes | À faire |
 | 3 | Moteur de partie : tours, actions, attaques, victoire | À faire |
 | 4 | Effets des personnages et des sorts | À faire |
@@ -76,7 +76,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 **Livrables.**
 - Le fichier [data/cartes/personnages.json](../data/cartes/personnages.json) devient la **seule source** des stats : aucun nombre de vie ou d'attaque n'est écrit en dur dans le code. Chaque carte reçoit un identifiant stable (`id`) pour que renommer une carte ne casse pas les collections et les decks.
 - Un court guide [docs/modifier-les-cartes.md](modifier-les-cartes.md) : où est le fichier, quels champs changer, exemples, comment vérifier son changement.
-- Un **module de chargement** (`src/cartes/`) qui lit les JSON et les **valide au chargement** : champs obligatoires présents, vie entière et supérieure ou égale à 1, attaque entière et supérieure ou égale à 0 (ou `null` tant que la carte n'est pas finie), identifiants uniques, rareté et catégorie connues.
+- Un **module de chargement** (`src/donnees/`, qui couvre aussi les règles et les boosters) qui lit les JSON et les **valide au chargement** : champs obligatoires présents, vie entière et supérieure ou égale à 1, attaque entière et supérieure ou égale à 0 (ou `null` tant que la carte n'est pas finie), identifiants uniques, rareté et catégorie connues.
 - En cas d'erreur, un message clair en français qui nomme la carte et le champ fautif (par exemple : « Carte "Kamp" : l'attaque doit être un nombre entier positif, reçu "trois" »), affiché au démarrage de l'appli plutôt qu'un plantage.
 - La même validation lancée par un script (`npm run verifier-cartes`) et par la CI, pour qu'une erreur de saisie soit repérée avant fusion.
 - Les réglages de partie qui restent à trancher (actions par tour, main de départ, taille du deck…) rangés de la même façon dans un fichier `data/regles.json`, validé lui aussi.

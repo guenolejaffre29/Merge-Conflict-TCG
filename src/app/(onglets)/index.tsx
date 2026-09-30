@@ -1,9 +1,10 @@
 import { Text } from 'react-native';
 
-import boosters from '../../../data/boosters.json';
 import { Ecran } from '../../components/Ecran';
+import { donnees } from '../../donnees';
 
 export default function Boosters() {
+  const { boosters } = donnees();
   return (
     <Ecran titre="Boosters">
       <Text>Boosters de {boosters.cartes_par_booster} cartes.</Text>

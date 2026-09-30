@@ -1,0 +1,66 @@
+// Types des données du jeu, lues dans les fichiers de data/.
+
+export type Effet = {
+  nom: string;
+  // null tant que le texte de l'effet n'est pas écrit.
+  texte: string | null;
+};
+
+export type Personnage = {
+  id: string;
+  nom: string;
+  // null tant que la valeur n'est pas décidée : la carte ne peut pas encore être jouée.
+  vie: number | null;
+  attaque: number | null;
+  effet: Effet | null;
+  secrete: boolean;
+  description: string | null;
+};
+
+export const CATEGORIES_SORT = ['moyenne', 'actions', 'bancs_adverses', 'ses_bancs', 'autres'] as const;
+export type CategorieSort = (typeof CATEGORIES_SORT)[number];
+
+export const TYPES_SORT = ['bonus', 'malus', 'au_choix'] as const;
+export type TypeSort = (typeof TYPES_SORT)[number];
+
+export type Sort = {
+  id: string;
+  nom: string;
+  categorie: CategorieSort;
+  // null tant que l'effet n'est pas décidé.
+  effet: string | null;
+  type: TypeSort | null;
+};
+
+export const PREMIERS_JOUEURS = ['hasard'] as const;
+
+export type Regles = {
+  moyenne_depart: number;
+  places_salle_de_classe: number;
+  actions_par_tour: number;
+  main_depart: number;
+  pioche_debut_tour: number;
+  taille_deck: number;
+  exemplaires_max_par_carte: number;
+  premier_joueur: (typeof PREMIERS_JOUEURS)[number];
+};
+
+export type Rarete = {
+  nom: string;
+  chance: number;
+  chance_derniere_carte: number;
+};
+
+export type Boosters = {
+  cartes_par_booster: number;
+  raretes: Rarete[];
+};
+
+export type Donnees = {
+  personnages: Personnage[];
+  sorts: Sort[];
+  regles: Regles;
+  boosters: Boosters;
+};
+
+export type Resultat<T> = { ok: true; valeur: T } | { ok: false; erreurs: string[] };
