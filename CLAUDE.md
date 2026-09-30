@@ -51,6 +51,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Étapes 25 à 27 : sons et vibrations, animations de combat, écran d'accueil | `src/sons/` (nouveau), `assets/`, `app.json`, `package.json`, `src/app/(onglets)/index.tsx`, `combat.tsx`, `compte.tsx`, `src/components/combat/`, `src/app/_layout.tsx` |
 
 ## Journal des sessions
 
