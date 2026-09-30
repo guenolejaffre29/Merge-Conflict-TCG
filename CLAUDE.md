@@ -44,7 +44,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-43wxbf` | Étape 12 : quêtes (récompense provisoire : boosters bonus) | `data/quetes.json` (nouveau), `src/donnees/` (validation de ce fichier seulement), `src/quetes/`, `src/boosters/`, `src/app/(onglets)/quetes.tsx`, `src/app/(onglets)/index.tsx`, `src/app/(onglets)/_layout.tsx` |
 
 ## Journal des sessions
 
