@@ -86,6 +86,8 @@ merge-conflict-tcg/
 │   └── questions-ouvertes.md  Ce qui reste à décider
 ├── data/                   Données du jeu
 │   ├── boosters.json       Raretés et probabilités
+│   ├── defi.json           Défi du jour (récompense, variantes)
+│   ├── quetes.json         Quêtes
 │   ├── regles.json         Réglages de partie (actions par tour, taille du deck…)
 │   └── cartes/
 │       ├── personnages.json

@@ -28,6 +28,9 @@ export type ProfilPublic = {
   vitrine: CarteExposee[];
   cartesDifferentes: number;
   exemplaires: number;
+  // Combats contre l'ordinateur (défi du jour compris).
+  victoires: number;
+  meilleureSerie: number;
 };
 
 export function construireProfilPublic(options: {
@@ -37,8 +40,10 @@ export function construireProfilPublic(options: {
   photoGoogle: string | null;
   cartesDifferentes: number;
   exemplaires: number;
+  victoires?: number;
+  meilleureSerie?: number;
 }): ProfilPublic {
-  const { profil, collection, code, photoGoogle, cartesDifferentes, exemplaires } = options;
+  const { profil, collection, code, photoGoogle, cartesDifferentes, exemplaires, victoires = 0, meilleureSerie = 0 } = options;
   const avatar = avatarVisible(profil, collection);
   return {
     pseudo: profil.pseudo.trim(),
@@ -48,6 +53,8 @@ export function construireProfilPublic(options: {
     vitrine: vitrineVisible(profil, collection),
     cartesDifferentes,
     exemplaires,
+    victoires,
+    meilleureSerie,
   };
 }
 
@@ -75,6 +82,8 @@ export function lireProfilPublic(brut: unknown): ProfilPublic | null {
     vitrine,
     cartesDifferentes: entier(b.cartesDifferentes),
     exemplaires: entier(b.exemplaires),
+    victoires: entier(b.victoires),
+    meilleureSerie: entier(b.meilleureSerie),
   };
 }
 

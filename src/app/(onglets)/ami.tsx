@@ -48,6 +48,10 @@ export default function Ami() {
           <Texte>
             {profil.cartesDifferentes} cartes différentes, {profil.exemplaires} exemplaires.
           </Texte>
+          <Texte>
+            {profil.victoires} victoire{profil.victoires > 1 ? 's' : ''} en combat
+            {profil.meilleureSerie > 1 ? `, meilleure série de ${profil.meilleureSerie}` : ''}.
+          </Texte>
           <SousTitre>Vitrine</SousTitre>
           <Vitrine cartes={profil.vitrine} vide="Aucune carte exposée pour l’instant." />
         </>

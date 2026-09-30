@@ -5,6 +5,8 @@ import { AmisProvider, useAmis } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { DecksProvider } from '../../decks/DecksProvider';
+import { DefiProvider } from '../../defi/DefiProvider';
+import { HistoriqueProvider } from '../../historique/HistoriqueProvider';
 import { EchangesProvider, useEchanges } from '../../echanges/EchangesProvider';
 import { CompteProvider } from '../../enLigne/CompteProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
@@ -24,15 +26,19 @@ export default function OngletsLayout() {
       <CollectionProvider>
         <BoostersProvider>
           <QuetesProvider>
-            <DecksProvider>
-              <ProfilProvider>
-                <AmisProvider>
-                  <EchangesProvider>
-                    <Onglets />
-                  </EchangesProvider>
-                </AmisProvider>
-              </ProfilProvider>
-            </DecksProvider>
+            <DefiProvider>
+              <HistoriqueProvider>
+                <DecksProvider>
+                  <ProfilProvider>
+                    <AmisProvider>
+                      <EchangesProvider>
+                        <Onglets />
+                      </EchangesProvider>
+                    </AmisProvider>
+                  </ProfilProvider>
+                </DecksProvider>
+              </HistoriqueProvider>
+            </DefiProvider>
           </QuetesProvider>
         </BoostersProvider>
       </CollectionProvider>

@@ -1,4 +1,4 @@
-import { validerDonnees } from '..';
+import { validerDefi, validerDonnees } from '..';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from '../valider';
 
 const personnage = {
@@ -219,5 +219,31 @@ describe('effets programmés ("regle")', () => {
       'une réaction',
     );
     expect(erreurs(avecRegle({ type: 'attenuer', moyenne: 1, actions: 1 }))[0]).toContain('"cartes"');
+  });
+});
+
+describe('validerDefi', () => {
+  const defi = {
+    recompense_boosters: 1,
+    taille_deck: 20,
+    variantes: [{ id: 'rattrapage', nom: 'Rattrapage', texte: 'Tu pars avec 12.', moyenne_joueur: 12, premier: 'joueur' }],
+  };
+
+  it('accepte un défi correct', () => {
+    expect(validerDefi(defi).ok).toBe(true);
+  });
+
+  it('signale une variante mal écrite', () => {
+    const variante = { ...defi.variantes[0], moyenne_joueur: 0, main_joueur: 30, premier: 'moi', bonus: 1 };
+    expect(erreurs(validerDefi({ ...defi, variantes: [variante] }))).toEqual([
+      'data/defi.json, variante "Rattrapage" : "moyenne_joueur" doit être un nombre entier d\'au moins 1 (reçu : 0).',
+      'data/defi.json, variante "Rattrapage" : "main_joueur" ne peut pas dépasser "taille_deck" (reçu : 30).',
+      'data/defi.json, variante "Rattrapage" : "premier" doit valoir "joueur" ou "ordinateur" (reçu : "moi").',
+      'data/defi.json, variante "Rattrapage" : champ "bonus" inconnu (champs possibles : id, nom, texte, moyenne_joueur, moyenne_ordinateur, main_joueur, main_ordinateur, premier).',
+    ]);
+  });
+
+  it('demande au moins une variante', () => {
+    expect(erreurs(validerDefi({ ...defi, variantes: [] }))[0]).toContain('"variantes" doit être une liste');
   });
 });

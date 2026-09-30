@@ -20,8 +20,11 @@ import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance } from '../../component
 import { CLE_MOYENNE, clePlace, rangerActions } from '../../components/combat/cibles';
 import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { erreursDeck } from '../../decks/decks';
+import { partieDuDefi } from '../../defi/defi';
+import { useDefi } from '../../defi/DefiProvider';
 import { useDecks } from '../../decks/DecksProvider';
 import { donnees } from '../../donnees';
+import { useHistorique } from '../../historique/HistoriqueProvider';
 import { jouerTourOrdinateur } from '../../ordinateur/ordinateur';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { couleurs, degrades } from '../../theme/theme';
@@ -36,6 +39,8 @@ export default function Combat() {
   const { collection } = useCollection();
   const { decks, choisi } = useDecks();
   const { signaler } = useQuetes();
+  const { defi, gagneAujourdhui, serie, recompense, victoire } = useDefi();
+  const { enregistrer } = useHistorique();
   const { width } = useWindowDimensions();
 
   const catalogue = useMemo(() => catalogueDePartie({ personnages, sorts }, regles), [personnages, sorts, regles]);
@@ -59,6 +64,8 @@ export default function Combat() {
   const [choixCible, setChoixCible] = useState<string | null>(null);
   // En partie à deux : joueur qui a pris l'appareil (l'écran se cache au changement de joueur).
   const [devant, setDevant] = useState<0 | 1>(0);
+  // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
+  const [defiEnCours, setDefiEnCours] = useState<{ jour: string; dejaGagne: boolean } | null>(null);
   const signalee = useRef(false);
 
   // Deck du joueur 1 : le deck choisi s'il est valide (les cartes sans stats jouent avec les valeurs d'essai).
@@ -67,21 +74,34 @@ export default function Combat() {
     ? erreursDeck(deckChoisi, { regles, personnages: catalogue.personnages, sorts, collection })
     : ['Aucun deck choisi.'];
 
-  const commencer = () => {
-    const aleatoire = aleatoireAvecGraine(Date.now() % 4294967296);
-    const deck1 =
-      deckChoisi && erreurs.length === 0 ? cartesDuDeck(deckChoisi) : deckAuHasard(catalogue, regles, aleatoire);
-    const nouvelle = creerPartie({
-      decks: [deck1, deckAuHasard(catalogue, regles, aleatoire)],
-      catalogue,
-      regles,
-      aleatoire,
-    });
+  const lancer = (nouvelle: Partie) => {
     signalee.current = false;
     setSelection(null);
     setChoixCible(null);
     setDevant(nouvelle.actif);
     setPartie(nouvelle);
+  };
+
+  // Le défi du jour se joue contre l'ordinateur, avec les decks du jour.
+  const commencerDefi = () => {
+    setMode('ordinateur');
+    setDefiEnCours({ jour: defi.jour, dejaGagne: gagneAujourdhui });
+    lancer(partieDuDefi(defi, catalogue, regles));
+  };
+
+  const commencer = () => {
+    setDefiEnCours(null);
+    const aleatoire = aleatoireAvecGraine(Date.now() % 4294967296);
+    const deck1 =
+      deckChoisi && erreurs.length === 0 ? cartesDuDeck(deckChoisi) : deckAuHasard(catalogue, regles, aleatoire);
+    lancer(
+      creerPartie({
+        decks: [deck1, deckAuHasard(catalogue, regles, aleatoire)],
+        catalogue,
+        regles,
+        aleatoire,
+      }),
+    );
   };
 
   // Tour de l'ordinateur (joueur 2), ou sa réaction à un effet du joueur 1.
@@ -91,18 +111,46 @@ export default function Combat() {
     return () => clearTimeout(minuteur);
   }, [partie, mode]);
 
-  // Fin de partie : avancée des quêtes, une seule fois par partie.
+  // Fin de partie, une seule fois par partie : quêtes, défi du jour et historique.
   useEffect(() => {
     if (!partie || partie.vainqueur === null || signalee.current) return;
     signalee.current = true;
     signaler({ type: 'jouer_combats' });
     if (mode === 'ordinateur' && partie.vainqueur === 0) signaler({ type: 'gagner_combats' });
-  }, [partie, mode, signaler]);
+    if (defiEnCours && partie.vainqueur === 0) victoire(defiEnCours.jour);
+    enregistrer(partie, defiEnCours ? 'defi' : mode);
+  }, [partie, mode, signaler, defiEnCours, victoire, enregistrer]);
 
   if (!partie) {
     return (
       <EcranDefilant>
         <Titre>Combat</Titre>
+        <Panneau or style={styles.defi}>
+          <View style={styles.defiEnTete}>
+            <Pastille or>Défi du jour</Pastille>
+            {serie > 0 ? (
+              <Text style={styles.serie}>
+                🔥 {serie} jour{serie > 1 ? 's' : ''} d’affilée
+              </Text>
+            ) : null}
+          </View>
+          <Text style={styles.defiNom}>{defi.variante.nom}</Text>
+          <Texte>{defi.variante.texte}</Texte>
+          <Texte doux style={styles.petit}>
+            Decks imposés contre l’ordinateur, les mêmes pour tous les joueurs aujourd’hui.{' '}
+            {gagneAujourdhui
+              ? 'Réussi aujourd’hui ✓ : reviens demain pour un nouveau défi.'
+              : recompense > 0
+                ? `Première victoire du jour : ${recompense} booster${recompense > 1 ? 's' : ''} bonus.`
+                : ''}
+          </Texte>
+          <Bouton
+            titre={gagneAujourdhui ? 'Rejouer le défi' : 'Relever le défi'}
+            variante={gagneAujourdhui ? 'violet' : 'or'}
+            onPress={commencerDefi}
+          />
+        </Panneau>
+        <SousTitre>Partie libre</SousTitre>
         <Panneau>
           <Texte>Fais tomber la moyenne adverse sous 1.</Texte>
           <Texte doux>
@@ -310,9 +358,19 @@ export default function Combat() {
       ? null
       : mode === 'ordinateur'
         ? vainqueur === 0
-          ? 'Victoire !'
+          ? defiEnCours
+            ? 'Défi réussi !'
+            : 'Victoire !'
           : 'Défaite…'
         : `Le joueur ${vainqueur + 1} gagne !`;
+  const messageDefi =
+    !defiEnCours || vainqueur === null
+      ? null
+      : vainqueur !== 0
+        ? 'Même défi, mêmes cartes : retente ta chance.'
+        : defiEnCours.dejaGagne || recompense === 0
+          ? 'Tu avais déjà gagné le défi aujourd’hui.'
+          : `+${recompense} booster${recompense > 1 ? 's' : ''} bonus, à ouvrir dans l’onglet Boosters.`;
 
   const possiblesChoix = choixCible ? (parCible.get(choixCible) ?? []) : [];
   const texteEffet = carteChoisie ? (textes.get(carteChoisie.idCarte) ?? null) : null;
@@ -327,14 +385,15 @@ export default function Combat() {
             Moyennes : {nomJoueur(0)} {partie.joueurs[0].moyenne}, {nomJoueur(1)} {partie.joueurs[1].moyenne}, en{' '}
             {partie.tour} tours.
           </Texte>
+          {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
           <View style={styles.choixRangee}>
-            <Bouton titre="Rejouer" onPress={commencer} style={styles.flex} />
+            <Bouton titre="Rejouer" onPress={defiEnCours ? commencerDefi : commencer} style={styles.flex} />
             <Bouton titre="Retour" variante="violet" onPress={() => setPartie(null)} style={styles.flex} />
           </View>
         </Panneau>
       ) : (
         <View style={styles.bandeau}>
-          <Text style={styles.tour}>Tour {partie.tour}</Text>
+          <Text style={styles.tour}>{defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}</Text>
           <Text style={styles.bandeauTexte}>
             {reaction
               ? aMoi
@@ -518,6 +577,30 @@ function Choix({
 const styles = StyleSheet.create({
   flex: {
     flex: 1,
+  },
+  defi: {
+    gap: 8,
+  },
+  defiEnTete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  defiNom: {
+    color: couleurs.orClair,
+    fontSize: 22,
+    fontWeight: '900',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  serie: {
+    color: couleurs.orClair,
+    fontWeight: '800',
+  },
+  messageDefi: {
+    color: couleurs.orClair,
+    fontWeight: '800',
   },
   centreTexte: {
     textAlign: 'center',

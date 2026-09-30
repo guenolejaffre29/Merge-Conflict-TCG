@@ -37,8 +37,8 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 18 | Recyclage des cartes en boosters | À faire |
 | 19 | Retours des joueurs | À faire |
 | 20 | Échanges entre amis | Fait, à valider par Mity avec deux vrais comptes (essayé avec deux comptes d'essai sur les émulateurs Firebase) |
-| 21 | Défi du jour | À faire |
-| 22 | Historique et statistiques de combat | À faire |
+| 21 | Défi du jour | Fait, à valider par Mity (récompense et variantes provisoires dans `data/defi.json`) |
+| 22 | Historique et statistiques de combat | Fait, à valider par Mity |
 | 23 | Succès | À faire |
 | 24 | Garantie de rareté dans les boosters | À faire |
 | 25 | Sons et vibrations | À faire |

@@ -12,8 +12,11 @@ import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
 import { useDecks } from '../../decks/DecksProvider';
+import { useDefi } from '../../defi/DefiProvider';
 import { donnees } from '../../donnees';
 import { useCompte } from '../../enLigne/CompteProvider';
+import { carteLaPlusJouee, PartieJouee } from '../../historique/historique';
+import { useHistorique } from '../../historique/HistoriqueProvider';
 import {
   avatarVisible,
   estExposee,
@@ -141,7 +144,7 @@ export default function Compte() {
           ))}
         </Panneau>
       ) : null}
-      <Texte doux>Les statistiques de combat arriveront avec le moteur de partie.</Texte>
+      <Combats ids={ids} />
 
       <SousTitre>
         Vitrine ({vitrine.length}/{TAILLE_VITRINE})
@@ -245,6 +248,97 @@ function Amis() {
           </Panneau>
         </Pressable>
       ))}
+    </>
+  );
+}
+
+const LIBELLES_RESULTAT: Record<PartieJouee['resultat'], string> = {
+  victoire: 'Victoire',
+  defaite: 'Défaite',
+  joueur1: 'Joueur 1 gagne',
+  joueur2: 'Joueur 2 gagne',
+};
+
+const LIBELLES_MODE: Record<PartieJouee['mode'], string> = {
+  ordinateur: 'contre l’ordinateur',
+  defi: 'au défi du jour',
+  deux: 'à deux',
+};
+
+// Statistiques de combat : totaux, séries, carte la plus jouée et dernières parties.
+function Combats({ ids }: { ids: string[] }) {
+  const { historique } = useHistorique();
+  const { serie: serieDefi } = useDefi();
+  const { victoires, defaites, aDeux, serie, meilleureSerie, dernieres } = historique;
+  const favorite = carteLaPlusJouee(historique, ids);
+  const infos = favorite ? infosCarte(favorite.idCarte) : null;
+
+  if (victoires + defaites + aDeux === 0) {
+    return (
+      <>
+        <SousTitre>Combats</SousTitre>
+        <Texte doux>Pas encore de partie finie. Lance-toi dans l’onglet Combat !</Texte>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <SousTitre>Combats</SousTitre>
+      <View style={styles.tuiles}>
+        <Tuile valeur={String(victoires)} libelle="Victoires" />
+        <Tuile valeur={String(defaites)} libelle="Défaites" />
+        <Tuile valeur={String(meilleureSerie)} libelle="Meilleure série" />
+      </View>
+      <Panneau>
+        <View style={styles.ligne}>
+          <Texte>Série en cours</Texte>
+          <Texte>
+            {serie} victoire{serie > 1 ? 's' : ''}
+          </Texte>
+        </View>
+        <View style={styles.ligne}>
+          <Texte>Défi du jour réussi</Texte>
+          <Texte>
+            {serieDefi} jour{serieDefi > 1 ? 's' : ''} d’affilée
+          </Texte>
+        </View>
+        {aDeux > 0 ? (
+          <View style={styles.ligne}>
+            <Texte>Parties à deux</Texte>
+            <Texte>{aDeux}</Texte>
+          </View>
+        ) : null}
+        {favorite && infos ? (
+          <View style={styles.ligne}>
+            <Texte>Carte la plus jouée</Texte>
+            <Texte style={{ color: couleurs.orClair }}>
+              {infos.nom} ({favorite.parties} partie{favorite.parties > 1 ? 's' : ''})
+            </Texte>
+          </View>
+        ) : null}
+      </Panneau>
+      <Panneau style={styles.liste}>
+        <Texte doux>Dernières parties</Texte>
+        {dernieres.slice(0, 5).map((p, i) => (
+          <View key={i} style={styles.ligne}>
+            <Texte
+              style={
+                p.resultat === 'victoire'
+                  ? { color: couleurs.orClair }
+                  : p.resultat === 'defaite'
+                    ? { color: couleurs.rouge }
+                    : undefined
+              }
+            >
+              {LIBELLES_RESULTAT[p.resultat]} {LIBELLES_MODE[p.mode]}
+            </Texte>
+            <Texte doux>
+              {p.tours} tours · {new Date(p.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+            </Texte>
+          </View>
+        ))}
+      </Panneau>
     </>
   );
 }

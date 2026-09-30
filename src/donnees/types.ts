@@ -1,5 +1,6 @@
 // Types des données du jeu, lues dans les fichiers de data/.
 
+import type { Defi } from './defi';
 import type { RegleEffet } from './effets';
 import type { Quete } from './quetes';
 
@@ -73,6 +74,7 @@ export type Donnees = {
   regles: Regles;
   boosters: Boosters;
   quetes: Quete[];
+  defi: Defi;
 };
 
 export type Resultat<T> = { ok: true; valeur: T } | { ok: false; erreurs: string[] };

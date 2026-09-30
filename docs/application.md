@@ -14,6 +14,7 @@ Affichage de toutes les cartes obtenues, avec un tri par rareté.
 - Détail de tous les effets, de la vie et de l'attaque des personnages, et des cartes sorts.
 - Un classement.
 - Peut-être un gros bouton « Partir en partiel » pour lancer une partie.
+- Défi du jour : une partie contre l'ordinateur avec des decks imposés, la même pour tous les joueurs ce jour-là, avec une variante tirée dans `data/defi.json` ; la première victoire du jour rapporte un booster bonus.
 
 ## Quêtes
 
@@ -23,7 +24,7 @@ Affichage de toutes les cartes obtenues, avec un tri par rareté.
 ## Compte
 
 - Inscription avec Google.
-- Affichage de son nom et de ses statistiques.
+- Affichage de son nom et de ses statistiques, dont les combats : victoires, défaites, séries, carte la plus jouée et dernières parties.
 - Photo de profil et personnalisation du plateau de combat (récompenses).
 - Rubrique Amis : code ami, demandes, page d'un ami avec sa vitrine.
 - Échanges de cartes entre amis : proposer une carte contre une des siennes depuis la page d'un ami, répondre aux propositions reçues dans le Compte.

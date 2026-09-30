@@ -40,6 +40,8 @@ Points que le document de départ ne tranche pas encore.
 - Photo de profil (provisoire) : l'initiale du pseudo, la photo du compte Google, ou un prof qu'on possède. Pas d'envoi de photo depuis l'appareil : le stockage de fichiers Firebase demande le forfait payant Blaze.
 - Amis (provisoire) : on s'ajoute avec un code ami de 6 caractères, pas par pseudo ni par e-mail. Un ami voit notre pseudo, notre photo, notre vitrine et le nombre de cartes de notre collection.
 - Échanges (provisoire) : on peut demander n'importe quelle carte de la collection d'un ami (ses amis peuvent la lire), pas seulement ses doubles, et une carte contre une carte seulement. Pas de limite au nombre d'échanges ni de condition de rareté (une Commune contre une Secrète est possible si l'ami accepte).
+- Défi du jour (provisoire) : 1 booster bonus pour la première victoire du jour, decks de 20 cartes tirés parmi toutes les cartes jouables, six variantes d'exemple dans `data/defi.json` (moyenne ou main de départ changées). Les défaites ne coûtent rien et on peut recommencer autant qu'on veut.
+- Statistiques de combat : une partie abandonnée ne compte pas (ni défaite, ni quête). Faut-il la compter comme une défaite ?
 - Retours des joueurs : Mity veut un système pour que les joueurs signalent des bugs ou donnent leur avis (demandé le 30/09/2026) ; décrit à l'étape 19 du livre des étapes.
 - Recyclage (étape 18) : combien de points rapporte une carte selon sa rareté, combien coûte un booster, et peut-on recycler autre chose que les doubles ?
 

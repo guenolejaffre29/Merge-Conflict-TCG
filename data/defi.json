@@ -1,0 +1,43 @@
+{
+  "recompense_boosters": 1,
+  "taille_deck": 20,
+  "variantes": [
+    {
+      "id": "partiel-classique",
+      "nom": "Partiel classique",
+      "texte": "Decks imposés, règles habituelles. Que le meilleur gagne."
+    },
+    {
+      "id": "session-de-rattrapage",
+      "nom": "Session de rattrapage",
+      "texte": "Tu pars avec 12 de moyenne : il va falloir remonter la pente.",
+      "moyenne_joueur": 12
+    },
+    {
+      "id": "jury-severe",
+      "nom": "Jury sévère",
+      "texte": "L'ordinateur commence avec 26 de moyenne.",
+      "moyenne_ordinateur": 26
+    },
+    {
+      "id": "copie-blanche",
+      "nom": "Copie blanche",
+      "texte": "Tu commences avec seulement 3 cartes en main.",
+      "main_joueur": 3
+    },
+    {
+      "id": "bachotage",
+      "nom": "Bachotage",
+      "texte": "Tu commences avec 7 cartes en main, mais l'ordinateur joue en premier.",
+      "main_joueur": 7,
+      "premier": "ordinateur"
+    },
+    {
+      "id": "oral-surprise",
+      "nom": "Oral surprise",
+      "texte": "Tout le monde commence avec 10 de moyenne. Ça va aller vite.",
+      "moyenne_joueur": 10,
+      "moyenne_ordinateur": 10
+    }
+  ]
+}

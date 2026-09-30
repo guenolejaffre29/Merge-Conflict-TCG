@@ -51,11 +51,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étapes 21 et 22 : défi du jour, historique des combats | `src/defi/` et `src/historique/` (nouveaux), `data/defi.json`, `src/donnees/`, `src/app/(onglets)/combat.tsx`, `compte.tsx`, `ami.tsx`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étapes 21 et 22 (défi du jour, historique des combats)
+- Défi du jour dans `src/defi/` : graine tirée de la date (`graineDuJour`), variante et decks imposés tirés de `data/defi.json` (validé par `src/donnees/defi.ts`), partie identique pour tous (`partieDuDefi`). `useDefi()` : défi, série de jours gagnés, `victoire(jour)` qui donne les boosters bonus une fois par jour. Panneau en haut de l'onglet Combat.
+- Historique dans `src/historique/` : `enregistrerPartie` (20 dernières parties, victoires, défaites, séries, cartes jouées par partie), `useHistorique()`. Section Combats dans le Compte ; victoires et meilleure série publiées dans le profil public (page d'un ami).
+- `useEtatSauvegarde()` (`src/enLigne/`) : état sauvegardé sur l'appareil et en ligne en une ligne, pour les prochaines sauvegardes (succès…). Les règles Firestore acceptent maintenant tout nom de sauvegarde en minuscules.
+- Vérifié dans le navigateur : défi lancé, défaite enregistrée et affichée dans le Compte. Une victoire au défi n'a pas été jouée en vrai (la logique est testée).
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 20 (échanges entre amis)
 - `src/echanges/` : un échange est un document `echanges/{id}` (`de`, `a`, `donne`, `demande`, `statut`). La carte proposée quitte la collection tout de suite ; l'ami accepte (il donne sa carte et reçoit l'autre) ou refuse ; l'appareil de celui qui propose termine l'échange dans une transaction, pour qu'un seul de ses appareils reçoive la carte. Logique pure testée dans `echanges.ts`.
