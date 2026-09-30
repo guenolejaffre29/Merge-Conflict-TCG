@@ -46,6 +46,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-43wxbf` | Étape 15 : graphisme dans le style des cartes d'exemple de Mity (thème, composant carte, écrans Boosters, Collection, Decks, Quêtes, Compte) | `src/theme/` et `src/components/` (nouveaux fichiers), `src/app/(onglets)/` sauf `combat.tsx`, `package.json` (expo-linear-gradient), `docs/images/` |
 | `claude/project-thread-upi5j2` | Étape 4 : effets des personnages et des sorts | `src/combat/`, `data/cartes/`, `src/donnees/`, `docs/` |
 
 ## Journal des sessions
