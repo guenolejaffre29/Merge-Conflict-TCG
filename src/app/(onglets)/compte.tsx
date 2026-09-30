@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { nomJoueur } from '../../amis/amis';
 import { useAmis } from '../../amis/AmisProvider';
@@ -27,6 +27,7 @@ import {
   vitrineVisible,
 } from '../../profil/profil';
 import { useProfil } from '../../profil/ProfilProvider';
+import { useReglages } from '../../sons/ReglagesProvider';
 import { useSucces } from '../../succes/SuccesProvider';
 import { useStatistiquesSucces } from '../../succes/useStatistiquesSucces';
 import { couleurs, estRareteOr } from '../../theme/theme';
@@ -182,6 +183,8 @@ export default function Compte() {
           )}
         </View>
       ) : null}
+
+      <Reglages />
 
       <SousTitre>Amis</SousTitre>
       {utilisateur ? <Amis /> : <Texte doux>Connecte-toi pour ajouter des amis, voir leur vitrine et échanger des cartes.</Texte>}
@@ -347,6 +350,38 @@ function Combats({ ids }: { ids: string[] }) {
   );
 }
 
+// Son et vibrations, réglés pour cet appareil.
+function Reglages() {
+  const { reglages, changer } = useReglages();
+  return (
+    <>
+      <SousTitre>Réglages</SousTitre>
+      <Panneau>
+        <View style={styles.ligne}>
+          <Texte>Sons</Texte>
+          <Switch
+            value={reglages.son}
+            onValueChange={(son) => changer({ son })}
+            trackColor={{ true: couleurs.or, false: couleurs.panneauClair }}
+            thumbColor={couleurs.lavandeClaire}
+            accessibilityLabel="Sons"
+          />
+        </View>
+        <View style={styles.ligne}>
+          <Texte>Vibrations (sur téléphone)</Texte>
+          <Switch
+            value={reglages.vibrations}
+            onValueChange={(vibrations) => changer({ vibrations })}
+            trackColor={{ true: couleurs.or, false: couleurs.panneauClair }}
+            thumbColor={couleurs.lavandeClaire}
+            accessibilityLabel="Vibrations"
+          />
+        </View>
+      </Panneau>
+    </>
+  );
+}
+
 function SuccesDuJoueur() {
   const { succes } = donnees();
   const { etat } = useSucces();
@@ -446,6 +481,8 @@ const styles = StyleSheet.create({
   ligne: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
   },
   liste: {
     gap: 6,

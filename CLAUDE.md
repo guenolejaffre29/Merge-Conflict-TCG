@@ -58,6 +58,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 25 (sons et vibrations)
+- `expo-audio`, `expo-haptics` (et `expo-splash-screen` pour l'étape 27) installés avec `EXPO_OFFLINE=1 npx expo install` ; `docs.expo.dev` est bloqué dans le conteneur, les API ont été lues dans `node_modules/*/build/*.d.ts`.
+- `src/sons/` : `jouerSon(nom)` et `vibrer(force)` utilisables partout, `retourDeCarte(rarete, raretes)` (plus la carte est rare, plus le son et la vibration sont marqués, testé), réglages de l'appareil (`ReglagesProvider`, tout en haut de `(onglets)/_layout.tsx`, interrupteurs dans le Compte).
+- Sons provisoires `assets/sons/*.wav` fabriqués par `outils/generer-sons.py` (synthèse, pas de fichier extérieur). Vérifié dans le navigateur : déchirure puis un son par carte retournée ; les vibrations ne marchent que sur téléphone.
+
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 24 (garantie de rareté)
 - `garantie` dans `data/boosters.json` (`rarete_min`, `tous_les`, validée) ; `tirerBooster(cartes, config, aleatoire, garanti)` tire alors la dernière carte parmi la rareté garantie et les plus rares, avec leurs proportions habituelles. `contientRareteGarantie()` et `prochainBoosterGaranti()` dans `tirage.ts`.
 - Compteur `sansRare` dans `BoostersDuJour` (sauvegardé avec les boosters), `noterBooster()` et `garanti` dans `useBoosters()`. L'onglet Boosters dit dans combien de boosters au plus arrive la garantie.

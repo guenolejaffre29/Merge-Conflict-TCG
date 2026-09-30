@@ -12,6 +12,7 @@ import { EchangesProvider, useEchanges } from '../../echanges/EchangesProvider';
 import { CompteProvider } from '../../enLigne/CompteProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
+import { ReglagesProvider } from '../../sons/ReglagesProvider';
 import { SuccesProvider } from '../../succes/SuccesProvider';
 import { couleurs } from '../../theme/theme';
 
@@ -24,29 +25,31 @@ function icone(symbole: string) {
 
 export default function OngletsLayout() {
   return (
-    <CompteProvider>
-      <CollectionProvider>
-        <BoostersProvider>
-          <QuetesProvider>
-            <DefiProvider>
-              <HistoriqueProvider>
-                <SuccesProvider>
-                  <DecksProvider>
-                    <ProfilProvider>
-                      <AmisProvider>
-                        <EchangesProvider>
-                          <Onglets />
-                        </EchangesProvider>
-                      </AmisProvider>
-                    </ProfilProvider>
-                  </DecksProvider>
-                </SuccesProvider>
-              </HistoriqueProvider>
-            </DefiProvider>
-          </QuetesProvider>
-        </BoostersProvider>
-      </CollectionProvider>
-    </CompteProvider>
+    <ReglagesProvider>
+      <CompteProvider>
+        <CollectionProvider>
+          <BoostersProvider>
+            <QuetesProvider>
+              <DefiProvider>
+                <HistoriqueProvider>
+                  <SuccesProvider>
+                    <DecksProvider>
+                      <ProfilProvider>
+                        <AmisProvider>
+                          <EchangesProvider>
+                            <Onglets />
+                          </EchangesProvider>
+                        </AmisProvider>
+                      </ProfilProvider>
+                    </DecksProvider>
+                  </SuccesProvider>
+                </HistoriqueProvider>
+              </DefiProvider>
+            </QuetesProvider>
+          </BoostersProvider>
+        </CollectionProvider>
+      </CompteProvider>
+    </ReglagesProvider>
   );
 }
 

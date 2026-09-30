@@ -3,6 +3,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, Vie
 
 import { useBoosters } from '../../boosters/BoostersProvider';
 import { CarteTirable, CarteTiree, contientRareteGarantie, tirerBooster } from '../../boosters/tirage';
+import { retourDeCarte } from '../../sons/retours';
+import { jouerSon, vibrer } from '../../sons/sons';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Rayons } from '../../components/carte/dessins';
@@ -75,6 +77,8 @@ export default function Boosters() {
     setIndice(0);
     setFace(false);
     setPhase('ouverture');
+    jouerSon('dechirure');
+    vibrer('legere');
     secousse.setValue(0);
     dechirure.setValue(0);
     sortie.setValue(0);
@@ -97,6 +101,15 @@ export default function Boosters() {
   const toucherCarte = () => {
     if (!face) {
       anime(retournement, 0, 160, Easing.in(Easing.quad)).start(() => {
+        const retournee = booster[indice];
+        if (retournee) {
+          const { son, vibration } = retourDeCarte(
+            retournee.rarete,
+            boosters.raretes.map((r) => r.nom),
+          );
+          jouerSon(son);
+          vibrer(vibration);
+        }
         setFace(true);
         Animated.parallel([anime(retournement, 1, 220), anime(eclat, 1, 500)]).start();
       });

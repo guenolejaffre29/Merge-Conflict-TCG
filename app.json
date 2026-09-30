@@ -24,7 +24,9 @@
     },
     "scheme": "mergeconflict",
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "expo-audio",
+      "expo-splash-screen"
     ]
   }
 }

@@ -37,7 +37,7 @@ export function SuccesAutomatiques() {
   if (nouveaux.length === 0) return null;
   const premier = succes.find((s) => s.id === nouveaux[0]);
   return (
-    <View pointerEvents="none" style={[styles.banniere, { top: top + 10 }]}>
+    <View style={[styles.banniere, { top: top + 10 }]}>
       <LinearGradient colors={degrades.or} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banniereFond}>
         <Text style={styles.trophee}>🏆</Text>
         <View style={styles.banniereTexte}>
@@ -125,6 +125,7 @@ export function ListeSucces({
 const styles = StyleSheet.create({
   banniere: {
     position: 'absolute',
+    pointerEvents: 'none',
     left: 16,
     right: 16,
     alignItems: 'center',
