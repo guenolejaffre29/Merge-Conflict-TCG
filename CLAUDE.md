@@ -56,6 +56,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (écran Combat)
+- Écran Combat habillé : plateau en miroir, cartes de partie redessinées (`src/components/combat/CarteJeu.tsx`), moyennes en barres, écran d'accueil, de passage et de fin dans le thème ; en-tête de l'onglet retiré.
+- Demande de Mity : on vise en touchant la carte (ou la moyenne, ou une place libre) au lieu de boutons ; tri des actions par cible dans `src/components/combat/cibles.ts` (testé). Les réactions de l'étape 4 gardent leurs boutons.
+- Intégré la fin de l'étape 4 (réactions, `joueurQuiJoue`) sans toucher `src/combat/`.
+- Reste : animations d'attaque, photos des profs.
+
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 10 (début)
 - Firebase (`firebase` 12) : `src/enLigne/` avec `CompteProvider` (au-dessus des autres fournisseurs dans `(onglets)/_layout.tsx`) et `useSauvegardeEnLigne()`, branché dans les 5 fournisseurs (collection, decks, profil, quêtes, boosters). Document `joueurs/{uid}/sauvegardes/{nom}`, contenu en JSON.
 - Première connexion : l'appareil part en ligne ; sinon la copie en ligne remplace celle de l'appareil ; ensuite synchronisation en direct (`onSnapshot`). Règles pures dans `synchro.ts`, testées.
