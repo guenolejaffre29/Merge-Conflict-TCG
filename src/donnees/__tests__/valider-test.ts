@@ -26,6 +26,7 @@ const regles = {
 
 const boosters = {
   cartes_par_booster: 5,
+  boosters_gratuits_par_jour: 1,
   raretes: [
     { nom: 'Commune', chance: 60, chance_derniere_carte: 50 },
     { nom: 'Secrète', chance: 40, chance_derniere_carte: 50 },

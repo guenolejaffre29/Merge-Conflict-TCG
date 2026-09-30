@@ -53,6 +53,8 @@ export type Rarete = {
 
 export type Boosters = {
   cartes_par_booster: number;
+  // Provisoire (livre des étapes, étape 7) : boosters offerts chaque jour.
+  boosters_gratuits_par_jour: number;
   raretes: Rarete[];
 };
 

@@ -23,7 +23,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 4 | Effets des personnages et des sorts | À faire |
 | 5 | Partie jouable en local (deux joueurs sur le même appareil) | À faire |
 | 6 | Adversaire contrôlé par l'ordinateur | À faire |
-| 7 | Boosters | En cours (tirage et bouton faits ; reste l'écran d'ouverture et le gain de boosters) |
+| 7 | Boosters | Validée |
 | 8 | Collection | Validée |
 | 9 | Construction de deck | À faire |
 | 10 | Comptes et sauvegarde en ligne | À faire |

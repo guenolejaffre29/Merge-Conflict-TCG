@@ -44,11 +44,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 7 (fin) : gain de boosters (1 gratuit par jour, provisoire) | `data/boosters.json`, `src/donnees/` (champ `boosters_gratuits_par_jour` seulement), `src/boosters/`, `src/app/(onglets)/index.tsx` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 7 (fin)
+- Gain de boosters provisoire : `boosters_gratuits_par_jour` dans `data/boosters.json` (validé par `src/donnees/`, 1 par défaut), non cumulables d'un jour à l'autre.
+- Logique pure dans `src/boosters/boostersDuJour.ts`, sauvegarde sur l'appareil dans `src/boosters/stockage.ts` (clé `merge-conflict/boosters-du-jour/v1`).
+- Onglet Boosters : compteur du jour, bouton grisé à zéro. Vérifié dans le navigateur, y compris après rechargement.
+- Étape 7 marquée validée ; l'habillage de l'écran d'ouverture attend l'étape 15 (graphisme).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 8
 - Collection en logique pure dans `src/collection/collection.ts` (exemplaires par carte `id` et par rareté), sauvegardée sur l'appareil avec `@react-native-async-storage/async-storage` (clé `merge-conflict/collection/v1`, marche aussi sur le web).
