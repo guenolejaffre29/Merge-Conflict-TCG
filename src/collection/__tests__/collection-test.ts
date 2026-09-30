@@ -1,0 +1,79 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { ajouterCartes, COLLECTION_VIDE, lignesParRarete, lireCollection, nombreExemplaires } from '../collection';
+import { chargerCollection, CLE_COLLECTION, sauvegarderCollection } from '../stockage';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- mock fourni par la bibliothèque
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
+const booster = [
+  { carte: { id: 'kamp' }, rarete: 'Commune' },
+  { carte: { id: 'kamp' }, rarete: 'Commune' },
+  { carte: { id: 'kamp' }, rarete: 'Holographique' },
+  { carte: { id: 'staddon' }, rarete: 'Commune' },
+  { carte: { id: 'general-kamp' }, rarete: 'Secrète' },
+];
+
+describe('ajouterCartes', () => {
+  it('compte les exemplaires par carte et par rareté', () => {
+    const collection = ajouterCartes(COLLECTION_VIDE, booster);
+    expect(collection).toEqual({
+      kamp: { Commune: 2, Holographique: 1 },
+      staddon: { Commune: 1 },
+      'general-kamp': { Secrète: 1 },
+    });
+    expect(nombreExemplaires(collection, 'kamp')).toBe(3);
+    expect(nombreExemplaires(collection, 'inconnue')).toBe(0);
+  });
+
+  it('ne modifie pas la collection reçue', () => {
+    const avant = ajouterCartes(COLLECTION_VIDE, booster.slice(0, 1));
+    const copie = JSON.parse(JSON.stringify(avant));
+    ajouterCartes(avant, booster);
+    expect(avant).toEqual(copie);
+  });
+});
+
+describe('lignesParRarete', () => {
+  it('groupe de la plus rare à la plus commune, en gardant l’ordre des cartes', () => {
+    const collection = ajouterCartes(COLLECTION_VIDE, booster);
+    const sections = lignesParRarete(
+      collection,
+      ['Commune', 'Holographique', 'Full Art', 'Secrète'],
+      ['staddon', 'kamp', 'general-kamp'],
+    );
+    expect(sections.map((s) => s.rarete)).toEqual(['Secrète', 'Holographique', 'Commune']);
+    expect(sections[2].lignes).toEqual([
+      { idCarte: 'staddon', rarete: 'Commune', exemplaires: 1 },
+      { idCarte: 'kamp', rarete: 'Commune', exemplaires: 2 },
+    ]);
+  });
+});
+
+describe('lireCollection', () => {
+  it('ignore ce qui n’a pas la bonne forme', () => {
+    expect(lireCollection(null)).toEqual({});
+    expect(lireCollection([1, 2])).toEqual({});
+    expect(lireCollection({ kamp: { Commune: 2, Holo: -1, Full: 'x', Alt: 1.5 }, vide: {}, faux: 3 })).toEqual({
+      kamp: { Commune: 2 },
+    });
+  });
+});
+
+describe('stockage', () => {
+  beforeEach(() => AsyncStorage.clear());
+
+  it('retrouve la collection après une sauvegarde', async () => {
+    const collection = ajouterCartes(COLLECTION_VIDE, booster);
+    await sauvegarderCollection(collection);
+    expect(await chargerCollection()).toEqual(collection);
+  });
+
+  it('renvoie une collection vide sans sauvegarde ou si elle est abîmée', async () => {
+    expect(await chargerCollection()).toEqual({});
+    await AsyncStorage.setItem(CLE_COLLECTION, '{pas du json');
+    expect(await chargerCollection()).toEqual({});
+  });
+});
