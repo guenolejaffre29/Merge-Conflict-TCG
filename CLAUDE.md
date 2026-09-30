@@ -45,7 +45,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-43wxbf` | Étape 9 : construction de deck (écran séparé `src/app/decks.tsx`, pas l'onglet Combat) | `src/decks/`, `src/app/decks.tsx` (nouveau), un lien vers cet écran dans `src/app/(onglets)/collection.tsx` |
 
 ## Journal des sessions
 
