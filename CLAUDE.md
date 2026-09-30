@@ -46,11 +46,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 6 : adversaire ordinateur (logique seule ; le mode « Partir en partiel » dans l'onglet Combat reste à l'étape 5) | `src/ordinateur/` (nouveau), `docs/livre-des-etapes.md` (ligne de l'étape 6) |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 6
+- Adversaire ordinateur dans `src/ordinateur/ordinateur.ts` : `choisirAction(partie)` choisit parmi `actionsPossibles` (moyenne, puis éliminer, avancer, attaquer, poser, piocher, finir) ; `jouerTourOrdinateur(partie)` joue tout un tour.
+- Testé : 100 parties ordinateur contre ordinateur se terminent sans action refusée. Le moteur `src/combat/` n'est pas touché.
+- Pour l'étape 5 : le mode « Partir en partiel » de l'onglet Combat peut appeler `jouerTourOrdinateur` quand c'est au tour de l'ordinateur. Les sorts (étape 4) apparaîtront tout seuls dans ses choix via `actionsPossibles`, avec un score de pose à revoir.
 
 ### 2026-09-30 · `claude/project-thread-upi5j2` · étapes 2 et 3
 - Moteur de partie en logique pure dans `src/combat/partie.ts` : `creerPartie`, `actionsPossibles`, `jouer` (état immuable, erreurs en français), hasard injectable (`aleatoireAvecGraine` de `src/boosters/tirage.ts`).
