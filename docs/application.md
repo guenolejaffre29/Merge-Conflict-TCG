@@ -25,5 +25,6 @@ Affichage de toutes les cartes obtenues, avec un tri par rareté.
 - Inscription avec Google.
 - Affichage de son nom et de ses statistiques.
 - Photo de profil et personnalisation du plateau de combat (récompenses).
-- Rubrique Amis.
+- Rubrique Amis : code ami, demandes, page d'un ami avec sa vitrine.
+- Échanges de cartes entre amis : proposer une carte contre une des siennes depuis la page d'un ami, répondre aux propositions reçues dans le Compte.
 - Vitrine d'exposition.

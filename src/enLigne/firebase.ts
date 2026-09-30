@@ -3,8 +3,8 @@
 // Firestore (firestore.rules à la racine du dépôt).
 
 import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
-import { Auth, getAuth } from 'firebase/auth';
-import { Firestore, getFirestore } from 'firebase/firestore';
+import { Auth, connectAuthEmulator, getAuth } from 'firebase/auth';
+import { connectFirestoreEmulator, Firestore, getFirestore } from 'firebase/firestore';
 
 const configuration = {
   apiKey: 'AIzaSyCUvoNRKp8wmXek2lIaKnLvqKmzyYqYb5U',
@@ -15,8 +15,18 @@ const configuration = {
   appId: '1:718419232163:web:6403df345e005fa2b7c616',
 };
 
+// Pour essayer à plusieurs comptes sans toucher au vrai projet : lancer les émulateurs Firebase
+// (comptes sur le port 9099, Firestore sur le port 8085) et l'appli avec EXPO_PUBLIC_EMULATEURS=1.
+export const EMULATEURS = process.env.EXPO_PUBLIC_EMULATEURS === '1';
+
 function application(): FirebaseApp {
-  return getApps().length > 0 ? getApp() : initializeApp(configuration);
+  if (getApps().length > 0) return getApp();
+  const app = initializeApp(configuration);
+  if (EMULATEURS) {
+    connectAuthEmulator(getAuth(app), 'http://127.0.0.1:9099', { disableWarnings: true });
+    connectFirestoreEmulator(getFirestore(app), '127.0.0.1', 8085);
+  }
+  return app;
 }
 
 export function authentification(): Auth {

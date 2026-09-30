@@ -1,8 +1,8 @@
-import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut } from 'firebase/auth';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { authentification } from './firebase';
+import { authentification, EMULATEURS } from './firebase';
 
 export type Utilisateur = { uid: string; nom: string | null; email: string | null; photo: string | null };
 
@@ -46,7 +46,8 @@ export function CompteProvider({ children }: { children: ReactNode }) {
       return;
     }
     setErreur(null);
-    signInWithPopup(authentification(), new GoogleAuthProvider()).catch((e: { code?: string }) => {
+    const connexion = EMULATEURS ? connexionEssai() : signInWithPopup(authentification(), new GoogleAuthProvider());
+    connexion.catch((e: { code?: string }) => {
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
       setErreur(`Connexion impossible (${e.code ?? 'erreur inconnue'}).`);
     });
@@ -73,4 +74,12 @@ export function useCompte(): ContexteCompte {
     throw new Error('useCompte doit être utilisé sous <CompteProvider>.');
   }
   return contexte;
+}
+
+// Avec les émulateurs, la fenêtre Google n'existe pas : on demande un nom de compte d'essai.
+async function connexionEssai() {
+  const nom = window.prompt('Compte d’essai (émulateurs Firebase) :', 'lea')?.trim();
+  if (!nom) return;
+  const jeton = JSON.stringify({ sub: nom, email: `${nom}@essai.local`, email_verified: true, name: nom });
+  await signInWithCredential(authentification(), GoogleAuthProvider.credential(jeton));
 }

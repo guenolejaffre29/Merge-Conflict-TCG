@@ -8,7 +8,12 @@ type ContexteCollection = {
   collection: Collection;
   // Faux tant que la collection sauvegardée n'est pas relue.
   chargee: boolean;
+  // Vrai quand la collection est aussi à jour avec la copie en ligne (joueur connecté) :
+  // les échanges attendent ce moment pour la modifier.
+  aJour: boolean;
   ajouter: (cartes: CarteObtenue[]) => void;
+  // Change la collection d'après la dernière version ; `changement` renvoie null pour ne rien faire.
+  modifier: (changement: (actuelle: Collection) => Collection | null) => void;
 };
 
 const Contexte = createContext<ContexteCollection | null>(null);
@@ -29,13 +34,23 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     if (chargee) sauvegarderCollection(collection).catch(() => {});
   }, [collection, chargee]);
 
-  useSauvegardeEnLigne({ nom: 'collection', valeur: collection, charge: chargee, lire: lireCollection, remplacer: setCollection });
+  const aJour = useSauvegardeEnLigne({
+    nom: 'collection',
+    valeur: collection,
+    charge: chargee,
+    lire: lireCollection,
+    remplacer: setCollection,
+  });
 
   const ajouter = useCallback((cartes: CarteObtenue[]) => {
     setCollection((actuelle) => ajouterCartes(actuelle, cartes));
   }, []);
 
-  return <Contexte.Provider value={{ collection, chargee, ajouter }}>{children}</Contexte.Provider>;
+  const modifier = useCallback((changement: (actuelle: Collection) => Collection | null) => {
+    setCollection((actuelle) => changement(actuelle) ?? actuelle);
+  }, []);
+
+  return <Contexte.Provider value={{ collection, chargee, aJour, ajouter, modifier }}>{children}</Contexte.Provider>;
 }
 
 export function useCollection(): ContexteCollection {

@@ -43,6 +43,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - Tests : dans des dossiers `__tests__/` à côté du code testé (jamais dans `src/app/`), fichiers en `-test.ts`.
 - Dans le conteneur cloud de Claude, `api.expo.dev` est bloqué : lancer `npx expo install` et `npx expo lint` avec `EXPO_OFFLINE=1` (versions tirées du SDK installé).
 - Une règle de jeu qui change se reflète dans `docs/regles.md` ou `docs/questions-ouvertes.md` dans le même commit.
+- Pour essayer les comptes, amis et échanges dans le conteneur (Google y est bloqué) : émulateurs Firebase et `EXPO_PUBLIC_EMULATEURS=1`, voir `src/enLigne/README.md`. On se connecte alors avec un nom de compte d'essai.
 
 ## Travaux en cours
 
@@ -50,11 +51,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étape 20 : échanges entre amis | `src/echanges/` (nouveau), `src/amis/`, `src/collection/`, `src/app/(onglets)/ami.tsx`, `src/app/(onglets)/compte.tsx`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 20 (échanges entre amis)
+- `src/echanges/` : un échange est un document `echanges/{id}` (`de`, `a`, `donne`, `demande`, `statut`). La carte proposée quitte la collection tout de suite ; l'ami accepte (il donne sa carte et reçoit l'autre) ou refuse ; l'appareil de celui qui propose termine l'échange dans une transaction, pour qu'un seul de ses appareils reçoive la carte. Logique pure testée dans `echanges.ts`.
+- `useCollection()` donne maintenant `aJour` (collection comparée à la copie en ligne) et `modifier()` ; `retirerCarte()` dans `collection.ts`. Les amis peuvent lire la collection en ligne d'un joueur (`firestore.rules`, 35 nouveaux cas testés à l'émulateur) ; Mity doit republier les règles.
+- Écrans : « Proposer un échange » sur la page d'un ami (sa carte, puis la sienne, puis vérification), échanges en cours dans le Compte, badge sur l'onglet Compte (demandes d'amis et échanges reçus).
+- Mode émulateurs (`EXPO_PUBLIC_EMULATEURS=1`, `firebase.json`) : échange accepté, annulé et refusé essayés avec deux comptes d'essai dans le navigateur.
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · livre des étapes (suite)
 - Ajouté les étapes 20 à 27 retenues par Mity : échanges entre amis, défi du jour, historique de combat, succès, garantie de rareté, sons et vibrations, animations de combat, écran d'accueil.

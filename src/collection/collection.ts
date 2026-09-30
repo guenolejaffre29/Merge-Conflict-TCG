@@ -25,6 +25,18 @@ export function ajouterCartes(collection: Collection, cartes: CarteObtenue[]): C
   return resultat;
 }
 
+// Retire un exemplaire d'une carte dans une rareté ; null si le joueur ne l'a pas.
+export function retirerCarte(collection: Collection, idCarte: string, rarete: string): Collection | null {
+  const n = collection[idCarte]?.[rarete] ?? 0;
+  if (n <= 0) return null;
+  const exemplaires = { ...collection[idCarte] };
+  if (n === 1) delete exemplaires[rarete];
+  else exemplaires[rarete] = n - 1;
+  const resultat: Collection = { ...collection, [idCarte]: exemplaires };
+  if (Object.keys(exemplaires).length === 0) delete resultat[idCarte];
+  return resultat;
+}
+
 export function nombreExemplaires(collection: Collection, idCarte: string): number {
   return Object.values(collection[idCarte] ?? {}).reduce((somme, n) => somme + n, 0);
 }

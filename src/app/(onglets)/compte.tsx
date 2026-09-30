@@ -7,6 +7,7 @@ import { useAmis } from '../../amis/AmisProvider';
 import { lignesParRarete } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { Avatar } from '../../components/Avatar';
+import { EchangesEnCours } from '../../components/Echanges';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
@@ -176,7 +177,7 @@ export default function Compte() {
       ) : null}
 
       <SousTitre>Amis</SousTitre>
-      {utilisateur ? <Amis /> : <Texte doux>Connecte-toi pour ajouter des amis et voir leur vitrine.</Texte>}
+      {utilisateur ? <Amis /> : <Texte doux>Connecte-toi pour ajouter des amis, voir leur vitrine et échanger des cartes.</Texte>}
     </EcranDefilant>
   );
 }
@@ -226,6 +227,8 @@ function Amis() {
           <Bouton titre="Refuser" variante="discret" onPress={() => refuser(uid)} />
         </Panneau>
       ))}
+
+      <EchangesEnCours />
 
       {amis.length === 0 ? <Texte doux>Pas encore d’amis.</Texte> : null}
       {amis.map(({ uid, profil }) => (

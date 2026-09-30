@@ -12,9 +12,14 @@ service cloud.firestore {
       return connecte() && request.auth.uid == uid;
     }
 
-    // Sauvegardes du joueur (collection, decks…) : lui seul les lit et les écrit.
+    function estAmi(uid) {
+      return connecte() && exists(/databases/$(database)/documents/joueurs/$(uid)/amis/$(request.auth.uid));
+    }
+
+    // Sauvegardes du joueur (collection, decks…) : lui seul les écrit. Ses amis peuvent lire
+    // sa collection, pour lui proposer des échanges.
     match /joueurs/{uid}/sauvegardes/{nom} {
-      allow read: if estMoi(uid);
+      allow read: if estMoi(uid) || (nom == 'collection' && estAmi(uid));
       allow write: if estMoi(uid)
         && nom in ['collection', 'decks', 'profil', 'quetes', 'boosters']
         && request.resource.data.keys().hasOnly(['donnees', 'misAJour'])
@@ -57,6 +62,45 @@ service cloud.firestore {
         || (estMoi(ami) && exists(/databases/$(database)/documents/joueurs/$(ami)/demandes/$(uid)))
       );
       allow delete: if estMoi(uid) || estMoi(ami);
+    }
+
+    // Une carte d'un échange : { idCarte, rarete }.
+    function carteEchangee(carte) {
+      return carte is map
+        && carte.keys().hasOnly(['idCarte', 'rarete'])
+        && carte.idCarte is string && carte.idCarte.size() > 0 && carte.idCarte.size() <= 60
+        && carte.rarete is string && carte.rarete.size() > 0 && carte.rarete.size() <= 40;
+    }
+
+    // Échange proposé par {de} à son ami {a} (étapes dans src/echanges/echanges.ts).
+    // {a} peut seulement accepter ou refuser ; {de} peut effacer l'échange (annuler, ou terminer
+    // après la réponse). Chacun ne modifie que sa propre collection.
+    match /echanges/{id} {
+      function concerne() {
+        return connecte() && (resource.data.de == request.auth.uid || resource.data.a == request.auth.uid);
+      }
+
+      // Lire un échange déjà effacé ne dit rien : un appareil qui termine un échange vérifie
+      // ainsi qu'un autre ne l'a pas fait avant lui.
+      allow get: if connecte() && (resource == null || concerne());
+      allow list: if concerne();
+      allow create: if connecte()
+        && request.resource.data.keys().hasOnly(['de', 'a', 'donne', 'demande', 'statut', 'cree'])
+        && request.resource.data.keys().hasAll(['de', 'a', 'donne', 'demande', 'statut', 'cree'])
+        && request.resource.data.de == request.auth.uid
+        && request.resource.data.a is string
+        && request.resource.data.a != request.auth.uid
+        && request.resource.data.statut == 'proposee'
+        && request.resource.data.cree == request.time
+        && carteEchangee(request.resource.data.donne)
+        && carteEchangee(request.resource.data.demande)
+        && exists(/databases/$(database)/documents/joueurs/$(request.auth.uid)/amis/$(request.resource.data.a));
+      allow update: if connecte()
+        && resource.data.a == request.auth.uid
+        && resource.data.statut == 'proposee'
+        && request.resource.data.statut in ['acceptee', 'refusee']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut']);
+      allow delete: if connecte() && resource.data.de == request.auth.uid;
     }
   }
 }

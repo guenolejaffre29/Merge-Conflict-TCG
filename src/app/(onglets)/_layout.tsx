@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { ColorValue, Text } from 'react-native';
 
-import { AmisProvider } from '../../amis/AmisProvider';
+import { AmisProvider, useAmis } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { DecksProvider } from '../../decks/DecksProvider';
+import { EchangesProvider, useEchanges } from '../../echanges/EchangesProvider';
 import { CompteProvider } from '../../enLigne/CompteProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
@@ -26,30 +27,9 @@ export default function OngletsLayout() {
             <DecksProvider>
               <ProfilProvider>
                 <AmisProvider>
-                  <Tabs
-                    screenOptions={{
-                      headerShown: false,
-                      sceneStyle: { backgroundColor: couleurs.nuit },
-                      tabBarStyle: {
-                        backgroundColor: couleurs.nuit,
-                        borderTopColor: couleurs.violet,
-                      },
-                      tabBarActiveTintColor: couleurs.orClair,
-                      tabBarInactiveTintColor: couleurs.texteDoux,
-                      tabBarLabelStyle: { fontWeight: '700' },
-                    }}
-                  >
-                    <Tabs.Screen name="index" options={{ title: 'Boosters', tabBarIcon: icone('✦') }} />
-                    <Tabs.Screen name="collection" options={{ title: 'Collection', tabBarIcon: icone('▦') }} />
-                    <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔') }} />
-                    <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★') }} />
-                    <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺') }} />
-                    {/* Écrans ouverts depuis la Collection, sans bouton dans la barre d'onglets. */}
-                    <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
-                    <Tabs.Screen name="cartes" options={{ title: 'Cartes', href: null }} />
-                    {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
-                    <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
-                  </Tabs>
+                  <EchangesProvider>
+                    <Onglets />
+                  </EchangesProvider>
                 </AmisProvider>
               </ProfilProvider>
             </DecksProvider>
@@ -57,5 +37,41 @@ export default function OngletsLayout() {
         </BoostersProvider>
       </CollectionProvider>
     </CompteProvider>
+  );
+}
+
+// Onglets de l'application. Le badge du Compte compte les demandes d'amis et les échanges reçus.
+function Onglets() {
+  const { demandes } = useAmis();
+  const { recus } = useEchanges();
+  const aTraiter = demandes.length + recus.length;
+  return (
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        sceneStyle: { backgroundColor: couleurs.nuit },
+        tabBarStyle: {
+          backgroundColor: couleurs.nuit,
+          borderTopColor: couleurs.violet,
+        },
+        tabBarActiveTintColor: couleurs.orClair,
+        tabBarInactiveTintColor: couleurs.texteDoux,
+        tabBarLabelStyle: { fontWeight: '700' },
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Boosters', tabBarIcon: icone('✦') }} />
+      <Tabs.Screen name="collection" options={{ title: 'Collection', tabBarIcon: icone('▦') }} />
+      <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔') }} />
+      <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★') }} />
+      <Tabs.Screen
+        name="compte"
+        options={{ title: 'Compte', tabBarIcon: icone('☺'), tabBarBadge: aTraiter > 0 ? aTraiter : undefined }}
+      />
+      {/* Écrans ouverts depuis la Collection, sans bouton dans la barre d'onglets. */}
+      <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
+      <Tabs.Screen name="cartes" options={{ title: 'Cartes', href: null }} />
+      {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
+      <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
+    </Tabs>
   );
 }

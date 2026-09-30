@@ -7,6 +7,7 @@ import {
   lireCollection,
   nombreExemplaires,
   plusHauteRarete,
+  retirerCarte,
 } from '../collection';
 import { chargerCollection, CLE_COLLECTION, sauvegarderCollection } from '../stockage';
 
@@ -95,5 +96,24 @@ describe('plusHauteRarete', () => {
   it('ignore les raretés à zéro et les cartes absentes', () => {
     expect(plusHauteRarete({ kamp: { Commune: 1, 'Full Art': 0 } }, 'kamp', ordre)).toBe('Commune');
     expect(plusHauteRarete({}, 'kamp', ordre)).toBeNull();
+  });
+});
+
+describe('retirerCarte', () => {
+  const collection = ajouterCartes(COLLECTION_VIDE, booster);
+
+  it('retire un exemplaire sans modifier la collection reçue', () => {
+    expect(retirerCarte(collection, 'kamp', 'Commune')).toEqual({ ...collection, kamp: { Commune: 1, Holographique: 1 } });
+    expect(collection.kamp).toEqual({ Commune: 2, Holographique: 1 });
+  });
+
+  it('efface la rareté puis la carte quand il n’en reste plus', () => {
+    expect(retirerCarte(collection, 'kamp', 'Holographique')?.kamp).toEqual({ Commune: 2 });
+    expect(retirerCarte(collection, 'staddon', 'Commune')).not.toHaveProperty('staddon');
+  });
+
+  it('refuse une carte que le joueur n’a pas dans cette rareté', () => {
+    expect(retirerCarte(collection, 'kamp', 'Secrète')).toBeNull();
+    expect(retirerCarte(collection, 'inconnue', 'Commune')).toBeNull();
   });
 });
