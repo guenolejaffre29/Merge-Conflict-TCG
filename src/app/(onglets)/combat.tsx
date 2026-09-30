@@ -4,7 +4,7 @@ import { Button, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { aleatoireAvecGraine } from '../../boosters/tirage';
 import { useCollection } from '../../collection/CollectionProvider';
 import { carteDeLAction, libelleAction } from '../../combat/libelles';
-import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, Joueur, Partie } from '../../combat/partie';
+import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, Joueur, joueurQuiJoue, Partie } from '../../combat/partie';
 import { cartesDuDeck, catalogueDePartie, deckAuHasard, personnagesEnEssai } from '../../combat/preparation';
 import { CarteJeu, PlaceVide } from '../../components/combat/CarteJeu';
 import { erreursDeck } from '../../decks/decks';
@@ -58,9 +58,9 @@ export default function Combat() {
     setPartie(nouvelle);
   };
 
-  // Tour de l'ordinateur (joueur 2).
+  // Tour de l'ordinateur (joueur 2), ou sa réaction à un effet du joueur 1.
   useEffect(() => {
-    if (!partie || mode !== 'ordinateur' || partie.actif !== 1 || partie.vainqueur !== null) return;
+    if (!partie || mode !== 'ordinateur' || joueurQuiJoue(partie) !== 1 || partie.vainqueur !== null) return;
     const minuteur = setTimeout(() => setPartie(jouerTourOrdinateur(partie).partie), DELAI_ORDINATEUR);
     return () => clearTimeout(minuteur);
   }, [partie, mode]);
@@ -107,23 +107,28 @@ export default function Combat() {
     );
   }
 
-  // Joueur dont on montre la main : toi contre l'ordinateur, le joueur actif à deux.
-  const moi: 0 | 1 = mode === 'ordinateur' ? 0 : partie.actif;
+  // Joueur qui doit jouer : le joueur actif, ou celui qui peut réagir à un effet.
+  const qui = joueurQuiJoue(partie);
+  // Joueur dont on montre la main : toi contre l'ordinateur, celui qui joue à deux.
+  const moi: 0 | 1 = mode === 'ordinateur' ? 0 : qui;
   const autre: 0 | 1 = moi === 0 ? 1 : 0;
   const nomJoueur = (indice: 0 | 1) =>
     mode === 'ordinateur' ? (indice === 0 ? 'Toi' : "L'ordinateur") : `Joueur ${indice + 1}`;
 
-  if (mode === 'deux' && partie.vainqueur === null && devant !== partie.actif) {
+  if (mode === 'deux' && partie.vainqueur === null && devant !== qui) {
     return (
       <View style={[styles.fond, styles.centre]}>
-        <Text style={styles.titre}>Au tour du joueur {partie.actif + 1}</Text>
+        <Text style={styles.titre}>
+          {partie.reaction ? `Le joueur ${qui + 1} peut réagir` : `Au tour du joueur ${qui + 1}`}
+        </Text>
         <Text>Passe l’appareil sans regarder sa main.</Text>
-        <Button title={`Je suis le joueur ${partie.actif + 1}`} onPress={() => setDevant(partie.actif)} />
+        <Button title={`Je suis le joueur ${qui + 1}`} onPress={() => setDevant(qui)} />
       </View>
     );
   }
 
-  const aMoi = partie.actif === moi && partie.vainqueur === null;
+  const aMoi = qui === moi && partie.vainqueur === null;
+  const reaction = partie.reaction;
   const actions = aMoi ? actionsPossibles(partie) : [];
   const actionsCarte = selection ? actions.filter((a) => carteDeLAction(a) === selection) : [];
 
@@ -148,7 +153,7 @@ export default function Combat() {
 
   const zone = (indice: 0 | 1) => {
     const joueur: Joueur = partie.joueurs[indice];
-    const miens = indice === moi && aMoi;
+    const miens = indice === moi && aMoi && !reaction;
     return (
       <View style={[styles.zone, partie.actif === indice && styles.zoneActive]}>
         <Text style={styles.sousTitre}>
@@ -199,7 +204,7 @@ export default function Combat() {
         </View>
       ) : (
         <Text style={styles.entete}>
-          Tour {partie.tour} · {aMoi ? 'à toi' : `à ${nomJoueur(partie.actif).toLowerCase()}`} ·{' '}
+          Tour {partie.tour} · {partie.actif === moi ? 'à toi' : `à ${nomJoueur(partie.actif).toLowerCase()}`} ·{' '}
           {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''} restante
           {partie.actionsRestantes > 1 ? 's' : ''}
         </Text>
@@ -212,14 +217,27 @@ export default function Combat() {
         <Text style={styles.sousTitre}>Ta main{mode === 'deux' ? ` (joueur ${moi + 1})` : ''}</Text>
         <View style={styles.rangee}>
           {partie.joueurs[moi].main.length > 0 ? (
-            partie.joueurs[moi].main.map((c) => carte(c, aMoi))
+            partie.joueurs[moi].main.map((c) => carte(c, aMoi && !reaction))
           ) : (
             <Text style={styles.petit}>(vide)</Text>
           )}
         </View>
       </View>
 
-      {aMoi ? (
+      {aMoi && reaction ? (
+        <View style={[styles.zone, styles.reaction]}>
+          <Text style={styles.sousTitre}>
+            {nomJoueur(partie.actif)} {reaction.genre === 'sort' ? `joue le sort ${reaction.source.nom}` : `utilise l'effet de ${reaction.source.nom}`}
+          </Text>
+          {textes.get(reaction.source.idCarte) ? <Text style={styles.petit}>{textes.get(reaction.source.idCarte)}</Text> : null}
+          <Text style={styles.petit}>Tu peux réagir avant que l’effet s’applique.</Text>
+          {actions.map((action, i) => (
+            <Button key={i} title={libelleAction(partie, action)} onPress={() => faire(action)} />
+          ))}
+        </View>
+      ) : null}
+
+      {aMoi && !reaction ? (
         <View style={styles.zone}>
           <Text style={styles.sousTitre}>Actions</Text>
           {selection === null ? (
@@ -309,6 +327,10 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: '#ccc',
     borderRadius: 8,
+  },
+  reaction: {
+    borderColor: '#a05a00',
+    borderWidth: 2,
   },
   zoneActive: {
     borderColor: '#1a5fd0',

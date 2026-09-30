@@ -72,7 +72,7 @@ describe('libelleAction', () => {
         for (const action of actions) {
           const libelle = libelleAction(partie, action);
           expect(libelle).not.toMatch(/inconnue?/);
-          if (action.type !== 'piocher' && action.type !== 'finir_tour') expect(carteDeLAction(action)).toBeTruthy();
+          if (!['piocher', 'finir_tour', 'laisser_passer'].includes(action.type)) expect(carteDeLAction(action)).toBeTruthy();
         }
         const choix = actions[Math.floor(hasard() * actions.length)];
         const resultat = jouer(partie, choix);

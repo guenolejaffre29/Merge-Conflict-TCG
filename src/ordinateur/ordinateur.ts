@@ -6,6 +6,7 @@ import {
   actionsPossibles,
   CarteEnJeu,
   jouer,
+  joueurQuiJoue,
   Partie,
 } from "../combat/partie";
 
@@ -62,6 +63,13 @@ function score(partie: Partie, action: Action): number {
       return main.some((c) => c.genre === "personnage") ? -1 : 100;
     case "finir_tour":
       return 0;
+    case "reagir": {
+      // Réagit dès qu'il le peut, en préférant annuler, puis atténuer, puis condamner.
+      const type = carteParUid(partie, action.carte)?.regle?.type;
+      return type === "annuler_effet" ? 300 : type === "attenuer" ? 250 : 200;
+    }
+    case "laisser_passer":
+      return 0;
   }
 }
 
@@ -76,17 +84,19 @@ export function choisirAction(partie: Partie): Action | null {
   return priorites[0].action;
 }
 
-// Fait jouer à l'ordinateur tout le tour du joueur actif, jusqu'à « finir le tour » ou la fin de la partie.
+// Fait jouer à l'ordinateur tout le tour du joueur qui a la main, jusqu'à « finir le tour », la fin de
+// la partie, ou un effet auquel l'adversaire peut réagir. Si l'ordinateur doit réagir à un effet
+// adverse, il réagit (ou laisse passer) et rend la main.
 export function jouerTourOrdinateur(depart: Partie): {
   partie: Partie;
   actions: Action[];
 } {
   let partie = depart;
   const actions: Action[] = [];
-  const joueur = depart.actif;
+  const joueur = joueurQuiJoue(depart);
   // Garde-fou : un tour ne peut pas compter plus d'actions que ce qu'offre le moteur.
   const limite = depart.regles.actions_par_tour + 2;
-  while (partie.vainqueur === null && partie.actif === joueur) {
+  while (partie.vainqueur === null && joueurQuiJoue(partie) === joueur) {
     const choix =
       actions.length >= limite
         ? ({ type: "finir_tour" } as Action)

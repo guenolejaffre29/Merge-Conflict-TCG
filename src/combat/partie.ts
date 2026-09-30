@@ -2,14 +2,15 @@
 // tours, actions, attaques, effets des personnages et sorts, victoire.
 // Règles : docs/regles.md ; réglages : data/regles.json ; effets : champ "regle" de data/cartes/.
 
-import type { Personnage, RegleEffet, Regles, Sort } from '../donnees';
-import { appliquerEffet, ciblesPossibles, conditionRemplie, estImmunisee } from './effets';
+import { estReaction, type Personnage, type RegleEffet, type Regles, type Sort } from '../donnees';
+import { appliquerEffet, ciblesPossibles, conditionRemplie, estImmunisee, reactionUtile, resoudreReaction } from './effets';
 
 export type Aleatoire = () => number;
 
 // État temporaire posé sur une carte par un effet, actif tant que partie.tour < jusquAuTour.
 export type EtatCarte = {
-  genre: 'endormie' | 'immunisee' | 'sans_effet';
+  // condamnee : la carte meurt dès qu'elle est attaquée (Général Kamp).
+  genre: 'endormie' | 'immunisee' | 'sans_effet' | 'condamnee';
   jusquAuTour: number;
   // Carte à l'origine de l'état (null pour un sort) : l'état s'arrête si elle part au licenciement.
   source: string | null;
@@ -60,6 +61,16 @@ export type Joueur = {
   etats: EtatJoueur[];
 };
 
+// Effet ou sort adverse joué mais pas encore appliqué : `joueur` peut y réagir.
+export type ReactionEnAttente = {
+  joueur: 0 | 1;
+  genre: 'effet' | 'sort';
+  // Copie de la carte qui a lancé l'effet, au moment où il a été joué.
+  source: CarteEnJeu;
+  cible?: string;
+  option?: number;
+};
+
 export type Partie = {
   regles: Regles;
   joueurs: [Joueur, Joueur];
@@ -68,6 +79,8 @@ export type Partie = {
   tour: number;
   actionsRestantes: number;
   vainqueur: 0 | 1 | null;
+  // Effet adverse en attente d'une réaction, ou null.
+  reaction: ReactionEnAttente | null;
   // État du générateur pseudo-aléatoire, pour les effets au hasard (reproductible).
   hasard: number;
   // Compteur pour nommer les copies de cartes.
@@ -80,8 +93,12 @@ export type Action =
   | { type: 'poser'; carte: string }
   | { type: 'avancer'; carte: string; place: number }
   | { type: 'attaquer'; carte: string; cible: string | 'moyenne' }
-  | { type: 'effet'; carte: string; cible?: string }
-  | { type: 'sort'; carte: string; cible?: string }
+  // `option` : l'effet choisi, pour un effet « choix » (indice dans sa liste).
+  | { type: 'effet'; carte: string; cible?: string; option?: number }
+  | { type: 'sort'; carte: string; cible?: string; option?: number }
+  // Pendant une réaction en attente, seul le joueur visé joue : il réagit avec une carte ou laisse passer.
+  | { type: 'reagir'; carte: string }
+  | { type: 'laisser_passer' }
   | { type: 'piocher' }
   | { type: 'finir_tour' };
 
@@ -169,6 +186,7 @@ export function creerPartie(options: {
     tour: 1,
     actionsRestantes: regles.actions_par_tour,
     vainqueur: null,
+    reaction: null,
     hasard: Math.floor(aleatoire() * 4294967296),
     copies: 0,
     journal: [`Le joueur ${actif + 1} commence.`],
@@ -177,6 +195,11 @@ export function creerPartie(options: {
 
 export function adversaire(partie: Partie): 0 | 1 {
   return partie.actif === 0 ? 1 : 0;
+}
+
+// Joueur qui doit choisir la prochaine action : celui qui peut réagir, sinon le joueur actif.
+export function joueurQuiJoue(partie: Partie): 0 | 1 {
+  return partie.reaction?.joueur ?? partie.actif;
 }
 
 function trouver(liste: (CarteEnJeu | null)[], uid: string): CarteEnJeu | undefined {
@@ -205,9 +228,22 @@ function coute(partie: Partie, action: Action): number {
   return 1;
 }
 
-// Vérifie la cible d'un effet ou d'un sort.
-function raisonCible(partie: Partie, regle: RegleEffet, source: CarteEnJeu, cible: string | undefined): string | null {
+// Vérifie la cible d'un effet ou d'un sort (et l'effet choisi pour un « choix »).
+function raisonCible(
+  partie: Partie,
+  regle: RegleEffet,
+  source: CarteEnJeu,
+  cible: string | undefined,
+  option: number | undefined,
+): string | null {
+  if (estReaction(regle)) return `${source.nom} se joue en réaction à un effet adverse.`;
   if (!conditionRemplie(partie, regle)) return "La condition de l'effet n'est pas remplie.";
+  if (regle.type === 'choix') {
+    if (option === undefined) return "Choisis l'effet à appliquer.";
+    if (!Number.isInteger(option) || option < 0 || option >= regle.options.length) return "Cet effet n'existe pas.";
+  } else if (option !== undefined) {
+    return "Cet effet ne demande pas de choisir.";
+  }
   const possibles = ciblesPossibles(partie, regle, source);
   if (possibles === null) return cible === undefined ? null : 'Cet effet ne demande pas de cible.';
   if (possibles.length === 0) return "Aucune carte ne peut être visée par cet effet.";
@@ -215,9 +251,32 @@ function raisonCible(partie: Partie, regle: RegleEffet, source: CarteEnJeu, cibl
   return possibles.some((c) => c.uid === cible) ? null : 'Cette carte ne peut pas être visée par cet effet.';
 }
 
+// Cartes avec lesquelles `indice` peut réagir à l'effet en attente : personnages posés
+// (effet pas encore utilisé) et sorts en main, dont la réaction a un intérêt ici.
+export function reactionsPossibles(partie: Partie, reaction: Omit<ReactionEnAttente, 'joueur'>, indice: 0 | 1): CarteEnJeu[] {
+  const joueur = partie.joueurs[indice];
+  const personnages = cartesDuPlateau(joueur).filter(
+    (c) =>
+      !c.effetUtilise &&
+      !aEtat(partie, c, 'sans_effet') &&
+      !(joueurAEtat(partie, joueur, 'effets_profs_bloques') && joueur.salleDesProfs.includes(c)),
+  );
+  const sorts = joueur.main.filter((c) => c.genre === 'sort');
+  return [...personnages, ...sorts].filter(
+    (c) => c.regle !== null && estReaction(c.regle) && reactionUtile(partie, c.regle, reaction),
+  );
+}
+
 // Raison pour laquelle l'action est interdite, ou null si elle est permise.
 export function raisonInterdite(partie: Partie, action: Action): string | null {
   if (partie.vainqueur !== null) return 'La partie est terminée.';
+  if (partie.reaction) {
+    if (action.type === 'laisser_passer') return null;
+    if (action.type !== 'reagir') return `Le joueur ${partie.reaction.joueur + 1} doit d'abord réagir ou laisser passer.`;
+    const possibles = reactionsPossibles(partie, partie.reaction, partie.reaction.joueur);
+    return possibles.some((c) => c.uid === action.carte) ? null : 'Cette carte ne peut pas réagir à cet effet.';
+  }
+  if (action.type === 'reagir' || action.type === 'laisser_passer') return "Il n'y a aucun effet adverse auquel réagir.";
   const joueur = partie.joueurs[partie.actif];
   if (coute(partie, action) > partie.actionsRestantes) return 'Plus assez d’actions ce tour-ci.';
   switch (action.type) {
@@ -263,20 +322,21 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
       if (joueurAEtat(partie, joueur, 'effets_profs_bloques') && trouver(joueur.salleDesProfs, carte.uid)) {
         return "Les effets de la salle des profs sont bloqués ce tour-ci.";
       }
-      return raisonCible(partie, carte.regle, carte, action.cible);
+      return raisonCible(partie, carte.regle, carte, action.cible, action.option);
     }
     case 'sort': {
       const carte = trouver(joueur.main, action.carte);
       if (!carte || carte.genre !== 'sort') return "Ce sort n'est pas dans ta main.";
       if (!carte.regle) return `L'effet de ${carte.nom} n'est pas encore programmé.`;
-      return raisonCible(partie, carte.regle, carte, action.cible);
+      return raisonCible(partie, carte.regle, carte, action.cible, action.option);
     }
   }
 }
 
-// Actions candidates pour un effet : une par cible possible, ou une seule sans cible.
+// Actions candidates pour un effet : une par cible possible (ou par option d'un « choix »), ou une seule.
 function actionsEffet(partie: Partie, type: 'effet' | 'sort', carte: CarteEnJeu): Action[] {
-  if (!carte.regle) return [];
+  if (!carte.regle || estReaction(carte.regle)) return [];
+  if (carte.regle.type === 'choix') return carte.regle.options.map((_, option) => ({ type, carte: carte.uid, option }));
   const possibles = ciblesPossibles(partie, carte.regle, carte);
   if (possibles === null) return [{ type, carte: carte.uid }];
   return possibles.map((cible) => ({ type, carte: carte.uid, cible: cible.uid }));
@@ -285,6 +345,12 @@ function actionsEffet(partie: Partie, type: 'effet' | 'sort', carte: CarteEnJeu)
 // Toutes les actions permises au joueur actif.
 export function actionsPossibles(partie: Partie): Action[] {
   if (partie.vainqueur !== null) return [];
+  if (partie.reaction) {
+    const reagir = reactionsPossibles(partie, partie.reaction, partie.reaction.joueur).map(
+      (c): Action => ({ type: 'reagir', carte: c.uid }),
+    );
+    return [...reagir, { type: 'laisser_passer' }];
+  }
   const joueur = partie.joueurs[partie.actif];
   const defense = partie.joueurs[adversaire(partie)].salleDeClasse;
   const candidates: Action[] = [
@@ -383,6 +449,35 @@ function commencerTour(partie: Partie, indice: 0 | 1) {
   );
 }
 
+// Lance un effet ou un sort : si l'adversaire peut y réagir, l'effet attend sa réponse ;
+// sinon il s'applique tout de suite.
+function lancer(partie: Partie, lance: Omit<ReactionEnAttente, 'joueur'>) {
+  const autre = adversaire(partie);
+  if (reactionsPossibles(partie, lance, autre).length > 0) {
+    partie.reaction = { ...lance, joueur: autre, source: JSON.parse(JSON.stringify(lance.source)) };
+    partie.journal.push(`Le joueur ${autre + 1} peut réagir.`);
+    return;
+  }
+  resoudre(partie, { ...lance, joueur: autre }, null);
+}
+
+// Applique l'effet lancé, modifié par la réaction choisie (null : aucune réaction).
+function resoudre(partie: Partie, lance: ReactionEnAttente, reponse: CarteEnJeu | null) {
+  const regle = lance.source.regle!;
+  const effet = regle.type === 'choix' ? regle.options[lance.option!] : regle;
+  const reactionRegle = reponse?.regle && estReaction(reponse.regle) ? reponse.regle : null;
+  if (reactionRegle?.type === 'annuler_effet') {
+    partie.journal.push(`L'effet de ${lance.source.nom} est annulé.`);
+    return;
+  }
+  // La source d'un effet de personnage est encore sur le plateau : on travaille sur elle.
+  const source = (lance.genre === 'effet' && cartesDuPlateau(partie.joueurs[partie.actif]).find((c) => c.uid === lance.source.uid)) || lance.source;
+  const attenuation = reactionRegle?.type === 'attenuer' ? { joueur: lance.joueur, ...reactionRegle } : undefined;
+  appliquerEffet(partie, effet, source, lance.cible, attenuation);
+  if (lance.genre === 'effet' && regle.puis_meurt) licencier(partie, partie.actif, source.uid);
+  if (reactionRegle && reponse) resoudreReaction(partie, reactionRegle, reponse, lance);
+}
+
 // Applique l'action du joueur actif et renvoie la nouvelle partie ; la partie d'origine n'est pas modifiée.
 export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
   const raison = raisonInterdite(partieActuelle, action);
@@ -392,7 +487,7 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
   const indice = partie.actif;
   const joueur = partie.joueurs[indice];
   const nomJoueur = `Le joueur ${indice + 1}`;
-  partie.actionsRestantes -= coute(partie, action);
+  if (!partieActuelle.reaction) partie.actionsRestantes -= coute(partie, action);
 
   switch (action.type) {
     case 'poser': {
@@ -419,8 +514,13 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
         changerMoyenne(partie, indiceAdverse, -attaquant.attaque);
       } else {
         const cible = trouver(partie.joueurs[indiceAdverse].salleDeClasse, action.cible)!;
-        cible.vie -= attaquant.attaque;
-        partie.journal.push(`${attaquant.nom} attaque ${cible.nom} (${Math.max(cible.vie, 0)} de vie restante).`);
+        if (aEtat(partie, cible, 'condamnee')) {
+          cible.vie = 0;
+          partie.journal.push(`${attaquant.nom} attaque ${cible.nom}, condamnée : elle meurt sur le coup.`);
+        } else {
+          cible.vie -= attaquant.attaque;
+          partie.journal.push(`${attaquant.nom} attaque ${cible.nom} (${Math.max(cible.vie, 0)} de vie restante).`);
+        }
       }
       break;
     }
@@ -428,8 +528,7 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
       const carte = trouver(cartesDuPlateau(joueur), action.carte)!;
       carte.effetUtilise = true;
       partie.journal.push(`${nomJoueur} utilise l'effet de ${carte.nom} : ${carte.nomEffet}.`);
-      appliquerEffet(partie, carte.regle!, carte, action.cible);
-      if (carte.regle!.puis_meurt) licencier(partie, indice, carte.uid);
+      lancer(partie, { genre: 'effet', source: carte, cible: action.cible, option: action.option });
       break;
     }
     case 'sort': {
@@ -437,7 +536,28 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
       const [carte] = joueur.main.splice(index, 1);
       partie.journal.push(`${nomJoueur} joue le sort ${carte.nom}.`);
       joueur.licenciement.push(carte);
-      appliquerEffet(partie, carte.regle!, carte, action.cible);
+      lancer(partie, { genre: 'sort', source: carte, cible: action.cible, option: action.option });
+      break;
+    }
+    case 'reagir': {
+      const reaction = partie.reaction!;
+      const defenseur = partie.joueurs[reaction.joueur];
+      const carte = [...cartesDuPlateau(defenseur), ...defenseur.main].find((c) => c.uid === action.carte)!;
+      if (carte.genre === 'sort') {
+        defenseur.main = defenseur.main.filter((c) => c.uid !== carte.uid);
+        defenseur.licenciement.push(carte);
+      } else {
+        carte.effetUtilise = true;
+      }
+      partie.journal.push(`Le joueur ${reaction.joueur + 1} réagit avec ${carte.nom}${carte.genre === 'sort' ? '' : ` : ${carte.nomEffet}`}.`);
+      partie.reaction = null;
+      resoudre(partie, reaction, carte);
+      break;
+    }
+    case 'laisser_passer': {
+      const reaction = partie.reaction!;
+      partie.reaction = null;
+      resoudre(partie, reaction, null);
       break;
     }
     case 'piocher': {

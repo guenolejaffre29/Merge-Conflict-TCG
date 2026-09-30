@@ -61,9 +61,22 @@ export type RegleEffet = Commun &
     | { type: 'bloquer_effets_profs'; tours: number }
     | { type: 'hasard'; options: RegleEffet[] }
     | { type: 'plusieurs'; effets: RegleEffet[] }
+    | { type: 'choix'; options: RegleEffet[] }
+    // Réactions : jouées pendant le tour adverse, en réponse à un effet ou un sort adverse.
+    | { type: 'annuler_effet' }
+    | { type: 'attenuer'; moyenne: number; actions: number; cartes: number }
+    | { type: 'condamner_lanceur'; tours: number }
   );
 
 export type TypeEffet = RegleEffet['type'];
+
+// Effets qui se jouent en réaction à un effet adverse, jamais pendant son propre tour.
+export const TYPES_REACTION = ['annuler_effet', 'attenuer', 'condamner_lanceur'] as const;
+export type RegleReaction = Extract<RegleEffet, { type: (typeof TYPES_REACTION)[number] }>;
+
+export function estReaction(regle: RegleEffet): regle is RegleReaction {
+  return (TYPES_REACTION as readonly string[]).includes(regle.type);
+}
 
 // Pour chaque type : ses champs propres et la forme de chacun.
 type Forme = 'entier_non_nul' | 'entier_positif' | 'entier' | 'camp' | 'quand' | 'cible' | 'cible_carte' | 'liste';
@@ -92,6 +105,10 @@ const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   bloquer_effets_profs: { tours: 'entier_positif' },
   hasard: { options: 'liste' },
   plusieurs: { effets: 'liste' },
+  choix: { options: 'liste' },
+  annuler_effet: {},
+  attenuer: { moyenne: 'entier_positif', actions: 'entier_positif', cartes: 'entier_positif' },
+  condamner_lanceur: { tours: 'entier_positif' },
 };
 
 const CHAMPS_COMMUNS = ['type', 'cout', 'puis_meurt', 'condition'];
@@ -174,14 +191,18 @@ export function validerRegle(regle: unknown, prefixe: string, erreurs: string[])
       erreurs.push(`${prefixe} : champ "${champ}" inconnu pour un effet "${type}" (champs possibles : ${connus.join(', ')}).`);
     }
   }
-  if ((type === 'hasard' || type === 'plusieurs') && Array.isArray(regle[type === 'hasard' ? 'options' : 'effets'])) {
-    const sous = regle[type === 'hasard' ? 'options' : 'effets'] as unknown[];
+  const champListe = type === 'plusieurs' ? 'effets' : 'options';
+  if ((type === 'hasard' || type === 'plusieurs' || type === 'choix') && Array.isArray(regle[champListe])) {
+    const sous = regle[champListe] as unknown[];
     const avant = erreurs.length;
     sous.forEach((effet, index) => validerRegle(effet, `${prefixe}, effet n°${index + 1}`, erreurs));
     if (erreurs.length > avant) return;
+    if ((sous as RegleEffet[]).some(estReaction)) {
+      erreurs.push(`${prefixe} : une réaction (${liste(TYPES_REACTION)}) ne peut pas être dans un "${type}".`);
+    }
     const aCible = (sous as RegleEffet[]).filter((effet) => cibleAChoisir(effet) !== null).length;
-    if (type === 'hasard' && aCible > 0) {
-      erreurs.push(`${prefixe} : les effets d'un "hasard" ne peuvent pas demander de choisir une carte.`);
+    if ((type === 'hasard' || type === 'choix') && aCible > 0) {
+      erreurs.push(`${prefixe} : les effets d'un "${type}" ne peuvent pas demander de choisir une carte.`);
     }
     if (type === 'plusieurs' && aCible > 1) {
       erreurs.push(`${prefixe} : un "plusieurs" ne peut demander de choisir qu'une seule carte.`);

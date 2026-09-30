@@ -19,6 +19,7 @@ export function CarteJeu({ partie, carte, texteEffet, essai, selectionnee, onPre
     aEtat(partie, carte, 'endormie') && 'ne peut pas attaquer',
     aEtat(partie, carte, 'immunisee') && 'immunisée',
     aEtat(partie, carte, 'sans_effet') && 'effet bloqué',
+    aEtat(partie, carte, 'condamnee') && 'condamnée',
     carte.aAttaque && 'a attaqué',
     carte.genre === 'personnage' && carte.effetUtilise && 'effet utilisé',
   ].filter(Boolean);

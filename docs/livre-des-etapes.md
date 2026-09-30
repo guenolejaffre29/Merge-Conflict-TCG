@@ -20,7 +20,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 1 | Données des cartes modifiables et validées | Validée |
 | 2 | Moteur de partie : plateau et circulation des cartes | Validée |
 | 3 | Moteur de partie : tours, actions, attaques, victoire | Validée, avec des règles provisoires (voir « Règles du combat » plus bas) |
-| 4 | Effets des personnages et des sorts | Validée, avec des interprétations provisoires (voir [effets.md](effets.md)) ; réactions et effets sans texte pas encore programmés |
+| 4 | Effets des personnages et des sorts | Validée, avec des interprétations provisoires (voir [effets.md](effets.md)) ; réactions et Barème révisé programmés ; effets sans texte pas encore programmés |
 | 5 | Partie jouable en local (deux joueurs sur le même appareil) | En cours (partie complète jouable sur le web, contre l'ordinateur ou à deux ; reste l'essai sur téléphone et la vie et l'attaque des personnages, qui jouent avec des valeurs d'essai en attendant) |
 | 6 | Adversaire contrôlé par l'ordinateur | Validée |
 | 7 | Boosters | Validée |

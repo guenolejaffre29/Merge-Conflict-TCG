@@ -48,11 +48,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étape 4 (fin) : réactions (Général Kamp, Fleurquin, Godin corrige l'évaluation) et Barème révisé | `src/combat/`, `src/donnees/effets.ts`, `data/cartes/`, `src/ordinateur/`, `src/app/(onglets)/combat.tsx`, `docs/effets.md` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 4 (fin : réactions)
+- Réactions dans le moteur : un effet ou un sort adverse attend (`partie.reaction`) si l'adversaire a une réaction utile ; il répond par `reagir` ou `laisser_passer`. `joueurQuiJoue(partie)` dit qui doit jouer (le joueur actif, ou celui qui réagit).
+- Nouveaux types d'effet : `annuler_effet` (Fleurquin), `attenuer` (Godin corrige l'évaluation), `condamner_lanceur` (Général Kamp), `choix` (Barème révisé, `action.option`). Interprétations dans `docs/effets.md`.
+- L'ordinateur réagit toujours quand il peut ; son tour s'arrête quand c'est au joueur de réagir. Écran Combat : encadré « Tu peux réagir », écran caché à deux. Vérifié dans le navigateur (réaction avec Général Kamp).
+- Reste pour l'étape 4 : C'est trivial, Etanyahou, Semestre à l'étranger, Eduroam (textes à écrire par Mity).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (suite)
 - Dos de carte (`DosDeCarte`) d'après le visuel de Mity, cartes plus travaillées (dégradés, cœur SVG, reflets), dessins dans `src/components/carte/dessins.tsx` avec `react-native-svg`.
