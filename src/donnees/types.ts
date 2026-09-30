@@ -67,6 +67,9 @@ export type Boosters = {
   // Provisoire (livre des étapes, étape 7) : boosters offerts chaque jour.
   boosters_gratuits_par_jour: number;
   raretes: Rarete[];
+  // Au plus tard tous les `tous_les` boosters, un booster contient une carte de rareté
+  // `rarete_min` ou plus rare (ordre de `raretes`). Absent : pas de garantie.
+  garantie?: { rarete_min: string; tous_les: number };
 };
 
 export type Donnees = {

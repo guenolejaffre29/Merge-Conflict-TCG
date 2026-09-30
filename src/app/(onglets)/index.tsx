@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useBoosters } from '../../boosters/BoostersProvider';
-import { CarteTirable, CarteTiree, tirerBooster } from '../../boosters/tirage';
+import { CarteTirable, CarteTiree, contientRareteGarantie, tirerBooster } from '../../boosters/tirage';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Rayons } from '../../components/carte/dessins';
@@ -23,7 +23,8 @@ const anime = (valeur: Animated.Value, vers: number, duree: number, easing = Eas
 export default function Boosters() {
   const { boosters, personnages, sorts } = donnees();
   const { ajouter } = useCollection();
-  const { charge, gratuits, bonus, disponibles, illimite, consommer } = useBoosters();
+  const { charge, gratuits, bonus, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster } =
+    useBoosters();
   const { signaler } = useQuetes();
   const { width } = useWindowDimensions();
 
@@ -66,8 +67,9 @@ export default function Boosters() {
 
   const ouvrir = () => {
     if (phase === 'ouverture' || !consommer()) return;
-    const tire = tirerBooster(cartes, boosters);
+    const tire = tirerBooster(cartes, boosters, Math.random, garanti);
     ajouter(tire);
+    noterBooster(contientRareteGarantie(tire, boosters));
     signaler({ type: 'ouvrir_boosters' });
     setBooster(tire);
     setIndice(0);
@@ -206,6 +208,15 @@ export default function Boosters() {
                 <Text style={styles.chanceDerniere}>{r.chance_derniere_carte} %</Text>
               </View>
             ))}
+            {boosters.garantie && avantGarantie !== null ? (
+              <Texte doux style={styles.petit}>
+                Garantie : au moins une carte {boosters.garantie.rarete_min} ou plus rare tous les{' '}
+                {boosters.garantie.tous_les} boosters.{' '}
+                {garanti
+                  ? 'Le prochain booster en contient une !'
+                  : `Au plus tard dans ${avantGarantie} booster${avantGarantie > 1 ? 's' : ''}.`}
+              </Texte>
+            ) : null}
           </Panneau>
         </>
       ) : null}

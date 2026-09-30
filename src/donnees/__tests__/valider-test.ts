@@ -154,6 +154,14 @@ describe('validerBoosters', () => {
     expect(validerBoosters(boosters).ok).toBe(true);
   });
 
+  it('vérifie la garantie de rareté', () => {
+    expect(validerBoosters({ ...boosters, garantie: { rarete_min: 'Secrète', tous_les: 10 } }).ok).toBe(true);
+    expect(erreurs(validerBoosters({ ...boosters, garantie: { rarete_min: 'Full Art', tous_les: 0 } }))).toEqual([
+      'data/boosters.json, "garantie" : "tous_les" doit être un nombre entier d\'au moins 1 (reçu : 0).',
+      'data/boosters.json, "garantie" : "rarete_min" doit être le nom d\'une rareté de la liste (Commune, Secrète) (reçu : "Full Art").',
+    ]);
+  });
+
   it('refuse des chances qui ne totalisent pas 100', () => {
     const faux = { ...boosters, raretes: [{ nom: 'Commune', chance: 60, chance_derniere_carte: 100 }] };
     expect(erreurs(validerBoosters(faux))).toEqual([

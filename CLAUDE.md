@@ -51,11 +51,15 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étape 24 : garantie de rareté | `src/boosters/`, `data/boosters.json`, `src/donnees/valider.ts`, `src/app/(onglets)/index.tsx` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 24 (garantie de rareté)
+- `garantie` dans `data/boosters.json` (`rarete_min`, `tous_les`, validée) ; `tirerBooster(cartes, config, aleatoire, garanti)` tire alors la dernière carte parmi la rareté garantie et les plus rares, avec leurs proportions habituelles. `contientRareteGarantie()` et `prochainBoosterGaranti()` dans `tirage.ts`.
+- Compteur `sansRare` dans `BoostersDuJour` (sauvegardé avec les boosters), `noterBooster()` et `garanti` dans `useBoosters()`. L'onglet Boosters dit dans combien de boosters au plus arrive la garantie.
+- Réglé sur Alternative Full Art (Full Art sort déjà 4 fois sur 5). Testé sur 20 000 boosters ; vérifié dans le navigateur avec un compteur à 9.
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 23 (succès)
 - Succès décrits dans `data/succes.json` (validés par `src/donnees/succes.ts`, 13 types de condition). Logique pure dans `src/succes/succes.ts` (`avancee`, `aDebloquer`, `debloquer`), chiffres rassemblés par `useStatistiquesSucces()`.

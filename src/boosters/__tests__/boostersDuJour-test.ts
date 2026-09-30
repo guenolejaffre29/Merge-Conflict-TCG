@@ -7,6 +7,7 @@ import {
   jourLocal,
   lireBoostersDuJour,
   noterOuverture,
+  noterRarete,
 } from '../boostersDuJour';
 import { chargerBoostersDuJour, CLE_BOOSTERS_DU_JOUR, sauvegarderBoostersDuJour } from '../stockage';
 
@@ -34,24 +35,32 @@ describe('boosters du jour', () => {
   it('remet le compteur à zéro le lendemain, sans cumuler', () => {
     const hier = noterOuverture(AUCUN_BOOSTER_OUVERT, '2026-09-29', 1);
     expect(boostersDisponibles(hier, JOUR, 1)).toBe(1);
-    expect(noterOuverture(hier, JOUR, 1)).toEqual({ jour: JOUR, ouverts: 1, bonus: 0 });
+    expect(noterOuverture(hier, JOUR, 1)).toEqual({ jour: JOUR, ouverts: 1, bonus: 0, sansRare: 0 });
   });
 
   it('ouvre les gratuits du jour avant les bonus, et garde les bonus d’un jour à l’autre', () => {
     let etat = ajouterBonus(AUCUN_BOOSTER_OUVERT, 2);
     expect(boostersDisponibles(etat, JOUR, 1)).toBe(3);
     etat = noterOuverture(etat, JOUR, 1);
-    expect(etat).toEqual({ jour: JOUR, ouverts: 1, bonus: 2 });
+    expect(etat).toEqual({ jour: JOUR, ouverts: 1, bonus: 2, sansRare: 0 });
     etat = noterOuverture(etat, JOUR, 1);
-    expect(etat).toEqual({ jour: JOUR, ouverts: 1, bonus: 1 });
+    expect(etat).toEqual({ jour: JOUR, ouverts: 1, bonus: 1, sansRare: 0 });
     expect(boostersDisponibles(etat, '2026-10-01', 1)).toBe(2);
+  });
+
+  it('compte les boosters d’affilée sans la rareté garantie', () => {
+    const etat = noterRarete(noterRarete(AUCUN_BOOSTER_OUVERT, false), false);
+    expect(etat.sansRare).toBe(2);
+    expect(noterOuverture(etat, JOUR, 1).sansRare).toBe(2);
+    expect(noterRarete(etat, true).sansRare).toBe(0);
   });
 
   it('relit les anciennes sauvegardes et ignore une sauvegarde abîmée', () => {
     expect(lireBoostersDuJour(null)).toEqual(AUCUN_BOOSTER_OUVERT);
     expect(lireBoostersDuJour({ jour: JOUR, ouverts: -1 })).toEqual(AUCUN_BOOSTER_OUVERT);
-    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 2 })).toEqual({ jour: JOUR, ouverts: 2, bonus: 0 });
-    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 0, bonus: 3 })).toEqual({ jour: JOUR, ouverts: 0, bonus: 3 });
+    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 2 })).toEqual({ jour: JOUR, ouverts: 2, bonus: 0, sansRare: 0 });
+    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 0, bonus: 3 })).toEqual({ jour: JOUR, ouverts: 0, bonus: 3, sansRare: 0 });
+    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 0, sansRare: 4 }).sansRare).toBe(4);
   });
 });
 
@@ -59,8 +68,8 @@ describe('stockage des boosters du jour', () => {
   beforeEach(() => AsyncStorage.clear());
 
   it('retrouve l’état sauvegardé', async () => {
-    await sauvegarderBoostersDuJour({ jour: JOUR, ouverts: 1, bonus: 2 });
-    expect(await chargerBoostersDuJour()).toEqual({ jour: JOUR, ouverts: 1, bonus: 2 });
+    await sauvegarderBoostersDuJour({ jour: JOUR, ouverts: 1, bonus: 2, sansRare: 3 });
+    expect(await chargerBoostersDuJour()).toEqual({ jour: JOUR, ouverts: 1, bonus: 2, sansRare: 3 });
   });
 
   it('part de zéro sans sauvegarde ou si elle est illisible', async () => {

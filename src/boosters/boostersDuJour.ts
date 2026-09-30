@@ -9,9 +9,11 @@ export type BoostersDuJour = {
   jour: string;
   ouverts: number;
   bonus: number;
+  // Boosters ouverts d'affilée sans la rareté garantie (data/boosters.json, "garantie").
+  sansRare: number;
 };
 
-export const AUCUN_BOOSTER_OUVERT: BoostersDuJour = { jour: '', ouverts: 0, bonus: 0 };
+export const AUCUN_BOOSTER_OUVERT: BoostersDuJour = { jour: '', ouverts: 0, bonus: 0, sansRare: 0 };
 
 export function jourLocal(date: Date): string {
   const deux = (n: number) => String(n).padStart(2, '0');
@@ -31,9 +33,14 @@ export function boostersDisponibles(etat: BoostersDuJour, aujourdhui: string, pa
 export function noterOuverture(etat: BoostersDuJour, aujourdhui: string, parJour: number): BoostersDuJour {
   const ouverts = etat.jour === aujourdhui ? etat.ouverts : 0;
   if (ouverts < parJour) {
-    return { jour: aujourdhui, ouverts: ouverts + 1, bonus: etat.bonus };
+    return { ...etat, jour: aujourdhui, ouverts: ouverts + 1 };
   }
-  return { jour: aujourdhui, ouverts, bonus: Math.max(0, etat.bonus - 1) };
+  return { ...etat, jour: aujourdhui, ouverts, bonus: Math.max(0, etat.bonus - 1) };
+}
+
+// Après une ouverture : le compteur de la garantie repart de zéro si le booster contenait la rareté.
+export function noterRarete(etat: BoostersDuJour, contientRare: boolean): BoostersDuJour {
+  return { ...etat, sansRare: contientRare ? 0 : etat.sansRare + 1 };
 }
 
 export function ajouterBonus(etat: BoostersDuJour, nombre: number): BoostersDuJour {
@@ -44,10 +51,10 @@ export function ajouterBonus(etat: BoostersDuJour, nombre: number): BoostersDuJo
 // Les sauvegardes d'avant les boosters bonus n'ont pas de champ `bonus` : il vaut 0.
 export function lireBoostersDuJour(brut: unknown): BoostersDuJour {
   if (typeof brut !== 'object' || brut === null) return AUCUN_BOOSTER_OUVERT;
-  const { jour, ouverts, bonus = 0 } = brut as Record<string, unknown>;
+  const { jour, ouverts, bonus = 0, sansRare = 0 } = brut as Record<string, unknown>;
   const entierPositif = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
   if (typeof jour !== 'string' || !entierPositif(ouverts) || !entierPositif(bonus)) {
     return AUCUN_BOOSTER_OUVERT;
   }
-  return { jour, ouverts, bonus };
+  return { jour, ouverts, bonus, sansRare: entierPositif(sansRare) ? sansRare : 0 };
 }

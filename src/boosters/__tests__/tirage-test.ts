@@ -1,5 +1,14 @@
 import { donnees } from '../../donnees';
-import { aleatoireAvecGraine, CarteTirable, RARETE_SECRETE, tirerBooster, tirerRarete } from '../tirage';
+import { AUCUN_BOOSTER_OUVERT, noterRarete } from '../boostersDuJour';
+import {
+  aleatoireAvecGraine,
+  CarteTirable,
+  contientRareteGarantie,
+  prochainBoosterGaranti,
+  RARETE_SECRETE,
+  tirerBooster,
+  tirerRarete,
+} from '../tirage';
 
 const { boosters } = donnees();
 
@@ -68,5 +77,61 @@ describe('tirerBooster', () => {
 
   it('refuse de tirer sans carte non secrète', () => {
     expect(() => tirerBooster([{ id: 'samuel', nom: 'Samuel', secrete: true }], boosters)).toThrow();
+  });
+});
+
+describe('garantie de rareté', () => {
+  const garantie = { rarete_min: 'Alternative Full Art', tous_les: 10 };
+  const config = { ...boosters, garantie };
+  const rares = ['Alternative Full Art', RARETE_SECRETE];
+
+  it('reconnaît un booster qui contient la rareté garantie ou mieux', () => {
+    expect(contientRareteGarantie([{ rarete: 'Commune' }, { rarete: 'Holographique' }], config)).toBe(false);
+    expect(contientRareteGarantie([{ rarete: 'Commune' }, { rarete: 'Alternative' }], config)).toBe(false);
+    expect(contientRareteGarantie([{ rarete: 'Commune' }, { rarete: 'Secrète' }], config)).toBe(true);
+    expect(contientRareteGarantie([{ rarete: 'Secrète' }], { ...boosters, garantie: undefined })).toBe(false);
+  });
+
+  it('ne laisse jamais passer plus de 9 boosters d’affilée sans la rareté garantie', () => {
+    const aleatoire = aleatoireAvecGraine(2026);
+    let etat = AUCUN_BOOSTER_OUVERT;
+    let plusLongueAttente = 0;
+    let garantis = 0;
+    for (let i = 0; i < 20_000; i++) {
+      const garanti = prochainBoosterGaranti(etat.sansRare, config);
+      const booster = tirerBooster(cartes, config, aleatoire, garanti);
+      if (garanti) {
+        garantis++;
+        expect(rares).toContain(booster[booster.length - 1].rarete);
+      }
+      etat = noterRarete(etat, contientRareteGarantie(booster, config));
+      plusLongueAttente = Math.max(plusLongueAttente, etat.sansRare);
+    }
+    expect(plusLongueAttente).toBeLessThanOrEqual(9);
+    // Sans garantie, de telles séries arrivent : la garantie a bien servi.
+    expect(garantis).toBeGreaterThan(100);
+  });
+
+  it('garde les proportions habituelles entre les raretés garanties', () => {
+    const aleatoire = aleatoireAvecGraine(7);
+    const tirages = 100_000;
+    const compte = new Map<string, number>();
+    for (let i = 0; i < tirages; i++) {
+      const [derniere] = tirerBooster(cartes, { ...config, cartes_par_booster: 1 }, aleatoire, true);
+      compte.set(derniere.rarete, (compte.get(derniere.rarete) ?? 0) + 1);
+    }
+    const garanties = boosters.raretes.filter((r) => rares.includes(r.nom));
+    const total = garanties.reduce((somme, r) => somme + r.chance_derniere_carte, 0);
+    for (const r of garanties) {
+      const obtenu = ((compte.get(r.nom) ?? 0) / tirages) * 100;
+      expect(Math.abs(obtenu - (r.chance_derniere_carte / total) * 100)).toBeLessThan(1);
+    }
+  });
+
+  it('ne change rien aux boosters ordinaires', () => {
+    expect(tirerBooster(cartes, config, aleatoireAvecGraine(3))).toEqual(tirerBooster(cartes, boosters, aleatoireAvecGraine(3)));
+    expect(prochainBoosterGaranti(8, config)).toBe(false);
+    expect(prochainBoosterGaranti(9, config)).toBe(true);
+    expect(prochainBoosterGaranti(50, { ...boosters, garantie: undefined })).toBe(false);
   });
 });

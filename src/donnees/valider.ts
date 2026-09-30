@@ -213,7 +213,7 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Regles };
 }
 
-const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'raretes'] as const;
+const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'garantie', 'raretes'] as const;
 const CHAMPS_RARETE = ['nom', 'chance', 'chance_derniere_carte'] as const;
 
 export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'): Resultat<Boosters> {
@@ -252,5 +252,25 @@ export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'
       }
     }
   }
+  if (donnees.garantie !== undefined) validerGarantie(fichier, donnees.garantie, raretes, erreurs);
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Boosters };
+}
+
+function validerGarantie(fichier: string, garantie: unknown, raretes: unknown[], erreurs: string[]) {
+  if (!estObjet(garantie)) {
+    erreurs.push(`${fichier} : "garantie" doit être un objet { "rarete_min", "tous_les" } (${decrire(garantie)}).`);
+    return;
+  }
+  const controle = new Controle(`${fichier}, "garantie"`, garantie, erreurs);
+  controle.entier('tous_les', 1);
+  controle.champsConnus(['rarete_min', 'tous_les']);
+  const noms = raretes.map((r) => (estObjet(r) ? r.nom : null));
+  const indice = noms.indexOf(garantie.rarete_min);
+  if (indice < 0) {
+    controle.erreur('rarete_min', `doit être le nom d'une rareté de la liste (${noms.filter(estTexte).join(', ')})`);
+  } else if (
+    (raretes.slice(indice) as Rarete[]).every((r) => !(r.chance_derniere_carte > 0) && !(r.chance > 0))
+  ) {
+    controle.erreur('rarete_min', 'doit avoir une chance non nulle (elle ou une rareté plus rare)');
+  }
 }

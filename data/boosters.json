@@ -1,6 +1,10 @@
 {
   "cartes_par_booster": 5,
   "boosters_gratuits_par_jour": 1,
+  "garantie": {
+    "rarete_min": "Alternative Full Art",
+    "tous_les": 10
+  },
   "raretes": [
     {
       "nom": "Commune",

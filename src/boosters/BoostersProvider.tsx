@@ -11,9 +11,11 @@ import {
   jourLocal,
   lireBoostersDuJour,
   noterOuverture,
+  noterRarete,
 } from './boostersDuJour';
 import { BOOSTERS_ILLIMITES } from './modeTest';
 import { chargerBoostersDuJour, sauvegarderBoostersDuJour } from './stockage';
+import { prochainBoosterGaranti } from './tirage';
 
 type ContexteBoosters = {
   // Faux tant que l'état sauvegardé n'est pas relu.
@@ -26,13 +28,20 @@ type ContexteBoosters = {
   // Décompte un booster ; renvoie faux s'il n'en restait aucun.
   consommer: () => boolean;
   gagnerBonus: (nombre: number) => void;
+  // Garantie de rareté : le prochain booster est-il garanti, et combien de boosters au plus avant elle
+  // (null sans garantie dans data/boosters.json).
+  garanti: boolean;
+  avantGarantie: number | null;
+  // Après une ouverture : le booster contenait-il la rareté garantie ?
+  noterBooster: (contientRare: boolean) => void;
 };
 
 const Contexte = createContext<ContexteBoosters | null>(null);
 
 // Partage entre les onglets les boosters que le joueur peut ouvrir, et les sauvegarde.
 export function BoostersProvider({ children }: { children: ReactNode }) {
-  const parJour = donnees().boosters.boosters_gratuits_par_jour;
+  const config = donnees().boosters;
+  const parJour = config.boosters_gratuits_par_jour;
   const [etat, setEtat] = useState<BoostersDuJour>(AUCUN_BOOSTER_OUVERT);
   const [charge, setCharge] = useState(false);
 
@@ -65,6 +74,10 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
     setEtat((actuel) => ajouterBonus(actuel, nombre));
   };
 
+  const noterBooster = (contientRare: boolean) => {
+    setEtat((actuel) => noterRarete(actuel, contientRare));
+  };
+
   return (
     <Contexte.Provider
       value={{
@@ -75,6 +88,9 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
         illimite: BOOSTERS_ILLIMITES,
         consommer,
         gagnerBonus,
+        garanti: prochainBoosterGaranti(etat.sansRare, config),
+        avantGarantie: config.garantie ? Math.max(1, config.garantie.tous_les - etat.sansRare) : null,
+        noterBooster,
       }}
     >
       {children}
