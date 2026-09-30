@@ -51,6 +51,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 9
+- Decks : logique dans `src/decks/` (`erreursDeck` lit `data/regles.json` et la collection), sauvegarde locale de plusieurs decks, `useDecks()`.
+- L'écran est `src/app/(onglets)/decks.tsx`, un onglet caché (`href: null`) ouvert depuis « Mes decks » dans Collection ; l'onglet Combat n'est pas touché.
+- Pour le moteur de combat : le deck choisi est `useDecks().choisi` (identifiant), à retrouver dans `useDecks().decks`. Reste à lancer une partie avec.
+
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 12
 - Quêtes décrites dans `data/quetes.json` (période jour, semaine, mois, événement avec dates, ou unique ; objectif ; récompense en boosters bonus, provisoire), validées dans `src/donnees/quetes.ts`.
 - Progression pure dans `src/quetes/progression.ts` (semaines ISO, remise à zéro par période, récompense une fois par période), sauvegardée sur l'appareil ; `QuetesProvider` et `BoostersProvider` dans `src/app/(onglets)/_layout.tsx`.

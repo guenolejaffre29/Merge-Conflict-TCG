@@ -25,7 +25,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 6 | Adversaire contrôlé par l'ordinateur | À faire |
 | 7 | Boosters | Validée |
 | 8 | Collection | Validée |
-| 9 | Construction de deck | À faire |
+| 9 | Construction de deck | En cours (tout est fait sauf lancer une partie avec le deck choisi, qui attend le moteur de combat) |
 | 10 | Comptes et sauvegarde en ligne | À faire |
 | 11 | Parties en ligne et classement | À faire |
 | 12 | Quêtes | En cours (tout est fait sauf le suivi des combats, qui attend le moteur de partie) |
@@ -162,7 +162,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 **Objectif.** Composer ses decks à partir de sa collection.
 
-**Livrables.** Écran de construction dans l'onglet Combat, règles de deck lues dans `data/regles.json`, sauvegarde de plusieurs decks, choix du deck avant une partie.
+**Livrables.** Écran de construction (ouvert depuis l'onglet Collection, pour laisser l'onglet Combat au moteur), règles de deck lues dans `data/regles.json`, sauvegarde de plusieurs decks, choix du deck avant une partie.
 
 **Validation.** Un deck invalide (trop de cartes, carte non possédée, carte sans stats) est refusé avec un message clair ; une partie se lance avec le deck choisi.
 
