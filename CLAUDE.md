@@ -42,11 +42,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-43wxbf` | Étape 7 (partie 1) : tirage des boosters et bouton d'ouverture, sans collection ni validation du JSON | `src/boosters/`, `src/app/(onglets)/index.tsx`, `docs/questions-ouvertes.md` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` (étape 7, partie 1)
+- Tirage des boosters en logique pure dans `src/boosters/tirage.ts` (hasard injectable, graine mulberry32), testé : bornes, probabilités sur 200 000 tirages, dernière carte, cartes secrètes.
+- Onglet Boosters : bouton « Ouvrir un booster » qui affiche les 5 cartes et leur rareté (rien n'est encore sauvegardé).
+- Modèle provisoire : rareté Secrète = carte `secrete`, les autres raretés = finition d'une carte non secrète (personnage ou sort). Noté dans `docs/questions-ouvertes.md`.
+- Laissé à l'étape 1 (autre session) : validation de `data/boosters.json` au chargement et `id` stables ; le tirage identifie encore les cartes par leur `nom`.
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` (suite)
 - PR #2 et #3 fusionnées ; tableau des travaux en cours vidé. Prochaine étape du livre : étape 1.

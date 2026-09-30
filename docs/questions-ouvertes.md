@@ -17,6 +17,10 @@ Points que le document de départ ne tranche pas encore.
 - Durée de l'effet du Sommier (« x tours »).
 - Effet de Semestre à l'étranger et d'Eduroam.
 
+## Boosters
+
+- Lien entre rareté et carte. Modèle provisoire du tirage : la rareté Secrète donne une carte secrète, les autres raretés (Commune, Holographique, Full Art…) sont des finitions d'une carte non secrète, personnage ou sort. Les sorts sont-ils bien dans les boosters ?
+
 ## Technique
 
 - Plateforme : web et mobile, avec Expo (React Native), décidé le 30/09/2026.
