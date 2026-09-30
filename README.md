@@ -73,6 +73,7 @@ Détails : [docs/cartes.md](docs/cartes.md). Les données brutes sont dans [data
 ```
 merge-conflict-tcg/
 ├── README.md
+├── CLAUDE.md               Journal de bord de Claude (mis à jour à chaque push)
 ├── app.json                Configuration Expo
 ├── package.json
 ├── docs/                   Documentation du jeu
