@@ -38,6 +38,8 @@ Règles à respecter :
 
 Tu peux aussi modifier le `nom`, la `description` et l'`effet` (`nom` et `texte`). Le texte de l'effet et la description peuvent valoir `null` tant qu'ils ne sont pas écrits, et `"effet": null` veut dire que la carte n'a pas d'effet.
 
+Ce que fait l'effet dans le jeu est décrit par son champ `regle` (par exemple `{ "type": "moyenne", "valeur": -3, "joueur": "adverse" }`) : tu peux y changer les nombres. La liste des types d'effets est dans [effets.md](effets.md).
+
 **Ne change pas l'`id`** d'une carte existante : c'est ce qui la relie aux collections et aux decks des joueurs. Pour une nouvelle carte, choisis un `id` en minuscules, sans accents ni espaces, avec des tirets (par exemple `"tuffigo-en-arret"`), différent de tous les autres.
 
 ## Les sorts

@@ -21,7 +21,8 @@ Points que le document de départ ne tranche pas encore.
 - Personnages sans effet : Kamp Eclipse, Raut en CDI, Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, Mathis, Sixteven, Hétéroouieau (et le texte de C'est trivial et Etanyahou).
 - Effets marqués « ? » : Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation.
 - Effet de Général Kamp sans nom (« PASDENOM »).
-- Durée de l'effet du Sommier (« x tours »).
+- Durée de l'effet du Sommier (« x tours ») : 2 tours pour l'instant.
+- Interprétations provisoires des effets programmés, et liste des effets pas encore programmés : voir [effets.md](effets.md).
 - Effet de Semestre à l'étranger et d'Eduroam.
 
 ## Boosters

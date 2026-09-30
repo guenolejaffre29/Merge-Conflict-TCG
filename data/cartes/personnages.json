@@ -6,7 +6,11 @@
     "attaque": null,
     "effet": {
       "nom": "Tu parles trop !",
-      "texte": "Déplace une carte adverse (inversion de 2 cartes)"
+      "texte": "Déplace une carte adverse (inversion de 2 cartes)",
+      "regle": {
+        "type": "echanger",
+        "cible": "carte_adverse_classe"
+      }
     },
     "secrete": false,
     "description": "Vieille école mais très bon prof."
@@ -39,7 +43,11 @@
     "attaque": null,
     "effet": {
       "nom": "sudo rm -rf /",
-      "texte": "Tue une carte adverse instantanément"
+      "texte": "Tue une carte adverse instantanément",
+      "regle": {
+        "type": "tuer",
+        "cible": "carte_adverse"
+      }
     },
     "secrete": false,
     "description": "Adorable et toujours prêt à aider."
@@ -51,7 +59,12 @@
     "attaque": null,
     "effet": {
       "nom": "Kernel Panic !",
-      "texte": "-3 de moyenne"
+      "texte": "-3 de moyenne",
+      "regle": {
+        "type": "moyenne",
+        "valeur": -3,
+        "joueur": "adverse"
+      }
     },
     "secrete": true,
     "description": "N’abimez pas les ESP32 si vous tenez à la vie."
@@ -63,7 +76,13 @@
     "attaque": null,
     "effet": {
       "nom": "Début d’amphi",
-      "texte": "Attaque +2 sur une carte isolée"
+      "texte": "Attaque +2 sur une carte isolée",
+      "regle": {
+        "type": "stats",
+        "vie": 0,
+        "attaque": 2,
+        "cible": "carte_alliee"
+      }
     },
     "secrete": false,
     "description": "Avec lui on bosse pareil que sans."
@@ -75,7 +94,12 @@
     "attaque": null,
     "effet": {
       "nom": "3 h de TD ou 1h30 d’amphi",
-      "texte": "Endort une carte pour x tours"
+      "texte": "Endort une carte pour x tours",
+      "regle": {
+        "type": "bloquer_attaque",
+        "tours": 2,
+        "cible": "carte_adverse"
+      }
     },
     "secrete": false,
     "description": "Le nom parle de lui-même."
@@ -87,7 +111,11 @@
     "attaque": null,
     "effet": {
       "nom": "Management",
-      "texte": "Déplace une carte adverse (inversion de 2 cartes)"
+      "texte": "Déplace une carte adverse (inversion de 2 cartes)",
+      "regle": {
+        "type": "echanger",
+        "cible": "carte_adverse_classe"
+      }
     },
     "secrete": false,
     "description": "Simplement rien à dire."
@@ -99,7 +127,11 @@
     "attaque": null,
     "effet": {
       "nom": "Il a des contacts",
-      "texte": "Retire les debuffs d’une carte ?"
+      "texte": "Retire les debuffs d’une carte ?",
+      "regle": {
+        "type": "retirer_malus",
+        "cible": "carte_alliee"
+      }
     },
     "secrete": false,
     "description": "Toujours au téléphone"
@@ -111,7 +143,13 @@
     "attaque": null,
     "effet": {
       "nom": "Pédagogie inversée",
-      "texte": "+1 action au prochain tour"
+      "texte": "+1 action au prochain tour",
+      "regle": {
+        "type": "actions",
+        "valeur": 1,
+        "joueur": "soi",
+        "quand": "prochain_tour"
+      }
     },
     "secrete": false,
     "description": "On se demande s’il bosse plus que ses étudiants."
@@ -123,7 +161,12 @@
     "attaque": null,
     "effet": {
       "nom": "Digression",
-      "texte": "Une carte de la salle de classe ne peut pas attaquer au prochain tour"
+      "texte": "Une carte de la salle de classe ne peut pas attaquer au prochain tour",
+      "regle": {
+        "type": "bloquer_attaque",
+        "tours": 1,
+        "cible": "carte_adverse_classe"
+      }
     },
     "secrete": false,
     "description": "Ne rentrez pas dans un débat avec lui si vous voulez faire de l’anglais en cours."
@@ -135,7 +178,12 @@
     "attaque": null,
     "effet": {
       "nom": "Bombardement",
-      "texte": "Enlève 1 pv à toutes les cartes des salles"
+      "texte": "Enlève 1 pv à toutes les cartes des salles",
+      "regle": {
+        "type": "degats",
+        "valeur": 1,
+        "cible": "toutes_les_salles"
+      }
     },
     "secrete": false,
     "description": "Son passé militaire nous fait parfois peur."
@@ -147,7 +195,13 @@
     "attaque": null,
     "effet": {
       "nom": "Trump ? fake news",
-      "texte": "Baisse de 2 les dégâts d’une carte"
+      "texte": "Baisse de 2 les dégâts d’une carte",
+      "regle": {
+        "type": "stats",
+        "vie": 0,
+        "attaque": -2,
+        "cible": "carte_adverse"
+      }
     },
     "secrete": false,
     "description": "Finis toujours par parler de Trump en cours."
@@ -159,7 +213,13 @@
     "attaque": null,
     "effet": {
       "nom": "Création d’aménagement",
-      "texte": "+1 de pv et +1 dégât à une carte"
+      "texte": "+1 de pv et +1 dégât à une carte",
+      "regle": {
+        "type": "stats",
+        "vie": 1,
+        "attaque": 1,
+        "cible": "carte_alliee"
+      }
     },
     "secrete": true,
     "description": "Attristé des démissions mais reste fort en toutes circonstances."
@@ -171,7 +231,12 @@
     "attaque": null,
     "effet": {
       "nom": "Pas besoin de micro",
-      "texte": "Immunise une carte contre tout pendant un tour"
+      "texte": "Immunise une carte contre tout pendant un tour",
+      "regle": {
+        "type": "immuniser",
+        "tours": 1,
+        "cible": "carte_alliee"
+      }
     },
     "secrete": false,
     "description": "Parle si fort qu’on l'entend jusqu’à Rennes."
@@ -183,7 +248,11 @@
     "attaque": null,
     "effet": {
       "nom": "Paf Paf Paf",
-      "texte": "Duplique une carte"
+      "texte": "Duplique une carte",
+      "regle": {
+        "type": "copier",
+        "cible": "carte_alliee"
+      }
     },
     "secrete": false,
     "description": null
@@ -195,7 +264,22 @@
     "attaque": null,
     "effet": {
       "nom": "QCM Java",
-      "texte": "½ d’avoir +1 de moyenne ou -1 de moyenne à l’adversaire"
+      "texte": "½ d’avoir +1 de moyenne ou -1 de moyenne à l’adversaire",
+      "regle": {
+        "type": "hasard",
+        "options": [
+          {
+            "type": "moyenne",
+            "valeur": 1,
+            "joueur": "soi"
+          },
+          {
+            "type": "moyenne",
+            "valeur": -1,
+            "joueur": "adverse"
+          }
+        ]
+      }
     },
     "secrete": false,
     "description": null
@@ -207,7 +291,22 @@
     "attaque": null,
     "effet": {
       "nom": "Wooclap secret",
-      "texte": "Gambling sur les dégâts ?"
+      "texte": "Gambling sur les dégâts ?",
+      "regle": {
+        "type": "hasard",
+        "options": [
+          {
+            "type": "degats",
+            "valeur": 3,
+            "cible": "salle_de_classe_adverse"
+          },
+          {
+            "type": "degats",
+            "valeur": 1,
+            "cible": "salle_de_classe_alliee"
+          }
+        ]
+      }
     },
     "secrete": false,
     "description": "Ne lui demandez pas si le TP est à jour, il sais pas non plus."
@@ -219,7 +318,27 @@
     "attaque": null,
     "effet": {
       "nom": "Erreur 404",
-      "texte": "Effet aléatoire entre plusieurs ?"
+      "texte": "Effet aléatoire entre plusieurs ?",
+      "regle": {
+        "type": "hasard",
+        "options": [
+          {
+            "type": "moyenne",
+            "valeur": -2,
+            "joueur": "adverse"
+          },
+          {
+            "type": "piocher",
+            "nombre": 2
+          },
+          {
+            "type": "actions",
+            "valeur": 2,
+            "joueur": "soi",
+            "quand": "maintenant"
+          }
+        ]
+      }
     },
     "secrete": true,
     "description": "Observez par vous-même."
@@ -231,7 +350,12 @@
     "attaque": null,
     "effet": {
       "nom": "Archi des ordinateurs",
-      "texte": "-1 de moyenne à l’adversaire"
+      "texte": "-1 de moyenne à l’adversaire",
+      "regle": {
+        "type": "moyenne",
+        "valeur": -1,
+        "joueur": "adverse"
+      }
     },
     "secrete": false,
     "description": "Bon courage au partiel. Genre vraiment."
@@ -243,7 +367,11 @@
     "attaque": null,
     "effet": {
       "nom": "Pas de café près du PC !",
-      "texte": "Aucun moyen que l’adversaire augmente sa moyenne au prochain tour"
+      "texte": "Aucun moyen que l’adversaire augmente sa moyenne au prochain tour",
+      "regle": {
+        "type": "geler_moyenne",
+        "tours": 1
+      }
     },
     "secrete": false,
     "description": "Très sympa et on ne peut plus zen."
@@ -255,7 +383,11 @@
     "attaque": null,
     "effet": {
       "nom": "Demandez à Chat !",
-      "texte": "Piocher 2 cartes"
+      "texte": "Piocher 2 cartes",
+      "regle": {
+        "type": "piocher",
+        "nombre": 2
+      }
     },
     "secrete": false,
     "description": "Mais on l’aime quand même."
@@ -267,7 +399,12 @@
     "attaque": null,
     "effet": {
       "nom": "Mail Flamme",
-      "texte": "Enlève 2 pv à une carte"
+      "texte": "Enlève 2 pv à une carte",
+      "regle": {
+        "type": "degats",
+        "valeur": 2,
+        "cible": "carte_adverse"
+      }
     },
     "secrete": false,
     "description": null
@@ -279,7 +416,12 @@
     "attaque": 0,
     "effet": {
       "nom": "BurnOut",
-      "texte": "Attaque n’importe quelle carte du plateau et meurt instantanément"
+      "texte": "Attaque n’importe quelle carte du plateau et meurt instantanément",
+      "regle": {
+        "type": "tuer",
+        "cible": "carte_adverse",
+        "puis_meurt": true
+      }
     },
     "secrete": true,
     "description": "Tu m' vois, tu m' vois plus. Tu m’vois plus, tu m’vois !"
@@ -291,7 +433,12 @@
     "attaque": null,
     "effet": {
       "nom": "Pas plus de 15 !",
-      "texte": "Rapproche la moyenne de l’adversaire ou de nous même à 15"
+      "texte": "Rapproche la moyenne de l’adversaire ou de nous même à 15",
+      "regle": {
+        "type": "fixer_moyenne",
+        "valeur": 15,
+        "joueur": "adverse"
+      }
     },
     "secrete": false,
     "description": null
@@ -321,7 +468,13 @@
     "attaque": null,
     "effet": {
       "nom": "Gentillesse",
-      "texte": "+1 d’attaque pour 3 cartes de la salle des profs"
+      "texte": "+1 d’attaque pour 3 cartes de la salle des profs",
+      "regle": {
+        "type": "stats",
+        "vie": 0,
+        "attaque": 1,
+        "cible": "salle_des_profs_alliee"
+      }
     },
     "secrete": false,
     "description": null
@@ -357,7 +510,13 @@
     "attaque": null,
     "effet": {
       "nom": "Pas plus de 16",
-      "texte": "-1 d’attaque pour la salle de classe adverse"
+      "texte": "-1 d’attaque pour la salle de classe adverse",
+      "regle": {
+        "type": "stats",
+        "vie": 0,
+        "attaque": -1,
+        "cible": "salle_de_classe_adverse"
+      }
     },
     "secrete": false,
     "description": null
@@ -369,7 +528,11 @@
     "attaque": null,
     "effet": {
       "nom": "Désordonné",
-      "texte": "Ramène 1 ou 2 cartes de la salle des profs dans la main"
+      "texte": "Ramène 1 ou 2 cartes de la salle des profs dans la main",
+      "regle": {
+        "type": "retour_main",
+        "cible": "carte_alliee_profs"
+      }
     },
     "secrete": false,
     "description": null
@@ -381,7 +544,13 @@
     "attaque": null,
     "effet": {
       "nom": "Legos",
-      "texte": "Les cartes l’entourant (droite et gauche) gagnent +1 attaque"
+      "texte": "Les cartes l’entourant (droite et gauche) gagnent +1 attaque",
+      "regle": {
+        "type": "stats",
+        "vie": 0,
+        "attaque": 1,
+        "cible": "voisines"
+      }
     },
     "secrete": false,
     "description": null
@@ -393,7 +562,13 @@
     "attaque": null,
     "effet": {
       "nom": "Terstrat",
-      "texte": "Toutes les cartes du banc gagnent +1"
+      "texte": "Toutes les cartes du banc gagnent +1",
+      "regle": {
+        "type": "stats",
+        "vie": 0,
+        "attaque": 1,
+        "cible": "salle_de_classe_alliee"
+      }
     },
     "secrete": true,
     "description": null
@@ -405,7 +580,20 @@
     "attaque": null,
     "effet": {
       "nom": "3h de TD",
-      "texte": "L’adversaire défausse une carte de sa main et de son plateau"
+      "texte": "L’adversaire défausse une carte de sa main et de son plateau",
+      "regle": {
+        "type": "plusieurs",
+        "effets": [
+          {
+            "type": "defausser_main",
+            "nombre": 1
+          },
+          {
+            "type": "tuer",
+            "cible": "carte_adverse"
+          }
+        ]
+      }
     },
     "secrete": false,
     "description": null
@@ -462,7 +650,12 @@
     "attaque": null,
     "effet": {
       "nom": "Aveugle",
-      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe (s’il échange des cartes entre les salles, celle-ci pourra attaquer)"
+      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe (s’il échange des cartes entre les salles, celle-ci pourra attaquer)",
+      "regle": {
+        "type": "bloquer_attaque",
+        "tours": 1,
+        "cible": "salle_de_classe_adverse"
+      }
     },
     "secrete": false,
     "description": null
@@ -474,7 +667,11 @@
     "attaque": null,
     "effet": {
       "nom": "Métamorphose",
-      "texte": "Copie une carte de son adversaire (dans quelles circonstances ?)"
+      "texte": "Copie une carte de son adversaire (dans quelles circonstances ?)",
+      "regle": {
+        "type": "copier",
+        "cible": "carte_adverse"
+      }
     },
     "secrete": true,
     "description": null
@@ -486,7 +683,10 @@
     "attaque": null,
     "effet": {
       "nom": "Clé primaire",
-      "texte": "Enlève tous les doublons du plateau adverse"
+      "texte": "Enlève tous les doublons du plateau adverse",
+      "regle": {
+        "type": "retirer_doublons"
+      }
     },
     "secrete": false,
     "description": null
@@ -498,7 +698,11 @@
     "attaque": null,
     "effet": {
       "nom": "Remplacement",
-      "texte": "Revient dans la main et se remet full vie"
+      "texte": "Revient dans la main et se remet full vie",
+      "regle": {
+        "type": "retour_main",
+        "cible": "soi"
+      }
     },
     "secrete": false,
     "description": null

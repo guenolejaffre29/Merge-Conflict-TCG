@@ -8,4 +8,4 @@ Moteur de partie (plateau, tours, actions, effets). Règles : [docs/regles.md](.
 - `actionsPossibles(partie)` liste les actions permises au joueur actif (pour l'interface et l'adversaire ordinateur) ;
 - `jouer(partie, action)` renvoie la nouvelle partie, ou l'erreur en français si l'action est interdite (`raisonInterdite`).
 
-Les effets des cartes et les sorts arrivent à l'étape 4 du livre des étapes.
+`effets.ts` applique les effets programmés des cartes (champ `regle` des données, décrit dans [docs/effets.md](../../docs/effets.md)) : action `{ type: 'effet', carte, cible? }` pour un personnage posé, `{ type: 'sort', carte, cible? }` pour un sort en main. `plateauDeTest.ts` construit une partie dans un état donné pour les tests.

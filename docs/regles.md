@@ -55,3 +55,4 @@ En attendant une décision, le moteur de partie (`src/combat/partie.ts`) appliqu
 - **Effets instantanés** : ils s'appliquent tout de suite.
 - **Effets de longue durée** : notés sur la carte concernée avec un marqueur du nombre de tours restants (sinon la carte reste posée sur le terrain en attendant).
 - Si une carte part au Licenciement, ses effets de longue durée s'arrêtent.
+- Un effet de personnage s'utilise quand la carte est posée (salle des profs ou salle de classe) et coûte 1 action ; un sort se joue depuis la main, coûte 1 action (sauf indication) et part au licenciement. Détail de chaque effet : [effets.md](effets.md).

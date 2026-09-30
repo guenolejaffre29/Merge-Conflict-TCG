@@ -10,6 +10,7 @@ import { validerQuetes } from './quetes';
 import { Donnees, Personnage, Resultat } from './types';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from './valider';
 
+export * from './effets';
 export * from './quetes';
 export * from './types';
 

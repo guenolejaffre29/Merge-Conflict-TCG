@@ -172,3 +172,35 @@ describe('validerDonnees', () => {
     expect(erreurs(resultat)).toHaveLength(2);
   });
 });
+
+describe('effets programmés ("regle")', () => {
+  const avecRegle = (regle: unknown) => validerPersonnages([{ ...personnage, effet: { nom: 'Effet', texte: 'Texte', regle } }]);
+
+  it('accepte une règle correcte', () => {
+    expect(avecRegle({ type: 'moyenne', valeur: -3, joueur: 'adverse' }).ok).toBe(true);
+    expect(validerSorts([{ ...sort, regle: { type: 'passer_tour', cout: 2 } }]).ok).toBe(true);
+  });
+
+  it('refuse un type inconnu', () => {
+    expect(erreurs(avecRegle({ type: 'voler' }))[0]).toContain('"type" doit valoir "moyenne"');
+  });
+
+  it('refuse une valeur mal écrite', () => {
+    expect(erreurs(avecRegle({ type: 'moyenne', valeur: '-3', joueur: 'adverse' }))).toEqual([
+      'data/cartes/personnages.json, carte "Kamp", effet : "valeur" doit être un nombre entier différent de 0 (négatif pour un malus) (reçu : "-3").',
+    ]);
+  });
+
+  it('refuse un champ inconnu et une cible inconnue', () => {
+    expect(erreurs(avecRegle({ type: 'tuer', cible: 'tout le monde', puissance: 3 }))).toHaveLength(2);
+  });
+
+  it('vérifie les effets d\'un "hasard" et d\'un "plusieurs"', () => {
+    expect(erreurs(avecRegle({ type: 'hasard', options: [{ type: 'piocher', nombre: 0 }, { type: 'chercher' }] }))[0]).toContain(
+      'effet n°1 : "nombre"',
+    );
+    expect(erreurs(avecRegle({ type: 'hasard', options: [{ type: 'tuer', cible: 'carte_adverse' }, { type: 'chercher' }] }))[0]).toContain(
+      'ne peuvent pas demander de choisir une carte',
+    );
+  });
+});

@@ -1,6 +1,7 @@
 // Validation des fichiers de data/ : chaque erreur est décrite en français, avec le fichier,
 // la carte et le champ concernés, pour que les données puissent être corrigées sans lire le code.
 
+import { validerRegle } from './effets';
 import {
   Boosters,
   CATEGORIES_SORT,
@@ -117,7 +118,7 @@ function validerListe<T>(
 }
 
 const CHAMPS_PERSONNAGE = ['id', 'nom', 'vie', 'attaque', 'effet', 'secrete', 'description'] as const;
-const CHAMPS_EFFET = ['nom', 'texte'] as const;
+const CHAMPS_EFFET = ['nom', 'texte', 'regle'] as const;
 
 export function validerPersonnages(
   donnees: unknown,
@@ -142,21 +143,26 @@ export function validerPersonnages(
       controleEffet.texte('nom');
       controleEffet.texte('texte', true);
       controleEffet.champsConnus(CHAMPS_EFFET);
+      if (effet.regle !== undefined) validerRegle(effet.regle, `${fichier}, carte ${nom}, effet`, erreurs);
     },
     CHAMPS_PERSONNAGE,
   );
 }
 
-const CHAMPS_SORT = ['id', 'nom', 'categorie', 'effet', 'type'] as const;
+const CHAMPS_SORT = ['id', 'nom', 'categorie', 'effet', 'type', 'regle'] as const;
 
 export function validerSorts(donnees: unknown, fichier = 'data/cartes/sorts.json'): Resultat<Sort[]> {
   return validerListe<Sort>(
     donnees,
     fichier,
-    (_carte, controle) => {
+    (carte, controle, erreurs) => {
       controle.parmi('categorie', CATEGORIES_SORT);
       controle.texte('effet', true);
       controle.parmi('type', TYPES_SORT, true);
+      if (carte.regle !== undefined) {
+        const nom = estTexte(carte.nom) ? `"${carte.nom}"` : 'sans nom';
+        validerRegle(carte.regle, `${fichier}, carte ${nom}`, erreurs);
+      }
     },
     CHAMPS_SORT,
   );
