@@ -1,9 +1,9 @@
 // Tirage d'un booster, en logique pure (sans interface ni stockage).
 //
-// Modèle provisoire, à confirmer avec le propriétaire :
+// Modèle validé par le propriétaire :
 // - la rareté « Secrète » donne une carte marquée secrète ;
 // - les autres raretés (Commune, Holographique…) sont des finitions d'une
-//   carte non secrète tirée au hasard, personnage ou sort.
+//   carte non secrète tirée au hasard (les sorts en font partie, provisoirement).
 
 export type Rarete = {
   nom: string;

@@ -19,7 +19,7 @@ Points que le document de départ ne tranche pas encore.
 
 ## Boosters
 
-- Lien entre rareté et carte. Modèle provisoire du tirage : la rareté Secrète donne une carte secrète, les autres raretés (Commune, Holographique, Full Art…) sont des finitions d'une carte non secrète, personnage ou sort. Les sorts sont-ils bien dans les boosters ?
+- Les sorts sont-ils dans les boosters ? Pour l'instant oui, au même titre que les personnages non secrets.
 
 ## Technique
 

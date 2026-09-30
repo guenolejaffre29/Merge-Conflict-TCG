@@ -24,6 +24,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
 - 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
+- 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 
@@ -51,7 +52,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 ### 2026-09-30 · `claude/project-thread-43wxbf` (étape 7, partie 1)
 - Tirage des boosters en logique pure dans `src/boosters/tirage.ts` (hasard injectable, graine mulberry32), testé : bornes, probabilités sur 200 000 tirages, dernière carte, cartes secrètes.
 - Onglet Boosters : bouton « Ouvrir un booster » qui affiche les 5 cartes et leur rareté (rien n'est encore sauvegardé).
-- Modèle provisoire : rareté Secrète = carte `secrete`, les autres raretés = finition d'une carte non secrète (personnage ou sort). Noté dans `docs/questions-ouvertes.md`.
+- Modèle confirmé par Mity : rareté Secrète = carte `secrete`, les autres raretés = versions d'une carte non secrète. Reste ouvert : les sorts sont-ils dans les boosters (oui pour l'instant).
 - Laissé à l'étape 1 (autre session) : validation de `data/boosters.json` au chargement et `id` stables ; le tirage identifie encore les cartes par leur `nom`.
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` (suite)
