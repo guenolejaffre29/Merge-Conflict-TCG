@@ -29,7 +29,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 10 | Comptes et sauvegarde en ligne | En cours (connexion Google sur le web et sauvegarde Firestore de la collection, des decks, du profil, des quêtes et des boosters, voir `src/enLigne/README.md` ; reste la connexion sur téléphone, qui attend l'étape 14) |
 | 11 | Parties en ligne et classement | À faire |
 | 12 | Quêtes | Validée |
-| 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques et vitrine faits sur l'appareil ; photo, amis et personnalisation du plateau attendent les comptes en ligne) |
+| 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques, vitrine, photo de profil et amis avec code ami faits ; restent le défi entre amis, qui attend l'étape 11, et la personnalisation du plateau) |
 | 14 | Publication (web, Android, iOS) | À faire |
 | 15 | Graphisme | En cours (thème, cartes par rareté et écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs, l'écran Combat et les animations) |
 

@@ -10,12 +10,36 @@ export const LONGUEUR_MAX_PSEUDO = 20;
 // Une carte exposée : la version d'une carte dans une rareté donnée.
 export type CarteExposee = { idCarte: string; rarete: string };
 
+// Photo de profil : l'initiale du pseudo, la photo du compte Google, ou un prof de sa collection.
+export type Avatar = { type: 'initiale' } | { type: 'google' } | { type: 'carte'; idCarte: string };
+
 export type Profil = {
   pseudo: string;
   vitrine: CarteExposee[];
+  avatar: Avatar;
 };
 
-export const PROFIL_VIDE: Profil = { pseudo: '', vitrine: [] };
+export const PROFIL_VIDE: Profil = { pseudo: '', vitrine: [], avatar: { type: 'initiale' } };
+
+export function choisirAvatar(profil: Profil, avatar: Avatar): Profil {
+  return { ...profil, avatar };
+}
+
+// Avatar affiché : un prof qui n'est plus dans la collection redevient l'initiale.
+export function avatarVisible(profil: Profil, collection: Collection): Avatar {
+  const { avatar } = profil;
+  if (avatar.type !== 'carte') return avatar;
+  const possede = Object.values(collection[avatar.idCarte] ?? {}).some((n) => n > 0);
+  return possede ? avatar : { type: 'initiale' };
+}
+
+export function lireAvatar(brut: unknown): Avatar {
+  if (typeof brut !== 'object' || brut === null) return { type: 'initiale' };
+  const { type, idCarte } = brut as Record<string, unknown>;
+  if (type === 'google') return { type: 'google' };
+  if (type === 'carte' && typeof idCarte === 'string') return { type: 'carte', idCarte };
+  return { type: 'initiale' };
+}
 
 export function changerPseudo(profil: Profil, pseudo: string): Profil {
   return { ...profil, pseudo: pseudo.slice(0, LONGUEUR_MAX_PSEUDO) };
@@ -84,8 +108,8 @@ export function statistiques(collection: Collection, raretes: string[], idsCarte
 // Relit un profil sauvegardé ; ce qui n'a pas la bonne forme est ignoré.
 export function lireProfil(brut: unknown): Profil {
   if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return PROFIL_VIDE;
-  const { pseudo, vitrine } = brut as Record<string, unknown>;
-  let profil = changerPseudo(PROFIL_VIDE, typeof pseudo === 'string' ? pseudo : '');
+  const { pseudo, vitrine, avatar } = brut as Record<string, unknown>;
+  let profil = changerPseudo({ ...PROFIL_VIDE, avatar: lireAvatar(avatar) }, typeof pseudo === 'string' ? pseudo : '');
   if (Array.isArray(vitrine)) {
     for (const carte of vitrine) {
       if (typeof carte !== 'object' || carte === null) continue;

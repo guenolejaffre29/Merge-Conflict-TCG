@@ -51,11 +51,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
 | `claude/project-thread-tys06y` | Étape 15 : peaufinage graphique (cartes, catalogue, boosters, puis les autres onglets sauf Compte) | `src/components/carte/`, `src/components/ui.tsx`, `src/theme/`, `src/app/(onglets)/index.tsx`, `src/app/(onglets)/collection.tsx`, `src/app/(onglets)/cartes.tsx` (nouveau), `src/app/(onglets)/quetes.tsx`, `src/app/(onglets)/decks.tsx`, `src/app/(onglets)/_layout.tsx`, `docs/graphisme.md` |
-| `claude/project-thread-nwnj7d` | Étape 13 : amis et photo de profil | `src/amis/` (nouveau), `src/profil/`, `src/enLigne/`, `src/components/Avatar.tsx`, `src/app/(onglets)/compte.tsx`, `src/app/(onglets)/ami.tsx` (nouveau), `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 13 (amis et photo)
+- Photo de profil : `avatar` dans le profil (`initiale`, `google` ou `carte` = un prof possédé), composant `src/components/Avatar.tsx`, choix en touchant la photo dans l'onglet Compte. Pas d'envoi de photo : Firebase Storage demande le forfait Blaze.
+- Amis dans `src/amis/` : code ami de 6 caractères (`codes/{code}`), profil public publié à chaque changement (`profils/{uid}`), demandes et amis (`joueurs/{uid}/demandes`, `joueurs/{uid}/amis`). `AmisProvider` sous `ProfilProvider` ; page d'un ami `src/app/(onglets)/ami.tsx` (onglet caché) avec sa vitrine (`src/components/Vitrine.tsx`).
+- `firestore.rules` complété et testé avec l'émulateur Firestore (21 cas) ; Mity doit republier les règles. Connexion à deux comptes pas testée en vrai (Google bloqué dans le conteneur).
+- Reste : défi entre amis (étape 11), personnalisation du plateau, système de retours des joueurs demandé par Mity.
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (écran Combat)
 - Écran Combat habillé : plateau en miroir, cartes de partie redessinées (`src/components/combat/CarteJeu.tsx`), moyennes en barres, écran d'accueil, de passage et de fin dans le thème ; en-tête de l'onglet retiré.

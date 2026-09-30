@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 import { authentification } from './firebase';
 
-export type Utilisateur = { uid: string; nom: string | null; email: string | null };
+export type Utilisateur = { uid: string; nom: string | null; email: string | null; photo: string | null };
 
 type ContexteCompte = {
   // null : pas connecté.
@@ -34,7 +34,7 @@ export function CompteProvider({ children }: { children: ReactNode }) {
   useEffect(
     () =>
       onAuthStateChanged(authentification(), (u) => {
-        setUtilisateur(u ? { uid: u.uid, nom: u.displayName, email: u.email } : null);
+        setUtilisateur(u ? { uid: u.uid, nom: u.displayName, email: u.email, photo: u.photoURL } : null);
         setPret(true);
       }),
     [],

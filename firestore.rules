@@ -2,16 +2,61 @@ rules_version = '2';
 
 // Règles de sécurité de la base Firestore du projet merge-conflict-tcg.
 // À coller dans la console Firebase : Firestore Database > Règles > Publier.
-// Chaque joueur ne lit et n'écrit que ses propres sauvegardes (joueurs/{uid}/sauvegardes/{nom}).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function connecte() {
+      return request.auth != null;
+    }
+
+    function estMoi(uid) {
+      return connecte() && request.auth.uid == uid;
+    }
+
+    // Sauvegardes du joueur (collection, decks…) : lui seul les lit et les écrit.
     match /joueurs/{uid}/sauvegardes/{nom} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null && request.auth.uid == uid
+      allow read: if estMoi(uid);
+      allow write: if estMoi(uid)
         && nom in ['collection', 'decks', 'profil', 'quetes', 'boosters']
         && request.resource.data.keys().hasOnly(['donnees', 'misAJour'])
         && request.resource.data.donnees is string
         && request.resource.data.donnees.size() < 200000;
+    }
+
+    // Profil public (pseudo, photo, vitrine) : lisible par tous les joueurs connectés.
+    match /profils/{uid} {
+      allow read: if connecte();
+      allow write: if estMoi(uid)
+        && request.resource.data.keys().hasOnly(['donnees', 'misAJour'])
+        && request.resource.data.donnees is string
+        && request.resource.data.donnees.size() < 20000;
+    }
+
+    // Codes amis : un code, une fois réservé, appartient à son joueur pour toujours.
+    match /codes/{code} {
+      allow read: if connecte();
+      allow create: if connecte()
+        && code.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    // Demande d'ami reçue par {uid} de la part de {de}.
+    match /joueurs/{uid}/demandes/{de} {
+      allow read: if estMoi(uid) || estMoi(de);
+      allow create, update: if estMoi(de) && de != uid
+        && request.resource.data.keys().hasOnly(['depuis']);
+      allow delete: if estMoi(uid) || estMoi(de);
+    }
+
+    // Amis de {uid}. Le lien s'écrit des deux côtés quand {uid} accepte une demande de {ami},
+    // ou quand {ami} accepte une demande de {uid}. Chacun peut le retirer des deux côtés.
+    match /joueurs/{uid}/amis/{ami} {
+      allow read: if estMoi(uid);
+      allow create: if request.resource.data.keys().hasOnly(['depuis']) && (
+        (estMoi(uid) && exists(/databases/$(database)/documents/joueurs/$(uid)/demandes/$(ami)))
+        || (estMoi(ami) && exists(/databases/$(database)/documents/joueurs/$(ami)/demandes/$(uid)))
+      );
+      allow delete: if estMoi(uid) || estMoi(ami);
     }
   }
 }

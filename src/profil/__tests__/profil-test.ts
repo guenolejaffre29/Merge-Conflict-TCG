@@ -2,8 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ajouterCartes, COLLECTION_VIDE } from '../../collection/collection';
 import {
+  avatarVisible,
   basculerVitrine,
   changerPseudo,
+  choisirAvatar,
   lireProfil,
   LONGUEUR_MAX_PSEUDO,
   PROFIL_VIDE,
@@ -97,6 +99,20 @@ describe('sauvegarde', () => {
     ).toEqual({
       pseudo: '',
       vitrine: [{ idCarte: 'ru', rarete: 'Commune' }],
+      avatar: { type: 'initiale' },
     });
+  });
+});
+
+describe('avatar', () => {
+  it('garde un prof possédé, revient à l’initiale sinon', () => {
+    const profil = choisirAvatar(PROFIL_VIDE, { type: 'carte', idCarte: 'kamp' });
+    expect(avatarVisible(profil, { kamp: { Commune: 1 } })).toEqual({ type: 'carte', idCarte: 'kamp' });
+    expect(avatarVisible(profil, {})).toEqual({ type: 'initiale' });
+  });
+
+  it('relit l’avatar sauvegardé', () => {
+    expect(lireProfil({ avatar: { type: 'google' } }).avatar).toEqual({ type: 'google' });
+    expect(lireProfil({ avatar: { type: 'carte' } }).avatar).toEqual({ type: 'initiale' });
   });
 });

@@ -6,6 +6,7 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 - `CompteProvider.tsx` : `useCompte()` donne le joueur connecté, `connecter()` (fenêtre Google, sur le web seulement pour l'instant) et `deconnecter()`.
 - `useSauvegardeEnLigne()` : branché dans les fournisseurs de la collection, des decks, du profil, des quêtes et des boosters. Chaque sauvegarde est un document `joueurs/{uid}/sauvegardes/{nom}` qui contient la sauvegarde en texte JSON (`donnees`).
 - `synchro.ts` : règles de synchronisation, en logique pure et testées.
+- Amis et profil public : voir `src/amis/` (documents `profils/{uid}`, `codes/{code}`, `joueurs/{uid}/demandes/{de}` et `joueurs/{uid}/amis/{ami}`).
 
 ## Règles de synchronisation
 
@@ -16,7 +17,7 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 
 ## Règles de sécurité
 
-Le fichier [firestore.rules](../../firestore.rules) est à coller dans la console Firebase (Firestore Database > Règles > Publier) : chaque joueur ne lit et n'écrit que ses propres sauvegardes. Le joueur peut encore modifier sa propre collection à la main ; la vérification par le serveur viendra avec les parties en ligne (étape 11).
+Le fichier [firestore.rules](../../firestore.rules) est à coller dans la console Firebase (Firestore Database > Règles > Publier) : chaque joueur ne lit et n'écrit que ses propres sauvegardes ; les profils publics et les codes amis sont lisibles par les joueurs connectés. Les règles ont été testées avec l'émulateur Firestore (`firebase emulators:exec` et `@firebase/rules-unit-testing`, hors du dépôt). Le joueur peut encore modifier sa propre collection à la main ; la vérification par le serveur viendra avec les parties en ligne (étape 11).
 
 ## Pas encore fait
 

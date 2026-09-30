@@ -1,15 +1,26 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { nomJoueur } from '../../amis/amis';
+import { useAmis } from '../../amis/AmisProvider';
 import { lignesParRarete } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
-import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
+import { Avatar } from '../../components/Avatar';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
+import { Vitrine } from '../../components/Vitrine';
 import { useDecks } from '../../decks/DecksProvider';
 import { donnees } from '../../donnees';
 import { useCompte } from '../../enLigne/CompteProvider';
-import { estExposee, LONGUEUR_MAX_PSEUDO, statistiques, TAILLE_VITRINE, vitrineVisible } from '../../profil/profil';
+import {
+  avatarVisible,
+  estExposee,
+  LONGUEUR_MAX_PSEUDO,
+  statistiques,
+  TAILLE_VITRINE,
+  vitrineVisible,
+} from '../../profil/profil';
 import { useProfil } from '../../profil/ProfilProvider';
 import { couleurs, estRareteOr } from '../../theme/theme';
 
@@ -17,16 +28,18 @@ export default function Compte() {
   const { personnages, sorts, boosters } = donnees();
   const { collection } = useCollection();
   const { decks } = useDecks();
-  const { profil, charge, renommer, basculer } = useProfil();
+  const { profil, charge, renommer, basculer, changerAvatar } = useProfil();
   const { utilisateur, pret, connexionPossible, erreur, connecter, deconnecter } = useCompte();
   const [edition, setEdition] = useState(false);
-  const { width } = useWindowDimensions();
+  const [choixAvatar, setChoixAvatar] = useState(false);
 
   const ids = [...personnages, ...sorts].map((c) => c.id);
   const raretes = boosters.raretes.map((r) => r.nom);
   const stats = statistiques(collection, raretes, ids);
   const vitrine = vitrineVisible(profil, collection);
-  const largeurVitrine = Math.min(130, (Math.min(width, 900) - 32 - 28 - 2 * 10) / 3);
+  const avatar = avatarVisible(profil, collection);
+  // Profs possédés, qui peuvent servir de photo de profil.
+  const profsPossedes = personnages.filter((p) => Object.values(collection[p.id] ?? {}).some((n) => n > 0));
 
   if (!charge) {
     return (
@@ -62,9 +75,13 @@ export default function Compte() {
         {erreur ? <Texte style={{ color: couleurs.rouge }}>{erreur}</Texte> : null}
       </Panneau>
       <Panneau style={styles.profil}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarTexte}>{profil.pseudo.trim()[0]?.toUpperCase() ?? '?'}</Text>
-        </View>
+        <Pressable
+          onPress={() => setChoixAvatar(!choixAvatar)}
+          accessibilityRole="button"
+          accessibilityLabel="Changer de photo de profil"
+        >
+          <Avatar avatar={avatar} pseudo={profil.pseudo} photo={utilisateur?.photo ?? null} />
+        </Pressable>
         <TextInput
           style={styles.champ}
           value={profil.pseudo}
@@ -75,6 +92,37 @@ export default function Compte() {
           accessibilityLabel="Pseudo"
         />
       </Panneau>
+
+      {choixAvatar ? (
+        <Panneau style={styles.liste}>
+          <Texte doux>Choisis ta photo de profil : un prof de ta collection, ou ta photo Google.</Texte>
+          <View style={styles.avatars}>
+            {[
+              { type: 'initiale' as const },
+              ...(utilisateur?.photo ? [{ type: 'google' as const }] : []),
+              ...profsPossedes.map((p) => ({ type: 'carte' as const, idCarte: p.id })),
+            ].map((choix) => {
+              const cle = choix.type === 'carte' ? choix.idCarte : choix.type;
+              const actif = JSON.stringify(choix) === JSON.stringify(avatar);
+              return (
+                <Pressable
+                  key={cle}
+                  onPress={() => {
+                    changerAvatar(choix);
+                    setChoixAvatar(false);
+                  }}
+                  style={[styles.choixAvatar, actif && styles.choixActif]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: actif }}
+                >
+                  <Avatar avatar={choix} pseudo={profil.pseudo} photo={utilisateur?.photo ?? null} taille={48} />
+                </Pressable>
+              );
+            })}
+          </View>
+          {profsPossedes.length === 0 ? <Texte doux>Ouvre des boosters pour débloquer des profs.</Texte> : null}
+        </Panneau>
+      ) : null}
 
       <SousTitre>Statistiques</SousTitre>
       <View style={styles.tuiles}>
@@ -97,23 +145,7 @@ export default function Compte() {
       <SousTitre>
         Vitrine ({vitrine.length}/{TAILLE_VITRINE})
       </SousTitre>
-      <Panneau or>
-        {vitrine.length === 0 ? <Texte doux>Aucune carte exposée.</Texte> : null}
-        <View style={styles.vitrine}>
-          {vitrine.map((c) => {
-            const infos = infosCarte(c.idCarte);
-            return infos ? (
-              <CarteVisuelle
-                key={`${c.idCarte}/${c.rarete}`}
-                carte={infos}
-                rarete={c.rarete}
-                largeur={largeurVitrine}
-                miniature
-              />
-            ) : null;
-          })}
-        </View>
-      </Panneau>
+      <Vitrine cartes={vitrine} />
       <Bouton
         titre={edition ? 'Terminer' : 'Modifier la vitrine'}
         variante="violet"
@@ -144,8 +176,73 @@ export default function Compte() {
       ) : null}
 
       <SousTitre>Amis</SousTitre>
-      <Texte doux>Les amis et la photo de profil arriveront plus tard.</Texte>
+      {utilisateur ? <Amis /> : <Texte doux>Connecte-toi pour ajouter des amis et voir leur vitrine.</Texte>}
     </EcranDefilant>
+  );
+}
+
+function Amis() {
+  const { code, amis, demandes, ajouter, accepter, refuser } = useAmis();
+  const [saisie, setSaisie] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+
+  const envoyer = () => {
+    setMessage('…');
+    ajouter(saisie).then((reponse) => {
+      setMessage(reponse);
+      if (reponse !== 'Aucun joueur n’a ce code.') setSaisie('');
+    });
+  };
+
+  return (
+    <>
+      <Panneau style={styles.liste}>
+        <Texte>
+          Ton code ami : <Text style={styles.code}>{code ?? '…'}</Text>
+        </Texte>
+        <Texte doux>Donne-le à tes amis pour qu’ils t’ajoutent.</Texte>
+        <View style={styles.ajout}>
+          <TextInput
+            style={[styles.champ, styles.champCode]}
+            value={saisie}
+            onChangeText={setSaisie}
+            placeholder="Code d’un ami"
+            placeholderTextColor={couleurs.texteDoux}
+            autoCapitalize="characters"
+            maxLength={10}
+            accessibilityLabel="Code d’un ami"
+            onSubmitEditing={envoyer}
+          />
+          <Bouton titre="Ajouter" variante="violet" onPress={envoyer} desactive={saisie.trim() === ''} />
+        </View>
+        {message ? <Texte doux>{message}</Texte> : null}
+      </Panneau>
+
+      {demandes.map(({ uid, profil }) => (
+        <Panneau key={uid} style={styles.ami}>
+          <Avatar avatar={profil?.avatar ?? { type: 'initiale' }} pseudo={profil?.pseudo ?? ''} photo={profil?.photo ?? null} taille={40} />
+          <Texte style={styles.nom}>{nomJoueur(profil)} veut être ton ami</Texte>
+          <Bouton titre="Accepter" onPress={() => accepter(uid)} />
+          <Bouton titre="Refuser" variante="discret" onPress={() => refuser(uid)} />
+        </Panneau>
+      ))}
+
+      {amis.length === 0 ? <Texte doux>Pas encore d’amis.</Texte> : null}
+      {amis.map(({ uid, profil }) => (
+        <Pressable
+          key={uid}
+          onPress={() => router.push({ pathname: '/ami', params: { uid } })}
+          accessibilityRole="button"
+          accessibilityLabel={`Voir le profil de ${nomJoueur(profil)}`}
+        >
+          <Panneau style={styles.ami}>
+            <Avatar avatar={profil?.avatar ?? { type: 'initiale' }} pseudo={profil?.pseudo ?? ''} photo={profil?.photo ?? null} taille={40} />
+            <Texte style={styles.nom}>{nomJoueur(profil)}</Texte>
+            <Texte doux>{profil ? `${profil.cartesDifferentes} cartes` : ''} ›</Texte>
+          </Panneau>
+        </Pressable>
+      ))}
+    </>
   );
 }
 
@@ -169,20 +266,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
   },
-  avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: couleurs.violet,
-    borderWidth: 3,
-    borderColor: couleurs.or,
-    alignItems: 'center',
-    justifyContent: 'center',
+  avatars: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
   },
-  avatarTexte: {
+  choixAvatar: {
+    padding: 3,
+    borderRadius: 30,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+  },
+  code: {
     color: couleurs.orClair,
-    fontSize: 24,
     fontWeight: '900',
+    letterSpacing: 2,
+  },
+  ajout: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  champCode: {
+    fontSize: 18,
+    letterSpacing: 1,
+  },
+  ami: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
   },
   champ: {
     flex: 1,
@@ -216,12 +329,6 @@ const styles = StyleSheet.create({
   ligne: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  vitrine: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    justifyContent: 'center',
   },
   liste: {
     gap: 6,

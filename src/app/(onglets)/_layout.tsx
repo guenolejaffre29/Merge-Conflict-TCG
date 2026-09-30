@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { ColorValue, Text } from 'react-native';
 
+import { AmisProvider } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { DecksProvider } from '../../decks/DecksProvider';
@@ -24,27 +25,31 @@ export default function OngletsLayout() {
           <QuetesProvider>
             <DecksProvider>
               <ProfilProvider>
-                <Tabs
-                  screenOptions={{
-                    headerShown: false,
-                    sceneStyle: { backgroundColor: couleurs.nuit },
-                    tabBarStyle: {
-                      backgroundColor: couleurs.nuit,
-                      borderTopColor: couleurs.violet,
-                    },
-                    tabBarActiveTintColor: couleurs.orClair,
-                    tabBarInactiveTintColor: couleurs.texteDoux,
-                    tabBarLabelStyle: { fontWeight: '700' },
-                  }}
-                >
-                  <Tabs.Screen name="index" options={{ title: 'Boosters', tabBarIcon: icone('✦') }} />
-                  <Tabs.Screen name="collection" options={{ title: 'Collection', tabBarIcon: icone('▦') }} />
-                  <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔') }} />
-                  <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★') }} />
-                  <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺') }} />
-                  {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
-                  <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
-                </Tabs>
+                <AmisProvider>
+                  <Tabs
+                    screenOptions={{
+                      headerShown: false,
+                      sceneStyle: { backgroundColor: couleurs.nuit },
+                      tabBarStyle: {
+                        backgroundColor: couleurs.nuit,
+                        borderTopColor: couleurs.violet,
+                      },
+                      tabBarActiveTintColor: couleurs.orClair,
+                      tabBarInactiveTintColor: couleurs.texteDoux,
+                      tabBarLabelStyle: { fontWeight: '700' },
+                    }}
+                  >
+                    <Tabs.Screen name="index" options={{ title: 'Boosters', tabBarIcon: icone('✦') }} />
+                    <Tabs.Screen name="collection" options={{ title: 'Collection', tabBarIcon: icone('▦') }} />
+                    <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔') }} />
+                    <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★') }} />
+                    <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺') }} />
+                    {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
+                    <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
+                    {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
+                    <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
+                  </Tabs>
+                </AmisProvider>
               </ProfilProvider>
             </DecksProvider>
           </QuetesProvider>

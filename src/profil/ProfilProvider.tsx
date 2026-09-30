@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
-import { basculerVitrine, CarteExposee, changerPseudo, lireProfil, Profil, PROFIL_VIDE } from './profil';
+import { Avatar, basculerVitrine, CarteExposee, changerPseudo, choisirAvatar, lireProfil, Profil, PROFIL_VIDE } from './profil';
 import { chargerProfil, sauvegarderProfil } from './stockage';
 
 type ContexteProfil = {
@@ -9,6 +9,7 @@ type ContexteProfil = {
   charge: boolean;
   renommer: (pseudo: string) => void;
   basculer: (carte: CarteExposee) => void;
+  changerAvatar: (avatar: Avatar) => void;
 };
 
 const Contexte = createContext<ContexteProfil | null>(null);
@@ -33,8 +34,11 @@ export function ProfilProvider({ children }: { children: ReactNode }) {
 
   const renommer = (pseudo: string) => setProfil((actuel) => changerPseudo(actuel, pseudo));
   const basculer = (carte: CarteExposee) => setProfil((actuel) => basculerVitrine(actuel, carte));
+  const changerAvatar = (avatar: Avatar) => setProfil((actuel) => choisirAvatar(actuel, avatar));
 
-  return <Contexte.Provider value={{ profil, charge, renommer, basculer }}>{children}</Contexte.Provider>;
+  return (
+    <Contexte.Provider value={{ profil, charge, renommer, basculer, changerAvatar }}>{children}</Contexte.Provider>
+  );
 }
 
 export function useProfil(): ContexteProfil {
