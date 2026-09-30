@@ -1,128 +1,149 @@
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { lignesParRarete, nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
-import { donnees, Personnage, Sort } from '../../donnees';
+import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
+import { infosCarte } from '../../components/carte/infosCarte';
+import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
+import { donnees } from '../../donnees';
+import { couleurs, estRareteOr } from '../../theme/theme';
 
-type Carte = ({ genre: 'personnage' } & Personnage) | ({ genre: 'sort' } & Sort);
+type Ouverte = { idCarte: string; rarete: string; exemplaires: number };
 
 export default function Collection() {
   const { personnages, sorts, boosters } = donnees();
   const { collection, chargee } = useCollection();
-  const [ouverte, setOuverte] = useState<string | null>(null);
+  const [ouverte, setOuverte] = useState<Ouverte | null>(null);
+  const { width, height } = useWindowDimensions();
 
-  const cartes: Carte[] = [
-    ...personnages.map((p) => ({ genre: 'personnage' as const, ...p })),
-    ...sorts.map((s) => ({ genre: 'sort' as const, ...s })),
-  ];
-  const parId = new Map(cartes.map((carte) => [carte.id, carte]));
-  const possedees = cartes.filter((carte) => nombreExemplaires(collection, carte.id) > 0).length;
-
+  const ids = [...personnages, ...sorts].map((c) => c.id);
+  const possedees = ids.filter((id) => nombreExemplaires(collection, id) > 0).length;
   const sections = lignesParRarete(
     collection,
     boosters.raretes.map((r) => r.nom),
-    cartes.map((c) => c.id),
-  ).map(({ rarete, lignes }) => ({ title: rarete, data: lignes }));
-
-  return (
-    <SectionList
-      style={styles.liste}
-      contentContainerStyle={styles.contenu}
-      sections={sections}
-      keyExtractor={(ligne) => `${ligne.idCarte}/${ligne.rarete}`}
-      ListHeaderComponent={
-        <View style={styles.entete}>
-          <Text style={styles.titre}>Collection</Text>
-          <Link href="/decks" style={styles.lien}>
-            Mes decks →
-          </Link>
-          <Text>
-            {chargee ? `${possedees} cartes différentes sur ${cartes.length}.` : 'Chargement de la collection…'}
-          </Text>
-        </View>
-      }
-      ListEmptyComponent={chargee ? <Text>Aucune carte pour l&apos;instant : ouvre un booster !</Text> : null}
-      renderSectionHeader={({ section }) => <Text style={styles.rarete}>{section.title}</Text>}
-      renderItem={({ item }) => {
-        const carte = parId.get(item.idCarte);
-        const cle = `${item.idCarte}/${item.rarete}`;
-        return (
-          <Pressable style={styles.ligne} onPress={() => setOuverte(ouverte === cle ? null : cle)}>
-            <View style={styles.resume}>
-              <Text style={styles.nom}>{carte?.nom ?? `Carte inconnue (${item.idCarte})`}</Text>
-              <Text>×{item.exemplaires}</Text>
-            </View>
-            {ouverte === cle && carte ? <Detail carte={carte} /> : null}
-          </Pressable>
-        );
-      }}
-    />
+    ids,
   );
-}
 
-function Detail({ carte }: { carte: Carte }) {
-  if (carte.genre === 'sort') {
-    return <Text style={styles.detail}>Sort : {carte.effet ?? 'effet pas encore écrit'}</Text>;
-  }
+  const largeurUtile = Math.min(width, 900) - 32;
+  const parLigne = largeurUtile > 700 ? 5 : 3;
+  const largeurMini = (largeurUtile - (parLigne - 1) * 10) / parLigne;
+  const infosOuverte = ouverte ? infosCarte(ouverte.idCarte) : null;
+
   return (
-    <View style={styles.detail}>
-      <Text>
-        Vie {carte.vie ?? '?'} · Attaque {carte.attaque ?? '?'}
-      </Text>
-      <Text>
-        {carte.effet ? `${carte.effet.nom} : ${carte.effet.texte ?? 'texte pas encore écrit'}` : 'Pas encore d’effet'}
-      </Text>
-      {carte.description ? <Text style={styles.description}>{carte.description}</Text> : null}
-    </View>
+    <EcranDefilant>
+      <Titre>Collection</Titre>
+      <Panneau style={styles.entete}>
+        <View style={styles.texteEntete}>
+          <Text style={styles.compteur}>
+            {possedees}
+            <Text style={styles.compteurTotal}> / {ids.length}</Text>
+          </Text>
+          <Texte doux>{chargee ? 'cartes différentes' : 'Chargement de la collection…'}</Texte>
+        </View>
+        <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} />
+      </Panneau>
+
+      {chargee && sections.length === 0 ? <Texte doux>Aucune carte pour l’instant : ouvre un booster !</Texte> : null}
+
+      {sections.map(({ rarete, lignes }) => (
+        <View key={rarete} style={styles.section}>
+          <SousTitre style={estRareteOr(rarete) && { color: couleurs.orClair }}>
+            {rarete} · {lignes.length}
+          </SousTitre>
+          <View style={styles.grille}>
+            {lignes.map((ligne) => {
+              const infos = infosCarte(ligne.idCarte);
+              if (!infos) return null;
+              return (
+                <Pressable key={`${ligne.idCarte}/${ligne.rarete}`} onPress={() => setOuverte(ligne)}>
+                  <CarteVisuelle carte={infos} rarete={ligne.rarete} largeur={largeurMini} miniature />
+                  {ligne.exemplaires > 1 ? (
+                    <View style={styles.exemplaires}>
+                      <Text style={styles.exemplairesTexte}>×{ligne.exemplaires}</Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+
+      <Modal visible={ouverte !== null} transparent animationType="fade" onRequestClose={() => setOuverte(null)}>
+        <Pressable style={styles.voile} onPress={() => setOuverte(null)} accessibilityLabel="Fermer">
+          {ouverte && infosOuverte ? (
+            <View style={styles.zoom}>
+              <CarteVisuelle
+                carte={infosOuverte}
+                rarete={ouverte.rarete}
+                largeur={Math.min(340, width - 48, (height - 160) / 1.4)}
+              />
+              <Texte>
+                {ouverte.rarete} · {ouverte.exemplaires} exemplaire
+                {ouverte.exemplaires > 1 ? 's' : ''}
+              </Texte>
+              <Bouton titre="Fermer" variante="discret" onPress={() => setOuverte(null)} />
+            </View>
+          ) : null}
+        </Pressable>
+      </Modal>
+    </EcranDefilant>
   );
 }
 
 const styles = StyleSheet.create({
-  liste: {
-    backgroundColor: '#fff',
-  },
-  contenu: {
-    padding: 16,
-  },
   entete: {
-    gap: 4,
-    marginBottom: 12,
-  },
-  titre: {
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
-  lien: {
-    color: '#1565c0',
-    fontWeight: '600',
-  },
-  rarete: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    backgroundColor: '#fff',
-    paddingTop: 12,
-    paddingBottom: 4,
-  },
-  ligne: {
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#ccc',
-  },
-  resume: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
   },
-  nom: {
+  texteEntete: {
     flexShrink: 1,
-    fontWeight: '600',
   },
-  detail: {
-    marginTop: 4,
-    gap: 2,
+  compteur: {
+    color: couleurs.orClair,
+    fontSize: 30,
+    fontWeight: '900',
   },
-  description: {
-    fontStyle: 'italic',
+  compteurTotal: {
+    color: couleurs.texteDoux,
+    fontSize: 18,
+  },
+  section: {
+    gap: 10,
+  },
+  grille: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  exemplaires: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    backgroundColor: couleurs.or,
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderWidth: 2,
+    borderColor: couleurs.nuit,
+  },
+  exemplairesTexte: {
+    color: couleurs.encre,
+    fontWeight: '900',
+    fontSize: 12,
+  },
+  voile: {
+    flex: 1,
+    backgroundColor: 'rgba(10,4,14,0.85)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  zoom: {
+    alignItems: 'center',
+    gap: 12,
   },
 });

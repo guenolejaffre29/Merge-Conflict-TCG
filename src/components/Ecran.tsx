@@ -1,32 +1,18 @@
 import { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+
+import { EcranDefilant, Titre } from './ui';
 
 type Props = {
   titre: string;
   children?: ReactNode;
 };
 
-// Écran provisoire commun aux onglets, en attendant leur vraie interface.
+// Écran simple aux couleurs du jeu : un titre puis le contenu.
 export function Ecran({ titre, children }: Props) {
   return (
-    <View style={styles.conteneur}>
-      <Text style={styles.titre}>{titre}</Text>
+    <EcranDefilant>
+      <Titre>{titre}</Titre>
       {children}
-    </View>
+    </EcranDefilant>
   );
 }
-
-const styles = StyleSheet.create({
-  conteneur: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 16,
-    backgroundColor: '#fff',
-  },
-  titre: {
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
-});

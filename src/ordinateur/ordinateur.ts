@@ -1,23 +1,13 @@
 // Adversaire contrôlé par l'ordinateur, en logique pure : il choisit toujours parmi
 // les actions permises par le moteur (src/combat/partie.ts), avec quelques priorités simples.
 
-import {
-  Action,
-  actionsPossibles,
-  CarteEnJeu,
-  jouer,
-  Partie,
-} from "../combat/partie";
+import { Action, actionsPossibles, CarteEnJeu, jouer, Partie } from '../combat/partie';
 
 type Priorite = { action: Action; score: number };
 
 function carteParUid(partie: Partie, uid: string): CarteEnJeu | undefined {
   for (const joueur of partie.joueurs) {
-    for (const carte of [
-      ...joueur.main,
-      ...joueur.salleDesProfs,
-      ...joueur.salleDeClasse,
-    ]) {
+    for (const carte of [...joueur.main, ...joueur.salleDesProfs, ...joueur.salleDeClasse]) {
       if (carte?.uid === uid) return carte;
     }
   }
@@ -40,23 +30,20 @@ function force(carte: CarteEnJeu | undefined): number {
 function score(partie: Partie, action: Action): number {
   const main = partie.joueurs[partie.actif].main;
   switch (action.type) {
-    case "attaquer": {
+    case 'attaquer': {
       const attaquant = carteParUid(partie, action.carte);
-      if (action.cible === "moyenne") return 1000 + (attaquant?.attaque ?? 0);
+      if (action.cible === 'moyenne') return 1000 + (attaquant?.attaque ?? 0);
       const cible = carteParUid(partie, action.cible);
-      if (attaquant && cible && attaquant.attaque >= cible.vie)
-        return 800 + force(cible);
+      if (attaquant && cible && attaquant.attaque >= cible.vie) return 800 + force(cible);
       return 400 + (attaquant?.attaque ?? 0);
     }
-    case "avancer":
-      return (
-        600 + force(carteParUid(partie, action.carte)) - action.place * 0.01
-      );
-    case "poser":
+    case 'avancer':
+      return 600 + force(carteParUid(partie, action.carte)) - action.place * 0.01;
+    case 'poser':
       return 200 + force(carteParUid(partie, action.carte));
-    case "piocher":
-      return main.some((c) => c.genre === "personnage") ? -1 : 100;
-    case "finir_tour":
+    case 'piocher':
+      return main.some((c) => c.genre === 'personnage') ? -1 : 100;
+    case 'finir_tour':
       return 0;
   }
 }
@@ -83,16 +70,10 @@ export function jouerTourOrdinateur(depart: Partie): {
   // Garde-fou : un tour ne peut pas compter plus d'actions que ce qu'offre le moteur.
   const limite = depart.regles.actions_par_tour + 2;
   while (partie.vainqueur === null && partie.actif === joueur) {
-    const choix =
-      actions.length >= limite
-        ? ({ type: "finir_tour" } as Action)
-        : choisirAction(partie);
+    const choix = actions.length >= limite ? ({ type: 'finir_tour' } as Action) : choisirAction(partie);
     if (choix === null) break;
     const resultat = jouer(partie, choix);
-    if (!resultat.ok)
-      throw new Error(
-        `L'ordinateur a choisi une action refusée : ${resultat.erreur}`,
-      );
+    if (!resultat.ok) throw new Error(`L'ordinateur a choisi une action refusée : ${resultat.erreur}`);
     partie = resultat.partie;
     actions.push(choix);
   }

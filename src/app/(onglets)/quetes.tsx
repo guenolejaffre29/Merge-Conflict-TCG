@@ -1,8 +1,19 @@
-import { Button, SectionList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import {
+  BarreProgression,
+  Bouton,
+  EcranDefilant,
+  Panneau,
+  Pastille,
+  SousTitre,
+  Texte,
+  Titre,
+} from '../../components/ui';
 import { donnees, PeriodeQuete, Quete } from '../../donnees';
 import { estActive, estTerminee, suiviActuel } from '../../quetes/progression';
 import { useQuetes } from '../../quetes/QuetesProvider';
+import { couleurs } from '../../theme/theme';
 
 const TITRES: Record<PeriodeQuete, string> = {
   jour: 'Quêtes du jour',
@@ -26,76 +37,80 @@ export default function Quetes() {
 
   const sections = (Object.keys(TITRES) as PeriodeQuete[])
     .map((periode) => ({
-      title: TITRES[periode],
-      data: quetes.filter((q) => q.periode === periode && estActive(q, maintenant)),
+      titre: TITRES[periode],
+      quetes: quetes.filter((q) => q.periode === periode && estActive(q, maintenant)),
     }))
-    .filter((section) => section.data.length > 0);
+    .filter((section) => section.quetes.length > 0);
 
   return (
-    <SectionList
-      style={styles.liste}
-      contentContainerStyle={styles.contenu}
-      sections={sections}
-      keyExtractor={(quete) => quete.id}
-      ListHeaderComponent={<Text style={styles.titre}>Quêtes</Text>}
-      renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title}</Text>}
-      renderItem={({ item: quete }) => {
-        const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
-        const terminee = estTerminee(suivi, quete, maintenant);
-        const recompense = `${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
-        return (
-          <View style={styles.ligne}>
-            <View style={styles.texte}>
-              <Text style={styles.nom}>{quete.nom}</Text>
-              <Text>
-                {OBJECTIFS[quete.objectif.type]} : {progression}/{quete.objectif.nombre}
-                {quete.periode === 'evenement' ? ` (jusqu'au ${quete.fin})` : ''}
-              </Text>
-              <Text>Récompense : {recompense}</Text>
-            </View>
-            {recompenseRecue ? (
-              <Text>Reçue ✓</Text>
-            ) : (
-              <Button title="Récupérer" onPress={() => reclamer(quete.id)} disabled={!charge || !terminee} />
-            )}
-          </View>
-        );
-      }}
-    />
+    <EcranDefilant>
+      <Titre>Quêtes</Titre>
+      {sections.map((section) => (
+        <View key={section.titre} style={styles.section}>
+          <SousTitre>{section.titre}</SousTitre>
+          {section.quetes.map((quete) => {
+            const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
+            const terminee = estTerminee(suivi, quete, maintenant);
+            const recompense = `${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
+            return (
+              <Panneau key={quete.id} or={terminee && !recompenseRecue}>
+                <View style={styles.ligne}>
+                  <Text style={styles.nom}>{quete.nom}</Text>
+                  <Pastille or>{`+ ${recompense}`}</Pastille>
+                </View>
+                <Texte doux>
+                  {OBJECTIFS[quete.objectif.type]}
+                  {quete.periode === 'evenement' ? ` · jusqu'au ${quete.fin}` : ''}
+                </Texte>
+                <View style={styles.ligne}>
+                  <View style={styles.barre}>
+                    <BarreProgression valeur={progression} max={quete.objectif.nombre} />
+                  </View>
+                  <Text style={styles.compte}>
+                    {progression}/{quete.objectif.nombre}
+                  </Text>
+                </View>
+                {recompenseRecue ? (
+                  <Texte style={styles.recue}>Récompense reçue ✓</Texte>
+                ) : terminee ? (
+                  <Bouton titre="Récupérer" onPress={() => reclamer(quete.id)} desactive={!charge} />
+                ) : null}
+              </Panneau>
+            );
+          })}
+        </View>
+      ))}
+    </EcranDefilant>
   );
 }
 
 const styles = StyleSheet.create({
-  liste: {
-    backgroundColor: '#fff',
-  },
-  contenu: {
-    padding: 16,
-  },
-  titre: {
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
   section: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    backgroundColor: '#fff',
-    paddingTop: 12,
-    paddingBottom: 4,
+    gap: 10,
   },
   ligne: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#ccc',
-  },
-  texte: {
-    flex: 1,
-    gap: 2,
+    justifyContent: 'space-between',
+    gap: 10,
   },
   nom: {
-    fontWeight: '600',
+    flex: 1,
+    color: couleurs.texte,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  barre: {
+    flex: 1,
+  },
+  compte: {
+    color: couleurs.orClair,
+    fontWeight: '800',
+    minWidth: 44,
+    textAlign: 'right',
+  },
+  recue: {
+    color: couleurs.vert,
+    fontWeight: '700',
   },
 });
