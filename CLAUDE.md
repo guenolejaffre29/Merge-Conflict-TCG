@@ -51,6 +51,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Étapes 21 et 22 : défi du jour, historique des combats | `src/defi/` et `src/historique/` (nouveaux), `data/defi.json`, `src/donnees/`, `src/app/(onglets)/combat.tsx`, `compte.tsx`, `ami.tsx`, `firestore.rules` |
 
 ## Journal des sessions
 

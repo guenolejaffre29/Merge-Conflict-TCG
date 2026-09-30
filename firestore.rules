@@ -16,12 +16,13 @@ service cloud.firestore {
       return connecte() && exists(/databases/$(database)/documents/joueurs/$(uid)/amis/$(request.auth.uid));
     }
 
-    // Sauvegardes du joueur (collection, decks…) : lui seul les écrit. Ses amis peuvent lire
+    // Sauvegardes du joueur (collection, decks, défi du jour…) : lui seul les écrit, sous un nom
+    // en minuscules, pour que les prochaines sauvegardes n'obligent pas à republier ces règles. Ses amis peuvent lire
     // sa collection, pour lui proposer des échanges.
     match /joueurs/{uid}/sauvegardes/{nom} {
       allow read: if estMoi(uid) || (nom == 'collection' && estAmi(uid));
       allow write: if estMoi(uid)
-        && nom in ['collection', 'decks', 'profil', 'quetes', 'boosters']
+        && nom.matches('^[a-z]{1,20}$')
         && request.resource.data.keys().hasOnly(['donnees', 'misAJour'])
         && request.resource.data.donnees is string
         && request.resource.data.donnees.size() < 200000;
