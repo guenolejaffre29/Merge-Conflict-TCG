@@ -1,4 +1,4 @@
-import { validerDefi, validerDonnees } from '..';
+import { validerDefi, validerDonnees, validerSucces } from '..';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from '../valider';
 
 const personnage = {
@@ -245,5 +245,22 @@ describe('validerDefi', () => {
 
   it('demande au moins une variante', () => {
     expect(erreurs(validerDefi({ ...defi, variantes: [] }))[0]).toContain('"variantes" doit être une liste');
+  });
+});
+
+describe('validerSucces', () => {
+  const succes = { id: 'redoublant', nom: 'Redoublant', texte: 'Perdre 10 parties.', condition: { type: 'defaites', nombre: 10 } };
+
+  it('accepte des succès corrects', () => {
+    const complet = { id: 'archiviste', nom: 'Archiviste', texte: 'Tout avoir.', condition: { type: 'collection_complete' } };
+    expect(validerSucces([succes, complet]).ok).toBe(true);
+  });
+
+  it('signale une condition mal écrite', () => {
+    expect(erreurs(validerSucces([{ ...succes, condition: { type: 'defaite', nombre: 10 } }]))[0]).toContain('"condition.type" doit valoir');
+    expect(erreurs(validerSucces([{ ...succes, condition: { type: 'defaites' } }]))).toEqual([
+      'data/succes.json, succès "Redoublant" : "condition.nombre" doit être un nombre entier d\'au moins 1 (champ absent).',
+    ]);
+    expect(erreurs(validerSucces([succes, succes]))[0]).toContain('déjà utilisé');
   });
 });

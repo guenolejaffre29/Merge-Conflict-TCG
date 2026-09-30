@@ -8,6 +8,7 @@ import { lignesParRarete } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { Avatar } from '../../components/Avatar';
 import { EchangesEnCours } from '../../components/Echanges';
+import { ListeSucces } from '../../components/Succes';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
@@ -26,6 +27,8 @@ import {
   vitrineVisible,
 } from '../../profil/profil';
 import { useProfil } from '../../profil/ProfilProvider';
+import { useSucces } from '../../succes/SuccesProvider';
+import { useStatistiquesSucces } from '../../succes/useStatistiquesSucces';
 import { couleurs, estRareteOr } from '../../theme/theme';
 
 export default function Compte() {
@@ -145,6 +148,7 @@ export default function Compte() {
         </Panneau>
       ) : null}
       <Combats ids={ids} />
+      <SuccesDuJoueur />
 
       <SousTitre>
         Vitrine ({vitrine.length}/{TAILLE_VITRINE})
@@ -339,6 +343,22 @@ function Combats({ ids }: { ids: string[] }) {
           </View>
         ))}
       </Panneau>
+    </>
+  );
+}
+
+function SuccesDuJoueur() {
+  const { succes } = donnees();
+  const { etat } = useSucces();
+  const { stats } = useStatistiquesSucces();
+  const [tous, setTous] = useState(false);
+  return (
+    <>
+      <SousTitre>
+        Succès ({etat.debloques.length}/{succes.length})
+      </SousTitre>
+      <ListeSucces etat={etat} stats={stats} limite={tous ? undefined : 4} />
+      <Bouton titre={tous ? 'Voir moins' : 'Voir tous les succès'} variante="discret" onPress={() => setTous(!tous)} />
     </>
   );
 }

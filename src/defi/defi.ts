@@ -93,6 +93,19 @@ export function serieDefi(etat: EtatDefi, aujourdhui: string): number {
   return serie;
 }
 
+// Plus longue série de jours gagnés d'affilée.
+export function meilleureSerieDefi(etat: EtatDefi): number {
+  let meilleure = 0;
+  let serie = 0;
+  let precedent: string | null = null;
+  for (const jour of etat.gagnes) {
+    serie = precedent !== null && veille(jour) === precedent ? serie + 1 : 1;
+    meilleure = Math.max(meilleure, serie);
+    precedent = jour;
+  }
+  return meilleure;
+}
+
 export function lireEtatDefi(brut: unknown): EtatDefi {
   if (typeof brut !== 'object' || brut === null || !Array.isArray((brut as EtatDefi).gagnes)) return AUCUN_DEFI;
   const gagnes = (brut as EtatDefi).gagnes.filter((j): j is string => typeof j === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j));

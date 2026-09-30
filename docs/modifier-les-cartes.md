@@ -9,6 +9,7 @@ Toutes les valeurs du jeu sont dans des fichiers JSON du dossier [data/](../data
 | [data/regles.json](../data/regles.json) | Les réglages de partie : actions par tour, main de départ, taille du deck… |
 | [data/boosters.json](../data/boosters.json) | La taille des boosters, le nombre de boosters gratuits par jour (`boosters_gratuits_par_jour`) et les chances de chaque rareté |
 | [data/quetes.json](../data/quetes.json) | Les quêtes : période (`jour`, `semaine`, `mois`, `evenement` avec `debut` et `fin`, ou `unique`), objectif et récompense en boosters |
+| [data/succes.json](../data/succes.json) | Les succès : nom, texte et condition (`type` parmi `parties`, `victoires`, `defaites`, `victoires_parfaites`, `serie`, `victoire_en_tours`, `parties_a_deux`, `serie_defi`, `defis_gagnes`, `cartes_differentes`, `collection_complete`, `cartes_secretes`, `amis`, avec un `nombre`) |
 | [data/defi.json](../data/defi.json) | Le défi du jour : récompense en boosters, taille des decks imposés, et variantes (nom, texte, moyenne ou main de départ changées, qui commence) ; une variante est tirée chaque jour |
 
 ## Changer la vie et l'attaque d'un personnage

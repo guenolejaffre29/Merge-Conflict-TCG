@@ -7,14 +7,17 @@ import personnagesJson from '../../data/cartes/personnages.json';
 import sortsJson from '../../data/cartes/sorts.json';
 import quetesJson from '../../data/quetes.json';
 import reglesJson from '../../data/regles.json';
+import succesJson from '../../data/succes.json';
 import { DEFI_PAR_DEFAUT, validerDefi } from './defi';
 import { validerQuetes } from './quetes';
+import { validerSucces } from './succes';
 import { Donnees, Personnage, Resultat } from './types';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from './valider';
 
 export * from './defi';
 export * from './effets';
 export * from './quetes';
+export * from './succes';
 export * from './types';
 
 type Sources = {
@@ -25,6 +28,7 @@ type Sources = {
   // Optionnel pour garder les appels existants : sans quêtes, la liste est vide.
   quetes?: unknown;
   defi?: unknown;
+  succes?: unknown;
 };
 
 const SOURCES: Sources = {
@@ -34,6 +38,7 @@ const SOURCES: Sources = {
   boosters: boostersJson,
   quetes: quetesJson,
   defi: defiJson,
+  succes: succesJson,
 };
 
 export function validerDonnees(sources: Sources): Resultat<Donnees> {
@@ -43,8 +48,10 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
   const boosters = validerBoosters(sources.boosters);
   const quetes = validerQuetes(sources.quetes ?? []);
   const defi = validerDefi(sources.defi ?? DEFI_PAR_DEFAUT);
-  if (!personnages.ok || !sorts.ok || !regles.ok || !boosters.ok || !quetes.ok || !defi.ok) {
-    const erreurs = [personnages, sorts, regles, boosters, quetes, defi].flatMap((r) => (r.ok ? [] : r.erreurs));
+  const succes = validerSucces(sources.succes ?? []);
+  const resultats = [personnages, sorts, regles, boosters, quetes, defi, succes];
+  if (!personnages.ok || !sorts.ok || !regles.ok || !boosters.ok || !quetes.ok || !defi.ok || !succes.ok) {
+    const erreurs = resultats.flatMap((r) => (r.ok ? [] : r.erreurs));
     return { ok: false, erreurs };
   }
   // Un deck mélange personnages et sorts : leurs identifiants ne doivent pas se croiser.
@@ -62,6 +69,7 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       boosters: boosters.valeur,
       quetes: quetes.valeur,
       defi: defi.valeur,
+      succes: succes.valeur,
     },
   };
 }

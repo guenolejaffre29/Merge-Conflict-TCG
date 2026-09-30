@@ -9,6 +9,7 @@ import { useCollection } from '../../collection/CollectionProvider';
 import { Avatar } from '../../components/Avatar';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { ApercuEchange, EchangesEnCours } from '../../components/Echanges';
+import { ListeSucces } from '../../components/Succes';
 import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
 import { donnees } from '../../donnees';
@@ -54,6 +55,8 @@ export default function Ami() {
           </Texte>
           <SousTitre>Vitrine</SousTitre>
           <Vitrine cartes={profil.vitrine} vide="Aucune carte exposée pour l’instant." />
+          <SousTitre>Succès ({profil.succes.length})</SousTitre>
+          <ListeSucces etat={{ debloques: profil.succes.map((id) => ({ id, date: '' })) }} />
         </>
       ) : null}
       <SousTitre>Échanger</SousTitre>

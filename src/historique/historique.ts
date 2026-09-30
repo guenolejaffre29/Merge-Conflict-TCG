@@ -25,6 +25,10 @@ export type Historique = {
   // Victoires d'affilée contre l'ordinateur (défi compris).
   serie: number;
   meilleureSerie: number;
+  // Victoires sans avoir perdu de moyenne (moyenne finale au moins égale à la moyenne de départ).
+  victoiresParfaites: number;
+  // Moins de tours pour gagner une partie (null : aucune victoire).
+  victoireLaPlusRapide: number | null;
   // Nombre de parties contre l'ordinateur où chaque carte a été jouée, par identifiant.
   cartesJouees: Record<string, number>;
 };
@@ -36,6 +40,8 @@ export const HISTORIQUE_VIDE: Historique = {
   aDeux: 0,
   serie: 0,
   meilleureSerie: 0,
+  victoiresParfaites: 0,
+  victoireLaPlusRapide: null,
   cartesJouees: {},
 };
 
@@ -80,6 +86,11 @@ export function enregistrerPartie(historique: Historique, partie: Partie, mode: 
     defaites: historique.defaites + (gagne ? 0 : 1),
     serie,
     meilleureSerie: Math.max(historique.meilleureSerie, serie),
+    victoiresParfaites:
+      historique.victoiresParfaites + (gagne && partie.joueurs[0].moyenne >= partie.regles.moyenne_depart ? 1 : 0),
+    victoireLaPlusRapide: gagne
+      ? Math.min(historique.victoireLaPlusRapide ?? partie.tour, partie.tour)
+      : historique.victoireLaPlusRapide,
     cartesJouees,
   };
 }
@@ -130,6 +141,8 @@ export function lireHistorique(brut: unknown): Historique {
     aDeux: entier(b.aDeux),
     serie: entier(b.serie),
     meilleureSerie: entier(b.meilleureSerie),
+    victoiresParfaites: entier(b.victoiresParfaites),
+    victoireLaPlusRapide: entier(b.victoireLaPlusRapide) > 0 ? entier(b.victoireLaPlusRapide) : null,
     cartesJouees,
   };
 }

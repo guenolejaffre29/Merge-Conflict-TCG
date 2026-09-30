@@ -7,6 +7,7 @@ import {
   defiDuJour,
   graineDuJour,
   lireEtatDefi,
+  meilleureSerieDefi,
   noterVictoire,
   partieDuDefi,
   serieDefi,
@@ -90,6 +91,8 @@ describe('victoires du défi', () => {
     expect(serieDefi(noterVictoire(etat, '2026-09-30'), '2026-09-30')).toBe(4);
     expect(serieDefi(etat, '2026-10-01')).toBe(0);
     expect(serieDefi(['2026-02-28', '2026-03-01'].reduce(noterVictoire, AUCUN_DEFI), '2026-03-01')).toBe(2);
+    expect(meilleureSerieDefi(['2026-09-20', '2026-09-21', '2026-09-22', '2026-09-28', '2026-09-29'].reduce(noterVictoire, AUCUN_DEFI))).toBe(3);
+    expect(meilleureSerieDefi(AUCUN_DEFI)).toBe(0);
   });
 
   it('relit une sauvegarde en ignorant ce qui est abîmé', () => {

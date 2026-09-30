@@ -1,0 +1,86 @@
+[
+  {
+    "id": "premiere-copie",
+    "nom": "Première copie",
+    "texte": "Finir une première partie.",
+    "condition": { "type": "parties", "nombre": 1 }
+  },
+  {
+    "id": "admis",
+    "nom": "Admis",
+    "texte": "Gagner une partie contre l'ordinateur.",
+    "condition": { "type": "victoires", "nombre": 1 }
+  },
+  {
+    "id": "redoublant",
+    "nom": "Redoublant",
+    "texte": "Perdre 10 parties. L'important, c'est de participer.",
+    "condition": { "type": "defaites", "nombre": 10 }
+  },
+  {
+    "id": "major-de-promo",
+    "nom": "Major de promo",
+    "texte": "Gagner une partie sans perdre un seul point de moyenne.",
+    "condition": { "type": "victoires_parfaites", "nombre": 1 }
+  },
+  {
+    "id": "mention-tres-bien",
+    "nom": "Mention très bien",
+    "texte": "Gagner 5 parties d'affilée.",
+    "condition": { "type": "serie", "nombre": 5 }
+  },
+  {
+    "id": "partiel-eclair",
+    "nom": "Partiel éclair",
+    "texte": "Gagner une partie en 8 tours ou moins.",
+    "condition": { "type": "victoire_en_tours", "nombre": 8 }
+  },
+  {
+    "id": "veteran-de-l-amphi",
+    "nom": "Vétéran de l'amphi",
+    "texte": "Gagner 50 parties.",
+    "condition": { "type": "victoires", "nombre": 50 }
+  },
+  {
+    "id": "travail-en-binome",
+    "nom": "Travail en binôme",
+    "texte": "Jouer 3 parties à deux sur le même appareil.",
+    "condition": { "type": "parties_a_deux", "nombre": 3 }
+  },
+  {
+    "id": "assiduite-exemplaire",
+    "nom": "Assiduité exemplaire",
+    "texte": "Réussir le défi du jour 7 jours d'affilée.",
+    "condition": { "type": "serie_defi", "nombre": 7 }
+  },
+  {
+    "id": "bachoteur",
+    "nom": "Bachoteur",
+    "texte": "Réussir 30 défis du jour.",
+    "condition": { "type": "defis_gagnes", "nombre": 30 }
+  },
+  {
+    "id": "collectionneur",
+    "nom": "Collectionneur",
+    "texte": "Posséder 40 cartes différentes.",
+    "condition": { "type": "cartes_differentes", "nombre": 40 }
+  },
+  {
+    "id": "archiviste",
+    "nom": "Archiviste",
+    "texte": "Posséder toutes les cartes du jeu.",
+    "condition": { "type": "collection_complete" }
+  },
+  {
+    "id": "dossier-confidentiel",
+    "nom": "Dossier confidentiel",
+    "texte": "Posséder 5 cartes secrètes différentes.",
+    "condition": { "type": "cartes_secretes", "nombre": 5 }
+  },
+  {
+    "id": "delegue-de-classe",
+    "nom": "Délégué de classe",
+    "texte": "Avoir 5 amis.",
+    "condition": { "type": "amis", "nombre": 5 }
+  }
+]

@@ -5,13 +5,25 @@ import { useBoosters } from '../boosters/BoostersProvider';
 import { catalogueDePartie } from '../combat/preparation';
 import { donnees } from '../donnees';
 import { useEtatSauvegarde } from '../enLigne/useEtatSauvegarde';
-import { aGagne, AUCUN_DEFI, DefiDuJour, defiDuJour, lireEtatDefi, noterVictoire, serieDefi } from './defi';
+import {
+  aGagne,
+  AUCUN_DEFI,
+  DefiDuJour,
+  defiDuJour,
+  lireEtatDefi,
+  meilleureSerieDefi,
+  noterVictoire,
+  serieDefi,
+} from './defi';
 
 type ContexteDefi = {
   charge: boolean;
   defi: DefiDuJour;
   gagneAujourdhui: boolean;
   serie: number;
+  meilleureSerie: number;
+  // Nombre de jours où le défi a été gagné (sur la dernière année).
+  gagnes: number;
   recompense: number;
   // À appeler quand le joueur gagne le défi ; renvoie le nombre de boosters gagnés (0 si déjà gagné).
   victoire: (jour: string) => number;
@@ -53,6 +65,8 @@ export function DefiProvider({ children }: { children: ReactNode }) {
         defi,
         gagneAujourdhui: aGagne(etat, aujourdhui),
         serie: serieDefi(etat, aujourdhui),
+        meilleureSerie: meilleureSerieDefi(etat),
+        gagnes: etat.gagnes.length,
         recompense: reglages.recompense_boosters,
         victoire,
       }}

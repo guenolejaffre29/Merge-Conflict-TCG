@@ -51,10 +51,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Étape 24 : garantie de rareté | `src/boosters/`, `data/boosters.json`, `src/donnees/valider.ts`, `src/app/(onglets)/index.tsx` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-nwnj7d` · étape 23 (succès)
+- Succès décrits dans `data/succes.json` (validés par `src/donnees/succes.ts`, 13 types de condition). Logique pure dans `src/succes/succes.ts` (`avancee`, `aDebloquer`, `debloquer`), chiffres rassemblés par `useStatistiquesSucces()`.
+- `SuccesProvider` (au-dessus d'`AmisProvider`) garde les succès débloqués ; `<SuccesAutomatiques />` (dans `Onglets` de `_layout.tsx`) les débloque et affiche une bannière. L'historique compte aussi les victoires sans perte de moyenne et la victoire la plus rapide.
+- Compte : section Succès avec avancée ; page d'un ami : ses succès (publiés dans le profil public). Vérifié dans le navigateur : bannière, sauvegarde, pas de nouvelle bannière après rechargement.
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étapes 21 et 22 (défi du jour, historique des combats)
 - Défi du jour dans `src/defi/` : graine tirée de la date (`graineDuJour`), variante et decks imposés tirés de `data/defi.json` (validé par `src/donnees/defi.ts`), partie identique pour tous (`partieDuDefi`). `useDefi()` : défi, série de jours gagnés, `victoire(jour)` qui donne les boosters bonus une fois par jour. Panneau en haut de l'onglet Combat.

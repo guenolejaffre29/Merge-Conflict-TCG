@@ -29,3 +29,4 @@ Affichage de toutes les cartes obtenues, avec un tri par rareté.
 - Rubrique Amis : code ami, demandes, page d'un ami avec sa vitrine.
 - Échanges de cartes entre amis : proposer une carte contre une des siennes depuis la page d'un ami, répondre aux propositions reçues dans le Compte.
 - Vitrine d'exposition.
+- Succès (décrits dans `data/succes.json`) : ils se débloquent tout seuls, avec une bannière, et se voient aussi sur la page d'un ami.

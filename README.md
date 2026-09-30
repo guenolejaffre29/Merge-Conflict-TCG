@@ -88,6 +88,7 @@ merge-conflict-tcg/
 │   ├── boosters.json       Raretés et probabilités
 │   ├── defi.json           Défi du jour (récompense, variantes)
 │   ├── quetes.json         Quêtes
+│   ├── succes.json         Succès et leurs conditions
 │   ├── regles.json         Réglages de partie (actions par tour, taille du deck…)
 │   └── cartes/
 │       ├── personnages.json

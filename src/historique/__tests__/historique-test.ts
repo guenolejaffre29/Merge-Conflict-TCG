@@ -50,7 +50,14 @@ describe('historique des combats', () => {
     for (const p of [gagnee(partie), gagnee(partie), perdue(partie), gagnee(partie)]) {
       historique = enregistrerPartie(historique, p, 'ordinateur', fin);
     }
-    expect(historique).toMatchObject({ victoires: 3, defaites: 1, aDeux: 0, serie: 1, meilleureSerie: 2 });
+    expect(historique).toMatchObject({
+      victoires: 3,
+      defaites: 1,
+      aDeux: 0,
+      serie: 1,
+      meilleureSerie: 2,
+      victoireLaPlusRapide: partie.tour,
+    });
     expect(historique.dernieres.map((p) => p.resultat)).toEqual(['victoire', 'defaite', 'victoire', 'victoire']);
     expect(historique.dernieres[0]).toMatchObject({ date: fin.toISOString(), mode: 'ordinateur', tours: partie.tour });
     const [premiere] = cartesJoueesDans(partie, 0);
@@ -70,6 +77,15 @@ describe('historique des combats', () => {
     for (let i = 0; i < PARTIES_GARDEES + 5; i++) historique = enregistrerPartie(historique, gagnee(partie), 'ordinateur', fin);
     expect(historique.dernieres).toHaveLength(PARTIES_GARDEES);
     expect(historique.victoires).toBe(PARTIES_GARDEES + 5);
+  });
+
+  it('compte les victoires sans perte de moyenne et la victoire la plus rapide', () => {
+    const intacte = { ...gagnee(partie), tour: 6, joueurs: [{ ...partie.joueurs[0], moyenne: regles.moyenne_depart }, partie.joueurs[1]] };
+    let historique = enregistrerPartie(HISTORIQUE_VIDE, { ...gagnee(partie), tour: 9 }, 'ordinateur', fin);
+    historique = enregistrerPartie(historique, intacte as Partie, 'ordinateur', fin);
+    historique = enregistrerPartie(historique, { ...perdue(partie), tour: 2 }, 'ordinateur', fin);
+    expect(historique.victoiresParfaites).toBe(1);
+    expect(historique.victoireLaPlusRapide).toBe(6);
   });
 
   it('trouve la carte la plus jouée', () => {

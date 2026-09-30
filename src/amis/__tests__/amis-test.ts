@@ -42,7 +42,11 @@ describe('profil public', () => {
       vitrine: [{ idCarte: 'kamp', rarete: 'Commune' }],
       victoires: 0,
     });
-    expect(lireProfilPublic({ ...publicMity, victoires: 12, meilleureSerie: 4 })).toMatchObject({ victoires: 12, meilleureSerie: 4 });
+    expect(lireProfilPublic({ ...publicMity, victoires: 12, meilleureSerie: 4, succes: ['admis', 3] })).toMatchObject({
+      victoires: 12,
+      meilleureSerie: 4,
+      succes: ['admis'],
+    });
     const sansPhoto = construireProfilPublic({ profil: PROFIL_VIDE, collection, code: 'ABCDEF', photoGoogle: 'https://photo', cartesDifferentes: 0, exemplaires: 0 });
     expect(sansPhoto.photo).toBeNull();
   });
@@ -68,6 +72,7 @@ describe('profil public', () => {
       exemplaires: 0,
       victoires: 0,
       meilleureSerie: 0,
+      succes: [],
     });
   });
 
