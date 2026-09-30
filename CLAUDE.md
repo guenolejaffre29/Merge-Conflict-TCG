@@ -25,6 +25,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
 - 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
+- 2026-09-30 : pour faire avancer les quêtes, le code appelle `signaler()` de `useQuetes()` (`src/quetes/QuetesProvider.tsx`). Le moteur de combat devra signaler `{ type: 'jouer_combats' }` à chaque partie finie et `{ type: 'gagner_combats' }` à chaque victoire.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
@@ -49,6 +50,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 12
+- Quêtes décrites dans `data/quetes.json` (période jour, semaine, mois, événement avec dates, ou unique ; objectif ; récompense en boosters bonus, provisoire), validées dans `src/donnees/quetes.ts`.
+- Progression pure dans `src/quetes/progression.ts` (semaines ISO, remise à zéro par période, récompense une fois par période), sauvegardée sur l'appareil ; `QuetesProvider` et `BoostersProvider` dans `src/app/(onglets)/_layout.tsx`.
+- Les boosters bonus se gardent d'un jour à l'autre et s'ouvrent après les gratuits du jour. Vérifié dans le navigateur.
+- Reste : brancher les quêtes de combat quand le moteur de partie existera (voir la décision sur `signaler()`).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 7 (fin)
 - Gain de boosters provisoire : `boosters_gratuits_par_jour` dans `data/boosters.json` (validé par `src/donnees/`, 1 par défaut), non cumulables d'un jour à l'autre.

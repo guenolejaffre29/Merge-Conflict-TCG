@@ -1,5 +1,7 @@
 // Types des données du jeu, lues dans les fichiers de data/.
 
+import type { Quete } from './quetes';
+
 export type Effet = {
   nom: string;
   // null tant que le texte de l'effet n'est pas écrit.
@@ -63,6 +65,7 @@ export type Donnees = {
   sorts: Sort[];
   regles: Regles;
   boosters: Boosters;
+  quetes: Quete[];
 };
 
 export type Resultat<T> = { ok: true; valeur: T } | { ok: false; erreurs: string[] };
