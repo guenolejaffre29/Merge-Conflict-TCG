@@ -45,7 +45,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-43wxbf` | Étape 13, partie hors ligne : pseudo, statistiques, vitrine (pas les amis) | `src/profil/` (nouveau), `src/app/(onglets)/compte.tsx`, `src/app/(onglets)/_layout.tsx` (ajout d'un provider) |
 
 ## Journal des sessions
 
