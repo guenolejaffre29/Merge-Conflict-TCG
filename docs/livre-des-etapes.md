@@ -21,14 +21,14 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 2 | Moteur de partie : plateau et circulation des cartes | Validée |
 | 3 | Moteur de partie : tours, actions, attaques, victoire | Validée, avec des règles provisoires (voir « Règles du combat » plus bas) |
 | 4 | Effets des personnages et des sorts | Validée, avec des interprétations provisoires (voir [effets.md](effets.md)) ; réactions et effets sans texte pas encore programmés |
-| 5 | Partie jouable en local (deux joueurs sur le même appareil) | À faire |
-| 6 | Adversaire contrôlé par l'ordinateur | En cours (l'ordinateur joue et 100 parties simulées se terminent ; reste le mode « Partir en partiel » dans l'onglet Combat, avec l'étape 5) |
+| 5 | Partie jouable en local (deux joueurs sur le même appareil) | En cours (partie complète jouable sur le web, contre l'ordinateur ou à deux ; reste l'essai sur téléphone et la vie et l'attaque des personnages, qui jouent avec des valeurs d'essai en attendant) |
+| 6 | Adversaire contrôlé par l'ordinateur | Validée |
 | 7 | Boosters | Validée |
 | 8 | Collection | Validée |
-| 9 | Construction de deck | En cours (tout est fait sauf lancer une partie avec le deck choisi, qui attend le moteur de combat) |
+| 9 | Construction de deck | Validée |
 | 10 | Comptes et sauvegarde en ligne | À faire |
 | 11 | Parties en ligne et classement | À faire |
-| 12 | Quêtes | En cours (tout est fait sauf le suivi des combats, qui attend le moteur de partie) |
+| 12 | Quêtes | Validée |
 | 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques et vitrine faits sur l'appareil ; photo, amis et personnalisation du plateau attendent les comptes en ligne) |
 | 14 | Publication (web, Android, iOS) | À faire |
 | 15 | Graphisme | En cours (thème, cartes par rareté et écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs, l'écran Combat et les animations) |
@@ -41,7 +41,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 | Décision | À trancher avant | Valeur provisoire proposée |
 | --- | --- | --- |
-| Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0) | Étape 5 | Aucune : le propriétaire les saisit dans le fichier de données de l'étape 1. Les cartes sans stats ne peuvent pas entrer dans un deck. |
+| Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0) | Étape 5 | Le propriétaire les saisit dans `data/cartes/personnages.json`. En attendant, les personnages sans stats jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque), marquées « essai » à l'écran. |
 | Nombre d'actions par tour (3 ou 4) | Étape 3 | 3 |
 | Taille de la main de départ | Étape 3 | 5 cartes |
 | Qui commence | Étape 3 | Tirage au sort |
@@ -165,7 +165,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 **Livrables.** Écran de construction (ouvert depuis l'onglet Collection, pour laisser l'onglet Combat au moteur), règles de deck lues dans `data/regles.json`, sauvegarde de plusieurs decks, choix du deck avant une partie.
 
-**Validation.** Un deck invalide (trop de cartes, carte non possédée, carte sans stats) est refusé avec un message clair ; une partie se lance avec le deck choisi.
+**Validation.** Un deck invalide (trop de cartes, carte non possédée) est refusé avec un message clair ; une partie se lance avec le deck choisi. En attendant leurs stats, les personnages qui n'en ont pas entrent dans un deck avec les valeurs d'essai.
 
 ## Étape 10 : Comptes et sauvegarde en ligne
 

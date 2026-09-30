@@ -50,6 +50,8 @@ export type Regles = {
   taille_deck: number;
   exemplaires_max_par_carte: number;
   premier_joueur: (typeof PREMIERS_JOUEURS)[number];
+  // Provisoire : vie et attaque données en partie aux personnages qui n'en ont pas encore.
+  partie_essai: { vie: number; attaque: number };
 };
 
 export type Rarete = {

@@ -17,7 +17,7 @@ Points que le document de départ ne tranche pas encore.
 
 ## Cartes
 
-- Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0).
+- Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0). En attendant, les autres jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque).
 - Personnages sans effet : Kamp Eclipse, Raut en CDI, Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, Mathis, Sixteven, Hétéroouieau (et le texte de C'est trivial et Etanyahou).
 - Effets marqués « ? » : Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation.
 - Effet de Général Kamp sans nom (« PASDENOM »).

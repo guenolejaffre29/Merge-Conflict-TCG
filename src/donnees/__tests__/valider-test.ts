@@ -22,6 +22,7 @@ const regles = {
   taille_deck: 20,
   exemplaires_max_par_carte: 2,
   premier_joueur: 'hasard',
+  partie_essai: { vie: 3, attaque: 2 },
 };
 
 const boosters = {
@@ -138,6 +139,13 @@ describe('validerRegles', () => {
 
   it('refuse une main de départ plus grande que le deck', () => {
     expect(erreurs(validerRegles({ ...regles, main_depart: 30 }))[0]).toContain('"main_depart" ne peut pas dépasser "taille_deck"');
+  });
+
+  it("vérifie la vie et l'attaque d'essai", () => {
+    expect(erreurs(validerRegles({ ...regles, partie_essai: { vie: 0, attaque: 2 } }))).toEqual([
+      'data/regles.json, "partie_essai" : "vie" doit être un nombre entier d\'au moins 1 (reçu : 0).',
+    ]);
+    expect(erreurs(validerRegles({ ...regles, partie_essai: undefined }))[0]).toContain('"partie_essai" doit être un objet');
   });
 });
 

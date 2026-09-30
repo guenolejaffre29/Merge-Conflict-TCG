@@ -64,6 +64,7 @@ Dans `data/regles.json`, tous les nombres sont des entiers :
 | `taille_deck` | Nombre de cartes d'un deck | 20 (provisoire) |
 | `exemplaires_max_par_carte` | Exemplaires maximum d'une même carte dans un deck | 2 (provisoire) |
 | `premier_joueur` | Qui commence : pour l'instant seulement `"hasard"` | `"hasard"` (provisoire) |
+| `partie_essai` | Vie (au moins 1) et attaque données en partie aux personnages qui n'en ont pas encore | `{ "vie": 3, "attaque": 2 }` (provisoire) |
 
 Les valeurs provisoires sont celles proposées dans le [livre des étapes](livre-des-etapes.md) en attendant ta décision.
 
