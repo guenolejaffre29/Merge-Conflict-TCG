@@ -22,7 +22,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 3 | Moteur de partie : tours, actions, attaques, victoire | Validée, avec des règles provisoires (voir « Règles du combat » plus bas) |
 | 4 | Effets des personnages et des sorts | À faire |
 | 5 | Partie jouable en local (deux joueurs sur le même appareil) | À faire |
-| 6 | Adversaire contrôlé par l'ordinateur | À faire |
+| 6 | Adversaire contrôlé par l'ordinateur | En cours (l'ordinateur joue et 100 parties simulées se terminent ; reste le mode « Partir en partiel » dans l'onglet Combat, avec l'étape 5) |
 | 7 | Boosters | Validée |
 | 8 | Collection | Validée |
 | 9 | Construction de deck | En cours (tout est fait sauf lancer une partie avec le deck choisi, qui attend le moteur de combat) |
