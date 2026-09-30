@@ -22,7 +22,19 @@ Selon la rareté :
 | Alternative Full Art | or | – | toute la carte |
 | Secrète | or | noir | toute la carte, reflet arc-en-ciel doré |
 
+Les cadres et badges sont en dégradés (or métallique ou violet), le cœur de vie est dessiné en SVG, et les raretés brillantes (Holographique, Alternative, Secrète) ont un reflet de lumière en diagonale.
+
 En attendant les photos des profs, l'illustration affiche leurs initiales (✦ pour un sort). Les photos iront dans `assets/cartes/`.
+
+## Le dos des cartes
+
+`DosDeCarte` reprend le dos montré par Mity : fond violet à rayures diagonales, rond sombre cerclé de blanc au centre avec l'icône de merge git, « MERGE CONFLICT » et « TCG ». Les dessins (cœur, icône merge, rayures, bords crantés) sont dans [src/components/carte/dessins.tsx](../src/components/carte/dessins.tsx), avec `react-native-svg`.
+
+## Le booster
+
+Le sachet ([src/components/carte/Paquet.tsx](../src/components/carte/Paquet.tsx)) imite un booster Pokémon ou Magic : bords crantés, aluminium violet avec un reflet qui passe, logo, une carte vedette (Général Kamp en Secrète) et le bandeau « ÉDITION RENTRÉE 2026 ».
+
+L'ouverture, dans l'onglet Boosters, se fait en trois temps : le sachet tremble et sa bande du haut se déchire, puis les cinq cartes arrivent face cachée une par une (toucher pour retourner, toucher encore pour la suivante ; les cartes rares s'affichent avec un halo et le nom de leur rareté), et enfin le récapitulatif du booster.
 
 ## Les écrans
 

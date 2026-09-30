@@ -10,6 +10,7 @@ import {
   jourLocal,
   noterOuverture,
 } from './boostersDuJour';
+import { BOOSTERS_ILLIMITES } from './modeTest';
 import { chargerBoostersDuJour, sauvegarderBoostersDuJour } from './stockage';
 
 type ContexteBoosters = {
@@ -18,6 +19,8 @@ type ContexteBoosters = {
   gratuits: number;
   bonus: number;
   disponibles: number;
+  // Mode test : les boosters ne se décomptent pas.
+  illimite: boolean;
   // Décompte un booster ; renvoie faux s'il n'en restait aucun.
   consommer: () => boolean;
   gagnerBonus: (nombre: number) => void;
@@ -47,7 +50,9 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
   const disponibles = boostersDisponibles(etat, aujourdhui, parJour);
 
   const consommer = () => {
-    if (!charge || disponibles === 0) return false;
+    if (!charge) return false;
+    if (BOOSTERS_ILLIMITES) return true;
+    if (disponibles === 0) return false;
     setEtat(noterOuverture(etat, aujourdhui, parJour));
     return true;
   };
@@ -62,7 +67,8 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
         charge,
         gratuits: gratuitsRestants(etat, aujourdhui, parJour),
         bonus: etat.bonus,
-        disponibles,
+        disponibles: BOOSTERS_ILLIMITES ? Number.POSITIVE_INFINITY : disponibles,
+        illimite: BOOSTERS_ILLIMITES,
         consommer,
         gagnerBonus,
       }}

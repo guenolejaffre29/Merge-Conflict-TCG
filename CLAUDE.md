@@ -54,6 +54,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 15 (suite)
+- Dos de carte (`DosDeCarte`) d'après le visuel de Mity, cartes plus travaillées (dégradés, cœur SVG, reflets), dessins dans `src/components/carte/dessins.tsx` avec `react-native-svg`.
+- Sachet de booster `Paquet` et ouverture en trois temps dans l'onglet Boosters : déchirure, cartes retournées une par une (halo pour les rares), récapitulatif.
+- Boosters illimités pour les tests : `BOOSTERS_ILLIMITES` dans `src/boosters/modeTest.ts`, à repasser à `false` avant l'étape 14 (noté dans le livre).
+- Reste : photos des profs, habillage de l'écran Combat avec ces composants.
+
 ### 2026-09-30 · `claude/project-thread-upi5j2` · étape 5 (et fin des étapes 6, 9, 12)
 - Onglet Combat jouable : « Partir en partiel » contre l'ordinateur ou à deux sur l'appareil (écran qui se cache au changement de joueur), plateau, main, moyennes, actions restantes, journal, écran de fin. On touche une de ses cartes pour voir ses actions permises (`actionsPossibles`, textes dans `src/combat/libelles.ts`).
 - Joueur 1 prend le deck choisi (`useDecks().choisi`) s'il est valide, sinon un deck tiré au hasard (`deckAuHasard`). Fin de partie : `signaler` `jouer_combats`, et `gagner_combats` sur une victoire contre l'ordinateur.

@@ -207,6 +207,8 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 **Validation.** L'appli s'installe depuis un lien de test sur Android et iOS et s'ouvre sur le web.
 
+**Avant de publier.** Repasser `BOOSTERS_ILLIMITES` à `false` dans `src/boosters/modeTest.ts` (boosters illimités pour les tests, demandé par Mity le 2026-09-30).
+
 ## Étape 15 : Graphisme
 
 Illustrations des cartes (`assets/cartes/`), rendu des raretés (holographique, full art…), thème, animations. Ouverte par Mity le 2026-09-30 avec des cartes d'exemple : le style retenu est décrit dans [graphisme.md](graphisme.md).
