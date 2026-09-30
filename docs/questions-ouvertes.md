@@ -17,6 +17,10 @@ Points que le document de départ ne tranche pas encore.
 - Durée de l'effet du Sommier (« x tours »).
 - Effet de Semestre à l'étranger et d'Eduroam.
 
+## Boosters
+
+- Les sorts sont-ils dans les boosters ? Pour l'instant oui, au même titre que les personnages non secrets.
+
 ## Technique
 
 - Plateforme : web et mobile, avec Expo (React Native), décidé le 30/09/2026.

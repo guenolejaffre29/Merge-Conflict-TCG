@@ -24,6 +24,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
 - 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
+- 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
 - 2026-09-30 : le code lit les fichiers de `data/` uniquement via `donnees()` de `src/donnees/`, qui les valide ; une règle ESLint interdit de les importer ailleurs. Valeurs provisoires des règles de partie dans `data/regles.json` (voir le livre des étapes).
@@ -48,6 +49,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` (étape 7, partie 1)
+- Tirage des boosters en logique pure dans `src/boosters/tirage.ts` (hasard injectable, graine mulberry32), testé : bornes, probabilités sur 200 000 tirages, dernière carte, cartes secrètes.
+- Onglet Boosters : bouton « Ouvrir un booster » qui affiche les 5 cartes et leur rareté (rien n'est encore sauvegardé).
+- Modèle confirmé par Mity : rareté Secrète = carte `secrete`, les autres raretés = versions d'une carte non secrète. Reste ouvert : les sorts sont-ils dans les boosters (oui pour l'instant).
+- Rebasé sur l'étape 1 : le tirage lit les cartes via `donnees()` et garde leur `id`. Passé par la PR #5 : le push direct sur `main` est bloqué pour cette session.
 
 ### 2026-09-30 · `claude/project-thread-upi5j2` · étape 1
 - Ajouté un `id` stable à chaque carte (`data/cartes/*.json`), créé `data/regles.json` (valeurs provisoires) et `src/donnees/` : validation de tous les fichiers de `data/` avec messages en français (fichier, carte, champ, valeur reçue), `donnees()` et `estJouable()`.
