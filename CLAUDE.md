@@ -55,6 +55,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-09-30 · `claude/project-thread-nwnj7d` · livre des étapes
+- Ajouté les étapes 16 (outil d'équilibrage : parties ordinateur contre ordinateur et rapport par carte), 17 (première partie guidée), 18 (recyclage des cartes en points pour acheter des boosters, précisé par Mity) et 19 (retours des joueurs), retenues par Mity.
+
 ### 2026-09-30 · `claude/project-thread-tys06y` · étape 15 (peaufinage : Collection, Decks, Quêtes)
 - Collection : barre de progression, pastilles par rareté, sections avec symbole, état vide avec pile de cartes ; bouton « Catalogue » vers l'écran Cartes.
 - Decks : aperçu en éventail dans la liste, éditeur en grille de cartes (plus haute rareté possédée, via `plusHauteRarete()` de `src/collection/collection.ts`, testée).

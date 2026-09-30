@@ -32,6 +32,10 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques, vitrine, photo de profil et amis avec code ami faits ; restent le défi entre amis, qui attend l'étape 11, et la personnalisation du plateau) |
 | 14 | Publication (web, Android, iOS) | À faire |
 | 15 | Graphisme | En cours (thème, cartes par rareté, catalogue, boosters et tous les écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs et les animations d'attaque) |
+| 16 | Outil d'équilibrage | À faire |
+| 17 | Première partie guidée | À faire |
+| 18 | Recyclage des cartes en boosters | À faire |
+| 19 | Retours des joueurs | À faire |
 
 États possibles : À faire, En cours, Validée, Plus tard.
 
@@ -56,6 +60,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 | Hébergement et base de données (comptes Google, collection, classement) | Étape 10 | Firebase (Authentication + Firestore) |
 | Règles de gain de boosters (combien, comment on en obtient) | Étape 7 | 1 booster gratuit par jour |
 | Récompenses et contenu des quêtes | Étape 12 | Boosters bonus ; quêtes d'exemple dans `data/quetes.json` |
+| Taux de recyclage : combien de points rapporte une carte selon sa rareté, combien coûte un booster, et quelles cartes on peut recycler (seulement les doubles ?) | Étape 18 | Seulement les exemplaires en trop (au-delà du maximum d'un deck) ; points croissants avec la rareté ; valeurs dans `data/boosters.json` |
 
 ---
 
@@ -212,3 +217,43 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 ## Étape 15 : Graphisme
 
 Illustrations des cartes (`assets/cartes/`), rendu des raretés (holographique, full art…), thème, animations. Ouverte par Mity le 2026-09-30 avec des cartes d'exemple : le style retenu est décrit dans [graphisme.md](graphisme.md).
+
+## Étape 16 : Outil d'équilibrage
+
+Proposée par Claude et retenue par Mity le 2026-09-30.
+
+**Objectif.** Aider à régler la vie, l'attaque et les effets des cartes avec des chiffres plutôt qu'au jugé.
+
+**Livrables.** Une commande (par exemple `npm run equilibrage`) qui fait jouer l'ordinateur contre lui-même des milliers de parties avec des decks tirés au hasard, en s'appuyant sur le moteur (`src/combat/`) et l'adversaire ordinateur (`src/ordinateur/`). Elle produit un rapport lisible : taux de victoire des decks qui contiennent chaque carte, cartes jamais ou rarement jouées, effets les plus décisifs, durée moyenne des parties en tours. Le rapport se relance après chaque changement de `data/cartes/`.
+
+**Validation.** Mity change la vie ou l'attaque d'une carte, relance la commande et voit le taux de victoire de cette carte bouger dans le rapport.
+
+## Étape 17 : Première partie guidée
+
+Proposée par Claude et retenue par Mity le 2026-09-30.
+
+**Objectif.** Qu'un nouveau joueur comprenne le combat sans lire les règles.
+
+**Livrables.** Au premier lancement de l'onglet Combat (et à la demande ensuite), une partie contre l'ordinateur avec un deck et un tirage fixés, découpée en étapes courtes qui expliquent une chose à la fois : poser en salle des profs, envoyer en salle de classe, attaquer, la moyenne sur 20, les effets et les sorts, les réactions. Le joueur ne peut faire que l'action demandée à chaque étape. Textes dans les données, pour pouvoir les modifier sans toucher au code.
+
+**Validation.** Quelqu'un qui n'a jamais joué finit la partie guidée seul, puis gagne une partie normale contre l'ordinateur.
+
+## Étape 18 : Recyclage des cartes en boosters
+
+Proposée par Claude, précisée par Mity le 2026-09-30 : les cartes recyclées servent à acheter des boosters.
+
+**Objectif.** Donner une utilité aux cartes en double.
+
+**Livrables.** Recycler des cartes de sa collection rapporte des points, selon leur rareté ; avec assez de points, on achète un booster qui s'ajoute aux boosters bonus. Valeurs (points par rareté, prix d'un booster) dans les données. Écran de recyclage depuis la Collection, avec confirmation. Les cartes exposées dans la vitrine ou utilisées dans un deck sont protégées.
+
+**Validation.** Recycler des doubles donne des points, les points achètent un booster, le booster s'ouvre normalement, et la collection comme les points restent justes après rechargement et sur un autre appareil.
+
+## Étape 19 : Retours des joueurs
+
+Demandée par Mity le 2026-09-30.
+
+**Objectif.** Que les joueurs puissent signaler un bug ou donner leur avis depuis le jeu.
+
+**Livrables.** Un bouton « Donner mon avis » accessible partout, qui envoie un message (type : bug, idée, autre), avec l'onglet ouvert, la version de l'appli et l'appareil, enregistré dans Firebase. Une façon simple pour Mity de lire ces retours.
+
+**Validation.** Un testeur envoie un retour depuis son téléphone et Mity le lit.
