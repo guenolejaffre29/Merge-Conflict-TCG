@@ -22,7 +22,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 
 - 2026-09-30 (Mity) : web + Android + iOS avec Expo (React Native), TypeScript, Expo Router.
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
-- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` (PR #2, en attente de fusion) ; le lire avant de choisir quoi faire.
+- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (GornSoup) : ce fichier est mis à jour à chaque push, comme journal de bord.
@@ -42,11 +42,14 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-upi5j2` | Livre des étapes et étape 0 : lint, tests, CI (PR #2) | `docs/livre-des-etapes.md`, `README.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `.github/workflows/`, `src/boosters/__tests__/` |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` (suite)
+- PR #2 et #3 fusionnées ; tableau des travaux en cours vidé. Prochaine étape du livre : étape 1.
 
 ### 2026-09-30 · `claude/project-thread-upi5j2` (PR #2, en draft)
 - Rédigé `docs/livre-des-etapes.md` : 16 étapes avec objectif, livrables, validation, tableau d'avancement et décisions à trancher avant chaque étape.
