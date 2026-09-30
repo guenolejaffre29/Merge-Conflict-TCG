@@ -45,11 +45,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Étape 13, partie hors ligne : pseudo, statistiques, vitrine (pas les amis) | `src/profil/` (nouveau), `src/app/(onglets)/compte.tsx`, `src/app/(onglets)/_layout.tsx` (ajout d'un provider) |
+| _(aucun pour l'instant)_ | | |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-09-30 · `claude/project-thread-43wxbf` · étape 13 (hors ligne)
+- Onglet Compte : pseudo, statistiques tirées de la collection et vitrine de 6 cartes (provisoire), sauvegardés sur l'appareil (`src/profil/`, clé `merge-conflict/profil/v1`, `useProfil()`).
+- La vitrine garde une carte dans une rareté précise ; une carte qui n'est plus dans la collection n'est plus affichée.
+- Reste : photo de profil, amis et personnalisation du plateau (après l'étape 10), statistiques de combat (après le moteur).
 
 ### 2026-09-30 · `claude/project-thread-43wxbf` · étape 9
 - Decks : logique dans `src/decks/` (`erreursDeck` lit `data/regles.json` et la collection), sauvegarde locale de plusieurs decks, `useDecks()`.
