@@ -48,7 +48,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-nwnj7d` | Étape 10 : comptes Google et sauvegarde en ligne (Firebase) | `src/enLigne/` (nouveau), les `*Provider.tsx` (collection, decks, profil, quêtes, boosters), `src/app/(onglets)/_layout.tsx`, `src/app/(onglets)/compte.tsx`, `package.json` |
 
 ## Journal des sessions
 
