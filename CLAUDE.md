@@ -45,7 +45,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-upi5j2` | Étapes 2 et 3 : moteur de partie (plateau, circulation, tours, actions, attaques, victoire) | `src/combat/`, `data/regles.json`, `docs/` |
 
 ## Journal des sessions
 
