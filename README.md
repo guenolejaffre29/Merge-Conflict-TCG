@@ -19,7 +19,12 @@ npm install
 npm run web        # dans le navigateur
 npm start          # puis scanner le QR code avec l'appli Expo Go sur téléphone
 npm run typecheck  # vérification TypeScript
+npm run lint       # lint (ESLint, configuration Expo)
+npm test           # tests unitaires (Jest)
+npm run verifier   # les trois à la suite, comme la CI
 ```
+
+Chaque pull request est vérifiée automatiquement par GitHub Actions (lint, typecheck, tests). Les tests se trouvent dans des dossiers `__tests__/` à côté du code qu'ils testent (jamais dans `src/app/`), avec des noms en `-test.ts`.
 
 ## L'application
 

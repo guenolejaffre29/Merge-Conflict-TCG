@@ -16,7 +16,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 
 | # | Étape | État |
 | --- | --- | --- |
-| 0 | Socle technique | À faire |
+| 0 | Socle technique | En cours |
 | 1 | Données des cartes modifiables et validées | À faire |
 | 2 | Moteur de partie : plateau et circulation des cartes | À faire |
 | 3 | Moteur de partie : tours, actions, attaques, victoire | À faire |
