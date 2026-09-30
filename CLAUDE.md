@@ -46,7 +46,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| _(aucun pour l'instant)_ | | |
+| `claude/project-thread-43wxbf` | Étape 6 : adversaire ordinateur (logique seule ; le mode « Partir en partiel » dans l'onglet Combat reste à l'étape 5) | `src/ordinateur/` (nouveau), `docs/livre-des-etapes.md` (ligne de l'étape 6) |
 
 ## Journal des sessions
 
