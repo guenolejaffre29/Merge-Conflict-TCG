@@ -4,10 +4,13 @@
 import boostersJson from '../../data/boosters.json';
 import personnagesJson from '../../data/cartes/personnages.json';
 import sortsJson from '../../data/cartes/sorts.json';
+import quetesJson from '../../data/quetes.json';
 import reglesJson from '../../data/regles.json';
+import { validerQuetes } from './quetes';
 import { Donnees, Personnage, Resultat } from './types';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from './valider';
 
+export * from './quetes';
 export * from './types';
 
 type Sources = {
@@ -15,6 +18,8 @@ type Sources = {
   sorts: unknown;
   regles: unknown;
   boosters: unknown;
+  // Optionnel pour garder les appels existants : sans quêtes, la liste est vide.
+  quetes?: unknown;
 };
 
 const SOURCES: Sources = {
@@ -22,6 +27,7 @@ const SOURCES: Sources = {
   sorts: sortsJson,
   regles: reglesJson,
   boosters: boostersJson,
+  quetes: quetesJson,
 };
 
 export function validerDonnees(sources: Sources): Resultat<Donnees> {
@@ -29,8 +35,9 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
   const sorts = validerSorts(sources.sorts);
   const regles = validerRegles(sources.regles);
   const boosters = validerBoosters(sources.boosters);
-  if (!personnages.ok || !sorts.ok || !regles.ok || !boosters.ok) {
-    const erreurs = [personnages, sorts, regles, boosters].flatMap((r) => (r.ok ? [] : r.erreurs));
+  const quetes = validerQuetes(sources.quetes ?? []);
+  if (!personnages.ok || !sorts.ok || !regles.ok || !boosters.ok || !quetes.ok) {
+    const erreurs = [personnages, sorts, regles, boosters, quetes].flatMap((r) => (r.ok ? [] : r.erreurs));
     return { ok: false, erreurs };
   }
   // Un deck mélange personnages et sorts : leurs identifiants ne doivent pas se croiser.
@@ -46,6 +53,7 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       sorts: sorts.valeur,
       regles: regles.valeur,
       boosters: boosters.valeur,
+      quetes: quetes.valeur,
     },
   };
 }

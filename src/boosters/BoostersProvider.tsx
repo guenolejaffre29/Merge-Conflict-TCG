@@ -1,0 +1,81 @@
+import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+
+import { donnees } from '../donnees';
+import {
+  ajouterBonus,
+  AUCUN_BOOSTER_OUVERT,
+  boostersDisponibles,
+  BoostersDuJour,
+  gratuitsRestants,
+  jourLocal,
+  noterOuverture,
+} from './boostersDuJour';
+import { chargerBoostersDuJour, sauvegarderBoostersDuJour } from './stockage';
+
+type ContexteBoosters = {
+  // Faux tant que l'état sauvegardé n'est pas relu.
+  charge: boolean;
+  gratuits: number;
+  bonus: number;
+  disponibles: number;
+  // Décompte un booster ; renvoie faux s'il n'en restait aucun.
+  consommer: () => boolean;
+  gagnerBonus: (nombre: number) => void;
+};
+
+const Contexte = createContext<ContexteBoosters | null>(null);
+
+// Partage entre les onglets les boosters que le joueur peut ouvrir, et les sauvegarde.
+export function BoostersProvider({ children }: { children: ReactNode }) {
+  const parJour = donnees().boosters.boosters_gratuits_par_jour;
+  const [etat, setEtat] = useState<BoostersDuJour>(AUCUN_BOOSTER_OUVERT);
+  const [charge, setCharge] = useState(false);
+
+  useEffect(() => {
+    chargerBoostersDuJour()
+      // Bonus gagnés pendant le chargement : on les ajoute à la sauvegarde.
+      .then((sauvegarde) => setEtat((actuel) => ajouterBonus(sauvegarde, actuel.bonus)))
+      .catch(() => {})
+      .finally(() => setCharge(true));
+  }, []);
+
+  useEffect(() => {
+    if (charge) sauvegarderBoostersDuJour(etat).catch(() => {});
+  }, [etat, charge]);
+
+  const aujourdhui = jourLocal(new Date());
+  const disponibles = boostersDisponibles(etat, aujourdhui, parJour);
+
+  const consommer = () => {
+    if (!charge || disponibles === 0) return false;
+    setEtat(noterOuverture(etat, aujourdhui, parJour));
+    return true;
+  };
+
+  const gagnerBonus = (nombre: number) => {
+    setEtat((actuel) => ajouterBonus(actuel, nombre));
+  };
+
+  return (
+    <Contexte.Provider
+      value={{
+        charge,
+        gratuits: gratuitsRestants(etat, aujourdhui, parJour),
+        bonus: etat.bonus,
+        disponibles,
+        consommer,
+        gagnerBonus,
+      }}
+    >
+      {children}
+    </Contexte.Provider>
+  );
+}
+
+export function useBoosters(): ContexteBoosters {
+  const contexte = useContext(Contexte);
+  if (contexte === null) {
+    throw new Error('useBoosters doit être utilisé sous <BoostersProvider>.');
+  }
+  return contexte;
+}

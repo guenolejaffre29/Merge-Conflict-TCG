@@ -21,6 +21,11 @@ Points que le document de départ ne tranche pas encore.
 
 - Les sorts sont-ils dans les boosters ? Pour l'instant oui, au même titre que les personnages non secrets.
 
+## Quêtes
+
+- Récompenses : des boosters bonus pour l'instant. Faut-il aussi des cosmétiques (photo de profil, plateau) comme le dit la page Compte ?
+- Liste des quêtes : celles de `data/quetes.json` sont des exemples à remplacer.
+
 ## Technique
 
 - Plateforme : web et mobile, avec Expo (React Native), décidé le 30/09/2026.

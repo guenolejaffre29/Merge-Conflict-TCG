@@ -8,6 +8,7 @@ Toutes les valeurs du jeu sont dans des fichiers JSON du dossier [data/](../data
 | [data/cartes/sorts.json](../data/cartes/sorts.json) | Les sorts : catégorie, effet, type |
 | [data/regles.json](../data/regles.json) | Les réglages de partie : actions par tour, main de départ, taille du deck… |
 | [data/boosters.json](../data/boosters.json) | La taille des boosters, le nombre de boosters gratuits par jour (`boosters_gratuits_par_jour`) et les chances de chaque rareté |
+| [data/quetes.json](../data/quetes.json) | Les quêtes : période (`jour`, `semaine`, `mois`, `evenement` avec `debut` et `fin`, ou `unique`), objectif et récompense en boosters |
 
 ## Changer la vie et l'attaque d'un personnage
 

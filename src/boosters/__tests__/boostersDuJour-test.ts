@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
+  ajouterBonus,
   AUCUN_BOOSTER_OUVERT,
   boostersDisponibles,
   jourLocal,
@@ -14,6 +15,8 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+const JOUR = '2026-09-30';
+
 describe('boosters du jour', () => {
   it('donne le jour local au format AAAA-MM-JJ', () => {
     expect(jourLocal(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
@@ -21,24 +24,34 @@ describe('boosters du jour', () => {
 
   it('décompte les ouvertures du jour', () => {
     let etat = AUCUN_BOOSTER_OUVERT;
-    expect(boostersDisponibles(etat, '2026-09-30', 2)).toBe(2);
-    etat = noterOuverture(etat, '2026-09-30');
-    expect(boostersDisponibles(etat, '2026-09-30', 2)).toBe(1);
-    etat = noterOuverture(etat, '2026-09-30');
-    expect(boostersDisponibles(etat, '2026-09-30', 2)).toBe(0);
+    expect(boostersDisponibles(etat, JOUR, 2)).toBe(2);
+    etat = noterOuverture(etat, JOUR, 2);
+    expect(boostersDisponibles(etat, JOUR, 2)).toBe(1);
+    etat = noterOuverture(etat, JOUR, 2);
+    expect(boostersDisponibles(etat, JOUR, 2)).toBe(0);
   });
 
   it('remet le compteur à zéro le lendemain, sans cumuler', () => {
-    const hier = noterOuverture(AUCUN_BOOSTER_OUVERT, '2026-09-29');
-    expect(boostersDisponibles(hier, '2026-09-30', 1)).toBe(1);
-    expect(boostersDisponibles(AUCUN_BOOSTER_OUVERT, '2026-09-30', 1)).toBe(1);
-    expect(noterOuverture(hier, '2026-09-30')).toEqual({ jour: '2026-09-30', ouverts: 1 });
+    const hier = noterOuverture(AUCUN_BOOSTER_OUVERT, '2026-09-29', 1);
+    expect(boostersDisponibles(hier, JOUR, 1)).toBe(1);
+    expect(noterOuverture(hier, JOUR, 1)).toEqual({ jour: JOUR, ouverts: 1, bonus: 0 });
   });
 
-  it('ignore une sauvegarde abîmée', () => {
+  it('ouvre les gratuits du jour avant les bonus, et garde les bonus d’un jour à l’autre', () => {
+    let etat = ajouterBonus(AUCUN_BOOSTER_OUVERT, 2);
+    expect(boostersDisponibles(etat, JOUR, 1)).toBe(3);
+    etat = noterOuverture(etat, JOUR, 1);
+    expect(etat).toEqual({ jour: JOUR, ouverts: 1, bonus: 2 });
+    etat = noterOuverture(etat, JOUR, 1);
+    expect(etat).toEqual({ jour: JOUR, ouverts: 1, bonus: 1 });
+    expect(boostersDisponibles(etat, '2026-10-01', 1)).toBe(2);
+  });
+
+  it('relit les anciennes sauvegardes et ignore une sauvegarde abîmée', () => {
     expect(lireBoostersDuJour(null)).toEqual(AUCUN_BOOSTER_OUVERT);
-    expect(lireBoostersDuJour({ jour: '2026-09-30', ouverts: -1 })).toEqual(AUCUN_BOOSTER_OUVERT);
-    expect(lireBoostersDuJour({ jour: '2026-09-30', ouverts: 2 })).toEqual({ jour: '2026-09-30', ouverts: 2 });
+    expect(lireBoostersDuJour({ jour: JOUR, ouverts: -1 })).toEqual(AUCUN_BOOSTER_OUVERT);
+    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 2 })).toEqual({ jour: JOUR, ouverts: 2, bonus: 0 });
+    expect(lireBoostersDuJour({ jour: JOUR, ouverts: 0, bonus: 3 })).toEqual({ jour: JOUR, ouverts: 0, bonus: 3 });
   });
 });
 
@@ -46,8 +59,8 @@ describe('stockage des boosters du jour', () => {
   beforeEach(() => AsyncStorage.clear());
 
   it('retrouve l’état sauvegardé', async () => {
-    await sauvegarderBoostersDuJour({ jour: '2026-09-30', ouverts: 1 });
-    expect(await chargerBoostersDuJour()).toEqual({ jour: '2026-09-30', ouverts: 1 });
+    await sauvegarderBoostersDuJour({ jour: JOUR, ouverts: 1, bonus: 2 });
+    expect(await chargerBoostersDuJour()).toEqual({ jour: JOUR, ouverts: 1, bonus: 2 });
   });
 
   it('part de zéro sans sauvegarde ou si elle est illisible', async () => {

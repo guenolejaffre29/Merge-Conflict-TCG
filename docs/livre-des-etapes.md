@@ -28,7 +28,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 9 | Construction de deck | À faire |
 | 10 | Comptes et sauvegarde en ligne | À faire |
 | 11 | Parties en ligne et classement | À faire |
-| 12 | Quêtes | À faire |
+| 12 | Quêtes | En cours (tout est fait sauf le suivi des combats, qui attend le moteur de partie) |
 | 13 | Compte : profil, amis, vitrine | À faire |
 | 14 | Publication (web, Android, iOS) | À faire |
 | 15 | Graphisme | Plus tard |
@@ -54,6 +54,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 | Taille du deck, nombre maximum d'exemplaires d'une même carte | Étape 9 | 20 cartes, 2 exemplaires maximum |
 | Hébergement et base de données (comptes Google, collection, classement) | Étape 10 | Firebase (Authentication + Firestore) |
 | Règles de gain de boosters (combien, comment on en obtient) | Étape 7 | 1 booster gratuit par jour |
+| Récompenses et contenu des quêtes | Étape 12 | Boosters bonus ; quêtes d'exemple dans `data/quetes.json` |
 
 ---
 

@@ -1,35 +1,53 @@
-// Boosters gratuits du jour, en logique pure. Règle provisoire (livre des étapes,
-// étape 7) : chaque jour, le joueur peut ouvrir `boosters_gratuits_par_jour`
-// boosters ; ceux qui ne sont pas ouverts ne se cumulent pas d'un jour à l'autre.
+// Boosters à ouvrir, en logique pure. Règles provisoires (livre des étapes) :
+// - chaque jour, le joueur peut ouvrir `boosters_gratuits_par_jour` boosters ;
+//   ceux qui ne sont pas ouverts ne se cumulent pas d'un jour à l'autre ;
+// - les boosters bonus (gagnés avec les quêtes) se gardent jusqu'à être ouverts.
+// On ouvre d'abord les gratuits du jour, puis les bonus.
 
 export type BoostersDuJour = {
   // Jour local au format AAAA-MM-JJ.
   jour: string;
   ouverts: number;
+  bonus: number;
 };
 
-export const AUCUN_BOOSTER_OUVERT: BoostersDuJour = { jour: '', ouverts: 0 };
+export const AUCUN_BOOSTER_OUVERT: BoostersDuJour = { jour: '', ouverts: 0, bonus: 0 };
 
 export function jourLocal(date: Date): string {
   const deux = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
 }
 
-export function boostersDisponibles(etat: BoostersDuJour, aujourdhui: string, parJour: number): number {
+export function gratuitsRestants(etat: BoostersDuJour, aujourdhui: string, parJour: number): number {
   const ouverts = etat.jour === aujourdhui ? etat.ouverts : 0;
   return Math.max(0, parJour - ouverts);
 }
 
-export function noterOuverture(etat: BoostersDuJour, aujourdhui: string): BoostersDuJour {
-  return { jour: aujourdhui, ouverts: (etat.jour === aujourdhui ? etat.ouverts : 0) + 1 };
+export function boostersDisponibles(etat: BoostersDuJour, aujourdhui: string, parJour: number): number {
+  return gratuitsRestants(etat, aujourdhui, parJour) + etat.bonus;
+}
+
+// À n'appeler que s'il reste au moins un booster disponible.
+export function noterOuverture(etat: BoostersDuJour, aujourdhui: string, parJour: number): BoostersDuJour {
+  const ouverts = etat.jour === aujourdhui ? etat.ouverts : 0;
+  if (ouverts < parJour) {
+    return { jour: aujourdhui, ouverts: ouverts + 1, bonus: etat.bonus };
+  }
+  return { jour: aujourdhui, ouverts, bonus: Math.max(0, etat.bonus - 1) };
+}
+
+export function ajouterBonus(etat: BoostersDuJour, nombre: number): BoostersDuJour {
+  return { ...etat, bonus: etat.bonus + nombre };
 }
 
 // Relit un état sauvegardé ; une sauvegarde abîmée compte comme « rien ouvert ».
+// Les sauvegardes d'avant les boosters bonus n'ont pas de champ `bonus` : il vaut 0.
 export function lireBoostersDuJour(brut: unknown): BoostersDuJour {
   if (typeof brut !== 'object' || brut === null) return AUCUN_BOOSTER_OUVERT;
-  const { jour, ouverts } = brut as Record<string, unknown>;
-  if (typeof jour !== 'string' || typeof ouverts !== 'number' || !Number.isInteger(ouverts) || ouverts < 0) {
+  const { jour, ouverts, bonus = 0 } = brut as Record<string, unknown>;
+  const entierPositif = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
+  if (typeof jour !== 'string' || !entierPositif(ouverts) || !entierPositif(bonus)) {
     return AUCUN_BOOSTER_OUVERT;
   }
-  return { jour, ouverts };
+  return { jour, ouverts, bonus };
 }
