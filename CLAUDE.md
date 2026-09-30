@@ -22,6 +22,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 
 - 2026-09-30 (Mity) : web + Android + iOS avec Expo (React Native), TypeScript, Expo Router.
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
+- 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` (PR #2, en attente de fusion) ; le lire avant de choisir quoi faire.
 
 ## Conventions
 
@@ -36,7 +37,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-43wxbf` | Ce fichier CLAUDE.md | `CLAUDE.md` |
+| `claude/project-thread-upi5j2` | Livre des étapes, feuille de route (PR #2) | `docs/livre-des-etapes.md`, `README.md` |
 
 ## Journal des sessions
 
