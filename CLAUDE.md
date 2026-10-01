@@ -39,6 +39,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-01 (GornSoup) : les cartes personnages sont aussi dans Figma, fichier « Merge Conflict TCG – Cartes » (https://www.figma.com/design/t6ICZKajbMmwD3R4nSyp6x) : une page par rareté, un composant par rareté dans la page Modèles (modifier le modèle met à jour toutes les cartes de la rareté). Les sorts n'y sont pas, à la demande de GornSoup.
 - 2026-10-01 (GornSoup) : la rareté Secrète + s'appelle Légendaire (jeu et Figma). Les sauvegardes, vitrines et échanges qui portent encore « Secrète + » sont relus en Légendaire par `nomDeRarete()` de `src/collection/collection.ts`.
 - 2026-10-01 (GornSoup) : les cartes du jeu et le booster suivent le fichier Figma (couleurs par rareté dans `theme.ts`, décors dans `src/components/carte/decor.tsx`, sachet dans `Paquet.tsx`) ; seules les données de `data/` changent le contenu des cartes. Dans la Collection et le catalogue, les cartes s'inclinent au survol ou au toucher (`CarteInclinable`).
+- 2026-10-01 (GornSoup) : l'ouverture des boosters suit le déroulé de Pokémon TCG Pocket (découpe au doigt, pile qu'on chasse, rares face cachée, récapitulatif), avec nos propres visuels et sons ; décrite dans `docs/graphisme.md`.
 
 ## Conventions
 
@@ -60,6 +61,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-c6wd3e` · ouverture des boosters façon TCG Pocket
+- Demande de GornSoup : l'ouverture reprend le déroulé de Pokémon TCG Pocket (avec nos visuels, aucun élément de Pokémon). Plein écran dans `src/components/booster/OuvertureBooster.tsx` (monté seulement pendant une ouverture) : découpe du sachet au doigt le long de « Ouvrir ici », cartes qui sortent par le haut, pile qu'on chasse d'un glissement, cartes Full Art et plus face cachée à retourner, récapitulatif 3 + 2 avec « Nouvelle ».
+- Logique pure testée dans `src/boosters/ouverture.ts` (`ordreDeRevelation`, `arriveCachee`, `cartesNouvelles`, `avancerDecoupe`). Le booster n'est consommé qu'une fois le sachet découpé (fermer avant ne coûte rien).
+- Appris : le lint (React Compiler) refuse `PanResponder.create` dans le rendu quand il lit des refs ; les gestes passent par les props `onResponder*` de `View`, qui marchent aussi à la souris sur le web.
+- Reste : essai sur téléphone (sensation du glissement, vibrations).
 
 ### 2026-10-01 · `claude/project-thread-sz7ff1` · design Figma dans le jeu
 - Cartes redessinées d'après les modèles Figma : `StyleRarete` refait (cadre, fond, liseré, badges, cœur, irisation, voiles, décor, halo), décors SVG dans `decor.tsx` (formes, nuit étoilée, nébuleuses, éclats, reflets en diagonale), cotes de `gabarit.ts` alignées sur Figma. Légendaire dans son style prismatique.

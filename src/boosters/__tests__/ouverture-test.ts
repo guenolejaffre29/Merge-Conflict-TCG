@@ -1,0 +1,56 @@
+import { arriveCachee, avancerDecoupe, cartesNouvelles, decoupeFinie, ordreDeRevelation } from '../ouverture';
+
+const RARETES = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Légendaire'];
+const t = (id: string, rarete: string) => ({ carte: { id }, rarete });
+
+describe('ordreDeRevelation', () => {
+  it('range de la plus commune à la plus rare et garde l’ordre à rareté égale', () => {
+    const pile = ordreDeRevelation(
+      [t('a', 'Secrète'), t('b', 'Commune'), t('c', 'Holographique'), t('d', 'Commune'), t('e', 'Full Art')],
+      RARETES,
+    );
+    expect(pile.map((c) => c.carte.id)).toEqual(['b', 'd', 'c', 'e', 'a']);
+  });
+});
+
+describe('arriveCachee', () => {
+  it('cache les cartes à partir de Full Art', () => {
+    expect(arriveCachee('Commune', RARETES)).toBe(false);
+    expect(arriveCachee('Holographique', RARETES)).toBe(false);
+    expect(arriveCachee('Full Art', RARETES)).toBe(true);
+    expect(arriveCachee('Légendaire', RARETES)).toBe(true);
+  });
+});
+
+describe('cartesNouvelles', () => {
+  it('compare à la collection d’avant, rareté par rareté', () => {
+    const avant = { a: { Commune: 2 }, b: { Holographique: 1 } };
+    expect(cartesNouvelles([t('a', 'Commune'), t('a', 'Full Art'), t('b', 'Commune'), t('c', 'Commune')], avant)).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it('ne marque qu’une fois une carte tirée deux fois', () => {
+    expect(cartesNouvelles([t('a', 'Commune'), t('a', 'Commune')], {})).toEqual([true, false]);
+  });
+});
+
+describe('découpe du sachet', () => {
+  it('suit la largeur parcourue dans les deux sens', () => {
+    let d = avancerDecoupe(null, 150, 300);
+    d = avancerDecoupe(d, 30, 300);
+    d = avancerDecoupe(d, 120, 300);
+    expect(d).toEqual({ debut: 0.1, fin: 0.5 });
+    expect(decoupeFinie(d)).toBe(false);
+    d = avancerDecoupe(d, 400, 300);
+    expect(d.fin).toBe(1);
+    expect(decoupeFinie(d)).toBe(true);
+  });
+
+  it('n’est pas finie sans geste', () => {
+    expect(decoupeFinie(null)).toBe(false);
+  });
+});

@@ -26,6 +26,8 @@ const H = 1080;
 export const FORMAT_PAQUET = H / L;
 // Hauteur de la bande qui part à la déchirure : juste sous la ligne « Ouvrir ici ».
 const BANDE = 100;
+// Hauteur de la ligne pointillée « Ouvrir ici », en part de la hauteur du sachet.
+export const LIGNE_OUVERTURE = 96 / H;
 
 // Contour du sachet : bords crantés en haut et en bas (dents de 10 px).
 function contour(): string {
