@@ -141,11 +141,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   iconeActive: {
-    textShadowColor: 'rgba(245,217,138,0.9)',
-    textShadowRadius: 10,
+    textShadowColor: 'rgba(245,217,138,0.45)',
+    textShadowRadius: 4,
   },
   pastille: {
-    boxShadow: '0px 0px 8px rgba(216,169,59,0.7)',
+    boxShadow: '0px 1px 3px rgba(0,0,0,0.5)',
     backgroundColor: couleurs.or,
     color: couleurs.encre,
     fontWeight: '900',

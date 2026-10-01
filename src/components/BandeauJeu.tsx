@@ -33,6 +33,12 @@ export function BandeauJeu() {
         end={{ x: 1, y: 0 }}
         style={styles.filet}
       />
+      <LinearGradient
+        colors={['rgba(216,169,59,0)', 'rgba(245,217,138,0.35)', 'rgba(216,169,59,0)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.filet, styles.filetBas]}
+      />
     </View>
   );
 }
@@ -40,7 +46,7 @@ export function BandeauJeu() {
 const styles = StyleSheet.create({
   bandeau: {
     backgroundColor: couleurs.nuitClaire,
-    paddingBottom: 10,
+    paddingBottom: 12,
     boxShadow: '0px 6px 18px rgba(0,0,0,0.45)',
     zIndex: 1,
     paddingHorizontal: 16,
@@ -57,14 +63,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 0,
     height: 1,
+    bottom: 3,
+  },
+  filetBas: {
+    bottom: 0,
   },
   logo: {
     width: 46,
     height: 46,
-    borderRadius: 13,
-    boxShadow: '0px 0px 14px rgba(216,169,59,0.45)',
+    borderRadius: 8,
     overflow: 'hidden',
     backgroundColor: couleurs.violetFonce,
     borderWidth: 1,
@@ -82,20 +90,18 @@ const styles = StyleSheet.create({
     fontSize: 27,
     lineHeight: 30,
     fontWeight: '700',
-    letterSpacing: 0.3,
-    textShadowColor: 'rgba(182,92,224,0.65)',
-    textShadowRadius: 12,
+    letterSpacing: 0.6,
   },
   titreOr: {
     color: couleurs.orClair,
     fontStyle: 'italic',
-    textShadowColor: 'rgba(245,217,138,0.7)',
   },
   sousTitre: {
     color: couleurs.texteDoux,
     fontSize: 9,
     fontWeight: '800',
-    letterSpacing: 1.4,
+    letterSpacing: 2.2,
     textTransform: 'uppercase',
+    marginTop: 2,
   },
 });

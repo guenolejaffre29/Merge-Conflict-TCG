@@ -59,8 +59,8 @@ export function Panneau({
   );
 }
 
-// Chiffre encadré, comme les compteurs d'en-tête d'Hémicycle : pictogramme, chiffre à empattements,
-// reflet en haut et coins dorés pour les tuiles mises en valeur.
+// Chiffre encadré, comme les compteurs d'en-tête d'Hémicycle : intitulé en petites capitales,
+// chiffre à empattements, filet en haut (doré pour les tuiles mises en valeur).
 export function TuileStat({
   valeur,
   titre,
@@ -76,26 +76,14 @@ export function TuileStat({
 }) {
   return (
     <View style={[styles.tuile, or && styles.tuileOr, style]}>
-      <LinearGradient
-        colors={or ? ['rgba(216,169,59,0.22)', 'rgba(36,16,48,0.6)'] : ['rgba(139,63,178,0.22)', 'rgba(22,9,32,0.6)']}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
-      <LinearGradient
-        colors={['rgba(255,255,255,0)', or ? 'rgba(245,217,138,0.8)' : 'rgba(230,220,238,0.35)', 'rgba(255,255,255,0)']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={styles.tuileReflet}
-        pointerEvents="none"
-      />
       <View style={styles.tuileLigne}>
         {icone ? <Text style={[styles.tuileIcone, or && { color: couleurs.or }]}>{icone}</Text> : null}
-        <Text style={[styles.tuileValeur, or && styles.tuileValeurOr]} numberOfLines={1} adjustsFontSizeToFit>
-          {valeur}
+        <Text style={[styles.tuileTitre, or && { color: couleurs.orClair }]} numberOfLines={1}>
+          {titre}
         </Text>
       </View>
-      <Text style={styles.tuileTitre} numberOfLines={2}>
-        {titre}
+      <Text style={[styles.tuileValeur, or && styles.tuileValeurOr]} numberOfLines={1} adjustsFontSizeToFit>
+        {valeur}
       </Text>
     </View>
   );
@@ -148,7 +136,7 @@ export function Bouton({
       {/* Reflet en haut du bouton, comme un bouton en relief. */}
       {fond && !desactive ? (
         <LinearGradient
-          colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
+          colors={['rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
           style={styles.boutonReflet}
           pointerEvents="none"
         />
@@ -257,78 +245,72 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 86,
     alignItems: 'center',
-    gap: 1,
-    paddingVertical: 7,
-    paddingHorizontal: 3,
-    borderRadius: 14,
+    gap: 2,
+    paddingTop: 7,
+    paddingBottom: 6,
+    paddingHorizontal: 4,
+    borderRadius: 4,
     borderWidth: 1,
+    borderTopWidth: 2,
     borderColor: couleurs.bord,
-    backgroundColor: 'rgba(22,9,32,0.55)',
-    overflow: 'hidden',
-    boxShadow: '0px 6px 14px rgba(0,0,0,0.35)',
+    borderTopColor: 'rgba(230,220,238,0.28)',
+    backgroundColor: 'rgba(22,9,32,0.72)',
+    boxShadow: '0px 4px 10px rgba(0,0,0,0.3)',
   },
   tuileOr: {
-    borderColor: couleurs.bordOr,
-    boxShadow: '0px 0px 16px rgba(216,169,59,0.3)',
-  },
-  tuileReflet: {
-    position: 'absolute',
-    top: 0,
-    left: 10,
-    right: 10,
-    height: 1,
+    borderTopColor: couleurs.or,
+    backgroundColor: 'rgba(58,32,22,0.35)',
   },
   tuileLigne: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
   },
   tuileIcone: {
-    color: couleurs.violetVif,
-    fontSize: 13,
-    lineHeight: 15,
+    color: couleurs.texteDoux,
+    fontSize: 9,
+    lineHeight: 12,
   },
   tuileValeurOr: {
     color: couleurs.orClair,
-    textShadowColor: 'rgba(245,217,138,0.55)',
-    textShadowRadius: 10,
   },
   tuileValeur: {
     color: couleurs.texte,
     fontFamily: polices.titre,
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   tuileTitre: {
     color: couleurs.texteDoux,
-    fontSize: 9,
+    fontSize: 8.5,
     fontWeight: '800',
-    letterSpacing: 0,
+    letterSpacing: 1,
     textTransform: 'uppercase',
     textAlign: 'center',
   },
   bouton: {
     minHeight: 46,
     paddingHorizontal: 20,
-    borderRadius: 14,
+    borderRadius: 8,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
   boutonTexte: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
   },
   boutonOr: {
     borderWidth: 1,
     borderColor: 'rgba(255,241,181,0.8)',
-    boxShadow: '0px 4px 16px rgba(216,169,59,0.45)',
+    boxShadow: '0px 3px 8px rgba(0,0,0,0.4)',
   },
   boutonViolet: {
     borderWidth: 1,
     borderColor: 'rgba(214,160,240,0.55)',
-    boxShadow: '0px 4px 14px rgba(139,63,178,0.45)',
+    boxShadow: '0px 3px 8px rgba(0,0,0,0.4)',
   },
   boutonReflet: {
     position: 'absolute',
@@ -340,7 +322,7 @@ const styles = StyleSheet.create({
   boutonPetit: {
     minHeight: 36,
     paddingHorizontal: 14,
-    borderRadius: 12,
+    borderRadius: 6,
   },
   boutonTextePetit: {
     fontSize: 13,

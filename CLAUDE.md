@@ -97,6 +97,11 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Appris : Playwright fait défiler les conteneurs `overflow: hidden` pour cliquer une carte de la main (fausse capture décalée) ; dans le conteneur, `pkill -f "[e]xpo start"` évite de tuer son propre shell.
 - Reste : essai sur téléphone (taille des cartes, gestes), le menu par défaut peut cacher une place de la salle de classe (choisir le geste le range).
 
+### 2026-10-01 · `claude/project-thread-7ocpr2` · page principale plus sérieuse
+- Demande de GornSoup : « plus sérieux et moins simple ». `Rayons`, `Etincelles` et `Amphi` retirés ; `Hemicycle` (sièges colorés selon les chances des raretés, comme une répartition des groupes), estrade sous le sachet, doubles filets, chances en registre.
+- `TuileStat` : intitulé en petites capitales au-dessus du chiffre, filet en haut, plus de dégradé ni de lueur ; `Bouton` : angles plus droits, ombre au lieu de lueur. Bandeau du jeu sans lueur, double filet doré.
+- Reste : sur un téléphone haut (390 × 800), l'hémicycle est surtout caché par le sachet ; il se voit bien sur les écrans plus courts et sur PC.
+
 ### 2026-10-01 · `claude/project-thread-7ocpr2` · page principale avec plus de personnalité
 - Demande de GornSoup : page principale moins sobre, ambiance d'assemblée comme Hémicycle. Décor dans `src/components/accueil/` (`Amphi` gradins en arcs sous un projecteur, `Rayons` qui tournent, `Etincelles`), ligne d'ornement, appel « Touche le sachet » en grand, puces de chances avec tranche de couleur et jauge (mode `compact` sous 560 px de haut).
 - `ui.tsx` : `TuileStat` avec `icone`, dégradé et reflet ; `Bouton` avec reflet et lueur. Bandeau du jeu plus grand (« Conflict » en or), icône d'onglet active dorée. Détails dans `docs/graphisme.md`.

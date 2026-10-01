@@ -7,15 +7,13 @@ import { cartesNouvelles } from '../../boosters/ouverture';
 import { CarteTirable, contientRareteGarantie, tirerBooster } from '../../boosters/tirage';
 import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
 import { FORMAT_PAQUET, Paquet } from '../../components/carte/Paquet';
-import { Amphi } from '../../components/accueil/Amphi';
-import { Etincelles } from '../../components/accueil/Etincelles';
-import { Rayons } from '../../components/accueil/Rayons';
+import { Hemicycle } from '../../components/accueil/Hemicycle';
 import { StatsPrincipales } from '../../components/BandeauStats';
 import { EcranDefilant, SousTitre, Surtitre, Texte } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
-import { couleurs, degrades, polices, styleRarete } from '../../theme/theme';
+import { couleurs, polices, styleRarete } from '../../theme/theme';
 
 const anime = (valeur: Animated.Value, vers: number, duree: number, easing = Easing.out(Easing.cubic)) =>
   Animated.timing(valeur, { toValue: vers, duration: duree, easing, useNativeDriver: false });
@@ -36,8 +34,8 @@ export default function Boosters() {
   useEffect(() => {
     const boucle = Animated.loop(
       Animated.sequence([
-        anime(flotte, 1, 1600, Easing.inOut(Easing.sin)),
-        anime(flotte, 0, 1600, Easing.inOut(Easing.sin)),
+        anime(flotte, 1, 2600, Easing.inOut(Easing.sin)),
+        anime(flotte, 0, 2600, Easing.inOut(Easing.sin)),
       ]),
     );
     boucle.start();
@@ -50,7 +48,7 @@ export default function Boosters() {
 
   // Le sachet prend toute la place laissée par la colonne des chances.
   const largeurUtile = Math.min(width, 900) - 32;
-  const largeurChances = largeurUtile > 600 ? 210 : 96;
+  const largeurChances = largeurUtile > 600 ? 210 : 104;
   // Tout tient sans défiler : le sachet prend la hauteur qui reste sous les chiffres.
   const [{ largeur: largeurZone, hauteur: hauteurZone }, setZone] = useState({ largeur: 0, hauteur: 0 });
   const largeurPaquet = Math.max(
@@ -90,19 +88,11 @@ export default function Boosters() {
 
       <View style={styles.entete}>
         <View style={styles.ornement}>
-          <LinearGradient
-            colors={['rgba(245,217,138,0)', 'rgba(245,217,138,0.7)']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.filet}
-          />
-          <Surtitre style={styles.surtitre}>✦ Booster de la rentrée · {boosters.cartes_par_booster} cartes ✦</Surtitre>
-          <LinearGradient
-            colors={['rgba(245,217,138,0.7)', 'rgba(245,217,138,0)']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.filet}
-          />
+          <Filet sens="gauche" />
+          <Text style={styles.losange}>◆</Text>
+          <Surtitre style={styles.surtitre}>Booster de la rentrée · {boosters.cartes_par_booster} cartes</Surtitre>
+          <Text style={styles.losange}>◆</Text>
+          <Filet sens="droite" />
         </View>
         {charge && disponibles > 0 ? (
           <Text style={styles.appel}>
@@ -118,25 +108,19 @@ export default function Boosters() {
         style={styles.place}
         onLayout={(e) => setZone({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
       >
-        {/* L'amphi en fond, le projecteur et les rayons derrière le sachet, des étincelles autour. */}
-        {largeurZone > 0 ? <Amphi largeur={largeurZone} hauteur={hauteurZone} /> : null}
+        {/* L'hémicycle en fond : ses sièges sont répartis comme les chances des raretés. */}
+        {largeurZone > 0 ? (
+          <Hemicycle
+            largeur={largeurZone}
+            hauteur={hauteurZone}
+            groupes={chances.map((r, i) => ({ couleur: couleurGroupe(i), part: r.chance }))}
+          />
+        ) : null}
         <View style={styles.zone}>
           <View style={styles.scene}>
-            <Rayons taille={largeurPaquet * FORMAT_PAQUET * 1.25} />
-            <Etincelles largeur={largeurPaquet * 1.2} hauteur={largeurPaquet * FORMAT_PAQUET} />
+            <View pointerEvents="none" style={[styles.estrade, { width: largeurPaquet * 1.1 }]} />
             <Animated.View
-              pointerEvents="none"
-              style={[
-                styles.socle,
-                {
-                  width: largeurPaquet * 0.8,
-                  opacity: flotte.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.35] }),
-                  transform: [{ scaleX: flotte.interpolate({ inputRange: [0, 1], outputRange: [1, 0.85] }) }],
-                },
-              ]}
-            />
-            <Animated.View
-              style={{ transform: [{ translateY: flotte.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}
+              style={{ transform: [{ translateY: flotte.interpolate({ inputRange: [0, 1], outputRange: [0, -4] }) }] }}
             >
               <Pressable
                 onPress={commencer}
@@ -150,38 +134,31 @@ export default function Boosters() {
             </Animated.View>
           </View>
 
-          <View style={[styles.chances, { width: largeurChances }]}>
-            {chances.map((r) => {
-              const style = styleRarete(r.nom);
-              const or = style.or;
+          {/* Les chances, présentées comme un registre : une ligne par rareté. */}
+          <View style={[styles.registre, { width: largeurChances }]}>
+            <Text style={styles.registreTitre}>Chances</Text>
+            {chances.map((r, i) => {
+              const or = styleRarete(r.nom).or;
               return (
-                <View key={r.nom} style={[styles.chance, or && styles.chanceOr]}>
-                  {/* Liseré aux couleurs du cadre de la rareté. */}
-                  <LinearGradient colors={style.cadre} style={styles.chanceLisere} />
-                  <View style={styles.chanceCorps}>
-                    <View style={styles.chanceTete}>
-                      <Text style={[styles.chanceSymbole, { color: or ? couleurs.or : couleurs.violetVif }]}>
-                        {style.symbole}
-                      </Text>
-                      <Text
-                        style={[styles.chanceNom, or && { color: couleurs.orClair }]}
-                        numberOfLines={compact ? 1 : 2}
-                      >
-                        {r.nom}
-                      </Text>
-                    </View>
-                    <View style={styles.chanceChiffres}>
-                      <Text style={[styles.chanceValeur, or && { color: couleurs.orClair }]}>{r.chance} %</Text>
-                      <Text style={styles.chanceDerniere}>↑ {r.chance_derniere_carte} %</Text>
-                    </View>
-                    <View style={[styles.jauge, compact && styles.cache]}>
-                      <LinearGradient
-                        colors={or ? degrades.or : degrades.violet}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                        style={{ width: `${Math.max(4, (r.chance / chanceMax) * 100)}%`, height: '100%' }}
-                      />
-                    </View>
+                <View key={r.nom} style={styles.ligne}>
+                  <View style={styles.ligneTete}>
+                    <View style={[styles.marque, { backgroundColor: couleurGroupe(i) }]} />
+                    <Text style={[styles.ligneNom, or && { color: couleurs.orClair }]} numberOfLines={compact ? 1 : 2}>
+                      {r.nom}
+                    </Text>
+                  </View>
+                  <View style={styles.ligneChiffres}>
+                    <Text style={[styles.ligneValeur, or && { color: couleurs.orClair }]}>{r.chance} %</Text>
+                    <Text style={styles.ligneDerniere}>↑ {r.chance_derniere_carte} %</Text>
+                  </View>
+                  <View style={[styles.jauge, compact && styles.cache]}>
+                    <View
+                      style={{
+                        width: `${Math.max(3, (r.chance / chanceMax) * 100)}%`,
+                        height: '100%',
+                        backgroundColor: couleurGroupe(i),
+                      }}
+                    />
                   </View>
                 </View>
               );
@@ -213,39 +190,63 @@ export default function Boosters() {
   );
 }
 
+// Couleur de chaque rareté dans l'hémicycle et le registre, de la plus commune (lavande) à la plus rare (or pâle).
+const COULEURS_GROUPES = ['#9C8AAE', '#A35FCF', '#6E2F8E', '#E3C27A', '#D8A93B', '#FFF1B5'];
+const couleurGroupe = (i: number) => COULEURS_GROUPES[Math.min(i, COULEURS_GROUPES.length - 1)];
+
+// Double filet doré qui s'efface vers l'extérieur.
+function Filet({ sens }: { sens: 'gauche' | 'droite' }) {
+  const teintes = sens === 'gauche' ? (['rgba(216,169,59,0)', 'rgba(216,169,59,0.75)'] as const) : (['rgba(216,169,59,0.75)', 'rgba(216,169,59,0)'] as const);
+  return (
+    <View style={styles.filet}>
+      <LinearGradient colors={teintes} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.filetTrait} />
+      <LinearGradient colors={teintes} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.filetTrait, styles.filetFin]} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   entete: {
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: 6,
+    marginTop: 2,
   },
   ornement: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
     alignSelf: 'stretch',
   },
   filet: {
     flex: 1,
+    gap: 2,
+  },
+  filetTrait: {
     height: 1,
+  },
+  filetFin: {
+    opacity: 0.45,
+  },
+  losange: {
+    color: couleurs.or,
+    fontSize: 7,
   },
   surtitre: {
     color: couleurs.orClair,
     fontSize: 10,
+    letterSpacing: 2,
   },
   appel: {
     color: couleurs.texte,
     fontFamily: polices.titre,
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
+    letterSpacing: 0.4,
     textAlign: 'center',
-    textShadowColor: 'rgba(182,92,224,0.6)',
-    textShadowRadius: 14,
   },
   appelOr: {
     color: couleurs.orClair,
     fontStyle: 'italic',
-    textShadowColor: 'rgba(245,217,138,0.7)',
   },
   centre: {
     textAlign: 'center',
@@ -271,89 +272,99 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 12,
   },
-  socle: {
+  // Estrade sous le sachet : un filet doré et son ombre.
+  estrade: {
     position: 'absolute',
-    bottom: 6,
-    height: 14,
+    bottom: 4,
+    height: 10,
+    borderTopWidth: 1,
+    borderColor: couleurs.bordOr,
     borderRadius: 999,
-    backgroundColor: 'rgba(139,63,178,0.45)',
-    boxShadow: '0px 0px 28px 14px rgba(139,63,178,0.35)',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    boxShadow: '0px 6px 14px rgba(0,0,0,0.5)',
   },
   eteint: {
     opacity: 0.5,
   },
-  chances: {
-    gap: 6,
-  },
-  chance: {
-    flexDirection: 'row',
+  registre: {
     borderWidth: 1,
+    borderTopWidth: 2,
     borderColor: couleurs.bord,
-    backgroundColor: 'rgba(36,16,48,0.82)',
-    borderRadius: 12,
-    overflow: 'hidden',
-    boxShadow: '0px 4px 10px rgba(0,0,0,0.35)',
+    borderTopColor: couleurs.or,
+    borderRadius: 4,
+    backgroundColor: 'rgba(22,9,32,0.86)',
+    paddingHorizontal: 8,
+    paddingTop: 6,
+    paddingBottom: 7,
+    boxShadow: '0px 8px 18px rgba(0,0,0,0.45)',
   },
-  chanceOr: {
+  registreTitre: {
+    color: couleurs.orClair,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    paddingBottom: 5,
+    borderBottomWidth: 1,
     borderColor: couleurs.bordOr,
-    boxShadow: '0px 0px 12px rgba(216,169,59,0.28)',
   },
-  chanceLisere: {
-    width: 4,
-  },
-  chanceCorps: {
-    flex: 1,
-    paddingHorizontal: 7,
+  ligne: {
     paddingVertical: 5,
+    borderBottomWidth: 1,
+    borderColor: couleurs.bord,
     gap: 1,
   },
-  chanceTete: {
+  ligneTete: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 3,
+    alignItems: 'center',
+    gap: 5,
   },
-  chanceSymbole: {
-    fontSize: 9,
-    lineHeight: 13,
-    fontWeight: '900',
+  marque: {
+    width: 7,
+    height: 7,
+    borderRadius: 1,
   },
-  cache: {
-    display: 'none',
-  },
-  chanceNom: {
+  ligneNom: {
     flex: 1,
     color: couleurs.texteDoux,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '700',
+    letterSpacing: 0.2,
   },
-  chanceChiffres: {
+  ligneChiffres: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     columnGap: 6,
   },
-  chanceValeur: {
+  ligneValeur: {
     color: couleurs.texte,
     fontFamily: polices.titre,
     fontSize: 16,
     fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
-  chanceDerniere: {
-    color: couleurs.orClair,
+  ligneDerniere: {
+    color: couleurs.texteDoux,
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   jauge: {
-    height: 3,
-    borderRadius: 2,
+    height: 2,
     overflow: 'hidden',
     backgroundColor: 'rgba(230,220,238,0.08)',
-    marginTop: 2,
+    marginTop: 3,
+  },
+  cache: {
+    display: 'none',
   },
   legende: {
     color: couleurs.texteDoux,
     fontSize: 9,
+    marginTop: 5,
+    fontStyle: 'italic',
   },
   petit: {
     fontSize: 13,
