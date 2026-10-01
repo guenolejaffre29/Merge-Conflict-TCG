@@ -4,7 +4,7 @@
 // gauche, l'adversaire à droite, les salles de classe face à face au milieu et chaque salle des
 // profs en colonne au bord. Sur un écran en largeur (PC), l'adversaire est en haut et soi en bas,
 // chaque salle des profs alignée sur une ligne. La pioche de chaque joueur est sur le plateau, en
-// symétrie de son en-tête (nom, actions, moyenne).
+// symétrie de son en-tête, avec sa défausse dans la même colonne.
 
 import type { CarteEnJeu } from '../../combat/partie';
 import { FORMAT_CARTE_JEU } from './formats';
@@ -13,8 +13,11 @@ export type Rect = { x: number; y: number; largeur: number; hauteur: number };
 
 export type Camp = {
   entete: Rect;
-  // Pioche, en miroir de l'en-tête.
+  // Pioche (pile face cachée) et défausse (cartes licenciées, face visible), de la taille d'une carte.
   pioche: Rect;
+  defausse: Rect;
+  // Sur PC, le nombre de cartes de la pioche est écrit à côté ; sur téléphone, sur la pile.
+  compteurACote: boolean;
   classe: Rect[];
   profs: Rect[];
   // Fonds des deux salles, pour les distinguer d'un coup d'œil.
@@ -43,7 +46,8 @@ export type Disposition = {
 const MARGE = 8;
 const ECART = 6;
 const HAUTEUR_BARRE = 44;
-const HAUTEUR_ENTETE = 50;
+// En-tête : le compteur d'actions au-dessus du cadre (nom, moyenne, barre).
+const HAUTEUR_ENTETE = 62;
 // Écart entre la salle des profs et la salle de classe d'un camp, et entre les deux camps.
 const ECART_SALLES = 10;
 const ECART_MILIEU = 14;
@@ -115,79 +119,50 @@ export function disposer(largeur: number, hauteur: number, placesClasse: number,
   if (largeur > hauteur) return { ...commun, sens: 'face', ...faceAFace(plateau, placesClasse, placesProfs) };
 
   const hautColonnes = Math.max(0, plateau.hauteur - HAUTEUR_ENTETE - 2 * ECART);
-  // En haut les en-têtes ; en bas, sous les salles de classe, les pioches, en miroir.
-  const hautClasse = Math.max(0, hautColonnes - HAUTEUR_ENTETE);
   const largeurUtile = largeur - 2 * MARGE - 2 * ECART_SALLES - ECART_MILIEU;
-
-  // La salle des profs est une seule colonne de 5 places, au bord de chaque camp (demande de GornSoup,
-  // sur téléphone comme sur PC) ; la salle de classe en a 3, plus grandes.
-  const colonnes = 1;
-  const lignes = placesProfs;
-  let classe = Math.min(140, (hautClasse - (placesClasse - 1) * ECART) / (placesClasse * FORMAT_CARTE_JEU));
-  let profsBrut = Math.min(classe, (hautColonnes - (lignes - 1) * ECART) / (lignes * FORMAT_CARTE_JEU));
-  // Trop large : on réduit les deux salles dans la même proportion.
-  const variable = 2 * (profsBrut + classe);
-  if (variable > largeurUtile) {
-    const echelle = Math.max(0, largeurUtile) / variable;
-    classe *= echelle;
-    profsBrut *= echelle;
-  }
-  const profs = Math.floor(profsBrut);
-  classe = Math.floor(classe);
-  const largeurProfs = colonnes * profs + (colonnes - 1) * ECART;
-  const hauteurProfs = lignes * profs * FORMAT_CARTE_JEU + (lignes - 1) * ECART;
-  const hauteurClasse = placesClasse * classe * FORMAT_CARTE_JEU + (placesClasse - 1) * ECART;
-  const total = 2 * (largeurProfs + ECART_SALLES + classe) + ECART_MILIEU;
+  // Quatre colonnes de cinq cartes de même taille : au bord, la salle des profs (5 places) ; au
+  // milieu, la salle de classe (3 places) puis la défausse et la pioche, dans la même colonne.
+  const rangs = Math.max(placesProfs, placesClasse + 2);
+  const carte = Math.floor(
+    Math.max(0, Math.min(140, (hautColonnes - (rangs - 1) * ECART) / (rangs * FORMAT_CARTE_JEU), largeurUtile / 4)),
+  );
+  const h = carte * FORMAT_CARTE_JEU;
+  const total = 4 * carte + 2 * ECART_SALLES + ECART_MILIEU;
   const gauche0 = (largeur - total) / 2;
   const milieu = largeur / 2;
   const haut = plateau.y + HAUTEUR_ENTETE + ECART;
-  const yProfs = haut + (hautColonnes - hauteurProfs) / 2;
-  const yClasse = haut + (hautClasse - hauteurClasse) / 2;
+  const yColonne = haut + (hautColonnes - (rangs * h + (rangs - 1) * ECART)) / 2;
+  const yProfs = yColonne + ((rangs - placesProfs) * (h + ECART)) / 2;
 
-  const xClasseGauche = gauche0 + largeurProfs + ECART_SALLES;
+  const xClasseGauche = gauche0 + carte + ECART_SALLES;
   const xClasseDroite = milieu + ECART_MILIEU / 2;
-  const xProfsDroite = xClasseDroite + classe + ECART_SALLES;
+  const xProfsDroite = xClasseDroite + carte + ECART_SALLES;
   const enteteLargeur = Math.max(0, Math.min(milieu - MARGE - ECART_MILIEU / 2, total / 2 + 40));
+  const rang = (x: number, i: number): Rect => ({ x, y: yColonne + i * (h + ECART), largeur: carte, hauteur: h });
 
-  const classeGauche = grille(xClasseGauche, yClasse, 1, placesClasse, classe, false);
-  // Dans son camp, la première place de la salle des profs est la plus proche du milieu.
-  const profsGauche = grille(gauche0, yProfs, colonnes, placesProfs, profs, true);
-  const classeDroite = grille(xClasseDroite, yClasse, 1, placesClasse, classe, false);
-  const profsDroite = grille(xProfsDroite, yProfs, colonnes, placesProfs, profs, false);
-  const yPioche = plateau.y + plateau.hauteur - HAUTEUR_ENTETE + 2;
-  const gauche: Camp = {
-    entete: {
-      x: milieu - ECART_MILIEU / 2 - enteteLargeur,
-      y: plateau.y + 2,
-      largeur: enteteLargeur,
-      hauteur: HAUTEUR_ENTETE - 4,
-    },
-    pioche: { x: xClasseGauche, y: yPioche, largeur: classe, hauteur: HAUTEUR_ENTETE - 4 },
-    classe: classeGauche,
-    profs: profsGauche,
-    cadreClasse: cadre(classeGauche),
-    cadreProfs: cadre(profsGauche),
+  const camp = (xProfs: number, xClasse: number, xEntete: number): Camp => {
+    const classe = grille(xClasse, yColonne, 1, placesClasse, carte, false);
+    const profs = grille(xProfs, yProfs, 1, placesProfs, carte, false);
+    return {
+      entete: { x: xEntete, y: plateau.y + 2, largeur: enteteLargeur, hauteur: HAUTEUR_ENTETE - 4 },
+      defausse: rang(xClasse, rangs - 2),
+      pioche: rang(xClasse, rangs - 1),
+      compteurACote: false,
+      classe,
+      profs,
+      cadreClasse: cadre(classe),
+      cadreProfs: cadre(profs),
+    };
   };
-  const droite: Camp = {
-    entete: {
-      x: milieu + ECART_MILIEU / 2,
-      y: plateau.y + 2,
-      largeur: enteteLargeur,
-      hauteur: HAUTEUR_ENTETE - 4,
-    },
-    pioche: { x: xClasseDroite, y: yPioche, largeur: classe, hauteur: HAUTEUR_ENTETE - 4 },
-    classe: classeDroite,
-    profs: profsDroite,
-    cadreClasse: cadre(classeDroite),
-    cadreProfs: cadre(profsDroite),
-  };
-
+  const gauche = camp(gauche0, xClasseGauche, milieu - ECART_MILIEU / 2 - enteteLargeur);
+  const droite = camp(xProfsDroite, xClasseDroite, milieu + ECART_MILIEU / 2);
   return { ...commun, sens: 'cote', soi: gauche, adverse: droite };
 }
 
 // Écran en largeur : l'adversaire en haut (salle des profs puis salle de classe), soi en bas
 // (salle de classe puis salle des profs), chaque salle sur une ligne centrée ; les en-têtes des
-// joueurs sont à gauche, à hauteur de leur salle des profs, et leurs pioches à droite, en miroir.
+// joueurs sont à gauche, à hauteur de leur salle des profs ; à droite, en miroir, la pioche à hauteur
+// de la salle des profs et la défausse à hauteur de la salle de classe.
 function faceAFace(plateau: Rect, placesClasse: number, placesProfs: number): { soi: Camp; adverse: Camp } {
   const largeurEntete = Math.min(220, plateau.largeur * 0.18);
   const hauteurUtile = plateau.hauteur - 2 * ECART - 2 * ECART_SALLES - ECART_MILIEU;
@@ -219,11 +194,19 @@ function faceAFace(plateau: Rect, placesClasse: number, placesProfs: number): { 
     largeur: largeurEntete,
     hauteur: HAUTEUR_ENTETE - 4,
   });
-  const pioche = (y: number): Rect => ({ ...entete(y), x: plateau.x + plateau.largeur - MARGE - largeurEntete });
+  // Pile collée au bord droit, son compteur à sa gauche.
+  const pile = (y: number): Rect => ({
+    x: plateau.x + plateau.largeur - MARGE - carte,
+    y,
+    largeur: carte,
+    hauteur: h,
+  });
   return {
     adverse: {
       entete: entete(y0),
-      pioche: pioche(y0),
+      pioche: pile(profsAdverses[0].y),
+      defausse: pile(classeAdverse[0].y),
+      compteurACote: true,
       classe: classeAdverse,
       profs: profsAdverses,
       cadreClasse: cadre(classeAdverse),
@@ -231,7 +214,9 @@ function faceAFace(plateau: Rect, placesClasse: number, placesProfs: number): { 
     },
     soi: {
       entete: entete(y0 + total - (HAUTEUR_ENTETE - 4)),
-      pioche: pioche(y0 + total - (HAUTEUR_ENTETE - 4)),
+      pioche: pile(profsSoi[0].y),
+      defausse: pile(classeSoi[0].y),
+      compteurACote: true,
       classe: classeSoi,
       profs: profsSoi,
       cadreClasse: cadre(classeSoi),

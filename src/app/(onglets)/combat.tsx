@@ -617,6 +617,18 @@ export default function Combat() {
             },
           ]}
         >
+          {/* Actions restantes du joueur dont c'est le tour, au-dessus de son cadre. */}
+          <View
+            style={[styles.pointsAction, (partie.actif !== indice || fin) && styles.cache]}
+            accessibilityLabel={`${partie.actionsRestantes} actions restantes`}
+          >
+            {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
+              <View key={i} style={styles.pointAction} />
+            ))}
+            <Text style={styles.pointsTexte}>
+              {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
+            </Text>
+          </View>
           <Pressable
             onPress={visee ? () => viser(CLE_MOYENNE) : undefined}
             disabled={!visee}
@@ -635,18 +647,6 @@ export default function Combat() {
               {variation !== 0 && scene ? (
                 <ChiffreFlottant key={scene.id} valeur={variation} style={styles.chiffreMoyenne} />
               ) : null}
-            </View>
-            {/* Actions restantes du joueur dont c'est le tour, au-dessus de sa barre de moyenne. */}
-            <View
-              style={[styles.pointsAction, (partie.actif !== indice || fin) && styles.cache]}
-              accessibilityLabel={`${partie.actionsRestantes} actions restantes`}
-            >
-              {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
-                <View key={i} style={styles.pointAction} />
-              ))}
-              <Text style={styles.pointsTexte}>
-                {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
-              </Text>
             </View>
             <View style={styles.barreMoyenne}>
               <BarreAnimee
@@ -893,43 +893,88 @@ export default function Combat() {
         {entete(autre)}
         {salles}
 
-        {/* Pioches, en symétrie des en-têtes : on touche la sienne pour piocher. */}
-        {([moi, autre] as const).map((indice) => {
-          const r = camp(indice).pioche;
+        {/* Pioches (piles face cachée) et défausses (cartes licenciées, face visible). */}
+        {([moi, autre] as const).flatMap((indice) => {
+          const c = camp(indice);
           const active = indice === moi && peutPiocher;
-          const largeurDosPioche = Math.round(r.hauteur / FORMAT_CARTE_JEU);
           const nombre = partie.joueurs[indice].pioche.length;
-          // Sur PC, la pioche est à droite : le dos de carte va vers le bord, comme l'en-tête à gauche.
-          const versDroite = d.sens === 'face';
-          return (
+          const licenciees = partie.joueurs[indice].licenciement.slice(-3);
+          const epaisseur = Math.min(4, Math.ceil(nombre / 5));
+          const decalage = Math.max(1.5, c.pioche.largeur * 0.025);
+          return [
             <Pressable
               key={`pioche-${indice}`}
               onPress={active ? () => faire({ type: 'piocher' }) : undefined}
               disabled={!active}
-              accessibilityLabel={indice === moi ? 'Piocher une carte' : undefined}
+              accessibilityLabel={indice === moi ? `Piocher une carte (${nombre} restantes)` : undefined}
               style={[
                 styles.place,
-                styles.pioche,
-                { left: r.x, top: r.y, width: r.largeur, height: r.hauteur },
-                versDroite && styles.piocheInversee,
-                active && styles.piocheActive,
+                { left: c.pioche.x, top: c.pioche.y, width: c.pioche.largeur, height: c.pioche.hauteur, zIndex: 5 },
               ]}
             >
-              <DosDeCarte largeur={largeurDosPioche} />
-              <View style={[styles.piocheTexte, versDroite && styles.piocheTexteDroite]}>
-                {/* Sur téléphone, la place manque : le nombre seul. */}
-                {r.largeur >= 140 ? (
-                  <Text style={styles.piocheTitre} numberOfLines={1}>
-                    Pioche
+              {nombre === 0 ? (
+                <View style={[styles.pileVide, { borderRadius: c.pioche.largeur * 0.06 }]} />
+              ) : (
+                // Quelques dos décalés sous celui du dessus donnent l'épaisseur de la pile.
+                Array.from({ length: epaisseur + 1 }, (_, i) => (
+                  <View
+                    key={i}
+                    style={[
+                      styles.place,
+                      { left: (epaisseur - i) * decalage, top: (epaisseur - i) * decalage },
+                      i === epaisseur && active && styles.piocheActive,
+                    ]}
+                  >
+                    <DosDeCarte largeur={c.pioche.largeur - epaisseur * decalage} />
+                  </View>
+                ))
+              )}
+              <Text
+                style={[
+                  styles.compteurPioche,
+                  c.compteurACote ? { right: c.pioche.largeur + 8, top: c.pioche.hauteur / 2 - 12 } : styles.compteurSurPile,
+                ]}
+              >
+                {nombre}
+              </Text>
+            </Pressable>,
+            <View
+              key={`defausse-${indice}`}
+              style={[
+                styles.place,
+                { left: c.defausse.x, top: c.defausse.y, width: c.defausse.largeur, height: c.defausse.hauteur, zIndex: 4 },
+              ]}
+            >
+              {licenciees.length === 0 ? (
+                <View style={[styles.pileVide, { borderRadius: c.defausse.largeur * 0.06 }]}>
+                  <Text style={styles.pileVideTexte} numberOfLines={1}>
+                    Défausse
                   </Text>
-                ) : null}
-                <Text style={[styles.piocheNombre, r.largeur < 140 && styles.piocheNombreSeul]} numberOfLines={1}>
-                  {nombre}
-                  {r.largeur >= 140 ? ` carte${nombre > 1 ? 's' : ''}` : ''}
-                </Text>
-              </View>
-            </Pressable>
-          );
+                </View>
+              ) : (
+                // Les dernières cartes licenciées, empilées face visible, un peu en désordre.
+                licenciees.map((carte, i) => {
+                  const rang = licenciees.length - 1 - i;
+                  return (
+                    <View
+                      key={carte.uid}
+                      style={[
+                        styles.place,
+                        { transform: [{ rotate: `${rang === 0 ? 0 : rang % 2 ? -5 : 4}deg` }] },
+                      ]}
+                    >
+                      <CarteJeu
+                        partie={partie}
+                        carte={{ ...carte, vie: carte.vieBase, attaque: carte.attaqueBase, etats: [] }}
+                        rarete={rareteDe(carte.idCarte, indice)}
+                        largeur={c.defausse.largeur}
+                      />
+                    </View>
+                  );
+                })
+              )}
+            </View>,
+          ];
         })}
 
         {/* Sa main, en éventail en bas de l'écran. */}
@@ -1153,6 +1198,9 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   pointsAction: {
+    height: 18,
+    marginBottom: 3,
+    paddingLeft: 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -1275,44 +1323,42 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: couleurs.violetFonce,
   },
-  pioche: {
-    zIndex: 5,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 5,
-    borderRadius: 10,
-    backgroundColor: 'rgba(58,27,77,0.6)',
-    borderWidth: 1,
-    borderColor: couleurs.bord,
-  },
-  piocheInversee: {
-    flexDirection: 'row-reverse',
-  },
   piocheActive: {
-    borderColor: couleurs.orClair,
-    boxShadow: `0px 0px 14px ${couleurs.or}`,
+    borderRadius: 8,
+    boxShadow: `0px 0px 0px 2px ${couleurs.orClair}, 0px 0px 14px ${couleurs.or}`,
   },
-  piocheTexte: {
-    flexShrink: 1,
-  },
-  piocheTexteDroite: {
-    alignItems: 'flex-end',
-  },
-  piocheTitre: {
-    color: couleurs.texte,
-    fontSize: 11,
+  compteurPioche: {
+    position: 'absolute',
+    minWidth: 24,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: couleurs.or,
+    color: couleurs.encre,
+    fontSize: 14,
     fontWeight: '900',
-    textTransform: 'uppercase',
+    textAlign: 'center',
   },
-  piocheNombre: {
-    color: couleurs.orClair,
-    fontSize: 12,
+  compteurSurPile: {
+    right: -4,
+    bottom: -4,
+    zIndex: 2,
+  },
+  pileVide: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: couleurs.bord,
+    backgroundColor: 'rgba(58,27,77,0.35)',
+  },
+  pileVideTexte: {
+    color: couleurs.texteDoux,
+    fontSize: 9,
     fontWeight: '800',
-  },
-  piocheNombreSeul: {
-    fontSize: 18,
-    fontWeight: '900',
+    textTransform: 'uppercase',
   },
   cache: {
     opacity: 0,

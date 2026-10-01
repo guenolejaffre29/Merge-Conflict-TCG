@@ -16,8 +16,8 @@ describe('disposer', () => {
   ]) {
     it(`tient tout le plateau dans ${largeur} × ${hauteur}`, () => {
       const d = disposer(largeur, hauteur, 3, 5);
-      const places = [d.soi, d.adverse].flatMap((c) => [...c.classe, ...c.profs]);
-      expect(places).toHaveLength(16);
+      const places = [d.soi, d.adverse].flatMap((c) => [...c.classe, ...c.profs, c.pioche, c.defausse]);
+      expect(places).toHaveLength(20);
       for (const p of places) {
         expect(dedans(p, largeur, hauteur)).toBe(true);
         expect(p.y).toBeGreaterThanOrEqual(d.plateau.y);
@@ -25,8 +25,8 @@ describe('disposer', () => {
         expect(p.largeur).toBeGreaterThan(40);
       }
       places.forEach((a, i) => places.slice(i + 1).forEach((b) => expect(chevauche(a, b)).toBe(false)));
-      // En-têtes et pioches restent sur le plateau, sans couvrir de place.
-      const bords = [d.soi, d.adverse].flatMap((c) => [c.entete, c.pioche]);
+      // Les en-têtes restent sur le plateau, sans couvrir de place.
+      const bords = [d.soi, d.adverse].map((c) => c.entete);
       for (const r of bords) {
         expect(r.y).toBeGreaterThanOrEqual(d.plateau.y);
         expect(r.y + r.hauteur).toBeLessThanOrEqual(d.plateau.y + d.plateau.hauteur + 0.5);
@@ -36,18 +36,23 @@ describe('disposer', () => {
     });
   }
 
-  it('met la pioche en symétrie de l’en-tête', () => {
+  it('met la pioche et la défausse dans une même colonne, de la taille d’une carte', () => {
     const pc = disposer(1100, 560, 3, 5);
     for (const camp of [pc.soi, pc.adverse]) {
-      expect(camp.pioche.y).toBe(camp.entete.y);
+      expect(camp.pioche.x).toBe(camp.defausse.x);
+      expect(camp.pioche.y).toBe(camp.profs[0].y);
+      expect(camp.defausse.y).toBe(camp.classe[0].y);
+      expect(camp.pioche.hauteur).toBe(camp.profs[0].hauteur);
+      // En miroir de l'en-tête, de l'autre côté du plateau.
       expect(camp.pioche.x + camp.pioche.largeur).toBeCloseTo(1100 - camp.entete.x);
     }
     const tel = disposer(390, 690, 3, 5);
     for (const camp of [tel.soi, tel.adverse]) {
       expect(camp.pioche.x).toBe(camp.classe[0].x);
-      expect(camp.pioche.y + camp.pioche.hauteur - tel.plateau.y - tel.plateau.hauteur).toBeCloseTo(
-        tel.plateau.y - camp.entete.y,
-      );
+      expect(camp.defausse.x).toBe(camp.classe[0].x);
+      expect(camp.defausse.y).toBeGreaterThan(camp.classe[2].y);
+      expect(camp.pioche.y).toBeGreaterThan(camp.defausse.y);
+      expect(camp.pioche.largeur).toBe(camp.classe[0].largeur);
     }
   });
 
