@@ -20,9 +20,12 @@ import { ReglagesProvider } from '../../sons/ReglagesProvider';
 import { SuccesProvider } from '../../succes/SuccesProvider';
 import { couleurs } from '../../theme/theme';
 
+// Icône d'onglet ; l'onglet actif a son icône dorée qui brille.
 function icone(symbole: string) {
-  function Icone({ color }: { color: ColorValue }) {
-    return <Text style={{ color, fontSize: 20, lineHeight: 24 }}>{symbole}</Text>;
+  function Icone({ color, focused }: { color: ColorValue; focused: boolean }) {
+    return (
+      <Text style={[{ color, fontSize: 20, lineHeight: 24 }, focused && styles.iconeActive]}>{symbole}</Text>
+    );
   }
   return Icone;
 }
@@ -81,7 +84,7 @@ function Onglets() {
             sceneStyle: { backgroundColor: couleurs.nuit },
             tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }, pleinEcran && { display: 'none' }],
             tabBarItemStyle: styles.onglet,
-            tabBarActiveBackgroundColor: 'rgba(216,169,59,0.16)',
+            tabBarActiveBackgroundColor: 'rgba(216,169,59,0.18)',
             tabBarActiveTintColor: couleurs.orClair,
             tabBarInactiveTintColor: couleurs.texteDoux,
             tabBarLabelStyle: { fontWeight: '700', fontSize: 10 },
@@ -137,7 +140,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingHorizontal: 0,
   },
+  iconeActive: {
+    textShadowColor: 'rgba(245,217,138,0.9)',
+    textShadowRadius: 10,
+  },
   pastille: {
+    boxShadow: '0px 0px 8px rgba(216,169,59,0.7)',
     backgroundColor: couleurs.or,
     color: couleurs.encre,
     fontWeight: '900',

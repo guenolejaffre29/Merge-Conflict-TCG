@@ -97,6 +97,11 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Appris : Playwright fait défiler les conteneurs `overflow: hidden` pour cliquer une carte de la main (fausse capture décalée) ; dans le conteneur, `pkill -f "[e]xpo start"` évite de tuer son propre shell.
 - Reste : essai sur téléphone (taille des cartes, gestes), le menu par défaut peut cacher une place de la salle de classe (choisir le geste le range).
 
+### 2026-10-01 · `claude/project-thread-7ocpr2` · page principale avec plus de personnalité
+- Demande de GornSoup : page principale moins sobre, ambiance d'assemblée comme Hémicycle. Décor dans `src/components/accueil/` (`Amphi` gradins en arcs sous un projecteur, `Rayons` qui tournent, `Etincelles`), ligne d'ornement, appel « Touche le sachet » en grand, puces de chances avec tranche de couleur et jauge (mode `compact` sous 560 px de haut).
+- `ui.tsx` : `TuileStat` avec `icone`, dégradé et reflet ; `Bouton` avec reflet et lueur. Bandeau du jeu plus grand (« Conflict » en or), icône d'onglet active dorée. Détails dans `docs/graphisme.md`.
+- L'animation d'ouverture n'a pas été touchée : elle revient à un autre fil (`OuvertureBooster.tsx`).
+
 ### 2026-10-01 · `claude/project-thread-7ocpr2` · version téléphone de Boosters, Collection, Quêtes, Compte
 - Demande de GornSoup : « Mode test », Gratuits et Bonus retirés de la page principale ; Combat pas touché.
 - `ui.tsx` : `Titre` à 24, `Bouton petit`, `RangeeDefilante` (une ligne qui défile de côté, jusqu'aux bords). Collection : en-tête compact, filtres en rangées, 3 cartes par ligne. Quêtes : encadré « Tout récupérer » sur une ligne, boutons de type en rangée, plus de titre de section. Compte : profil en premier, connexion compacte.

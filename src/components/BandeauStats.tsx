@@ -13,7 +13,7 @@ import { useQuetes } from '../quetes/QuetesProvider';
 import { useSucces } from '../succes/SuccesProvider';
 import { TuileStat } from './ui';
 
-type Tuile = { valeur: string | number; titre: string; or?: boolean };
+type Tuile = { valeur: string | number; titre: string; icone?: string; or?: boolean };
 
 function useCartes() {
   const { personnages, sorts } = donnees();
@@ -40,12 +40,12 @@ export function StatsPrincipales() {
   return (
     <Tuiles
       tuiles={[
-        { valeur: illimite ? '∞' : disponibles, titre: 'Boosters', or: true },
-        { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes' },
-        { valeur: exemplaires, titre: 'Exemplaires' },
-        { valeur: cartesNouvelles.length, titre: 'Nouvelles', or: cartesNouvelles.length > 0 },
-        { valeur: `${terminees}/${actives.length}`, titre: 'Quêtes faites' },
-        { valeur: `${succes.debloques.length}/${listeSucces.length}`, titre: 'Succès' },
+        { valeur: illimite ? '∞' : disponibles, titre: 'Boosters', icone: '✦', or: true },
+        { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes', icone: '▦' },
+        { valeur: exemplaires, titre: 'Exemplaires', icone: '❏' },
+        { valeur: cartesNouvelles.length, titre: 'Nouvelles', icone: '✷', or: cartesNouvelles.length > 0 },
+        { valeur: `${terminees}/${actives.length}`, titre: 'Quêtes faites', icone: '★' },
+        { valeur: `${succes.debloques.length}/${listeSucces.length}`, titre: 'Succès', icone: '♛' },
       ]}
     />
   );
@@ -84,6 +84,7 @@ function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
           key={t.titre}
           valeur={t.valeur}
           titre={t.titre}
+          icone={t.icone}
           or={t.or}
           style={[styles.tuile, { flexBasis: `${Math.floor(100 / parLigne) - 3}%` }]}
         />

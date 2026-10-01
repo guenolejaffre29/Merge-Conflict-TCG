@@ -59,23 +59,41 @@ export function Panneau({
   );
 }
 
-// Chiffre encadré, comme les compteurs d'en-tête d'Hémicycle.
+// Chiffre encadré, comme les compteurs d'en-tête d'Hémicycle : pictogramme, chiffre à empattements,
+// reflet en haut et coins dorés pour les tuiles mises en valeur.
 export function TuileStat({
   valeur,
   titre,
+  icone,
   or = false,
   style,
 }: {
   valeur: string | number;
   titre: string;
+  icone?: string;
   or?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
     <View style={[styles.tuile, or && styles.tuileOr, style]}>
-      <Text style={[styles.tuileValeur, or && { color: couleurs.orClair }]} numberOfLines={1} adjustsFontSizeToFit>
-        {valeur}
-      </Text>
+      <LinearGradient
+        colors={or ? ['rgba(216,169,59,0.22)', 'rgba(36,16,48,0.6)'] : ['rgba(139,63,178,0.22)', 'rgba(22,9,32,0.6)']}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <LinearGradient
+        colors={['rgba(255,255,255,0)', or ? 'rgba(245,217,138,0.8)' : 'rgba(230,220,238,0.35)', 'rgba(255,255,255,0)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.tuileReflet}
+        pointerEvents="none"
+      />
+      <View style={styles.tuileLigne}>
+        {icone ? <Text style={[styles.tuileIcone, or && { color: couleurs.or }]}>{icone}</Text> : null}
+        <Text style={[styles.tuileValeur, or && styles.tuileValeurOr]} numberOfLines={1} adjustsFontSizeToFit>
+          {valeur}
+        </Text>
+      </View>
       <Text style={styles.tuileTitre} numberOfLines={2}>
         {titre}
       </Text>
@@ -118,6 +136,8 @@ export function Bouton({
       accessibilityState={{ disabled: desactive }}
       style={({ pressed }) => [
         styles.bouton,
+        !desactive && variante === 'or' && styles.boutonOr,
+        !desactive && variante === 'violet' && styles.boutonViolet,
         petit && styles.boutonPetit,
         desactive && styles.desactive,
         pressed && styles.appuye,
@@ -125,6 +145,14 @@ export function Bouton({
       ]}
     >
       {fond && !desactive ? <LinearGradient colors={fond} style={StyleSheet.absoluteFill} /> : null}
+      {/* Reflet en haut du bouton, comme un bouton en relief. */}
+      {fond && !desactive ? (
+        <LinearGradient
+          colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
+          style={styles.boutonReflet}
+          pointerEvents="none"
+        />
+      ) : null}
       <Text style={[
           styles.boutonTexte,
           { color: desactive ? couleurs.texteDoux : couleurTexte },
@@ -229,16 +257,41 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 86,
     alignItems: 'center',
-    gap: 2,
+    gap: 1,
     paddingVertical: 7,
     paddingHorizontal: 3,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: couleurs.bord,
     backgroundColor: 'rgba(22,9,32,0.55)',
+    overflow: 'hidden',
+    boxShadow: '0px 6px 14px rgba(0,0,0,0.35)',
   },
   tuileOr: {
     borderColor: couleurs.bordOr,
+    boxShadow: '0px 0px 16px rgba(216,169,59,0.3)',
+  },
+  tuileReflet: {
+    position: 'absolute',
+    top: 0,
+    left: 10,
+    right: 10,
+    height: 1,
+  },
+  tuileLigne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  tuileIcone: {
+    color: couleurs.violetVif,
+    fontSize: 13,
+    lineHeight: 15,
+  },
+  tuileValeurOr: {
+    color: couleurs.orClair,
+    textShadowColor: 'rgba(245,217,138,0.55)',
+    textShadowRadius: 10,
   },
   tuileValeur: {
     color: couleurs.texte,
@@ -266,6 +319,23 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: 0.3,
+  },
+  boutonOr: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,241,181,0.8)',
+    boxShadow: '0px 4px 16px rgba(216,169,59,0.45)',
+  },
+  boutonViolet: {
+    borderWidth: 1,
+    borderColor: 'rgba(214,160,240,0.55)',
+    boxShadow: '0px 4px 14px rgba(139,63,178,0.45)',
+  },
+  boutonReflet: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
   },
   boutonPetit: {
     minHeight: 36,
