@@ -1,6 +1,6 @@
 // Amis, en logique pure : code ami et profil public (ce que les amis voient de nous).
 
-import { Collection } from '../collection/collection';
+import { Collection, nomDeRarete } from '../collection/collection';
 import { Avatar, avatarVisible, CarteExposee, lireAvatar, Profil, TAILLE_VITRINE, vitrineVisible } from '../profil/profil';
 
 // Lettres et chiffres faciles à dicter : ni I, O, 0 ni 1.
@@ -77,7 +77,7 @@ export function lireProfilPublic(brut: unknown): ProfilPublic | null {
             typeof c === 'object' && c !== null && typeof c.idCarte === 'string' && typeof c.rarete === 'string',
         )
         .slice(0, TAILLE_VITRINE)
-        .map(({ idCarte, rarete }) => ({ idCarte, rarete }))
+        .map(({ idCarte, rarete }) => ({ idCarte, rarete: nomDeRarete(rarete) }))
     : [];
   return {
     pseudo: typeof b.pseudo === 'string' ? b.pseudo.slice(0, 40) : '',

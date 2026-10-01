@@ -9,7 +9,7 @@
 //    `donne` après un refus) et efface le document. Une transaction garantit qu'un seul
 //    de ses appareils le fait.
 
-import { ajouterCartes, Collection, retirerCarte } from '../collection/collection';
+import { ajouterCartes, Collection, nomDeRarete, retirerCarte } from '../collection/collection';
 
 export type CarteEchangee = { idCarte: string; rarete: string };
 
@@ -29,7 +29,7 @@ const STATUTS: StatutEchange[] = ['proposee', 'acceptee', 'refusee'];
 function lireCarte(brut: unknown): CarteEchangee | null {
   if (typeof brut !== 'object' || brut === null) return null;
   const { idCarte, rarete } = brut as Record<string, unknown>;
-  return typeof idCarte === 'string' && idCarte && typeof rarete === 'string' && rarete ? { idCarte, rarete } : null;
+  return typeof idCarte === 'string' && idCarte && typeof rarete === 'string' && rarete ? { idCarte, rarete: nomDeRarete(rarete) } : null;
 }
 
 // Relit un document d'échange ; null s'il est illisible.

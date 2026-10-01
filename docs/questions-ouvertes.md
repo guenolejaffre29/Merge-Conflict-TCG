@@ -22,7 +22,7 @@ Points que le document de départ ne tranche pas encore.
 - Stats du document du 1er octobre pas encore reportées (on attend les tests d'équilibre) : Merciol 6 de vie, Papa Nours 8 de vie, Roirand « 0 » (vie ou attaque ?).
 - Samuel : « dans quelles circonstances ? » reste ouvert.
 - Roussas : le document dit « Alternative FullArt » ; lu comme les deux raretés alternatives (Alternative et Alternative Full Art), comme les autres versions alternatives.
-- Secrète + : pas de chance propre dans le document ; 0,1 % (0,2 % en dernière carte) pris sur Secrète pour l'instant.
+- Légendaire : pas de chance propre dans le document ; 0,1 % (0,2 % en dernière carte) pris sur Secrète pour l'instant.
 - Interprétations provisoires des effets programmés, et liste des effets pas encore programmés : voir [effets.md](effets.md).
 - Effet de Semestre à l'étranger et d'Eduroam.
 

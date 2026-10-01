@@ -14,7 +14,7 @@ describe('infosCarte', () => {
   it('marque les cartes secrètes et donne les raretés de chaque carte', () => {
     expect(infosCarte('general-kamp')?.secrete).toBe(true);
     expect(infosCarte('general-kamp')?.raretes).toEqual(['Secrète']);
-    expect(infosCarte('mathis')?.raretes).toEqual(['Secrète +']);
+    expect(infosCarte('mathis')?.raretes).toEqual(['Légendaire']);
     expect(infosCarte('kamp')?.secrete).toBe(false);
     expect(infosCarte('kamp')?.raretes).toEqual(['Commune', 'Holographique', 'Full Art']);
     expect(infosCarte('le-sommier')?.raretes).toEqual(['Alternative', 'Alternative Full Art']);

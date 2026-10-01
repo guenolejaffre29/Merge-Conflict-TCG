@@ -98,11 +98,11 @@ export function donnees(): Donnees {
 }
 
 // Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
-export const RARETES_SECRETES = ['Secrète', 'Secrète +'];
+export const RARETES_SECRETES = ['Secrète', 'Légendaire'];
 
 // Raretés gardées secrètes à l'écran (tableau des chances) : leurs chances sont comptées
 // avec la rareté juste avant elles dans data/boosters.json.
-export const RARETES_CACHEES = ['Secrète +'];
+export const RARETES_CACHEES = ['Légendaire'];
 
 // Chances affichées dans l'onglet Boosters, sans les raretés cachées.
 export function chancesAffichees(raretes: Rarete[]): Rarete[] {

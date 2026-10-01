@@ -893,7 +893,7 @@
       "texte": "Élimine toutes les femmes du plateau adverse si cette carte est seule en salle de classe."
     },
     "raretes": [
-      "Secrète +"
+      "Légendaire"
     ],
     "description": "Le seul créateur qui a une meuf."
   },
@@ -907,7 +907,7 @@
       "texte": "L’adversaire ne peut plus jouer que des sorts ou attaquer avec un autre personnage qu’un prof."
     },
     "raretes": [
-      "Secrète +"
+      "Légendaire"
     ],
     "description": "Le créateur le plus politique."
   },
@@ -927,7 +927,7 @@
       }
     },
     "raretes": [
-      "Secrète +"
+      "Légendaire"
     ],
     "description": "Le créateur le plus moustachu."
   },
@@ -941,7 +941,7 @@
       "texte": "L’adversaire ne peut attaquer qu’avec une carte désignée pendant 2 tours"
     },
     "raretes": [
-      "Secrète +"
+      "Légendaire"
     ],
     "description": "Le créateur le plus problématique."
   }

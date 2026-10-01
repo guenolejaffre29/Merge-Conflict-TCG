@@ -1,7 +1,7 @@
 // Profil du joueur, en logique pure : pseudo, vitrine de cartes et statistiques
 // tirées de la collection.
 
-import { Collection } from '../collection/collection';
+import { Collection, nomDeRarete } from '../collection/collection';
 
 // Valeurs provisoires (voir docs/questions-ouvertes.md).
 export const TAILLE_VITRINE = 6;
@@ -113,8 +113,9 @@ export function lireProfil(brut: unknown): Profil {
   if (Array.isArray(vitrine)) {
     for (const carte of vitrine) {
       if (typeof carte !== 'object' || carte === null) continue;
-      const { idCarte, rarete } = carte as Record<string, unknown>;
-      if (typeof idCarte !== 'string' || typeof rarete !== 'string') continue;
+      const { idCarte, rarete: brute } = carte as Record<string, unknown>;
+      if (typeof idCarte !== 'string' || typeof brute !== 'string') continue;
+      const rarete = nomDeRarete(brute);
       if (!estExposee(profil, { idCarte, rarete })) profil = basculerVitrine(profil, { idCarte, rarete });
     }
   }

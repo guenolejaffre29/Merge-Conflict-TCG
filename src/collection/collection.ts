@@ -14,6 +14,14 @@ export type CarteObtenue = {
 
 export const COLLECTION_VIDE: Collection = {};
 
+// Raretés renommées depuis la première version : les sauvegardes et les échanges
+// qui portent l'ancien nom sont relus avec le nouveau.
+const ANCIENS_NOMS_DE_RARETE: Record<string, string> = { 'Secrète +': 'Légendaire' };
+
+export function nomDeRarete(rarete: string): string {
+  return ANCIENS_NOMS_DE_RARETE[rarete] ?? rarete;
+}
+
 // Renvoie une nouvelle collection, sans modifier celle reçue.
 export function ajouterCartes(collection: Collection, cartes: CarteObtenue[]): Collection {
   const resultat: Collection = { ...collection };
@@ -73,7 +81,10 @@ export function lireCollection(brut: unknown): Collection {
     if (typeof exemplaires !== 'object' || exemplaires === null || Array.isArray(exemplaires)) continue;
     const propres: ExemplairesParRarete = {};
     for (const [rarete, n] of Object.entries(exemplaires)) {
-      if (typeof n === 'number' && Number.isInteger(n) && n > 0) propres[rarete] = n;
+      if (typeof n === 'number' && Number.isInteger(n) && n > 0) {
+        const nom = nomDeRarete(rarete);
+        propres[nom] = (propres[nom] ?? 0) + n;
+      }
     }
     if (Object.keys(propres).length > 0) collection[idCarte] = propres;
   }

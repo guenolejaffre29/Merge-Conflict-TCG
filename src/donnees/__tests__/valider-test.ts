@@ -293,10 +293,10 @@ describe('validerSucces', () => {
 });
 
 describe('chancesAffichees', () => {
-  it('compte Secrète + avec Secrète sans l’afficher', () => {
+  it('compte Légendaire avec Secrète sans l’afficher', () => {
     const { boosters: vrais } = donnees();
     const affichees = chancesAffichees(vrais.raretes);
-    expect(affichees.map((r) => r.nom)).not.toContain('Secrète +');
+    expect(affichees.map((r) => r.nom)).not.toContain('Légendaire');
     const secrete = affichees.find((r) => r.nom === 'Secrète')!;
     expect([secrete.chance, secrete.chance_derniere_carte]).toEqual([0.5, 1]);
   });

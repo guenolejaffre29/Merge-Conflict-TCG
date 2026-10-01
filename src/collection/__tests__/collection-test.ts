@@ -68,6 +68,10 @@ describe('lireCollection', () => {
       kamp: { Commune: 2 },
     });
   });
+
+  it('relit l’ancien nom Secrète + comme Légendaire', () => {
+    expect(lireCollection({ mathis: { 'Secrète +': 1, Légendaire: 2 } })).toEqual({ mathis: { Légendaire: 3 } });
+  });
 });
 
 describe('stockage', () => {

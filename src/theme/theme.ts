@@ -117,7 +117,7 @@ export const STYLES_RARETE: Record<string, StyleRarete> = {
     symbole: '♛',
   },
   // Plus rare que Secrète : les quatre créateurs.
-  'Secrète +': {
+  'Légendaire': {
     ...alternative,
     cadre: ['#FFF4C8', '#E2B64A', '#8A5E12', '#E2B64A'],
     corps: ['#22091C', '#050106'],

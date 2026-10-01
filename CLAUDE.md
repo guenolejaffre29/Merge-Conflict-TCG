@@ -37,6 +37,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 (Mity) : comptes et sauvegarde en ligne avec Firebase (projet `merge-conflict-tcg`, Authentication Google + Firestore). Le code passe par `src/enLigne/` ; règles de sécurité dans `firestore.rules`, à publier dans la console par Mity.
 - 2026-10-01 (GornSoup, document de conception du 1er octobre) : chaque personnage a ses raretés dans `raretes` de `data/cartes/personnages.json` (profs de base en Commune / Holographique / Full Art, versions alternatives en Alternative / Alternative Full Art, secrètes en Secrète, les quatre créateurs en Secrète +). Les sorts sont dans `raretes_des_sorts` de `data/boosters.json`. Le code passe par `raretesDeCarte()` et `estSecrete()` de `src/donnees/`. Vie et attaque restent à fixer après les tests d'équilibre.
 - 2026-10-01 (GornSoup) : les cartes personnages sont aussi dans Figma, fichier « Merge Conflict TCG – Cartes » (https://www.figma.com/design/t6ICZKajbMmwD3R4nSyp6x) : une page par rareté, un composant par rareté dans la page Modèles (modifier le modèle met à jour toutes les cartes de la rareté). Les sorts n'y sont pas, à la demande de GornSoup.
+- 2026-10-01 (GornSoup) : la rareté Secrète + s'appelle Légendaire (jeu et Figma). Les sauvegardes, vitrines et échanges qui portent encore « Secrète + » sont relus en Légendaire par `nomDeRarete()` de `src/collection/collection.ts`.
 
 ## Conventions
 
@@ -58,6 +59,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-sz7ff1` · Légendaire et retouches Figma
+- Secrète + renommée Légendaire partout (`data/`, `theme.ts`, `RARETES_SECRETES`, `RARETES_CACHEES`, tests, docs) ; ancien nom relu par `nomDeRarete()` dans `lireCollection`, `lireProfil`, échanges et profils d'amis (testé).
+- Figma : modèles Secrète et Légendaire redessinés (cadre irisé, fond étoilé, éclats, halo), effet holo ajouté aux Alternative Full Art, voiles sombres des Full Art allégés, photos de Kamp et Général Kamp remises sur leurs cartes.
 
 ### 2026-10-01 · `claude/project-thread-sz7ff1` · cartes dans Figma
 - Fichier Figma de GornSoup complété (via le connecteur Figma, dépôt pas touché hormis ce fichier) : 163 versions des 50 personnages d'après `raretes` de `data/cartes/personnages.json`, sans illustrations (initiales à la place).

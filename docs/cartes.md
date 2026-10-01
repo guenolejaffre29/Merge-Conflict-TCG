@@ -20,9 +20,9 @@ Chaque prof n'existe que dans certaines raretés :
 | Commune, Holographique, Full Art | Les profs « de base » : Kamp, Staddon, Le Sommer, Baudont, Lolive, Tonin, Godin, Naert, Roirand, Bouchelaghem, Kerbellec, Tuffigo, Raut, Tibermacine, Evenas, Fleurquin, Lalande, Lemonnier, Lemaître, Lamari, Munoz, Ndreveloarisoa, Merciol, Lelain, Quilan, Pham |
 | Alternative, Alternative Full Art | Les versions alternatives : Le Sommier, Maire de ScrumCity, Roussas, Tonin Aviateur, Tonin Conteur, Godeux, Kerballec, Raut en CDI, Lalande DE, Papa Nours, Pham à Chypre |
 | Secrète (toujours Full Art) | Général Kamp, Edward Torvalds, Reda, Tonin DE, T-shirt de Roirand, Tuffigo en arrêt, C'est trivial, LA Maître, Samuel |
-| Secrète + (Full Art, plus rare que Secrète) | Les quatre créateurs : Mathis, Etanyahou, Sixteven, Gaynolé |
+| Légendaire (Full Art, plus rare que Secrète) | Les quatre créateurs : Mathis, Etanyahou, Sixteven, Gaynolé |
 
-Une carte secrète est une carte qui n'existe qu'en Secrète ou Secrète +.
+Une carte secrète est une carte qui n'existe qu'en Secrète ou Légendaire.
 
 ## Sorts
 
@@ -42,10 +42,10 @@ Vocabulaire : la salle de classe est le premier banc (les attaquants), la salle 
 
 ## Raretés
 
-Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète, Secrète +. Probabilités dans [data/boosters.json](../data/boosters.json).
+Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète, Légendaire. Probabilités dans [data/boosters.json](../data/boosters.json).
 
 Un booster tire d'abord la rareté de chaque carte, puis une carte au hasard parmi celles qui existent dans cette rareté. Les sorts existent dans les raretés de `raretes_des_sorts` (de Commune à Alternative Full Art pour l'instant).
 
-Dans l'onglet Boosters, Secrète + n'est pas affichée : ses chances sont comptées avec Secrète (0,5 % et 1 %). Dans le catalogue, une carte secrète n'apparaît qu'une fois obtenue.
+Dans l'onglet Boosters, Légendaire n'est pas affichée : ses chances sont comptées avec Secrète (0,5 % et 1 %). Dans le catalogue, une carte secrète n'apparaît qu'une fois obtenue.
 
-Secrète + n'a pas de chance propre dans le document : provisoirement, elle prend 0,1 % (0,2 % pour la dernière carte) sur les 0,5 % (1 %) de Secrète, qui passe à 0,4 % (0,8 %).
+Légendaire n'a pas de chance propre dans le document : provisoirement, elle prend 0,1 % (0,2 % pour la dernière carte) sur les 0,5 % (1 %) de Secrète, qui passe à 0,4 % (0,8 %).
