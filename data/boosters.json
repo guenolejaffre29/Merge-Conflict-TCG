@@ -29,8 +29,20 @@
     },
     {
       "nom": "Secrète",
-      "chance": 0.5,
-      "chance_derniere_carte": 1
+      "chance": 0.4,
+      "chance_derniere_carte": 0.8
+    },
+    {
+      "nom": "Secrète +",
+      "chance": 0.1,
+      "chance_derniere_carte": 0.2
     }
+  ],
+  "raretes_des_sorts": [
+    "Commune",
+    "Holographique",
+    "Full Art",
+    "Alternative",
+    "Alternative Full Art"
   ]
 }

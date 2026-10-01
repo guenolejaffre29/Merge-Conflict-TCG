@@ -1,7 +1,7 @@
 import { useAmis } from '../amis/AmisProvider';
 import { useCollection } from '../collection/CollectionProvider';
 import { useDefi } from '../defi/DefiProvider';
-import { donnees } from '../donnees';
+import { donnees, estSecrete } from '../donnees';
 import { useHistorique } from '../historique/HistoriqueProvider';
 import { statistiques } from '../profil/profil';
 import { StatistiquesSucces } from './succes';
@@ -33,7 +33,7 @@ export function useStatistiquesSucces(): { stats: StatistiquesSucces; pret: bool
       defisGagnes: gagnes,
       cartesDifferentes,
       cartesExistantes,
-      cartesSecretes: personnages.filter((p) => p.secrete && Object.values(collection[p.id] ?? {}).some((n) => n > 0))
+      cartesSecretes: personnages.filter((p) => estSecrete(p) && Object.values(collection[p.id] ?? {}).some((n) => n > 0))
         .length,
       amis: amis.length,
     },

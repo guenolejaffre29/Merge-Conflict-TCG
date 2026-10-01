@@ -7,7 +7,7 @@ Toutes les valeurs du jeu sont dans des fichiers JSON du dossier [data/](../data
 | [data/cartes/personnages.json](../data/cartes/personnages.json) | Les personnages : vie, attaque, effet, description |
 | [data/cartes/sorts.json](../data/cartes/sorts.json) | Les sorts : catégorie, effet, type |
 | [data/regles.json](../data/regles.json) | Les réglages de partie : actions par tour, main de départ, taille du deck… |
-| [data/boosters.json](../data/boosters.json) | La taille des boosters, le nombre de boosters gratuits par jour (`boosters_gratuits_par_jour`), les chances de chaque rareté et la garantie (`garantie` : `rarete_min` au plus tard tous les `tous_les` boosters ; enlever le bloc pour la supprimer) |
+| [data/boosters.json](../data/boosters.json) | La taille des boosters, le nombre de boosters gratuits par jour (`boosters_gratuits_par_jour`), les chances de chaque rareté, les raretés des sorts (`raretes_des_sorts`) et la garantie (`garantie` : `rarete_min` au plus tard tous les `tous_les` boosters ; enlever le bloc pour la supprimer) |
 | [data/quetes.json](../data/quetes.json) | Les quêtes : période (`jour`, `semaine`, `mois`, `evenement` avec `debut` et `fin`, ou `unique`), objectif et récompense en boosters |
 | [data/succes.json](../data/succes.json) | Les succès : nom, texte et condition (`type` parmi `parties`, `victoires`, `defaites`, `victoires_parfaites`, `serie`, `victoire_en_tours`, `parties_a_deux`, `serie_defi`, `defis_gagnes`, `cartes_differentes`, `collection_complete`, `cartes_secretes`, `amis`, avec un `nombre`) |
 | [data/defi.json](../data/defi.json) | Le défi du jour : récompense en boosters, taille des decks imposés, et variantes (nom, texte, moyenne ou main de départ changées, qui commence) ; une variante est tirée chaque jour |
@@ -26,7 +26,7 @@ Ouvre `data/cartes/personnages.json`, cherche la carte par son nom et remplace l
     "nom": "Tu parles trop !",
     "texte": "Déplace une carte adverse (inversion de 2 cartes)"
   },
-  "secrete": false,
+  "raretes": ["Commune", "Holographique", "Full Art"],
   "description": "Vieille école mais très bon prof."
 }
 ```
@@ -38,7 +38,7 @@ Règles à respecter :
 - les nombres s'écrivent **sans guillemets** (`3`, pas `"3"`) ;
 - `null` veut dire « pas encore décidé ». Une carte qui a encore `null` en vie ou en attaque s'affiche avec un « ? » et ne pourra pas entrer dans un deck.
 
-Tu peux aussi modifier le `nom`, la `description` et l'`effet` (`nom` et `texte`). Le texte de l'effet et la description peuvent valoir `null` tant qu'ils ne sont pas écrits, et `"effet": null` veut dire que la carte n'a pas d'effet.
+Tu peux aussi modifier le `nom`, la `description`, l'`effet` (`nom` et `texte`) et les `raretes` : la liste des raretés dans lesquelles la carte existe, avec les noms de `data/boosters.json` (par exemple `["Alternative", "Alternative Full Art"]`, ou `["Secrète"]` pour une carte secrète). Le texte de l'effet et la description peuvent valoir `null` tant qu'ils ne sont pas écrits, et `"effet": null` veut dire que la carte n'a pas d'effet.
 
 Ce que fait l'effet dans le jeu est décrit par son champ `regle` (par exemple `{ "type": "moyenne", "valeur": -3, "joueur": "adverse" }`) : tu peux y changer les nombres. La liste des types d'effets est dans [effets.md](effets.md).
 

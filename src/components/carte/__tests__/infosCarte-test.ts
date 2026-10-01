@@ -11,10 +11,14 @@ describe('infosCarte', () => {
     expect(infos?.etiquette).toBe(LIBELLES_CATEGORIE[sort.categorie]);
   });
 
-  it('marque les cartes secrètes', () => {
-    const secrete = donnees().personnages.find((p) => p.secrete);
-    expect(secrete).toBeDefined();
-    expect(infosCarte(secrete!.id)?.secrete).toBe(true);
+  it('marque les cartes secrètes et donne les raretés de chaque carte', () => {
+    expect(infosCarte('general-kamp')?.secrete).toBe(true);
+    expect(infosCarte('general-kamp')?.raretes).toEqual(['Secrète']);
+    expect(infosCarte('mathis')?.raretes).toEqual(['Secrète +']);
+    expect(infosCarte('kamp')?.secrete).toBe(false);
+    expect(infosCarte('kamp')?.raretes).toEqual(['Commune', 'Holographique', 'Full Art']);
+    expect(infosCarte('le-sommier')?.raretes).toEqual(['Alternative', 'Alternative Full Art']);
+    expect(infosCarte(donnees().sorts[0].id)?.raretes).toEqual(donnees().boosters.raretes_des_sorts);
   });
 
   it('trouve toutes les cartes du jeu', () => {

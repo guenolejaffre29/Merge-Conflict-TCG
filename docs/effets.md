@@ -6,7 +6,7 @@ Une carte sans `regle` a un effet **pas encore programmé** : il ne peut pas êt
 
 ## Comment un effet se joue
 
-- **Effet de personnage** : la carte doit être posée (salle des profs ou salle de classe). Il coûte 1 action et ne sert qu'une fois par partie.
+- **Effet de personnage** : la carte doit être posée (salle des profs ou salle de classe). Il coûte 1 action et ne sert qu'une fois par partie, sauf avec `"chaque_tour": true` (une fois par tour).
 - **Sort** : il se joue depuis la main, coûte 1 action (ou la valeur de `cout`), puis part au licenciement.
 - Quand l'effet vise une carte, le joueur la choisit parmi les cartes permises.
 - Les effets qui durent (endormir, immuniser, bloquer…) comptent en tours du joueur visé et s'arrêtent si la carte qui les a lancés part au licenciement.
@@ -20,8 +20,10 @@ Une carte sans `regle` a un effet **pas encore programmé** : il ne peut pas êt
 | `fixer_moyenne` | `valeur`, `joueur` | Met la moyenne à `valeur` |
 | `actions` | `valeur`, `joueur`, `quand` | Actions en plus ou en moins, `"maintenant"` ou au `"prochain_tour"` |
 | `degats` | `valeur`, `cible` | Enlève `valeur` points de vie |
+| `degats_de` | `faces`, `cible` | Lance un dé à `faces` faces et enlève autant de points de vie |
 | `tuer` | `cible` | Envoie la carte au licenciement |
 | `stats` | `vie`, `attaque`, `cible` | Ajoute (ou retire) de la vie et de l'attaque |
+| `fixer_stats` | `vie`, `attaque`, `cible` | Met la vie et l'attaque à ces valeurs |
 | `piocher` | `nombre` | Pioche des cartes |
 | `defausser_main` | `nombre` | L'adversaire défausse des cartes de sa main, au hasard |
 | `bloquer_attaque` | `tours`, `cible` | Les cartes visées ne peuvent pas attaquer |
@@ -37,6 +39,7 @@ Une carte sans `regle` a un effet **pas encore programmé** : il ne peut pas êt
 | `passer_tour` | | L'adversaire saute son prochain tour |
 | `geler_moyenne` | `tours` | La moyenne adverse ne peut pas monter |
 | `bloquer_effets_profs` | `tours` | L'adversaire ne peut pas utiliser les effets de sa salle des profs |
+| `effet_du_deck` | | Joue l'effet d'un personnage de son deck tiré au hasard (pioche, main, plateau ou licenciement), sur une cible au hasard |
 | `hasard` | `options` | Un effet tiré au hasard dans la liste |
 | `plusieurs` | `effets` | Tous les effets de la liste, dans l'ordre |
 | `choix` | `options` | Le joueur choisit un effet de la liste en jouant la carte |
@@ -49,9 +52,9 @@ Réactions : ces effets ne se jouent pas pendant son tour, mais quand l'adversai
 | `attenuer` | `moyenne`, `actions`, `cartes` | Réduit les pertes causées par l'effet adverse : de `moyenne` points de moyenne, de `actions` actions, de `cartes` points de vie ou d'attaque par carte |
 | `condamner_lanceur` | `tours` | Proposé si l'effet adverse vise sa salle de classe. Pendant `tours` tours adverses, le lanceur meurt dès qu'il est attaqué |
 
-Champs possibles pour tous : `cout` (actions consommées, 1 par défaut), `puis_meurt` (`true` : la carte part au licenciement après son effet), `condition` (`"salle_de_classe_adverse_pleine"`).
+Champs possibles pour tous : `cout` (actions consommées, 1 par défaut), `puis_meurt` (`true` : la carte part au licenciement après son effet), `condition` (`"salle_de_classe_adverse_pleine"`), `chaque_tour` (`true` : l'effet du personnage resservira à chacun de ses tours).
 
-Cibles à choisir : `"carte_adverse"`, `"carte_adverse_classe"`, `"carte_adverse_profs"`, `"carte_alliee"`, `"carte_alliee_classe"`, `"carte_alliee_profs"`, ou `"soi"` (la carte elle-même). Cibles de groupe, sans choix : `"salle_de_classe_adverse"`, `"salle_de_classe_alliee"`, `"salle_des_profs_alliee"`, `"voisines"` (à gauche et à droite en salle de classe), `"toutes_les_salles"` (toutes les cartes posées, des deux côtés).
+Cibles à choisir : `"carte_adverse"`, `"carte_adverse_classe"`, `"carte_adverse_profs"`, `"carte_alliee"`, `"carte_alliee_classe"`, `"carte_alliee_profs"`, ou `"soi"` (la carte elle-même). Cibles de groupe, sans choix : `"salle_de_classe_adverse"`, `"salle_de_classe_alliee"`, `"salle_des_profs_alliee"`, `"voisines"` (à gauche et à droite en salle de classe), `"toutes_les_salles"` (toutes les cartes posées, des deux côtés), `"carte_adverse_au_hasard"` (une carte du plateau adverse tirée au hasard).
 
 Exemple, Edward Torvalds :
 
@@ -73,9 +76,13 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 - **Tonin** : vise une carte de la salle de classe adverse.
 - **Tonin Aviateur** : touche aussi ses propres cartes.
 - **Godin** : l'immunité dure jusqu'à la fin du tour adverse.
-- **Paf Godin, Samuel** : la copie arrive dans sa propre salle des profs.
-- **Roirand** : au hasard, 3 dégâts à toute la salle de classe adverse ou 1 dégât à sa propre salle de classe.
-- **T-shirt de Roirand** : au hasard, -2 de moyenne adverse, piocher 2 cartes ou +2 actions.
+- **Maire de ScrumCity** : seule la moitié « retire les malus d'une de nos cartes » est programmée ; « retire les bonus d'une carte adverse » ne l'est pas encore.
+- **Godeux, Samuel** : la copie arrive dans sa propre salle des profs.
+- **Roirand** : dé à 4 faces, les dégâts vont à une carte adverse choisie ; l'effet resert à chacun de ses tours.
+- **T-shirt de Roirand** : l'effet tiré ne peut pas être une réaction (Fleurquin, Général Kamp) ; un effet « au choix » prend une option au hasard ; s'il faut viser une carte, elle est tirée au hasard.
+- **Raut en CDI** : la carte licenciée est tirée parmi toutes les cartes posées de l'adversaire (salle de classe et salle des profs).
+- **Lalande DE** : -1 action à l'adversaire à son prochain tour.
+- **Sixteven** : vise une de ses cartes posées.
 - **Raut** : la moyenne adverse est ramenée à 15 (pas de choix entre soi et l'adversaire).
 - **Evenas** : +1 d'attaque à toute la salle des profs, sans limite à 3 cartes.
 - **LA Maître** : le « banc » est la salle de classe.
@@ -89,5 +96,5 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 
 ## Pas encore programmés
 
-- **Personnages** : C'est trivial et Etanyahou (texte à écrire), et tous ceux qui n'ont pas encore d'effet.
+- **Personnages** : Roussas (carte qui se retourne), Reda (voir la main adverse), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou, Gaynolé, C'est trivial (texte à écrire), et ceux qui n'ont pas d'effet (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain).
 - **Sorts** : Semestre à l'étranger et Eduroam (effet à écrire).

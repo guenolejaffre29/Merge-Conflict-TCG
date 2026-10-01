@@ -7,7 +7,7 @@ const personnage = {
   vie: 5,
   attaque: 2,
   effet: { nom: 'Tu parles trop !', texte: 'Déplace une carte adverse' },
-  secrete: false,
+  raretes: ['Commune'],
   description: 'Vieille école mais très bon prof.',
 };
 
@@ -51,6 +51,11 @@ describe('validerPersonnages', () => {
     expect(validerPersonnages([{ ...personnage, effet: null }]).ok).toBe(true);
   });
 
+  it.each([[[]], [['Commune', 'Commune']], ['Commune'], [undefined]])('refuse des raretés mal écrites (%j)', (raretes) => {
+    const resultat = validerPersonnages([{ ...personnage, raretes }]);
+    expect(erreurs(resultat)[0]).toContain('"raretes" doit être une liste non vide de raretés');
+  });
+
   it('accepte une attaque de 0', () => {
     expect(validerPersonnages([{ ...personnage, attaque: 0 }]).ok).toBe(true);
   });
@@ -78,7 +83,7 @@ describe('validerPersonnages', () => {
 
   it('signale un champ mal orthographié', () => {
     expect(erreurs(validerPersonnages([{ ...personnage, attaqe: 3 }]))).toEqual([
-      'data/cartes/personnages.json, carte "Kamp" : champ "attaqe" inconnu (champs possibles : id, nom, vie, attaque, effet, secrete, description).',
+      'data/cartes/personnages.json, carte "Kamp" : champ "attaqe" inconnu (champs possibles : id, nom, vie, attaque, effet, raretes, description).',
     ]);
   });
 
@@ -170,11 +175,25 @@ describe('validerBoosters', () => {
   });
 });
 
+describe('raretes_des_sorts', () => {
+  it('accepte des raretés de la liste, refuse les autres', () => {
+    expect(validerBoosters({ ...boosters, raretes_des_sorts: ['Commune'] }).ok).toBe(true);
+    expect(erreurs(validerBoosters({ ...boosters, raretes_des_sorts: ['Rare'] }))[0]).toContain('"raretes_des_sorts"');
+  });
+});
+
 describe('validerDonnees', () => {
   it('refuse un sort qui reprend l\'identifiant d\'un personnage', () => {
     const resultat = validerDonnees({ personnages: [personnage], sorts: [{ ...sort, id: 'kamp' }], regles, boosters });
     expect(erreurs(resultat)).toEqual([
       'data/cartes/sorts.json, carte "Alternance" : l\'identifiant "kamp" est déjà utilisé par un personnage.',
+    ]);
+  });
+
+  it('refuse une rareté de personnage absente de data/boosters.json', () => {
+    const resultat = validerDonnees({ personnages: [{ ...personnage, raretes: ['Brillante'] }], sorts: [sort], regles, boosters });
+    expect(erreurs(resultat)).toEqual([
+      'data/cartes/personnages.json, carte "Kamp" : la rareté "Brillante" n\'existe pas dans data/boosters.json (raretés possibles : Commune, Secrète).',
     ]);
   });
 

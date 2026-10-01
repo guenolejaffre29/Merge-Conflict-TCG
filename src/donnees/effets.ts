@@ -21,6 +21,8 @@ export const ZONES = [
   'salle_des_profs_alliee',
   'voisines',
   'toutes_les_salles',
+  // Une carte du plateau adverse tirée au hasard.
+  'carte_adverse_au_hasard',
 ] as const;
 export type Zone = (typeof ZONES)[number];
 
@@ -34,6 +36,8 @@ type Commun = {
   puis_meurt?: boolean;
   // L'effet n'est jouable que si la condition est vraie.
   condition?: 'salle_de_classe_adverse_pleine';
+  // Effet de personnage réutilisable à chaque tour (au lieu d'une fois par partie).
+  chaque_tour?: boolean;
 };
 
 export type RegleEffet = Commun &
@@ -42,8 +46,10 @@ export type RegleEffet = Commun &
     | { type: 'fixer_moyenne'; valeur: number; joueur: Camp }
     | { type: 'actions'; valeur: number; joueur: Camp; quand: 'maintenant' | 'prochain_tour' }
     | { type: 'degats'; valeur: number; cible: Cible }
-    | { type: 'tuer'; cible: CibleCarte }
+    | { type: 'degats_de'; faces: number; cible: Cible }
+    | { type: 'tuer'; cible: Cible }
     | { type: 'stats'; vie: number; attaque: number; cible: Cible }
+    | { type: 'fixer_stats'; vie: number; attaque: number; cible: Cible }
     | { type: 'piocher'; nombre: number }
     | { type: 'defausser_main'; nombre: number }
     | { type: 'bloquer_attaque'; tours: number; cible: Cible }
@@ -59,6 +65,7 @@ export type RegleEffet = Commun &
     | { type: 'passer_tour' }
     | { type: 'geler_moyenne'; tours: number }
     | { type: 'bloquer_effets_profs'; tours: number }
+    | { type: 'effet_du_deck' }
     | { type: 'hasard'; options: RegleEffet[] }
     | { type: 'plusieurs'; effets: RegleEffet[] }
     | { type: 'choix'; options: RegleEffet[] }
@@ -86,8 +93,10 @@ const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   fixer_moyenne: { valeur: 'entier_positif', joueur: 'camp' },
   actions: { valeur: 'entier_non_nul', joueur: 'camp', quand: 'quand' },
   degats: { valeur: 'entier_positif', cible: 'cible' },
-  tuer: { cible: 'cible_carte' },
+  degats_de: { faces: 'entier_positif', cible: 'cible' },
+  tuer: { cible: 'cible' },
   stats: { vie: 'entier', attaque: 'entier', cible: 'cible' },
+  fixer_stats: { vie: 'entier_positif', attaque: 'entier', cible: 'cible' },
   piocher: { nombre: 'entier_positif' },
   defausser_main: { nombre: 'entier_positif' },
   bloquer_attaque: { tours: 'entier_positif', cible: 'cible' },
@@ -103,6 +112,7 @@ const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   passer_tour: {},
   geler_moyenne: { tours: 'entier_positif' },
   bloquer_effets_profs: { tours: 'entier_positif' },
+  effet_du_deck: {},
   hasard: { options: 'liste' },
   plusieurs: { effets: 'liste' },
   choix: { options: 'liste' },
@@ -111,7 +121,7 @@ const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   condamner_lanceur: { tours: 'entier_positif' },
 };
 
-const CHAMPS_COMMUNS = ['type', 'cout', 'puis_meurt', 'condition'];
+const CHAMPS_COMMUNS = ['type', 'cout', 'puis_meurt', 'condition', 'chaque_tour'];
 
 // La cible à choisir par le joueur pour cet effet, s'il y en a une ("soi" n'en demande pas).
 export function cibleAChoisir(regle: RegleEffet): CibleCarte | null {
@@ -181,6 +191,9 @@ export function validerRegle(regle: unknown, prefixe: string, erreurs: string[])
   }
   if (regle.puis_meurt !== undefined && typeof regle.puis_meurt !== 'boolean') {
     erreurs.push(`${prefixe} : "puis_meurt" doit valoir true ou false (${recu(regle.puis_meurt)}).`);
+  }
+  if (regle.chaque_tour !== undefined && typeof regle.chaque_tour !== 'boolean') {
+    erreurs.push(`${prefixe} : "chaque_tour" doit valoir true ou false (${recu(regle.chaque_tour)}).`);
   }
   if (regle.condition !== undefined && regle.condition !== 'salle_de_classe_adverse_pleine') {
     erreurs.push(`${prefixe} : "condition" doit valoir "salle_de_classe_adverse_pleine" (${recu(regle.condition)}).`);

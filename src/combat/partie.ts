@@ -442,6 +442,8 @@ function commencerTour(partie: Partie, indice: 0 | 1) {
   const joueur = partie.joueurs[indice];
   partie.actionsRestantes = Math.max(0, partie.regles.actions_par_tour + joueur.actionsProchainTour);
   joueur.actionsProchainTour = 0;
+  // Les effets « à chaque tour » (Roirand) redeviennent utilisables.
+  for (const carte of cartesDuPlateau(joueur)) if (carte.regle?.chaque_tour) carte.effetUtilise = false;
   let pioches = 0;
   for (let i = 0; i < partie.regles.pioche_debut_tour; i++) if (piocher(joueur)) pioches++;
   partie.journal.push(

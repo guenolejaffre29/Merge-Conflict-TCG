@@ -22,7 +22,7 @@ function personnage(id: string, vie: number, attaque: number): Personnage {
     vie,
     attaque,
     effet: null,
-    secrete: false,
+    raretes: ['Commune'],
     description: null,
   };
 }

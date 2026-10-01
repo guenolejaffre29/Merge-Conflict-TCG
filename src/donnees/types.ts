@@ -20,7 +20,8 @@ export type Personnage = {
   vie: number | null;
   attaque: number | null;
   effet: Effet | null;
-  secrete: boolean;
+  // Raretés dans lesquelles la carte existe (noms de data/boosters.json), de la plus commune à la plus rare.
+  raretes: string[];
   description: string | null;
 };
 
@@ -67,6 +68,8 @@ export type Boosters = {
   // Provisoire (livre des étapes, étape 7) : boosters offerts chaque jour.
   boosters_gratuits_par_jour: number;
   raretes: Rarete[];
+  // Raretés dans lesquelles existent les sorts. Absent : toutes.
+  raretes_des_sorts?: string[];
   // Au plus tard tous les `tous_les` boosters, un booster contient une carte de rareté
   // `rarete_min` ou plus rare (ordre de `raretes`). Absent : pas de garantie.
   garantie?: { rarete_min: string; tous_les: number };

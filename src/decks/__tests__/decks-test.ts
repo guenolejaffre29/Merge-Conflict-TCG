@@ -27,7 +27,7 @@ const personnage = (id: string, nom: string, vie: number | null): Personnage => 
   vie,
   attaque: vie === null ? null : 1,
   effet: null,
-  secrete: false,
+  raretes: ['Commune'],
   description: null,
 });
 const personnages = [personnage('kamp', 'Kamp', 3), personnage('staddon', 'Staddon', null)];

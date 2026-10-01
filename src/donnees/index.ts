@@ -54,6 +54,17 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
     const erreurs = resultats.flatMap((r) => (r.ok ? [] : r.erreurs));
     return { ok: false, erreurs };
   }
+  // Les raretés d'une carte doivent exister dans data/boosters.json.
+  const nomsRaretes = boosters.valeur.raretes.map((r) => r.nom);
+  const inconnues = personnages.valeur.flatMap((p) =>
+    p.raretes
+      .filter((r) => !nomsRaretes.includes(r))
+      .map(
+        (r) =>
+          `data/cartes/personnages.json, carte "${p.nom}" : la rareté "${r}" n'existe pas dans data/boosters.json (raretés possibles : ${nomsRaretes.join(', ')}).`,
+      ),
+  );
+  if (inconnues.length > 0) return { ok: false, erreurs: inconnues };
   // Un deck mélange personnages et sorts : leurs identifiants ne doivent pas se croiser.
   const idsPersonnages = new Set(personnages.valeur.map((p) => p.id));
   const erreurs = sorts.valeur
@@ -84,6 +95,22 @@ export function donnees(): Donnees {
     throw new Error(`Données invalides :\n${chargement.erreurs.join('\n')}`);
   }
   return chargement.valeur;
+}
+
+// Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
+export const RARETES_SECRETES = ['Secrète', 'Secrète +'];
+
+export function estSecrete(carte: { raretes: string[] }): boolean {
+  return carte.raretes.every((r) => RARETES_SECRETES.includes(r));
+}
+
+// Raretés dans lesquelles existe une carte (personnage ou sort), dans l'ordre de data/boosters.json.
+export function raretesDeCarte(idCarte: string): string[] {
+  const { personnages, boosters } = donnees();
+  const toutes = boosters.raretes.map((r) => r.nom);
+  const personnage = personnages.find((p) => p.id === idCarte);
+  const siennes = personnage ? personnage.raretes : (boosters.raretes_des_sorts ?? toutes);
+  return toutes.filter((r) => siennes.includes(r));
 }
 
 // Une carte personnage ne peut être jouée que si sa vie et son attaque sont décidées.

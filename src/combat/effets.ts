@@ -1,7 +1,7 @@
 // Application des effets programmés (champ "regle" des cartes, voir src/donnees/effets.ts).
 // Un effet se joue toujours pendant le tour de son propriétaire : « soi » est le joueur actif.
 
-import { cibleAChoisir, type Cible, type RegleEffet, type RegleReaction } from '../donnees/effets';
+import { cibleAChoisir, estReaction, type Cible, type RegleEffet, type RegleReaction } from '../donnees/effets';
 import {
   adversaire,
   aEtat,
@@ -71,6 +71,10 @@ function candidates(partie: Partie, cible: Cible, source: CarteEnJeu): CarteEnJe
     }
     case 'toutes_les_salles':
       return [...adverses(cartesDuPlateau(autre)), ...cartesDuPlateau(soi)];
+    case 'carte_adverse_au_hasard': {
+      const liste = adverses(cartesDuPlateau(autre));
+      return liste.length > 0 ? [liste[Math.floor(tirerHasard(partie) * liste.length)]] : [];
+    }
   }
 }
 
@@ -181,6 +185,12 @@ export function appliquerEffet(
         partie.journal.push(`${carte.nom} perd ${perte} de vie.`);
       }
       break;
+    case 'degats_de': {
+      const de = 1 + Math.floor(tirerHasard(partie) * regle.faces);
+      partie.journal.push(`Le dé à ${regle.faces} faces donne ${de}.`);
+      appliquerEffet(partie, { type: 'degats', valeur: de, cible: regle.cible }, source, choix, attenuation);
+      break;
+    }
     case 'tuer':
       for (const carte of touchees(partie, regle.cible, source, choix)) carte.vie = 0;
       break;
@@ -190,6 +200,13 @@ export function appliquerEffet(
         carte.vie += reduire(regle.vie, reduction);
         carte.attaque = Math.max(0, carte.attaque + reduire(regle.attaque, reduction));
         partie.journal.push(`${carte.nom} : ${carte.vie} de vie, ${carte.attaque} d'attaque.`);
+      }
+      break;
+    case 'fixer_stats':
+      for (const carte of touchees(partie, regle.cible, source, choix)) {
+        carte.vie = regle.vie;
+        carte.attaque = regle.attaque;
+        partie.journal.push(`${carte.nom} passe à ${carte.vie} de vie et ${carte.attaque} d'attaque.`);
       }
       break;
     case 'piocher':
@@ -286,6 +303,9 @@ export function appliquerEffet(
         source: source.genre === 'sort' ? null : source.uid,
       });
       break;
+    case 'effet_du_deck':
+      effetDuDeck(partie, source, attenuation);
+      break;
     case 'hasard': {
       const option = regle.options[Math.floor(tirerHasard(partie) * regle.options.length)];
       appliquerEffet(partie, option, source, choix, attenuation);
@@ -305,6 +325,32 @@ export function appliquerEffet(
   }
 }
 
+// T-shirt de Roirand : un effet tiré au hasard parmi ceux des personnages de son deck
+// (pioche, main, plateau ou licenciement), joué par la carte source sur une cible au hasard.
+function effetDuDeck(partie: Partie, source: CarteEnJeu, attenuation: Attenuation | undefined) {
+  const soi = partie.joueurs[partie.actif];
+  const cartes = [...soi.pioche, ...soi.main, ...cartesDuPlateau(soi), ...soi.licenciement];
+  const effets = cartes
+    .filter((c) => c.genre === 'personnage' && c.regle && !estReaction(c.regle) && c.regle.type !== 'effet_du_deck')
+    .map((c) => ({ carte: c, regle: c.regle! }));
+  if (effets.length === 0) {
+    partie.journal.push("Aucun effet à copier dans le deck : il ne se passe rien.");
+    return;
+  }
+  const tire = effets[Math.floor(tirerHasard(partie) * effets.length)];
+  const regle = tire.regle.type === 'choix'
+    ? tire.regle.options[Math.floor(tirerHasard(partie) * tire.regle.options.length)]
+    : tire.regle;
+  partie.journal.push(`${source.nom} joue l'effet de ${tire.carte.nom} : ${tire.carte.nomEffet}.`);
+  const cibles = ciblesPossibles(partie, regle, source);
+  if (cibles !== null && cibles.length === 0) {
+    partie.journal.push("Aucune cible possible : l'effet ne fait rien.");
+    return;
+  }
+  const cible = cibles ? cibles[Math.floor(tirerHasard(partie) * cibles.length)].uid : undefined;
+  appliquerEffet(partie, regle, source, cible, attenuation);
+}
+
 // Effets simples contenus dans un effet (dans un hasard, plusieurs ou choix).
 function effetsSimples(regle: RegleEffet): RegleEffet[] {
   if (regle.type === 'plusieurs') return regle.effets.flatMap(effetsSimples);
@@ -318,6 +364,7 @@ const CIBLES_ADVERSES: Cible[] = [
   'carte_adverse_profs',
   'salle_de_classe_adverse',
   'toutes_les_salles',
+  'carte_adverse_au_hasard',
 ];
 
 // Vrai si l'effet lancé peut faire perdre de la moyenne, des actions, de la vie ou de l'attaque
@@ -332,6 +379,7 @@ function faitPerdre(partie: Partie, regle: RegleEffet, indiceReagit: 0 | 1): boo
       case 'actions':
         return effet.joueur === 'adverse' && effet.valeur < 0;
       case 'degats':
+      case 'degats_de':
         return CIBLES_ADVERSES.includes(effet.cible);
       case 'stats':
         return CIBLES_ADVERSES.includes(effet.cible) && (effet.vie < 0 || effet.attaque < 0);

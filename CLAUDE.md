@@ -24,7 +24,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-09-30 : les cartes vivent dans `data/*.json`, pas en dur dans le code.
 - 2026-09-30 : l'ordre du développement suit `docs/livre-des-etapes.md` ; le lire avant de choisir quoi faire.
 - 2026-09-30 (GornSoup) : la vie et l'attaque des personnages doivent rester modifiables par le propriétaire ; elles vivent uniquement dans `data/cartes/personnages.json`, validé au chargement et en CI (étape 1 du livre).
-- 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art.
+- 2026-09-30 (Mity) : les cartes marquées `secrete` sont les cartes secrètes (rareté Secrète) ; toutes les autres existent en Commune, Holographique, Full Art, Alternative et Alternative Full Art. Remplacée le 2026-10-01, voir plus bas.
 - 2026-09-30 : pour faire avancer les quêtes, le code appelle `signaler()` de `useQuetes()` (`src/quetes/QuetesProvider.tsx`). Le moteur de combat devra signaler `{ type: 'jouer_combats' }` à chaque partie finie et `{ type: 'gagner_combats' }` à chaque victoire.
 - 2026-09-30 (GornSoup) : le graphisme est hors périmètre pour l'instant.
 - 2026-09-30 (Mity) : le graphisme est lancé, dans le style de ses cartes d'exemple (violet et lavande, or pour les raretés hautes) ; décrit dans `docs/graphisme.md`. Les écrans utilisent `src/theme/theme.ts` et les briques de `src/components/ui.tsx`.
@@ -35,6 +35,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 
 - 2026-09-30 (Mity) : garantie de rareté des boosters désactivée pour l'instant, on en reparlera ; le code reste (bloc `garantie` à remettre dans `data/boosters.json`).
 - 2026-09-30 (Mity) : comptes et sauvegarde en ligne avec Firebase (projet `merge-conflict-tcg`, Authentication Google + Firestore). Le code passe par `src/enLigne/` ; règles de sécurité dans `firestore.rules`, à publier dans la console par Mity.
+- 2026-10-01 (GornSoup, document de conception du 1er octobre) : chaque personnage a ses raretés dans `raretes` de `data/cartes/personnages.json` (profs de base en Commune / Holographique / Full Art, versions alternatives en Alternative / Alternative Full Art, secrètes en Secrète, les quatre créateurs en Secrète +). Les sorts sont dans `raretes_des_sorts` de `data/boosters.json`. Le code passe par `raretesDeCarte()` et `estSecrete()` de `src/donnees/`. Vie et attaque restent à fixer après les tests d'équilibre.
 
 ## Conventions
 
@@ -56,6 +57,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-5k9rlq` · personnages du document du 1er octobre
+- `data/cartes/personnages.json` aligné sur le nouveau document (noms, descriptions, effets, raretés) ; stats et sorts pas touchés. Kamp Eclipse retiré ; Roussas, Reda et Lalande DE ajoutés ; Paf Godin devient Godeux et Hétéroouieau Gaynolé (ids `paf-godin` et `heteroouieau` gardés pour les collections).
+- `secrete` remplacé par `raretes` (validé, et vérifié contre `data/boosters.json`) ; nouvelle rareté Secrète + (0,1 % pris sur Secrète, provisoire) avec son style dans `theme.ts`. Le tirage choisit la rareté puis une carte qui existe dans cette rareté ; le catalogue (`cartes.tsx`) n'affiche que les cartes de la rareté choisie.
+- Nouveaux effets programmés : `degats_de` et `chaque_tour` (Roirand), `effet_du_deck` (T-shirt de Roirand), `fixer_stats` (Sixteven), cible `carte_adverse_au_hasard` (Raut en CDI), Lalande DE avec `actions`. Pas programmés : Roussas, Reda, Mathis, Etanyahou, Gaynolé, et la moitié « retirer les bonus adverses » du Maire de ScrumCity (voir `docs/effets.md`).
+- Reste : stats du document (Merciol 6, Papa Nours 8, Roirand « 0 ») après les tests d'équilibre ; une collection qui contient `kamp-eclipse` garde la carte mais elle n'est plus affichée.
 
 ### 2026-09-30 · `claude/project-thread-nwnj7d` · étapes 26 et 27 (animations de combat, écran d'accueil)
 - `evenementsVisuels(avant, apres, action)` de `src/components/combat/scene.ts` (testé) dit ce qu'une action change à l'écran : attaquant, vies et moyennes qui bougent, cartes licenciées avec leur place ; `retourDAction()` en tire le son et la vibration.

@@ -180,7 +180,7 @@ describe('effets des personnages', () => {
     expect(jouer(partie, { type: 'attaquer', carte: carte(partie, 1, 'staddon').uid, cible: carte(partie, 0, 'godin').uid })).toMatchObject({ ok: true });
   });
 
-  it('Paf Godin duplique une carte alliée en salle des profs', () => {
+  it('Godeux (ex-Paf Godin) duplique une carte alliée en salle des profs', () => {
     let partie = plateau({ classe: ['paf-godin', 'kamp'] });
     partie = effet(partie, 'paf-godin', carte(partie, 0, 'kamp'));
     expect(partie.joueurs[0].salleDesProfs.map((c) => c.idCarte)).toEqual(['kamp']);
@@ -191,15 +191,35 @@ describe('effets des personnages', () => {
     expect(partie.joueurs[0].moyenne + (20 - partie.joueurs[1].moyenne)).toBe(21);
   });
 
-  it('Roirand : 3 dégâts à la salle de classe adverse, ou 1 à la sienne, au hasard', () => {
-    const partie = effet(plateau({ classe: ['roirand'] }, { classe: ['kamp'] }), 'roirand');
-    expect(carte(partie, 0, 'roirand').vie === 2 || partie.joueurs[1].licenciement.length === 1).toBe(true);
+  it('Roirand : 1 à 4 dégâts (dé 4) à une carte adverse, à chaque tour', () => {
+    const vies = new Set<number>();
+    for (let graine = 1; graine <= 40; graine++) {
+      let partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
+      partie.hasard = graine;
+      partie.joueurs[1].salleDeClasse[0]!.vie = 10;
+      partie = effet(partie, 'roirand', carte(partie, 1, 'kamp'));
+      vies.add(carte(partie, 1, 'kamp').vie);
+    }
+    expect([...vies].sort()).toEqual([6, 7, 8, 9]);
+
+    let partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
+    partie.joueurs[1].salleDeClasse[0]!.vie = 20;
+    partie = effet(partie, 'roirand', carte(partie, 1, 'kamp'));
+    expect(jouer(partie, { type: 'effet', carte: carte(partie, 0, 'roirand').uid, cible: carte(partie, 1, 'kamp').uid })).toMatchObject({
+      ok: false,
+    });
+    partie = finirTour(finirTour(partie));
+    partie = effet(partie, 'roirand', carte(partie, 1, 'kamp'));
+    expect(carte(partie, 1, 'kamp').vie).toBeLessThanOrEqual(18);
   });
 
-  it('T-shirt de Roirand : un effet au hasard parmi trois', () => {
-    const partie = effet(plateau({ classe: ['t-shirt-de-roirand'] }), 't-shirt-de-roirand');
-    const resultats = [partie.joueurs[1].moyenne === 18, partie.joueurs[0].main.length === 2, partie.actionsRestantes === 4];
-    expect(resultats.filter(Boolean)).toHaveLength(1);
+  it('T-shirt de Roirand joue l’effet d’un personnage de son deck, au hasard', () => {
+    // Seul autre effet du deck : Edward Torvalds, dans la pioche.
+    const partie = effet(plateau({ classe: ['t-shirt-de-roirand'], pioche: ['edward-torvalds', 'merciol'] }), 't-shirt-de-roirand');
+    expect(partie.joueurs[1].moyenne).toBe(17);
+    // Effet à cible : la cible est tirée au hasard.
+    const autre = effet(plateau({ classe: ['t-shirt-de-roirand'], licenciement: ['staddon'], pioche: [] }, { classe: ['kamp'] }), 't-shirt-de-roirand');
+    expect(autre.joueurs[1].licenciement.map((c) => c.idCarte)).toEqual(['kamp']);
   });
 
   it('Bouchelaghem : -1 de moyenne adverse', () => {
@@ -281,6 +301,22 @@ describe('effets des personnages', () => {
     const partie = effet(plateau({ classe: ['pham'] }, { classe: ['kamp', 'kamp'], profs: ['kamp', 'tonin'] }), 'pham');
     expect(partie.joueurs[1].licenciement).toHaveLength(2);
     expect(partie.joueurs[1].salleDeClasse.filter(Boolean).map((c) => c!.idCarte)).toEqual(['kamp', 'tonin']);
+  });
+
+  it('Raut en CDI licencie une carte adverse au hasard', () => {
+    const partie = effet(plateau({ classe: ['raut-en-cdi'] }, { classe: ['kamp', 'tonin'], profs: ['godin'] }), 'raut-en-cdi');
+    expect(partie.joueurs[1].licenciement).toHaveLength(1);
+  });
+
+  it('Lalande DE : -1 action à l’adversaire à son prochain tour', () => {
+    const partie = finirTour(effet(plateau({ classe: ['lalande-de'] }), 'lalande-de'));
+    expect(partie.actionsRestantes).toBe(regles.actions_par_tour - 1);
+  });
+
+  it('Sixteven : une carte alliée passe à 6 d’attaque et 7 de vie', () => {
+    let partie = plateau({ classe: ['sixteven', 'kamp'] });
+    partie = effet(partie, 'sixteven', carte(partie, 0, 'kamp'));
+    expect([carte(partie, 0, 'kamp').attaque, carte(partie, 0, 'kamp').vie]).toEqual([6, 7]);
   });
 
   it('Pham à Chypre revient dans la main, avec toute sa vie', () => {

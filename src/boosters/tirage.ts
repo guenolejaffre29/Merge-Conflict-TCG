@@ -1,16 +1,16 @@
 // Tirage d'un booster, en logique pure (sans interface ni stockage).
 //
-// Modèle validé par le propriétaire :
-// - la rareté « Secrète » donne une carte marquée secrète ;
-// - les autres raretés (Commune, Holographique…) sont des finitions d'une
-//   carte non secrète tirée au hasard (les sorts en font partie, provisoirement).
+// Chaque carte existe dans certaines raretés seulement (champ "raretes" des personnages,
+// "raretes_des_sorts" de data/boosters.json pour les sorts) : on tire d'abord la rareté,
+// puis une carte au hasard parmi celles qui existent dans cette rareté.
+// Une rareté sans aucune carte n'est jamais tirée.
 
 import type { Boosters, Rarete } from '../donnees';
 
 export type CarteTirable = {
   id: string;
   nom: string;
-  secrete: boolean;
+  raretes: string[];
 };
 
 export type CarteTiree<C extends CarteTirable> = {
@@ -71,19 +71,22 @@ export function tirerBooster<C extends CarteTirable>(
   aleatoire: Aleatoire = Math.random,
   garanti = false,
 ): CarteTiree<C>[] {
-  const secretes = cartes.filter((carte) => carte.secrete);
-  const normales = cartes.filter((carte) => !carte.secrete);
-  if (normales.length === 0) {
-    throw new Error('Impossible de tirer un booster : aucune carte non secrète.');
+  const parRarete = new Map(config.raretes.map((r) => [r.nom, cartes.filter((c) => c.raretes.includes(r.nom))]));
+  const existe = (r: Rarete) => (parRarete.get(r.nom)?.length ?? 0) > 0;
+  const avecCartes = (raretes: Rarete[]) => {
+    const restantes = raretes.filter(existe);
+    return restantes.length > 0 ? restantes : config.raretes.filter(existe);
+  };
+  if (!config.raretes.some(existe)) {
+    throw new Error('Impossible de tirer un booster : aucune carte dans les raretés de data/boosters.json.');
   }
 
   const booster: CarteTiree<C>[] = [];
   for (let i = 0; i < config.cartes_par_booster; i++) {
     const derniereCarte = i === config.cartes_par_booster - 1;
-    const raretes = derniereCarte && garanti && config.garantie ? raretesGaranties(config) : config.raretes;
+    const raretes = avecCartes(derniereCarte && garanti && config.garantie ? raretesGaranties(config) : config.raretes);
     const rarete = tirerRarete(raretes, derniereCarte, aleatoire);
-    const secrete = rarete === RARETE_SECRETE && secretes.length > 0;
-    booster.push({ carte: choisir(secrete ? secretes : normales, aleatoire), rarete });
+    booster.push({ carte: choisir(parRarete.get(rarete)!, aleatoire), rarete });
   }
   return booster;
 }

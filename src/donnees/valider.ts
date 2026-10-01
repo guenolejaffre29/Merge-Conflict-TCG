@@ -117,7 +117,12 @@ function validerListe<T>(
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as T[] };
 }
 
-const CHAMPS_PERSONNAGE = ['id', 'nom', 'vie', 'attaque', 'effet', 'secrete', 'description'] as const;
+const CHAMPS_PERSONNAGE = ['id', 'nom', 'vie', 'attaque', 'effet', 'raretes', 'description'] as const;
+
+// Une liste de raretés : non vide, des textes, sans doublon.
+function estListeDeRaretes(valeur: unknown): valeur is string[] {
+  return Array.isArray(valeur) && valeur.length > 0 && valeur.every(estTexte) && new Set(valeur).size === valeur.length;
+}
 const CHAMPS_EFFET = ['nom', 'texte', 'regle'] as const;
 
 export function validerPersonnages(
@@ -130,7 +135,9 @@ export function validerPersonnages(
     (carte, controle, erreurs) => {
       controle.entier('vie', 1, true);
       controle.entier('attaque', 0, true);
-      if (typeof carte.secrete !== 'boolean') controle.erreur('secrete', 'doit valoir true ou false');
+      if (!estListeDeRaretes(carte.raretes)) {
+        controle.erreur('raretes', 'doit être une liste non vide de raretés, par exemple ["Commune", "Holographique", "Full Art"]');
+      }
       controle.texte('description', true);
       const effet = carte.effet;
       if (effet === null) return;
@@ -213,7 +220,7 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Regles };
 }
 
-const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'garantie', 'raretes'] as const;
+const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'garantie', 'raretes', 'raretes_des_sorts'] as const;
 const CHAMPS_RARETE = ['nom', 'chance', 'chance_derniere_carte'] as const;
 
 export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'): Resultat<Boosters> {
@@ -253,6 +260,13 @@ export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'
     }
   }
   if (donnees.garantie !== undefined) validerGarantie(fichier, donnees.garantie, raretes, erreurs);
+  if (donnees.raretes_des_sorts !== undefined) {
+    const noms = raretes.map((r) => (estObjet(r) ? r.nom : null));
+    const sorts = donnees.raretes_des_sorts;
+    if (!estListeDeRaretes(sorts) || sorts.some((r) => !noms.includes(r))) {
+      controle.erreur('raretes_des_sorts', `doit être une liste de raretés de "raretes" (${noms.filter(estTexte).join(', ')})`);
+    }
+  }
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Boosters };
 }
 

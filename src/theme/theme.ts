@@ -116,6 +116,16 @@ export const STYLES_RARETE: Record<string, StyleRarete> = {
     holo: degrades.holoOr,
     symbole: '♛',
   },
+  // Plus rare que Secrète : les quatre créateurs.
+  'Secrète +': {
+    ...alternative,
+    cadre: ['#FFF4C8', '#E2B64A', '#8A5E12', '#E2B64A'],
+    corps: ['#22091C', '#050106'],
+    effet: 'rgba(12,4,10,0.88)',
+    pleineIllustration: true,
+    holo: degrades.holoOr,
+    symbole: '♛+',
+  },
 };
 
 export function styleRarete(rarete: string): StyleRarete {

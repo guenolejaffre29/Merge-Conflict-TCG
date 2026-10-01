@@ -11,7 +11,7 @@ import { Rayons } from '../../components/carte/dessins';
 import { Paquet } from '../../components/carte/Paquet';
 import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
-import { donnees } from '../../donnees';
+import { donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { couleurs, estRareteOr, styleRarete } from '../../theme/theme';
 
@@ -55,11 +55,8 @@ export default function Boosters() {
     return () => boucle.stop();
   }, [flotte]);
 
-  // Les sorts n'ont pas de marqueur « secrète » : aucun n'est secret.
-  const cartes: CarteTirable[] = [
-    ...personnages.map(({ id, nom, secrete }) => ({ id, nom, secrete })),
-    ...sorts.map(({ id, nom }) => ({ id, nom, secrete: false })),
-  ];
+  // Chaque carte avec les raretés dans lesquelles elle existe.
+  const cartes: CarteTirable[] = [...personnages, ...sorts].map(({ id, nom }) => ({ id, nom, raretes: raretesDeCarte(id) }));
 
   const largeurPaquet = Math.min(250, width - 80);
   const largeurCarte = Math.min(300, width - 64);

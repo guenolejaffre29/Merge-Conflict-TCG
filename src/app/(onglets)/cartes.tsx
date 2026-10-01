@@ -7,7 +7,7 @@ import { useCollection } from '../../collection/CollectionProvider';
 import { CarteVisuelle, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Texte, Titre } from '../../components/ui';
-import { donnees } from '../../donnees';
+import { donnees, estSecrete, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
 import { couleurs, estRareteOr } from '../../theme/theme';
 
 type Filtre = 'tout' | 'profs' | 'sorts' | 'secretes';
@@ -28,14 +28,17 @@ export default function Cartes() {
   const [rarete, setRarete] = useState('Commune');
   const [ouverte, setOuverte] = useState<string | null>(null);
 
-  // Une carte secrète n'existe qu'en rareté Secrète, les autres jamais.
-  const raretes = boosters.raretes.map((r) => r.nom).filter((r) => r !== 'Secrète');
+  // Chaque carte n'existe que dans certaines raretés : on montre celles de la rareté choisie.
+  // Le filtre « Secrètes » montre les cartes secrètes, chacune dans sa rareté.
+  const raretes = boosters.raretes.map((r) => r.nom).filter((r) => !RARETES_SECRETES.includes(r));
   const ids = [
-    ...(filtre === 'sorts' ? [] : personnages.filter((p) => (filtre === 'secretes' ? p.secrete : true))),
+    ...(filtre === 'sorts' ? [] : personnages.filter((p) => (filtre === 'secretes' ? estSecrete(p) : true))),
     ...(filtre === 'profs' || filtre === 'secretes' ? [] : sorts),
-  ].map((c) => c.id);
+  ]
+    .map((c) => c.id)
+    .filter((id) => filtre === 'secretes' || raretesDeCarte(id).includes(rarete));
 
-  const rareteDe = (id: string) => (infosCarte(id)?.secrete ? 'Secrète' : rarete);
+  const rareteDe = (id: string) => (filtre === 'secretes' ? (raretesDeCarte(id).at(-1) ?? rarete) : rarete);
 
   const largeurUtile = Math.min(width, 900) - 32;
   const parLigne = largeurUtile > 700 ? 4 : largeurUtile > 360 ? 2 : 1;
@@ -49,7 +52,8 @@ export default function Cartes() {
         <Bouton titre="‹ Collection" variante="discret" onPress={() => router.push('/collection')} />
       </View>
       <Texte doux>
-        Les {personnages.length + sorts.length} cartes du jeu. Les cartes secrètes n’existent qu’en rareté Secrète.
+        Les {personnages.length + sorts.length} cartes du jeu. Chaque prof n’existe que dans certaines raretés : les
+        Alternatives ont leurs propres profs, et les cartes secrètes n’existent qu’en Secrète ou Secrète +.
       </Texte>
 
       <View style={styles.puces}>

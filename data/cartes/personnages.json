@@ -12,7 +12,11 @@
         "cible": "carte_adverse_classe"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Vieille école mais très bon prof."
   },
   {
@@ -21,24 +25,17 @@
     "vie": null,
     "attaque": null,
     "effet": {
-      "nom": "PASDENOM",
+      "nom": "Au front !",
       "texte": "Si la salle de classe subit un sort, le prochain tour si le lanceur est attaqué il meurt instantanément.",
       "regle": {
         "type": "condamner_lanceur",
         "tours": 1
       }
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète"
+    ],
     "description": "Ne pas le respecter peut vous coûter la vie."
-  },
-  {
-    "id": "kamp-eclipse",
-    "nom": "Kamp Eclipse",
-    "vie": null,
-    "attaque": null,
-    "effet": null,
-    "secrete": false,
-    "description": "Eclipse"
   },
   {
     "id": "staddon",
@@ -53,7 +50,11 @@
         "cible": "carte_adverse"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Adorable et toujours prêt à aider."
   },
   {
@@ -70,7 +71,9 @@
         "joueur": "adverse"
       }
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète"
+    ],
     "description": "N’abimez pas les ESP32 si vous tenez à la vie."
   },
   {
@@ -88,7 +91,11 @@
         "cible": "carte_alliee"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Avec lui on bosse pareil que sans."
   },
   {
@@ -98,14 +105,17 @@
     "attaque": null,
     "effet": {
       "nom": "3 h de TD ou 1h30 d’amphi",
-      "texte": "Endort une carte pour x tours",
+      "texte": "Endort une carte pour 2 tours",
       "regle": {
         "type": "bloquer_attaque",
         "tours": 2,
         "cible": "carte_adverse"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
     "description": "Le nom parle de lui-même."
   },
   {
@@ -121,7 +131,11 @@
         "cible": "carte_adverse_classe"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Simplement rien à dire."
   },
   {
@@ -131,13 +145,16 @@
     "attaque": null,
     "effet": {
       "nom": "Il a des contacts",
-      "texte": "Retire les debuffs d’une carte ?",
+      "texte": "Soit retire tous les buffs d’une carte adverse, soit retire tous les debuffs d’une de nos cartes",
       "regle": {
         "type": "retirer_malus",
         "cible": "carte_alliee"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
     "description": "Toujours au téléphone"
   },
   {
@@ -155,8 +172,41 @@
         "quand": "prochain_tour"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "On se demande s’il bosse plus que ses étudiants."
+  },
+  {
+    "id": "roussas",
+    "nom": "Roussas",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Semi-Gentil",
+      "texte": "(constant) La carte a une partie gentille (beaucoup de vie et peu d’attaque) et une partie méchante (beaucoup d’attaque et peu de vie) ; elle se retourne au début de chacun de nos tours"
+    },
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
+    "description": "Il nous revient du Brésil."
+  },
+  {
+    "id": "reda",
+    "nom": "Reda",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Sapin",
+      "texte": "Regardez la main de votre adversaire"
+    },
+    "raretes": [
+      "Secrète"
+    ],
+    "description": "🎄👀"
   },
   {
     "id": "tonin",
@@ -172,7 +222,11 @@
         "cible": "carte_adverse_classe"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Ne rentrez pas dans un débat avec lui si vous voulez faire de l’anglais en cours."
   },
   {
@@ -189,7 +243,10 @@
         "cible": "toutes_les_salles"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
     "description": "Son passé militaire nous fait parfois peur."
   },
   {
@@ -207,7 +264,10 @@
         "cible": "carte_adverse"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
     "description": "Finis toujours par parler de Trump en cours."
   },
   {
@@ -225,7 +285,9 @@
         "cible": "carte_alliee"
       }
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète"
+    ],
     "description": "Attristé des démissions mais reste fort en toutes circonstances."
   },
   {
@@ -242,12 +304,16 @@
         "cible": "carte_alliee"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Parle si fort qu’on l'entend jusqu’à Rennes."
   },
   {
     "id": "paf-godin",
-    "nom": "Paf Godin",
+    "nom": "Godeux",
     "vie": null,
     "attaque": null,
     "effet": {
@@ -258,8 +324,11 @@
         "cible": "carte_alliee"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
+    "description": "Tendez l’oreille et vous l’entendrez."
   },
   {
     "id": "naert",
@@ -285,8 +354,12 @@
         ]
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Est-ce que t’as snap ?"
   },
   {
     "id": "roirand",
@@ -295,25 +368,20 @@
     "attaque": null,
     "effet": {
       "nom": "Wooclap secret",
-      "texte": "Gambling sur les dégâts ?",
+      "texte": "(utilisable à chaque tour) Lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
       "regle": {
-        "type": "hasard",
-        "options": [
-          {
-            "type": "degats",
-            "valeur": 3,
-            "cible": "salle_de_classe_adverse"
-          },
-          {
-            "type": "degats",
-            "valeur": 1,
-            "cible": "salle_de_classe_alliee"
-          }
-        ]
+        "type": "degats_de",
+        "faces": 4,
+        "cible": "carte_adverse",
+        "chaque_tour": true
       }
     },
-    "secrete": false,
-    "description": "Ne lui demandez pas si le TP est à jour, il sais pas non plus."
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Ne lui demandez pas si le TP est à jour, il sait pas non plus."
   },
   {
     "id": "t-shirt-de-roirand",
@@ -322,29 +390,14 @@
     "attaque": null,
     "effet": {
       "nom": "Erreur 404",
-      "texte": "Effet aléatoire entre plusieurs ?",
+      "texte": "Utilise un effet aléatoire parmi les effets de tous les personnages du deck (éliminés ou non)",
       "regle": {
-        "type": "hasard",
-        "options": [
-          {
-            "type": "moyenne",
-            "valeur": -2,
-            "joueur": "adverse"
-          },
-          {
-            "type": "piocher",
-            "nombre": 2
-          },
-          {
-            "type": "actions",
-            "valeur": 2,
-            "joueur": "soi",
-            "quand": "maintenant"
-          }
-        ]
+        "type": "effet_du_deck"
       }
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète"
+    ],
     "description": "Observez par vous-même."
   },
   {
@@ -361,7 +414,11 @@
         "joueur": "adverse"
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Bon courage au partiel. Genre vraiment."
   },
   {
@@ -377,7 +434,11 @@
         "tours": 1
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": "Très sympa et on ne peut plus zen."
   },
   {
@@ -393,7 +454,10 @@
         "nombre": 2
       }
     },
-    "secrete": false,
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
     "description": "Mais on l’aime quand même."
   },
   {
@@ -410,8 +474,12 @@
         "cible": "carte_adverse"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "La communication n’a jamais été son fort."
   },
   {
     "id": "tuffigo-en-arret",
@@ -427,7 +495,9 @@
         "puis_meurt": true
       }
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète"
+    ],
     "description": "Tu m' vois, tu m' vois plus. Tu m’vois plus, tu m’vois !"
   },
   {
@@ -444,17 +514,31 @@
         "joueur": "adverse"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "On a perdu au change."
   },
   {
     "id": "raut-en-cdi",
     "nom": "Raut en CDI",
     "vie": null,
     "attaque": null,
-    "effet": null,
-    "secrete": false,
-    "description": null
+    "effet": {
+      "nom": "De beaux écrans",
+      "texte": "Licencie une carte adverse au hasard",
+      "regle": {
+        "type": "tuer",
+        "cible": "carte_adverse_au_hasard"
+      }
+    },
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
+    "description": "Si seulement…"
   },
   {
     "id": "tibermacine",
@@ -462,7 +546,11 @@
     "vie": null,
     "attaque": null,
     "effet": null,
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": null
   },
   {
@@ -480,8 +568,12 @@
         "cible": "salle_des_profs_alliee"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Merci pour Figma."
   },
   {
     "id": "fleurquin",
@@ -495,8 +587,12 @@
         "type": "annuler_effet"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Le GOAT des maths."
   },
   {
     "id": "cest-trivial",
@@ -507,7 +603,9 @@
       "nom": "Algèbre linéaire",
       "texte": null
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète"
+    ],
     "description": null
   },
   {
@@ -525,8 +623,33 @@
         "cible": "salle_de_classe_adverse"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "C’est pas toi qui l’a fait ça non ?"
+  },
+  {
+    "id": "lalande-de",
+    "nom": "Lalande DE",
+    "vie": null,
+    "attaque": null,
+    "effet": {
+      "nom": "Questionnaire buggé",
+      "texte": "-1 action à l’adversaire",
+      "regle": {
+        "type": "actions",
+        "valeur": -1,
+        "joueur": "adverse",
+        "quand": "prochain_tour"
+      }
+    },
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
+    "description": "Très peu de choses à dire."
   },
   {
     "id": "lemonnier",
@@ -541,8 +664,12 @@
         "cible": "carte_alliee_profs"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Paumé."
   },
   {
     "id": "lemaitre",
@@ -559,8 +686,12 @@
         "cible": "voisines"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Le soleil de l’IUT."
   },
   {
     "id": "la-maitre",
@@ -569,7 +700,7 @@
     "attaque": null,
     "effet": {
       "nom": "Terstrat",
-      "texte": "Toutes les cartes du banc gagnent +1",
+      "texte": "Toutes les cartes du banc gagnent +1 d’attaque",
       "regle": {
         "type": "stats",
         "vie": 0,
@@ -577,8 +708,10 @@
         "cible": "salle_de_classe_alliee"
       }
     },
-    "secrete": true,
-    "description": null
+    "raretes": [
+      "Secrète"
+    ],
+    "description": "Aura."
   },
   {
     "id": "lamari",
@@ -602,8 +735,12 @@
         ]
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "On sait pas si elle nous aime ou pas."
   },
   {
     "id": "munoz",
@@ -611,8 +748,12 @@
     "vie": null,
     "attaque": null,
     "effet": null,
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Il nous sauve des partiels."
   },
   {
     "id": "ndreveloarisoa",
@@ -620,8 +761,12 @@
     "vie": null,
     "attaque": null,
     "effet": null,
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Un vague souvenir."
   },
   {
     "id": "merciol",
@@ -629,8 +774,12 @@
     "vie": null,
     "attaque": null,
     "effet": null,
-    "secrete": false,
-    "description": "Il est juste costaud"
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Lemaître au masculin. Il est juste costaud."
   },
   {
     "id": "papa-nours",
@@ -638,8 +787,11 @@
     "vie": null,
     "attaque": null,
     "effet": null,
-    "secrete": false,
-    "description": "Il est encore plus costaud"
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
+    "description": "Il est encore plus costaud."
   },
   {
     "id": "lelain",
@@ -647,7 +799,11 @@
     "vie": null,
     "attaque": null,
     "effet": null,
-    "secrete": false,
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
     "description": null
   },
   {
@@ -664,8 +820,12 @@
         "cible": "salle_de_classe_adverse"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Gold sur LOL on sait pas comment."
   },
   {
     "id": "samuel",
@@ -680,8 +840,10 @@
         "cible": "carte_adverse"
       }
     },
-    "secrete": true,
-    "description": null
+    "raretes": [
+      "Secrète"
+    ],
+    "description": "On les a jamais vu dans la même pièce en même temps."
   },
   {
     "id": "pham",
@@ -695,8 +857,12 @@
         "type": "retirer_doublons"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Est-ce que t’as fait tout seul ?"
   },
   {
     "id": "pham-a-chypre",
@@ -711,16 +877,24 @@
         "cible": "soi"
       }
     },
-    "secrete": false,
-    "description": null
+    "raretes": [
+      "Alternative",
+      "Alternative Full Art"
+    ],
+    "description": "Plus à l’étranger qu’à l’IUT."
   },
   {
     "id": "mathis",
     "nom": "Mathis",
     "vie": null,
     "attaque": null,
-    "effet": null,
-    "secrete": true,
+    "effet": {
+      "nom": "Jalousie",
+      "texte": "Élimine toutes les femmes du plateau adverse si cette carte est seule en salle de classe."
+    },
+    "raretes": [
+      "Secrète +"
+    ],
     "description": "Le seul créateur qui a une meuf."
   },
   {
@@ -729,10 +903,12 @@
     "vie": null,
     "attaque": null,
     "effet": {
-      "nom": "La fille de 2 ans",
-      "texte": null
+      "nom": "Grèves des profs",
+      "texte": "L’adversaire ne peut plus jouer que des sorts ou attaquer avec un autre personnage qu’un prof."
     },
-    "secrete": true,
+    "raretes": [
+      "Secrète +"
+    ],
     "description": "Le créateur le plus politique."
   },
   {
@@ -740,17 +916,33 @@
     "nom": "Sixteven",
     "vie": null,
     "attaque": null,
-    "effet": null,
-    "secrete": true,
+    "effet": {
+      "nom": "67",
+      "texte": "Une carte au choix de son plateau passe à 6 d’attaque et 7 de vie.",
+      "regle": {
+        "type": "fixer_stats",
+        "vie": 7,
+        "attaque": 6,
+        "cible": "carte_alliee"
+      }
+    },
+    "raretes": [
+      "Secrète +"
+    ],
     "description": "Le créateur le plus moustachu."
   },
   {
     "id": "heteroouieau",
-    "nom": "Hétéroouieau",
+    "nom": "Gaynolé",
     "vie": null,
     "attaque": null,
-    "effet": null,
-    "secrete": true,
+    "effet": {
+      "nom": "Tunnel",
+      "texte": "L’adversaire ne peut attaquer qu’avec une carte désignée pendant 2 tours"
+    },
+    "raretes": [
+      "Secrète +"
+    ],
     "description": "Le créateur le plus problématique."
   }
 ]

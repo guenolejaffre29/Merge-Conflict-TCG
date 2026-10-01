@@ -12,11 +12,16 @@ import {
 
 const { boosters } = donnees();
 
+const CLASSIQUES = ['Commune', 'Holographique', 'Full Art'];
+const ALTERNATIVES = ['Alternative', 'Alternative Full Art'];
+
 const cartes: CarteTirable[] = [
-  { id: 'kamp', nom: 'Kamp', secrete: false },
-  { id: 'staddon', nom: 'Staddon', secrete: false },
-  { id: 'alternance', nom: 'Alternance', secrete: false },
-  { id: 'general-kamp', nom: 'Général Kamp', secrete: true },
+  { id: 'kamp', nom: 'Kamp', raretes: CLASSIQUES },
+  { id: 'staddon', nom: 'Staddon', raretes: CLASSIQUES },
+  { id: 'le-sommier', nom: 'Le Sommier', raretes: ALTERNATIVES },
+  { id: 'alternance', nom: 'Alternance', raretes: [...CLASSIQUES, ...ALTERNATIVES] },
+  { id: 'general-kamp', nom: 'Général Kamp', raretes: [RARETE_SECRETE] },
+  { id: 'mathis', nom: 'Mathis', raretes: ['Secrète +'] },
 ];
 
 describe('tirerRarete', () => {
@@ -25,7 +30,8 @@ describe('tirerRarete', () => {
     expect(tirerRarete(boosters.raretes, false, () => 0)).toBe('Commune');
     expect(tirerRarete(boosters.raretes, false, () => 0.4999)).toBe('Commune');
     expect(tirerRarete(boosters.raretes, false, () => 0.5)).toBe('Holographique');
-    expect(tirerRarete(boosters.raretes, false, () => 0.9999)).toBe(RARETE_SECRETE);
+    expect(tirerRarete(boosters.raretes, false, () => 0.9985)).toBe(RARETE_SECRETE);
+    expect(tirerRarete(boosters.raretes, false, () => 0.9999)).toBe('Secrète +');
   });
 
   it('retrouve les probabilités du fichier sur un grand nombre de tirages', () => {
@@ -52,13 +58,26 @@ describe('tirerBooster', () => {
     expect(booster).toHaveLength(boosters.cartes_par_booster);
   });
 
-  it('donne une carte secrète seulement pour la rareté Secrète', () => {
+  it('ne donne une carte que dans une rareté où elle existe', () => {
     const aleatoire = aleatoireAvecGraine(7);
     for (let i = 0; i < 2_000; i++) {
       for (const { carte, rarete } of tirerBooster(cartes, boosters, aleatoire)) {
-        expect(carte.secrete).toBe(rarete === RARETE_SECRETE);
+        expect(carte.raretes).toContain(rarete);
       }
     }
+  });
+
+  it('ne tire jamais une rareté sans carte', () => {
+    const aleatoire = aleatoireAvecGraine(9);
+    const sansSecretes = cartes.filter((c) => !c.raretes.includes(RARETE_SECRETE) && !c.raretes.includes('Secrète +'));
+    for (let i = 0; i < 5_000; i++) {
+      for (const { rarete } of tirerBooster(sansSecretes, boosters, aleatoire)) {
+        expect([...CLASSIQUES, ...ALTERNATIVES]).toContain(rarete);
+      }
+    }
+    // Rien en Secrète + : la dernière place des raretés retombe sur Secrète.
+    const [derniere] = tirerBooster(cartes.slice(0, 5), { ...boosters, cartes_par_booster: 1 }, () => 0.9999);
+    expect(derniere).toEqual({ carte: cartes[4], rarete: RARETE_SECRETE });
   });
 
   it('utilise les chances de dernière carte pour la dernière carte seulement', () => {
@@ -75,15 +94,15 @@ describe('tirerBooster', () => {
     expect(a).toEqual(b);
   });
 
-  it('refuse de tirer sans carte non secrète', () => {
-    expect(() => tirerBooster([{ id: 'samuel', nom: 'Samuel', secrete: true }], boosters)).toThrow();
+  it('refuse de tirer sans carte dans les raretés du fichier', () => {
+    expect(() => tirerBooster([{ id: 'samuel', nom: 'Samuel', raretes: ['Inconnue'] }], boosters)).toThrow();
   });
 });
 
 describe('garantie de rareté', () => {
   const garantie = { rarete_min: 'Alternative Full Art', tous_les: 10 };
   const config = { ...boosters, garantie };
-  const rares = ['Alternative Full Art', RARETE_SECRETE];
+  const rares = ['Alternative Full Art', RARETE_SECRETE, 'Secrète +'];
 
   it('reconnaît un booster qui contient la rareté garantie ou mieux', () => {
     expect(contientRareteGarantie([{ rarete: 'Commune' }, { rarete: 'Holographique' }], config)).toBe(false);

@@ -16,7 +16,7 @@ const regles: Regles = {
 };
 
 function personnage(id: string, vie: number | null, attaque: number | null): Personnage {
-  return { id, nom: id, vie, attaque, effet: null, secrete: false, description: null };
+  return { id, nom: id, vie, attaque, effet: null, raretes: ['Commune'], description: null };
 }
 
 const catalogue = {

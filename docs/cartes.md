@@ -2,7 +2,7 @@
 
 ## Personnages
 
-Liste complète : [data/cartes/personnages.json](../data/cartes/personnages.json) (48 cartes).
+Liste complète : [data/cartes/personnages.json](../data/cartes/personnages.json) (50 cartes), alignée sur la version du 1er octobre 2026 du document de conception.
 
 Chaque personnage a :
 
@@ -10,10 +10,19 @@ Chaque personnage a :
 - un **nom** ;
 - une **vie** et une **attaque** (pas encore définies, sauf Tuffigo en arrêt : 3 / 0) ;
 - un **effet**, avec un nom et un texte, utilisable une fois par partie ;
-- un marqueur **secrète** ;
+- ses **raretés** (`raretes`) : les raretés dans lesquelles la carte existe ;
 - une courte **description** humoristique.
 
-Cartes secrètes : Général Kamp, Edward Torvalds, Tonin DE, T-shirt de Roirand, Tuffigo en arrêt, C'est trivial, LA Maître, Samuel, et les quatre créateurs (Mathis, Etanyahou, Sixteven, Hétéroouieau).
+Chaque prof n'existe que dans certaines raretés :
+
+| Raretés | Cartes |
+| --- | --- |
+| Commune, Holographique, Full Art | Les profs « de base » : Kamp, Staddon, Le Sommer, Baudont, Lolive, Tonin, Godin, Naert, Roirand, Bouchelaghem, Kerbellec, Tuffigo, Raut, Tibermacine, Evenas, Fleurquin, Lalande, Lemonnier, Lemaître, Lamari, Munoz, Ndreveloarisoa, Merciol, Lelain, Quilan, Pham |
+| Alternative, Alternative Full Art | Les versions alternatives : Le Sommier, Maire de ScrumCity, Roussas, Tonin Aviateur, Tonin Conteur, Godeux, Kerballec, Raut en CDI, Lalande DE, Papa Nours, Pham à Chypre |
+| Secrète (toujours Full Art) | Général Kamp, Edward Torvalds, Reda, Tonin DE, T-shirt de Roirand, Tuffigo en arrêt, C'est trivial, LA Maître, Samuel |
+| Secrète + (Full Art, plus rare que Secrète) | Les quatre créateurs : Mathis, Etanyahou, Sixteven, Gaynolé |
+
+Une carte secrète est une carte qui n'existe qu'en Secrète ou Secrète +.
 
 ## Sorts
 
@@ -33,4 +42,8 @@ Vocabulaire : la salle de classe est le premier banc (les attaquants), la salle 
 
 ## Raretés
 
-Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète. Probabilités dans [data/boosters.json](../data/boosters.json).
+Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète, Secrète +. Probabilités dans [data/boosters.json](../data/boosters.json).
+
+Un booster tire d'abord la rareté de chaque carte, puis une carte au hasard parmi celles qui existent dans cette rareté. Les sorts existent dans les raretés de `raretes_des_sorts` (de Commune à Alternative Full Art pour l'instant).
+
+Secrète + n'a pas de chance propre dans le document : provisoirement, elle prend 0,1 % (0,2 % pour la dernière carte) sur les 0,5 % (1 %) de Secrète, qui passe à 0,4 % (0,8 %).

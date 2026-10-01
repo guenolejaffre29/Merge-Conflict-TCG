@@ -18,16 +18,17 @@ Points que le document de départ ne tranche pas encore.
 ## Cartes
 
 - Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0). En attendant, les autres jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque).
-- Personnages sans effet : Kamp Eclipse, Raut en CDI, Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, Mathis, Sixteven, Hétéroouieau (et le texte de C'est trivial et Etanyahou).
-- Effets marqués « ? » : Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation.
-- Effet de Général Kamp sans nom (« PASDENOM »).
-- Durée de l'effet du Sommier (« x tours ») : 2 tours pour l'instant.
+- Personnages sans effet : Tibermacine, Munoz, Ndreveloarisoa, Lelain ; Merciol et Papa Nours sont « juste costauds » (6 et 8 de vie dans le document, pas encore reportées). C'est trivial « peut-être une carte sort » : laissée telle quelle.
+- Stats du document du 1er octobre pas encore reportées (on attend les tests d'équilibre) : Merciol 6 de vie, Papa Nours 8 de vie, Roirand « 0 » (vie ou attaque ?).
+- Samuel : « dans quelles circonstances ? » reste ouvert.
+- Roussas : le document dit « Alternative FullArt » ; lu comme les deux raretés alternatives (Alternative et Alternative Full Art), comme les autres versions alternatives.
+- Secrète + : pas de chance propre dans le document ; 0,1 % (0,2 % en dernière carte) pris sur Secrète pour l'instant.
 - Interprétations provisoires des effets programmés, et liste des effets pas encore programmés : voir [effets.md](effets.md).
 - Effet de Semestre à l'étranger et d'Eduroam.
 
 ## Boosters
 
-- Les sorts sont-ils dans les boosters ? Pour l'instant oui, au même titre que les personnages non secrets.
+- Les sorts sont-ils dans les boosters ? Pour l'instant oui, dans les raretés de Commune à Alternative Full Art (`raretes_des_sorts` de `data/boosters.json`).
 
 ## Quêtes
 
