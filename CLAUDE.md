@@ -41,6 +41,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-01 (GornSoup) : les cartes du jeu et le booster suivent le fichier Figma (couleurs par rareté dans `theme.ts`, décors dans `src/components/carte/decor.tsx`, sachet dans `Paquet.tsx`) ; seules les données de `data/` changent le contenu des cartes. Dans la Collection et le catalogue, les cartes s'inclinent au survol ou au toucher (`CarteInclinable`).
 - 2026-10-01 (GornSoup) : mise en page inspirée d'Hémicycle, dans nos couleurs (titres à empattements, bords fins, tuiles de chiffres, barre d'onglets flottante avec pastilles), sans rien ajouter au jeu qu'il n'a pas demandé. Le Boosters (page principale) tient sans défiler : 6 chiffres, le sachet en grand avec les chances sur le côté, sans bouton d'ouverture ; les autres chiffres sont dans le Compte. Logo et titre du jeu en haut de tous les onglets. La Collection est le catalogue, les decks s'ouvrent depuis elle. Un deck ne prend que les exemplaires possédés, deux au plus (`exemplairesPermis()` de `src/decks/decks.ts`). Décrit dans `docs/graphisme.md`.
 - 2026-10-01 (GornSoup) : l'écran de combat tient sans défiler. Téléphone : camps à gauche (soi) et à droite, salles de classe face à face au milieu ; PC : adversaire en haut, soi en bas, chaque salle des profs sur une ligne. Les cartes de combat sont celles de la Collection (même dessin, inclinaison et reflets). Salle des profs limitée à 5 places (`places_salle_des_profs` de `data/regles.json`), main en éventail en bas, main adverse de dos en haut. Pas de bouton pour poser ni attaquer : on touche la carte puis la place ou la cible ; une carte du plateau ouvre un petit menu (Se déplacer, Attaquer, Jouer l'effet). Une carte posée s'affiche en grand avant d'aller à sa place. Décrit dans `docs/graphisme.md`.
+- 2026-10-01 (GornSoup) : en combat, plus de mention « essai » sur les cartes ; la barre du tour affiche le nombre d'actions restantes (« 2 actions ») à côté des points.
 - 2026-10-01 (GornSoup) : l'ouverture des boosters suit le déroulé de Pokémon TCG Pocket (découpe au doigt, pile qu'on chasse, rares face cachée, récapitulatif), avec nos propres visuels et sons ; décrite dans `docs/graphisme.md`.
 
 ## Conventions
@@ -63,6 +64,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-xblo4z` · plus de « essai », nombre d'actions
+- Demande de GornSoup : la prop `essai` de `CarteJeu` a disparu (les valeurs `partie_essai` restent appliquées, seul l'affichage change) ; « N actions » à côté des points dans la barre du tour.
 
 ### 2026-10-01 · `claude/project-thread-xblo4z` · plateau sur PC, cartes de la Collection en combat
 - Demande de GornSoup : `disposer()` a deux sens (`sens: 'cote'` sur un écran en hauteur, `'face'` en largeur : adversaire en haut, soi en bas, salles des profs sur une ligne de 5) ; camps renommés `soi` / `adverse`. Sur PC, la main adverse est dans la bande de la barre du tour et la main dépasse plus du bas, pour agrandir les cartes.

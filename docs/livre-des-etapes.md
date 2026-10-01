@@ -53,7 +53,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 | Décision | À trancher avant | Valeur provisoire proposée |
 | --- | --- | --- |
-| Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0) | Étape 5 | Le propriétaire les saisit dans `data/cartes/personnages.json`. En attendant, les personnages sans stats jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque), marquées « essai » à l'écran. |
+| Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0) | Étape 5 | Le propriétaire les saisit dans `data/cartes/personnages.json`. En attendant, les personnages sans stats jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque), sans mention « essai » sur les cartes de combat (demande de GornSoup, 1er octobre). |
 | Nombre d'actions par tour (3 ou 4) | Étape 3 | 3 |
 | Taille de la main de départ | Étape 3 | 5 cartes |
 | Qui commence | Étape 3 | Tirage au sort |

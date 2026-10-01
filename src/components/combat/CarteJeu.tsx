@@ -17,8 +17,6 @@ type Props = {
   carte: CarteEnJeu;
   // Rareté dans laquelle la carte est dessinée (celle de la Collection).
   rarete: string;
-  // Vrai si la vie et l'attaque sont les valeurs d'essai de data/regles.json.
-  essai: boolean;
   largeur?: number;
   surbrillance?: Surbrillance;
   // Carte grisée : elle ne peut pas servir pour ce qu'on est en train de faire.
@@ -47,7 +45,6 @@ export function CarteJeu({
   partie,
   carte,
   rarete,
-  essai,
   largeur = 100,
   surbrillance = null,
   attenuee = false,
@@ -84,10 +81,9 @@ export function CarteJeu({
           <CarteVisuelle carte={infos} rarete={rarete} largeur={largeur} />
         </CarteInclinable>
       ) : null}
-      {icones.length > 0 || essai ? (
+      {icones.length > 0 ? (
         <View style={[styles.etats, { top: largeur * 0.36, borderRadius: 6 * f, paddingHorizontal: 4 * f }]}>
           <Text style={{ fontSize: Math.max(8, 11 * f) }}>{icones.join(' ')}</Text>
-          {essai ? <Text style={[styles.essai, { fontSize: Math.max(7, 9 * f) }]}>essai</Text> : null}
         </View>
       ) : null}
       {/* En dessous de 80 de large, la carte de la Collection n'a plus son en-tête : on garde
@@ -179,11 +175,6 @@ const styles = StyleSheet.create({
   },
   blessee: {
     color: '#F07A8C',
-  },
-  essai: {
-    color: couleurs.lavande,
-    fontStyle: 'italic',
-    fontWeight: '700',
   },
   viseur: {
     position: 'absolute',

@@ -338,7 +338,7 @@ export default function Combat() {
           {enEssai.size > 0 ? (
             <Texte doux style={styles.petit}>
               {enEssai.size} personnages sur {personnages.length} n’ont pas encore de vie ni d’attaque : ils jouent avec{' '}
-              {regles.partie_essai.vie} de vie et {regles.partie_essai.attaque} d’attaque (« essai » sur la carte),
+              {regles.partie_essai.vie} de vie et {regles.partie_essai.attaque} d’attaque,
               valeurs réglées dans data/regles.json.
             </Texte>
           ) : null}
@@ -514,7 +514,6 @@ export default function Combat() {
             partie={partie}
             carte={c}
             rarete={rareteDe(c.idCarte, indice)}
-            essai={enEssai.has(c.idCarte)}
             largeur={largeur}
             surbrillance={surbrillance}
             attenuee={selection !== null && parCible.size > 0 && !cible && selection !== c.uid}
@@ -532,7 +531,8 @@ export default function Combat() {
             partie={partie}
             carte={mort.carte}
             rarete={rareteDe(mort.carte.idCarte, mort.joueur)}
-            essai={enEssai.has(mort.carte.idCarte)} largeur={rect.largeur} />
+            largeur={rect.largeur}
+          />
         </CarteAnimee>
       </Disparition>
     );
@@ -767,7 +767,6 @@ export default function Combat() {
             partie={partie}
             carte={cartePosee}
             rarete={rareteDe(cartePosee.idCarte, pose.joueur)}
-            essai={enEssai.has(cartePosee.idCarte)}
             largeur={largeurGrande}
           />
         </PoseAnimee>
@@ -821,6 +820,9 @@ export default function Combat() {
               {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
                 <View key={i} style={styles.pointAction} />
               ))}
+              <Text style={styles.pointsTexte}>
+                {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
+              </Text>
             </View>
           ) : null}
           {peutChoisir ? (
@@ -1144,6 +1146,12 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: couleurs.orClair,
     boxShadow: `0px 0px 6px ${couleurs.or}`,
+  },
+  pointsTexte: {
+    color: couleurs.texte,
+    fontSize: 12,
+    fontWeight: '800',
+    marginLeft: 2,
   },
   finir: {
     paddingVertical: 7,
