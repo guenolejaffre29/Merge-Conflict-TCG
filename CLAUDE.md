@@ -64,7 +64,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 
 ### 2026-10-01 · `claude/project-thread-u925dn` · vignettes de la Collection et holo
 - Demande de GornSoup : la grille de la Collection montre la carte complète (nom, badges, illustration, effet, pied) comme le zoom et le catalogue ; la prop `miniature` n'y est plus utilisée (elle reste pour Vitrine, Decks, Échanges).
-- Holographique : le reflet arc-en-ciel couvre toute la carte, cadre compris (`Holo` de `CarteVisuelle.tsx`, plus léger que sur l'illustration pour garder le texte lisible). Les raretés à illustration pleine gardent leur reflet dans l'illustration.
+- Holographique : reflet étendu à toute la carte, puis remis sur l'illustration seulement à la demande de GornSoup (composant `Holo` de `CarteVisuelle.tsx`). L'irisation au survol de `CarteInclinable` couvre toujours toute la carte.
 - Appris : dans le conteneur, `pkill -f "expo start"` tue aussi le shell qui le lance (sa ligne de commande contient le motif) ; relancer Metro depuis un petit script.
 
 ### 2026-10-01 · `claude/project-thread-c6wd3e` · ouverture des boosters façon TCG Pocket

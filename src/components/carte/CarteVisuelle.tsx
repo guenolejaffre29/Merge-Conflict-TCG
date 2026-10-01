@@ -244,11 +244,6 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
           style={[StyleSheet.absoluteFill, { borderRadius: G.rayonCarte * f }]}
         />
       ) : null}
-      {/* Reflet sur toute la carte, plus léger que sur l'illustration pour garder le texte lisible.
-          Sur les cartes à illustration pleine, l'illustration couvre déjà la carte. */}
-      {style.holo && !plein ? (
-        <Holo couleurs={style.holo} opacite={style.opaciteHolo * 0.4} rayon={G.rayonCarte * f} bande={0.3} />
-      ) : null}
     </LinearGradient>
   );
 }
@@ -272,21 +267,11 @@ function Voiles({ couleur }: { couleur: string }) {
   );
 }
 
-// Reflet arc-en-ciel et bande de lumière des raretés brillantes : sur l'illustration et, pour
-// Holographique, aussi sur toute la carte, cadre compris.
-function Holo({
-  couleurs: degrade,
-  opacite,
-  rayon,
-  bande = 0.55,
-}: {
-  couleurs: NonNullable<StyleRarete['holo']>;
-  opacite: number;
-  rayon: number;
-  bande?: number;
-}) {
+// Reflet arc-en-ciel et bande de lumière des raretés brillantes, sur l'illustration seulement
+// (demande de GornSoup du 1er octobre).
+function Holo({ couleurs: degrade, opacite }: { couleurs: NonNullable<StyleRarete['holo']>; opacite: number }) {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: rayon, overflow: 'hidden' }]}>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <LinearGradient
         colors={degrade}
         start={{ x: 0, y: 0 }}
@@ -294,7 +279,7 @@ function Holo({
         style={[StyleSheet.absoluteFill, { opacity: opacite, mixBlendMode: 'overlay' }]}
       />
       <LinearGradient
-        colors={['rgba(255,255,255,0)', `rgba(255,255,255,${bande})`, 'rgba(255,255,255,0)']}
+        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
         locations={[0.38, 0.5, 0.62]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -362,7 +347,7 @@ function Illustration({
           ) : null}
         </>
       )}
-      {style.holo ? <Holo couleurs={style.holo} opacite={style.opaciteHolo} rayon={0} /> : null}
+      {style.holo ? <Holo couleurs={style.holo} opacite={style.opaciteHolo} /> : null}
     </View>
   );
 }
