@@ -16,7 +16,7 @@ describe('disposer', () => {
   ]) {
     it(`tient tout le plateau dans ${largeur} × ${hauteur}`, () => {
       const d = disposer(largeur, hauteur, 3, 5);
-      const places = [d.gauche, d.droite].flatMap((c) => [...c.classe, ...c.profs]);
+      const places = [d.soi, d.adverse].flatMap((c) => [...c.classe, ...c.profs]);
       expect(places).toHaveLength(16);
       for (const p of places) {
         expect(dedans(p, largeur, hauteur)).toBe(true);
@@ -28,11 +28,27 @@ describe('disposer', () => {
     });
   }
 
+  it('aligne la salle des profs : en colonne sur téléphone, sur une ligne sur PC', () => {
+    const tel = disposer(390, 690, 3, 5);
+    const pc = disposer(1100, 560, 3, 5);
+    expect(tel.sens).toBe('cote');
+    expect(pc.sens).toBe('face');
+    for (const camp of [tel.soi, tel.adverse]) expect(new Set(camp.profs.map((p) => p.x)).size).toBe(1);
+    for (const camp of [pc.soi, pc.adverse]) expect(new Set(camp.profs.map((p) => p.y)).size).toBe(1);
+  });
+
+  it('sur PC, met l’adversaire en haut et soi en bas', () => {
+    const d = disposer(1100, 560, 3, 5);
+    expect(d.adverse.profs[0].y).toBeLessThan(d.adverse.classe[0].y);
+    expect(d.adverse.classe[0].y).toBeLessThan(d.soi.classe[0].y);
+    expect(d.soi.classe[0].y).toBeLessThan(d.soi.profs[0].y);
+  });
+
   it('met son camp à gauche et les salles de classe face à face au milieu', () => {
     const d = disposer(390, 690, 3, 5);
-    expect(d.gauche.profs[0].x).toBeLessThan(d.gauche.classe[0].x);
-    expect(d.gauche.classe[0].x).toBeLessThan(d.droite.classe[0].x);
-    expect(d.droite.classe[0].x).toBeLessThan(d.droite.profs[0].x);
+    expect(d.soi.profs[0].x).toBeLessThan(d.soi.classe[0].x);
+    expect(d.soi.classe[0].x).toBeLessThan(d.adverse.classe[0].x);
+    expect(d.adverse.classe[0].x).toBeLessThan(d.adverse.profs[0].x);
   });
 });
 

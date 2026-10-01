@@ -1,7 +1,9 @@
 // Disposition de l'écran de combat, en logique pure : tout tient dans l'écran, sans défilement.
 // De haut en bas : la main adverse (de dos), la barre du tour, le plateau, puis sa propre main
-// en éventail. Sur le plateau, les deux camps sont côte à côte : le sien à gauche, l'adversaire
-// à droite, les deux salles de classe se font face au milieu et chaque salle des profs est au bord.
+// en éventail. Sur un téléphone (écran en hauteur), les deux camps sont côte à côte : le sien à
+// gauche, l'adversaire à droite, les salles de classe face à face au milieu et chaque salle des
+// profs en colonne au bord. Sur un écran en largeur (PC), l'adversaire est en haut et soi en bas,
+// chaque salle des profs alignée sur une ligne.
 
 import type { CarteEnJeu } from '../../combat/partie';
 import { FORMAT_CARTE_JEU } from './formats';
@@ -21,11 +23,15 @@ export type Disposition = {
   largeur: number;
   hauteur: number;
   mainAdverse: Rect;
+  // Où s'étalent les cartes de la main adverse, dans sa bande.
+  eventailAdverse: Rect;
   barre: Rect;
   plateau: Rect;
-  // Camp de gauche (le joueur devant l'écran) et camp de droite (son adversaire).
-  gauche: Camp;
-  droite: Camp;
+  // « cote » : camps côte à côte (téléphone) ; « face » : adversaire en haut, soi en bas (PC).
+  sens: 'cote' | 'face';
+  // Camp du joueur devant l'écran et camp de son adversaire.
+  soi: Camp;
+  adverse: Camp;
   main: Rect;
   pioche: Rect;
   largeurMain: number;
@@ -69,43 +75,69 @@ function cadre(places: Rect[], marge = 4): Rect {
 }
 
 export function disposer(largeur: number, hauteur: number, placesClasse: number, placesProfs: number): Disposition {
-  const hautMainAdverse = Math.round(Math.max(24, Math.min(40, hauteur * 0.05)));
+  // Sur un écran en largeur, la hauteur manque : la main adverse partage sa bande avec la barre du
+  // tour (au milieu, entre la consigne et « Finir le tour ») et sa main dépasse davantage du bas.
+  const paysage = largeur > hauteur;
+  const hautMainAdverse = paysage ? HAUTEUR_BARRE : Math.round(Math.max(24, Math.min(40, hauteur * 0.05)));
+  const hautBarre = paysage ? 0 : HAUTEUR_BARRE;
   const largeurDos = 44;
   const largeurMain = Math.round(Math.max(56, Math.min(96, largeur / 5.2, hauteur * 0.13)));
   // La main dépasse un peu du bas de l'écran, comme des cartes tenues en main.
-  const hautMain = Math.round(largeurMain * FORMAT_CARTE_JEU * 0.8) + 14;
+  const hautMain = Math.round(largeurMain * FORMAT_CARTE_JEU * (paysage ? 0.62 : 0.8)) + 14;
 
   const plateau: Rect = {
     x: 0,
-    y: hautMainAdverse + HAUTEUR_BARRE,
+    y: hautMainAdverse + hautBarre,
     largeur,
-    hauteur: Math.max(0, hauteur - hautMainAdverse - HAUTEUR_BARRE - hautMain),
+    hauteur: Math.max(0, hauteur - hautMainAdverse - hautBarre - hautMain),
   };
+  const largeurPioche = Math.round(largeurMain * 0.62);
+  const main: Rect = {
+    x: MARGE + largeurPioche + MARGE,
+    y: hauteur - hautMain,
+    largeur: largeur - 3 * MARGE - largeurPioche,
+    hauteur: hautMain,
+  };
+  const pioche: Rect = {
+    x: MARGE,
+    y: main.y + 10,
+    largeur: largeurPioche,
+    hauteur: Math.round(largeurPioche * FORMAT_CARTE_JEU),
+  };
+  const commun = {
+    largeur,
+    hauteur,
+    mainAdverse: { x: 0, y: 0, largeur, hauteur: hautMainAdverse },
+    eventailAdverse: paysage
+      ? { x: largeur * 0.36, y: 0, largeur: largeur * 0.28, hauteur: hautMainAdverse }
+      : { x: largeur * 0.12, y: 0, largeur: largeur * 0.6, hauteur: hautMainAdverse },
+    barre: { x: 0, y: paysage ? 0 : hautMainAdverse, largeur, hauteur: HAUTEUR_BARRE },
+    plateau,
+    main,
+    pioche,
+    largeurMain,
+    largeurDos,
+  };
+  if (largeur > hauteur) return { ...commun, sens: 'face', ...faceAFace(plateau, placesClasse, placesProfs) };
+
   const hautColonnes = Math.max(0, plateau.hauteur - HAUTEUR_ENTETE - 2 * ECART);
   const largeurUtile = largeur - 2 * MARGE - 2 * ECART_SALLES - ECART_MILIEU;
 
-  // Choix du nombre de colonnes de la salle des profs (1 à 3) qui donne les plus grandes cartes.
-  let meilleur = { colonnes: 1, profs: 0, classe: 0 };
-  for (const colonnes of [1, 2, 3]) {
-    const lignes = Math.ceil(placesProfs / colonnes);
-    let classe = (hautColonnes - (placesClasse - 1) * ECART) / (placesClasse * FORMAT_CARTE_JEU);
-    let profs = (hautColonnes - (lignes - 1) * ECART) / (lignes * FORMAT_CARTE_JEU);
-    classe = Math.min(classe, 140);
-    profs = Math.min(profs, classe);
-    // Trop large : on réduit les deux salles dans la même proportion.
-    const variable = 2 * (colonnes * profs + classe);
-    const fixe = 2 * (colonnes - 1) * ECART;
-    if (variable + fixe > largeurUtile) {
-      const echelle = Math.max(0, largeurUtile - fixe) / variable;
-      classe *= echelle;
-      profs *= echelle;
-    }
-    if (profs + classe > meilleur.profs + meilleur.classe + 0.5) meilleur = { colonnes, profs, classe };
+  // La salle des profs est une seule colonne de 5 places, au bord de chaque camp (demande de GornSoup,
+  // sur téléphone comme sur PC) ; la salle de classe en a 3, plus grandes.
+  const colonnes = 1;
+  const lignes = placesProfs;
+  let classe = Math.min(140, (hautColonnes - (placesClasse - 1) * ECART) / (placesClasse * FORMAT_CARTE_JEU));
+  let profsBrut = Math.min(classe, (hautColonnes - (lignes - 1) * ECART) / (lignes * FORMAT_CARTE_JEU));
+  // Trop large : on réduit les deux salles dans la même proportion.
+  const variable = 2 * (profsBrut + classe);
+  if (variable > largeurUtile) {
+    const echelle = Math.max(0, largeurUtile) / variable;
+    classe *= echelle;
+    profsBrut *= echelle;
   }
-  const profs = Math.floor(meilleur.profs);
-  const classe = Math.floor(meilleur.classe);
-  const colonnes = meilleur.colonnes;
-  const lignes = Math.ceil(placesProfs / colonnes);
+  const profs = Math.floor(profsBrut);
+  classe = Math.floor(classe);
   const largeurProfs = colonnes * profs + (colonnes - 1) * ECART;
   const hauteurProfs = lignes * profs * FORMAT_CARTE_JEU + (lignes - 1) * ECART;
   const hauteurClasse = placesClasse * classe * FORMAT_CARTE_JEU + (placesClasse - 1) * ECART;
@@ -151,32 +183,58 @@ export function disposer(largeur: number, hauteur: number, placesClasse: number,
     cadreProfs: cadre(profsDroite),
   };
 
-  const largeurPioche = Math.round(largeurMain * 0.62);
-  const main: Rect = {
-    x: MARGE + largeurPioche + MARGE,
-    y: hauteur - hautMain,
-    largeur: largeur - 3 * MARGE - largeurPioche,
-    hauteur: hautMain,
-  };
-  const pioche: Rect = {
-    x: MARGE,
-    y: main.y + 10,
-    largeur: largeurPioche,
-    hauteur: Math.round(largeurPioche * FORMAT_CARTE_JEU),
-  };
+  return { ...commun, sens: 'cote', soi: gauche, adverse: droite };
+}
 
+// Écran en largeur : l'adversaire en haut (salle des profs puis salle de classe), soi en bas
+// (salle de classe puis salle des profs), chaque salle sur une ligne centrée ; les en-têtes des
+// joueurs sont à gauche, à hauteur de leur salle des profs.
+function faceAFace(plateau: Rect, placesClasse: number, placesProfs: number): { soi: Camp; adverse: Camp } {
+  const largeurEntete = Math.min(220, plateau.largeur * 0.18);
+  const hauteurUtile = plateau.hauteur - 2 * ECART - 2 * ECART_SALLES - ECART_MILIEU;
+  const largeurUtile = plateau.largeur - 2 * (MARGE + largeurEntete + ECART_SALLES);
+  const carte = Math.floor(
+    Math.max(
+      0,
+      Math.min(
+        150,
+        hauteurUtile / (4 * FORMAT_CARTE_JEU),
+        (largeurUtile - (placesProfs - 1) * ECART) / placesProfs,
+      ),
+    ),
+  );
+  const h = carte * FORMAT_CARTE_JEU;
+  const total = 4 * h + 2 * ECART_SALLES + ECART_MILIEU;
+  const y0 = plateau.y + ECART + Math.max(0, (plateau.hauteur - 2 * ECART - total) / 2);
+  const ligne = (nombre: number, y: number) => {
+    const x = plateau.x + plateau.largeur / 2 - (nombre * carte + (nombre - 1) * ECART) / 2;
+    return grille(x, y, nombre, nombre, carte, false);
+  };
+  const profsAdverses = ligne(placesProfs, y0);
+  const classeAdverse = ligne(placesClasse, y0 + h + ECART_SALLES);
+  const classeSoi = ligne(placesClasse, y0 + 2 * h + ECART_SALLES + ECART_MILIEU);
+  const profsSoi = ligne(placesProfs, y0 + 3 * h + 2 * ECART_SALLES + ECART_MILIEU);
+  const entete = (y: number): Rect => ({
+    x: plateau.x + MARGE,
+    y,
+    largeur: largeurEntete,
+    hauteur: HAUTEUR_ENTETE - 4,
+  });
   return {
-    largeur,
-    hauteur,
-    mainAdverse: { x: 0, y: 0, largeur, hauteur: hautMainAdverse },
-    barre: { x: 0, y: hautMainAdverse, largeur, hauteur: HAUTEUR_BARRE },
-    plateau,
-    gauche,
-    droite,
-    main,
-    pioche,
-    largeurMain,
-    largeurDos,
+    adverse: {
+      entete: entete(y0),
+      classe: classeAdverse,
+      profs: profsAdverses,
+      cadreClasse: cadre(classeAdverse),
+      cadreProfs: cadre(profsAdverses),
+    },
+    soi: {
+      entete: entete(y0 + total - (HAUTEUR_ENTETE - 4)),
+      classe: classeSoi,
+      profs: profsSoi,
+      cadreClasse: cadre(classeSoi),
+      cadreProfs: cadre(profsSoi),
+    },
   };
 }
 

@@ -1,10 +1,12 @@
-import { LinearGradient } from 'expo-linear-gradient';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aEtat, CarteEnJeu, Partie } from '../../combat/partie';
-import { Coeur } from '../carte/dessins';
-import { initiales } from '../carte/infosCarte';
-import { couleurs, degrades } from '../../theme/theme';
+import { CarteInclinable } from '../carte/CarteInclinable';
+import { CarteVisuelle } from '../carte/CarteVisuelle';
+import { GABARIT } from '../carte/gabarit';
+import { infosCarte } from '../carte/infosCarte';
+import { couleurs } from '../../theme/theme';
 import { FORMAT_CARTE_JEU } from './formats';
 
 // Rôle de la carte dans ce que le joueur est en train de faire.
@@ -13,6 +15,8 @@ export type Surbrillance = 'selection' | 'cible' | null;
 type Props = {
   partie: Partie;
   carte: CarteEnJeu;
+  // Rareté dans laquelle la carte est dessinée (celle de la Collection).
+  rarete: string;
   // Vrai si la vie et l'attaque sont les valeurs d'essai de data/regles.json.
   essai: boolean;
   largeur?: number;
@@ -36,11 +40,13 @@ export function etatsDeCarte(partie: Partie, carte: CarteEnJeu): string[] {
   ].filter((e): e is string => typeof e === 'string');
 }
 
-// Une carte pendant une partie, en petit, dans le style des cartes de la collection :
-// attaque à gauche, vie dans le cœur à droite, états en pastilles.
+// Une carte pendant une partie : la même que dans la Collection (CarteVisuelle, dans la rareté
+// donnée, qui s'incline et brille sous le doigt ou la souris), avec sa vie et son attaque du
+// moment, ses états en icônes et sa surbrillance quand on la choisit ou qu'on la vise.
 export function CarteJeu({
   partie,
   carte,
+  rarete,
   essai,
   largeur = 100,
   surbrillance = null,
@@ -48,8 +54,11 @@ export function CarteJeu({
   onPress,
 }: Props) {
   const f = largeur / 100;
-  const sort = carte.genre === 'sort';
-  const blessee = carte.genre === 'personnage' && carte.vie < carte.vieBase;
+  const rayon = GABARIT.rayonCarte * (largeur / GABARIT.largeur);
+  const infos = useMemo(() => {
+    const base = infosCarte(carte.idCarte);
+    return base ? { ...base, nom: carte.nom, attaque: carte.attaque, vie: carte.vie } : null;
+  }, [carte.idCarte, carte.nom, carte.attaque, carte.vie]);
   const icones = [
     aEtat(partie, carte, 'endormie') && '💤',
     aEtat(partie, carte, 'immunisee') && '🛡',
@@ -63,74 +72,33 @@ export function CarteJeu({
       onPress={onPress}
       disabled={!onPress}
       accessibilityLabel={`${carte.nom}${surbrillance === 'cible' ? ', cible possible' : ''}`}
-      style={({ pressed }) => [
-        styles.cadre,
-        {
-          width: largeur,
-          height: largeur * FORMAT_CARTE_JEU,
-          borderRadius: 10 * f,
-          padding: 4 * f,
-        },
+      style={[
+        { width: largeur, height: largeur * FORMAT_CARTE_JEU, borderRadius: rayon },
         surbrillance === 'selection' && styles.selection,
         surbrillance === 'cible' && styles.cible,
         attenuee && styles.attenuee,
-        pressed && onPress ? styles.appuye : null,
       ]}
     >
-      <LinearGradient
-        colors={sort ? ['#3E6FB0', '#1F3561', '#152445'] : ['#9B4FC4', '#5C1F73', '#3B1450']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[StyleSheet.absoluteFill, { borderRadius: 10 * f }]}
-      />
-      <LinearGradient
-        colors={sort ? ['#E6EEF8', '#C4D3E8'] : ['#EFE8F4', '#D5C9E0']}
-        style={[styles.corps, { borderRadius: 7 * f, padding: 4 * f }]}
-      >
-        <Text style={[styles.nom, { fontSize: Math.max(9, 11 * f) }]} numberOfLines={1}>
-          {carte.nom}
-        </Text>
-        <LinearGradient
-          colors={sort ? ['#6D9BD6', '#2B4C85'] : [couleurs.violetVif, couleurs.violetFonce]}
-          style={[styles.illustration, { borderRadius: 5 * f }]}
-        >
-          <Text style={[styles.initiales, { fontSize: 22 * f }]}>{sort ? '✦' : initiales(carte.nom)}</Text>
-          {icones.length > 0 ? (
-            <View style={[styles.icones, { top: 2 * f, right: 3 * f }]}>
-              <Text style={{ fontSize: 10 * f }}>{icones.join(' ')}</Text>
-            </View>
-          ) : null}
-          {!sort && carte.nomEffet && !carte.effetUtilise && carte.regle ? (
-            <View style={[styles.effetDispo, { bottom: 3 * f, left: 3 * f, paddingHorizontal: 4 * f }]}>
-              <Text style={[styles.effetDispoTexte, { fontSize: Math.max(7, 8 * f) }]}>EFFET</Text>
-            </View>
-          ) : null}
-        </LinearGradient>
-        {sort ? (
-          <Text style={[styles.sortTexte, { fontSize: Math.max(8, 9 * f) }]}>SORT</Text>
-        ) : (
-          <View style={styles.stats}>
-            <LinearGradient
-              colors={degrades.or}
-              style={[styles.badge, { width: 24 * f, height: 24 * f, borderRadius: 5 * f }]}
-            >
-              <Text style={[styles.badgeTexte, { fontSize: 12 * f }]}>{carte.attaque}</Text>
-            </LinearGradient>
-            {essai ? <Text style={[styles.essai, { fontSize: Math.max(7, 8 * f) }]}>essai</Text> : null}
-            <View style={{ width: 26 * f, height: 26 * f, alignItems: 'center', justifyContent: 'center' }}>
-              <View style={StyleSheet.absoluteFill}>
-                <Coeur
-                  taille={26 * f}
-                  haut={blessee ? '#F07A8C' : couleurs.violetVif}
-                  bas={blessee ? '#A0263C' : '#5C1F73'}
-                  contour="rgba(255,255,255,0.6)"
-                />
-              </View>
-              <Text style={[styles.badgeTexteClair, { fontSize: 11 * f, marginTop: -2 * f }]}>{carte.vie}</Text>
-            </View>
-          </View>
-        )}
-      </LinearGradient>
+      {infos ? (
+        <CarteInclinable rarete={rarete} largeur={largeur}>
+          <CarteVisuelle carte={infos} rarete={rarete} largeur={largeur} />
+        </CarteInclinable>
+      ) : null}
+      {icones.length > 0 || essai ? (
+        <View style={[styles.etats, { top: largeur * 0.36, borderRadius: 6 * f, paddingHorizontal: 4 * f }]}>
+          <Text style={{ fontSize: Math.max(8, 11 * f) }}>{icones.join(' ')}</Text>
+          {essai ? <Text style={[styles.essai, { fontSize: Math.max(7, 9 * f) }]}>essai</Text> : null}
+        </View>
+      ) : null}
+      {/* En dessous de 80 de large, la carte de la Collection n'a plus son en-tête : on garde
+          l'attaque et la vie lisibles en bas. */}
+      {largeur < 80 && carte.genre === 'personnage' ? (
+        <View style={[styles.stats, { bottom: 3, borderRadius: 6 }]}>
+          <Text style={styles.statsTexte}>
+            ⚔{carte.attaque} <Text style={carte.vie < carte.vieBase && styles.blessee}>♥{carte.vie}</Text>
+          </Text>
+        </View>
+      ) : null}
       {surbrillance === 'cible' ? (
         <View
           style={[styles.viseur, { width: 24 * f, height: 24 * f, borderRadius: 12 * f, top: -9 * f, right: -9 * f }]}
@@ -173,12 +141,8 @@ export function PlaceVide({
 }
 
 const styles = StyleSheet.create({
-  cadre: {
-    boxShadow: '0px 3px 8px rgba(0,0,0,0.45)',
-  },
   selection: {
     boxShadow: `0px 0px 0px 3px ${couleurs.orClair}, 0px 0px 18px ${couleurs.or}`,
-    transform: [{ translateY: -4 }],
   },
   cible: {
     boxShadow: `0px 0px 0px 3px ${couleurs.rouge}, 0px 0px 18px ${couleurs.rouge}`,
@@ -189,67 +153,37 @@ const styles = StyleSheet.create({
   appuye: {
     transform: [{ scale: 0.97 }],
   },
-  corps: {
-    flex: 1,
-    gap: 3,
-  },
-  nom: {
-    color: couleurs.encre,
-    fontWeight: '900',
-    textAlign: 'center',
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  illustration: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  initiales: {
-    color: 'rgba(255,255,255,0.9)',
-    fontWeight: '900',
-  },
-  icones: {
+  etats: {
     position: 'absolute',
-  },
-  effetDispo: {
-    position: 'absolute',
-    backgroundColor: couleurs.or,
-    borderRadius: 4,
-  },
-  effetDispoTexte: {
-    color: couleurs.encre,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
-  stats: {
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 3,
+    backgroundColor: 'rgba(20,8,28,0.78)',
+    pointerEvents: 'none',
   },
-  badge: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  stats: {
+    position: 'absolute',
+    alignSelf: 'center',
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    backgroundColor: 'rgba(20,8,28,0.85)',
+    borderWidth: 1,
+    borderColor: couleurs.bordOr,
+    pointerEvents: 'none',
   },
-  badgeTexte: {
-    color: couleurs.encre,
+  statsTexte: {
+    color: couleurs.orClair,
+    fontSize: 11,
     fontWeight: '900',
   },
-  badgeTexteClair: {
-    color: '#FFFFFF',
-    fontWeight: '900',
+  blessee: {
+    color: '#F07A8C',
   },
   essai: {
-    color: couleurs.violet,
+    color: couleurs.lavande,
     fontStyle: 'italic',
     fontWeight: '700',
-  },
-  sortTexte: {
-    color: '#1F3561',
-    fontWeight: '900',
-    textAlign: 'center',
-    letterSpacing: 2,
   },
   viseur: {
     position: 'absolute',

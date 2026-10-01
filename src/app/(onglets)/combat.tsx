@@ -3,6 +3,7 @@ import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 're
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aleatoireAvecGraine } from '../../boosters/tirage';
+import { plusHauteRarete } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { carteDeLAction, carteParUid, libelleAction } from '../../combat/libelles';
 import {
@@ -21,6 +22,7 @@ import {
   BarreAnimee,
   CarteAnimee,
   ChiffreFlottant,
+  Direction,
   Disparition,
   DUREE_SCENE,
   SceneJouee,
@@ -47,7 +49,7 @@ import { erreursDeck } from '../../decks/decks';
 import { partieDuDefi } from '../../defi/defi';
 import { useDefi } from '../../defi/DefiProvider';
 import { useDecks } from '../../decks/DecksProvider';
-import { donnees } from '../../donnees';
+import { donnees, raretesDeCarte } from '../../donnees';
 import { useHistorique } from '../../historique/HistoriqueProvider';
 import { jouerTourOrdinateur } from '../../ordinateur/ordinateur';
 import { useQuetes } from '../../quetes/QuetesProvider';
@@ -76,7 +78,7 @@ type Pose = {
 };
 
 export default function Combat() {
-  const { personnages, sorts, regles } = donnees();
+  const { personnages, sorts, regles, boosters } = donnees();
   const { collection } = useCollection();
   const { decks, choisi } = useDecks();
   const { signaler } = useQuetes();
@@ -96,6 +98,14 @@ export default function Combat() {
       ]),
     [personnages, sorts],
   );
+
+  // Rareté dans laquelle on dessine une carte : pour ses propres cartes, la plus haute qu'on possède
+  // (comme dans la Collection) ; pour l'adversaire, la rareté de base de la carte.
+  const ordreRaretes = useMemo(() => boosters.raretes.map((r) => r.nom), [boosters]);
+  const rareteDe = (idCarte: string, joueur: 0 | 1) =>
+    (joueur === 0 ? plusHauteRarete(collection, idCarte, ordreRaretes) : null) ??
+    raretesDeCarte(idCarte)[0] ??
+    'Commune';
 
   const [mode, setMode] = useState<Mode>('ordinateur');
   const [partie, setPartie] = useState<Partie | null>(null);
@@ -460,17 +470,15 @@ export default function Combat() {
 
   let table = null;
   if (d) {
-    const camp = (indice: 0 | 1) => (indice === moi ? d.gauche : d.droite);
+    const camp = (indice: 0 | 1) => (indice === moi ? d.soi : d.adverse);
+    // Où l'adversaire de chaque joueur se trouve à l'écran, pour l'élan des attaques.
+    const vers = (indice: 0 | 1): Direction =>
+      d.sens === 'face' ? (indice === moi ? 'haut' : 'bas') : indice === moi ? 'droite' : 'gauche';
     const profsAffiches = ([0, 1] as const).map((j) =>
       rangerSalleDesProfs(partie.joueurs[j].salleDesProfs, emplacements, regles.places_salle_des_profs),
     );
     const placesMain = eventail(mainMoi.length, d.main, d.largeurMain);
-    const zoneAdverse: Rect = {
-      x: d.largeur * 0.12,
-      y: 0,
-      largeur: d.largeur * 0.6,
-      hauteur: d.mainAdverse.hauteur,
-    };
+    const zoneAdverse = d.eventailAdverse;
     const hauteurDos = d.largeurDos * 1.4;
     const leveeMain = Math.round(d.largeurMain * 0.32);
 
@@ -501,10 +509,11 @@ export default function Combat() {
       // On peut aussi toucher une carte adverse pour lire son effet.
       const onPress = cible ? () => viser(c.uid) : choisissable || indice !== moi ? () => choisir(c.uid) : undefined;
       return (
-        <CarteAnimee scene={scene} uid={c.uid} versLaDroite={indice === moi} largeur={largeur}>
+        <CarteAnimee scene={scene} uid={c.uid} vers={vers(indice)} largeur={largeur}>
           <CarteJeu
             partie={partie}
             carte={c}
+            rarete={rareteDe(c.idCarte, indice)}
             essai={enEssai.has(c.idCarte)}
             largeur={largeur}
             surbrillance={surbrillance}
@@ -518,8 +527,12 @@ export default function Combat() {
     // Carte licenciée par la dernière action, qui s'efface à sa place.
     const fantome = (mort: Mort, rect: Rect) => (
       <Disparition key={`fantome-${mort.carte.uid}`} style={[styles.place, { left: rect.x, top: rect.y, zIndex: 3 }]}>
-        <CarteAnimee scene={scene} uid={mort.carte.uid} versLaDroite={mort.joueur === moi} largeur={rect.largeur}>
-          <CarteJeu partie={partie} carte={mort.carte} essai={enEssai.has(mort.carte.idCarte)} largeur={rect.largeur} />
+        <CarteAnimee scene={scene} uid={mort.carte.uid} vers={vers(mort.joueur)} largeur={rect.largeur}>
+          <CarteJeu
+            partie={partie}
+            carte={mort.carte}
+            rarete={rareteDe(mort.carte.idCarte, mort.joueur)}
+            essai={enEssai.has(mort.carte.idCarte)} largeur={rect.largeur} />
         </CarteAnimee>
       </Disparition>
     );
@@ -738,7 +751,6 @@ export default function Combat() {
       const arrivee = camp(pose.joueur).profs[emplacements[pose.uid] ?? 0];
       const largeurGrande = Math.round(Math.min(230, d.largeur * 0.5, (d.plateau.hauteur * 0.7) / FORMAT_CARTE_JEU));
       const centrePlateau = centre(d.plateau);
-      const texteEffet = textes.get(cartePosee.idCarte) ?? null;
       animationPose = (
         <PoseAnimee
           key={pose.id}
@@ -749,12 +761,12 @@ export default function Combat() {
             largeur: largeurGrande,
           }}
           arrivee={{ ...centre(arrivee), largeur: arrivee.largeur }}
-          legende={cartePosee.nomEffet ? `« ${cartePosee.nomEffet} »${texteEffet ? ` : ${texteEffet}` : ''}` : null}
           onFin={finPose}
         >
           <CarteJeu
             partie={partie}
             carte={cartePosee}
+            rarete={rareteDe(cartePosee.idCarte, pose.joueur)}
             essai={enEssai.has(cartePosee.idCarte)}
             largeur={largeurGrande}
           />
@@ -786,12 +798,13 @@ export default function Combat() {
               <DosDeCarte largeur={d.largeurDos} />
             </View>
           ))}
-          <Text style={styles.piocheAdverse}>Pioche {partie.joueurs[autre].pioche.length}</Text>
+          <Text style={[styles.piocheAdverse, { left: zoneAdverse.x + zoneAdverse.largeur + 8 }]}>Pioche {partie.joueurs[autre].pioche.length}</Text>
         </View>
 
         {/* Barre du tour. */}
         <View style={[styles.barreTour, { top: d.barre.y, height: d.barre.hauteur }]}>
-          <View style={styles.flex}>
+          {/* Sur PC, la main adverse est au milieu de cette barre : le texte s'arrête avant. */}
+          <View style={[styles.flex, d.sens === 'face' && { maxWidth: d.eventailAdverse.x - 16 }]}>
             <Text style={styles.consigne} numberOfLines={1}>
               <Text style={styles.tour}>
                 {defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}
@@ -802,6 +815,7 @@ export default function Combat() {
               {partie.journal[partie.journal.length - 1] ?? ''}
             </Text>
           </View>
+          {d.sens === 'face' ? <View style={styles.flex} /> : null}
           {!fin ? (
             <View style={styles.pointsAction} accessibilityLabel={`${partie.actionsRestantes} actions restantes`}>
               {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
@@ -831,9 +845,20 @@ export default function Combat() {
           end={{ x: 1, y: 0 }}
           style={[styles.plateau, { top: d.plateau.y, height: d.plateau.hauteur }]}
         >
-          <View style={[styles.ligneMilieu, { left: d.largeur / 2 - 0.5 }]} />
+          {d.sens === 'face' ? (
+            <View
+              style={[
+                styles.ligneHorizontale,
+                {
+                  top: (d.adverse.classe[0].y + d.adverse.classe[0].hauteur + d.soi.classe[0].y) / 2 - d.plateau.y,
+                },
+              ]}
+            />
+          ) : (
+            <View style={[styles.ligneMilieu, { left: d.largeur / 2 - 0.5 }]} />
+          )}
         </LinearGradient>
-        {([d.gauche, d.droite] as const).flatMap((c, i) => [
+        {([d.soi, d.adverse] as const).flatMap((c, i) => [
           <View
             key={`cadre-profs-${i}`}
             style={[
@@ -1080,7 +1105,6 @@ const styles = StyleSheet.create({
   },
   piocheAdverse: {
     position: 'absolute',
-    right: 10,
     top: 4,
     color: couleurs.texteDoux,
     fontSize: 10,
@@ -1164,6 +1188,13 @@ const styles = StyleSheet.create({
     top: 8,
     bottom: 8,
     width: 1,
+    backgroundColor: 'rgba(216,169,59,0.45)',
+  },
+  ligneHorizontale: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
+    height: 1,
     backgroundColor: 'rgba(216,169,59,0.45)',
   },
   entete: {

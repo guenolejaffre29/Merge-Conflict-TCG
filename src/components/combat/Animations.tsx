@@ -19,15 +19,18 @@ const IMPACT = 150;
 // Le pilote natif n'existe pas dans un navigateur.
 const natif = Platform.OS !== 'web';
 
+// Direction de l'adversaire, vers laquelle une carte s'élance pour attaquer.
+export type Direction = 'haut' | 'bas' | 'gauche' | 'droite';
+
 // Élan d'une carte qui attaque : elle fonce vers l'adversaire puis revient à sa place.
 export function Elan({
   jeton,
-  versLaDroite,
+  vers,
   distance,
   children,
 }: {
   jeton: number | null;
-  versLaDroite: boolean;
+  vers: Direction;
   distance: number;
   children: ReactNode;
 }) {
@@ -52,11 +55,11 @@ export function Elan({
         {
           transform: [
             {
-              translateX: avance.interpolate({
+              [vers === 'haut' || vers === 'bas' ? 'translateY' : 'translateX']: avance.interpolate({
                 inputRange: [0, 1],
-                outputRange: [0, versLaDroite ? distance : -distance],
+                outputRange: [0, vers === 'droite' || vers === 'bas' ? distance : -distance],
               }),
-            },
+            } as { translateX: Animated.AnimatedInterpolation<number> },
             { scale: avance.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
           ],
         },
@@ -191,21 +194,21 @@ export function Disparition({ children, style }: { children: ReactNode; style?: 
 export function CarteAnimee({
   scene,
   uid,
-  versLaDroite,
+  vers,
   largeur,
   children,
 }: {
   scene: SceneJouee | null;
   uid: string;
-  // Sens de l'adversaire : vers la droite pour les cartes du camp de gauche.
-  versLaDroite: boolean;
+  // Où se trouve l'adversaire de cette carte.
+  vers: Direction;
   largeur: number;
   children: ReactNode;
 }) {
   const variation = variationDe(scene, uid);
   const attaque = scene?.attaquant?.uid === uid;
   return (
-    <Elan jeton={attaque ? scene!.id : null} versLaDroite={versLaDroite} distance={Math.round(largeur * 0.45)}>
+    <Elan jeton={attaque ? scene!.id : null} vers={vers} distance={Math.round(largeur * 0.45)}>
       <Secousse jeton={variation < 0 ? scene!.id : null} amplitude={Math.max(4, largeur * 0.05)}>
         {children}
         {variation < 0 ? <Eclat key={scene!.id} rayon={largeur / 10} /> : null}
