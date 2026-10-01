@@ -8,7 +8,7 @@ import { useCollection } from '../../collection/CollectionProvider';
 import { CarteInclinable } from '../../components/carte/CarteInclinable';
 import { CarteVisuelle, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
-import { BarreProgression, Bouton, EcranDefilant, Panneau, Texte, Titre } from '../../components/ui';
+import { BarreProgression, Bouton, EcranDefilant, Panneau, RangeeDefilante, Texte, Titre } from '../../components/ui';
 import { donnees, estSecrete, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
 import { useNotifications } from '../../notifications/NotificationsProvider';
 import { couleurs, estRareteOr } from '../../theme/theme';
@@ -69,8 +69,9 @@ export default function Collection() {
   const rareteDe = (id: string) => (filtre === 'secretes' ? (raretesDeCarte(id).at(-1) ?? rarete) : rarete);
 
   const largeurUtile = Math.min(width, 900) - 32;
-  const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 520 ? 3 : 2;
-  const largeurCarte = (largeurUtile - (parLigne - 1) * 12) / parLigne;
+  // 3 cartes par ligne sur téléphone ; toucher une carte l'agrandit.
+  const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 520 ? 4 : 3;
+  const largeurCarte = (largeurUtile - (parLigne - 1) * 8) / parLigne;
   const largeurZoom = Math.min(360, width - 48, (height - 140) / FORMAT_CARTE);
   const infosOuverte = ouverte ? infosCarte(ouverte) : null;
 
@@ -78,7 +79,7 @@ export default function Collection() {
     <EcranDefilant>
       <View style={styles.entete}>
         <Titre>Collection</Titre>
-        <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} />
+        <Bouton titre="Mes decks ›" variante="violet" petit onPress={() => router.push('/decks')} />
       </View>
       <Panneau style={styles.progression}>
         <View style={styles.ligneProgression}>
@@ -89,23 +90,20 @@ export default function Collection() {
           <Text style={styles.pourcentage}>{Math.round((possedees / Math.max(1, tousLesIds.length)) * 100)} %</Text>
         </View>
         <BarreProgression valeur={possedees} max={tousLesIds.length} />
-        <Texte doux style={styles.aide}>
-          Chaque prof n’existe que dans certaines raretés. Les cartes que tu n’as pas sont floues, les
-          secrètes n’apparaissent qu’une fois obtenues.
-        </Texte>
       </Panneau>
 
-      <View style={styles.puces}>
+      {/* Filtres sur une ligne chacun, qui défilent de côté sur téléphone. */}
+      <RangeeDefilante>
         {FILTRES.map((f) => (
           <Puce key={f.id} titre={f.titre} active={filtre === f.id} onPress={() => setFiltre(f.id)} />
         ))}
-      </View>
+      </RangeeDefilante>
       {filtre !== 'secretes' ? (
-        <View style={styles.puces}>
+        <RangeeDefilante>
           {raretes.map((r) => (
             <Puce key={r} titre={r} or={estRareteOr(r)} active={rarete === r} onPress={() => setRarete(r)} />
           ))}
-        </View>
+        </RangeeDefilante>
       ) : null}
 
       {ids.length === 0 ? (
@@ -242,7 +240,7 @@ const styles = StyleSheet.create({
   grille: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 8,
   },
   absente: {
     opacity: 0.75,
@@ -289,7 +287,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
   },
   progression: {
-    gap: 8,
+    gap: 6,
+    paddingVertical: 12,
   },
   ligneProgression: {
     flexDirection: 'row',
@@ -298,7 +297,7 @@ const styles = StyleSheet.create({
   },
   compteur: {
     color: couleurs.orClair,
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: '900',
   },
   compteurTotal: {
@@ -309,9 +308,6 @@ const styles = StyleSheet.create({
     color: couleurs.texteDoux,
     fontSize: 16,
     fontWeight: '900',
-  },
-  aide: {
-    fontSize: 13,
   },
   voile: {
     flex: 1,

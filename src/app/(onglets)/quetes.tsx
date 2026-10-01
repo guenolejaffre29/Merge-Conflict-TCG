@@ -7,7 +7,7 @@ import {
   EcranDefilant,
   Panneau,
   Pastille,
-  SousTitre,
+  RangeeDefilante,
   Texte,
   Titre,
 } from '../../components/ui';
@@ -78,16 +78,14 @@ export default function Quetes() {
       <Titre>Quêtes</Titre>
       {aRecuperer > 0 ? (
         <Panneau or style={styles.annonce}>
-          <View style={styles.annonceLigne}>
-            <Text style={styles.annonceIcone}>🎁</Text>
-            <Texte style={styles.annonceTexte}>
-              {aRecuperer} récompense{aRecuperer > 1 ? 's' : ''} à récupérer
-            </Texte>
-          </View>
-          <Bouton titre="Tout récupérer" onPress={reclamerTout} desactive={!charge} />
+          <Text style={styles.annonceIcone}>🎁</Text>
+          <Texte style={styles.annonceTexte}>
+            {aRecuperer} récompense{aRecuperer > 1 ? 's' : ''} à récupérer
+          </Texte>
+          <Bouton titre="Tout récupérer" petit onPress={reclamerTout} desactive={!charge} />
         </Panneau>
       ) : null}
-      <View style={styles.boutons}>
+      <RangeeDefilante>
         {sections.map((section) => {
           const attente = enAttente(section.quetes);
           const selectionne = section.periode === active;
@@ -113,26 +111,19 @@ export default function Quetes() {
             </Pressable>
           );
         })}
-      </View>
+      </RangeeDefilante>
       {affichees.map((section) => (
         <View key={section.titre} style={styles.section}>
-          <View style={styles.entete}>
-            <View style={styles.pictogramme}>
-              <Text style={styles.pictogrammeTexte}>{ENTETES[section.periode].icone}</Text>
-            </View>
-            <View style={styles.enteteTexte}>
-              <SousTitre>{section.titre}</SousTitre>
-              <Texte doux style={styles.rythme}>
-                {ENTETES[section.periode].rythme}
-              </Texte>
-            </View>
-          </View>
+          {/* Le bouton du haut dit déjà le type : ici, juste le rythme de renouvellement. */}
+          <Texte doux style={styles.rythme}>
+            {section.titre} · {ENTETES[section.periode].rythme.toLowerCase()}
+          </Texte>
           {section.quetes.map((quete) => {
             const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
             const terminee = estTerminee(suivi, quete, maintenant);
             const recompense = `${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
             return (
-              <Panneau key={quete.id} or={terminee && !recompenseRecue} style={recompenseRecue && styles.finie}>
+              <Panneau key={quete.id} or={terminee && !recompenseRecue} style={[styles.quete, recompenseRecue && styles.finie]}>
                 <View style={styles.ligne}>
                   <Text style={styles.nom}>{quete.nom}</Text>
                   <Pastille or>{`+ ${recompense}`}</Pastille>
@@ -152,7 +143,7 @@ export default function Quetes() {
                 {recompenseRecue ? (
                   <Texte style={styles.recue}>Récompense reçue ✓</Texte>
                 ) : terminee ? (
-                  <Bouton titre="Récupérer" onPress={() => reclamer(quete.id)} desactive={!charge} />
+                  <Bouton titre="Récupérer" petit onPress={() => reclamer(quete.id)} desactive={!charge} />
                 ) : null}
               </Panneau>
             );
@@ -164,11 +155,6 @@ export default function Quetes() {
 }
 
 const styles = StyleSheet.create({
-  boutons: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
   bouton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -213,46 +199,27 @@ const styles = StyleSheet.create({
   section: {
     gap: 10,
   },
-  entete: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  pictogramme: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: couleurs.bord,
-    backgroundColor: couleurs.nuitClaire,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pictogrammeTexte: {
-    color: couleurs.orClair,
-    fontSize: 18,
-  },
-  enteteTexte: {
-    flex: 1,
-  },
   rythme: {
     fontSize: 12,
   },
   annonce: {
-    gap: 10,
-  },
-  annonceLigne: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    paddingVertical: 10,
   },
   annonceIcone: {
     fontSize: 22,
   },
   annonceTexte: {
     flex: 1,
+    fontSize: 14,
     color: couleurs.orClair,
     fontWeight: '800',
+  },
+  quete: {
+    paddingVertical: 12,
+    gap: 6,
   },
   finie: {
     opacity: 0.6,

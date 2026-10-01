@@ -63,6 +63,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-01 · `claude/project-thread-7ocpr2` · version téléphone de Boosters, Collection, Quêtes, Compte
+- Demande de GornSoup : « Mode test », Gratuits et Bonus retirés de la page principale ; Combat pas touché.
+- `ui.tsx` : `Titre` à 24, `Bouton petit`, `RangeeDefilante` (une ligne qui défile de côté, jusqu'aux bords). Collection : en-tête compact, filtres en rangées, 3 cartes par ligne. Quêtes : encadré « Tout récupérer » sur une ligne, boutons de type en rangée, plus de titre de section. Compte : profil en premier, connexion compacte.
+
 ### 2026-10-01 · `claude/project-thread-7ocpr2` · page principale sans défilement, bandeau du jeu
 - Demande de GornSoup : `BandeauJeu` (logo `assets/splash-icon.png` et titre) en haut de tous les onglets, monté dans `(onglets)/_layout.tsx` ; il gère l'encoche, les écrans reçoivent `top: 0` par `SafeAreaInsetsContext`.
 - Page principale sans défilement : `EcranDefilant remplir`, 6 tuiles (`StatsPrincipales`), sachet dimensionné sur la hauteur restante (`onLayout`). Les 6 autres chiffres vont dans le Compte (`StatsDuJoueur`).

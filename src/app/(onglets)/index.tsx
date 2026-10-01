@@ -7,7 +7,7 @@ import { CarteTirable, contientRareteGarantie, tirerBooster } from '../../booste
 import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
 import { FORMAT_PAQUET, Paquet } from '../../components/carte/Paquet';
 import { StatsPrincipales } from '../../components/BandeauStats';
-import { EcranDefilant, Pastille, SousTitre, Surtitre, Texte } from '../../components/ui';
+import { EcranDefilant, SousTitre, Surtitre, Texte } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
@@ -19,7 +19,7 @@ const anime = (valeur: Animated.Value, vers: number, duree: number, easing = Eas
 export default function Boosters() {
   const { boosters, personnages, sorts } = donnees();
   const { collection, ajouter } = useCollection();
-  const { charge, gratuits, bonus, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster } =
+  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster } =
     useBoosters();
   const { signaler } = useQuetes();
   const { width } = useWindowDimensions();
@@ -85,11 +85,6 @@ export default function Boosters() {
         <View style={styles.enteteTexte}>
           <Surtitre>Booster · {boosters.cartes_par_booster} cartes</Surtitre>
           <SousTitre>{indications}</SousTitre>
-        </View>
-        <View style={styles.compteurs}>
-          {illimite ? <Pastille or>Mode test</Pastille> : null}
-          <Compteur titre="Gratuits" valeur={illimite ? '∞' : String(gratuits)} />
-          <Compteur titre="Bonus" valeur={illimite ? '∞' : String(bonus)} or />
         </View>
       </View>
 
@@ -166,15 +161,6 @@ export default function Boosters() {
   );
 }
 
-function Compteur({ titre, valeur, or = false }: { titre: string; valeur: string; or?: boolean }) {
-  return (
-    <View style={[styles.compteur, or && styles.compteurOr]}>
-      <Text style={[styles.compteurValeur, or && { color: couleurs.orClair }]}>{valeur}</Text>
-      <Text style={styles.compteurTitre}>{titre}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   entete: {
     flexDirection: 'row',
@@ -187,40 +173,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  compteurs: {
-    alignItems: 'flex-end',
-    gap: 4,
-  },
   place: {
     flexGrow: 1,
     flexBasis: 0,
     minHeight: 320,
-  },
-  compteur: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
-    borderWidth: 1,
-    borderColor: couleurs.bord,
-    backgroundColor: couleurs.nuitClaire,
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-  },
-  compteurOr: {
-    borderColor: couleurs.bordOr,
-  },
-  compteurValeur: {
-    color: couleurs.texte,
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  compteurTitre: {
-    color: couleurs.texteDoux,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
   zone: {
     position: 'absolute',

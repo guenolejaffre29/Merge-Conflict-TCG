@@ -90,12 +90,15 @@ export function Bouton({
   onPress,
   variante = 'or',
   desactive = false,
+  petit = false,
   style,
 }: {
   titre: string;
   onPress: () => void;
   variante?: VarianteBouton;
   desactive?: boolean;
+  // Bouton compact, pour une ligne ou un en-tête sur téléphone.
+  petit?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const fond =
@@ -113,13 +116,20 @@ export function Bouton({
       disabled={desactive}
       accessibilityRole="button"
       accessibilityState={{ disabled: desactive }}
-      style={({ pressed }) => [styles.bouton, desactive && styles.desactive, pressed && styles.appuye, style]}
+      style={({ pressed }) => [
+        styles.bouton,
+        petit && styles.boutonPetit,
+        desactive && styles.desactive,
+        pressed && styles.appuye,
+        style,
+      ]}
     >
       {fond && !desactive ? <LinearGradient colors={fond} style={StyleSheet.absoluteFill} /> : null}
       <Text style={[
           styles.boutonTexte,
           { color: desactive ? couleurs.texteDoux : couleurTexte },
           variante === 'discret' && styles.boutonDiscret,
+          petit && styles.boutonTextePetit,
         ]}>
         {titre}
       </Text>
@@ -141,6 +151,20 @@ export function BarreProgression({ valeur, max }: { valeur: number; max: number 
   );
 }
 
+// Rangée qui défile de côté (puces, filtres) : une seule ligne sur téléphone, jusqu'aux bords de l'écran.
+export function RangeeDefilante({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.rangee}
+      contentContainerStyle={styles.rangeeContenu}
+    >
+      {children}
+    </ScrollView>
+  );
+}
+
 // Petite étiquette, comme « EFFET » sur les cartes.
 export function Pastille({ children, or = false }: { children: ReactNode; or?: boolean }) {
   return (
@@ -154,10 +178,18 @@ const styles = StyleSheet.create({
   fond: {
     flex: 1,
   },
+  rangee: {
+    marginHorizontal: -16,
+    flexGrow: 0,
+  },
+  rangeeContenu: {
+    paddingHorizontal: 16,
+    gap: 8,
+  },
   titre: {
     color: couleurs.texte,
     fontFamily: polices.titre,
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '700',
   },
   surtitre: {
@@ -235,6 +267,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.3,
   },
+  boutonPetit: {
+    minHeight: 36,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+  },
+  boutonTextePetit: {
+    fontSize: 13,
+  },
   boutonDiscret: {
     textDecorationLine: 'underline',
   },
@@ -279,7 +319,7 @@ const styles = StyleSheet.create({
 // prend la place qui reste).
 export function EcranDefilant({
   children,
-  gap = 14,
+  gap = 12,
   remplir = false,
 }: {
   children: ReactNode;

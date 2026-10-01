@@ -31,7 +31,7 @@ import { useReglages } from '../../sons/ReglagesProvider';
 import { useNotifications } from '../../notifications/NotificationsProvider';
 import { useSucces } from '../../succes/SuccesProvider';
 import { useStatistiquesSucces } from '../../succes/useStatistiquesSucces';
-import { couleurs, estRareteOr } from '../../theme/theme';
+import { couleurs, estRareteOr, polices } from '../../theme/theme';
 
 export default function Compte() {
   const { personnages, sorts, boosters } = donnees();
@@ -63,28 +63,6 @@ export default function Compte() {
   return (
     <EcranDefilant>
       <Titre>Compte</Titre>
-      <Panneau style={styles.enLigne}>
-        {!pret ? (
-          <Texte doux>Connexion…</Texte>
-        ) : utilisateur ? (
-          <>
-            <Texte>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
-            <Texte doux>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
-            <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />
-          </>
-        ) : (
-          <>
-            <Texte doux>
-              Connecte-toi pour sauvegarder ta collection en ligne et la retrouver sur tes autres appareils.
-            </Texte>
-            <Bouton titre="Se connecter avec Google" onPress={connecter} desactive={!connexionPossible} />
-            {!connexionPossible ? (
-              <Texte doux>La connexion Google arrivera sur téléphone avec la publication de l’application.</Texte>
-            ) : null}
-          </>
-        )}
-        {erreur ? <Texte style={{ color: couleurs.rouge }}>{erreur}</Texte> : null}
-      </Panneau>
       <Panneau style={styles.profil}>
         <Pressable
           onPress={() => setChoixAvatar(!choixAvatar)}
@@ -102,6 +80,28 @@ export default function Compte() {
           maxLength={LONGUEUR_MAX_PSEUDO}
           accessibilityLabel="Pseudo"
         />
+      </Panneau>
+      <Panneau style={styles.enLigne}>
+        {!pret ? (
+          <Texte doux>Connexion…</Texte>
+        ) : utilisateur ? (
+          <>
+            <Texte>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
+            <Texte doux>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
+            <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />
+          </>
+        ) : (
+          <>
+            <Texte doux style={styles.petitTexte}>
+              Connecte-toi pour sauvegarder ta collection en ligne et la retrouver sur tes autres appareils.
+            </Texte>
+            <Bouton titre="Se connecter avec Google" petit onPress={connecter} desactive={!connexionPossible} />
+            {!connexionPossible ? (
+              <Texte doux>La connexion Google arrivera sur téléphone avec la publication de l’application.</Texte>
+            ) : null}
+          </>
+        )}
+        {erreur ? <Texte style={{ color: couleurs.rouge }}>{erreur}</Texte> : null}
       </Panneau>
 
       {choixAvatar ? (
@@ -412,6 +412,9 @@ const styles = StyleSheet.create({
   enLigne: {
     gap: 8,
   },
+  petitTexte: {
+    fontSize: 14,
+  },
   profil: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -452,10 +455,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     color: couleurs.texte,
+    fontFamily: polices.titre,
     fontSize: 22,
-    fontWeight: '800',
-    borderBottomWidth: 2,
-    borderBottomColor: couleurs.violet,
+    fontWeight: '700',
+    borderBottomWidth: 1,
+    borderBottomColor: couleurs.bord,
     paddingVertical: 4,
   },
   tuiles: {
