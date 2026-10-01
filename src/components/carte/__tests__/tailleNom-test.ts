@@ -17,4 +17,15 @@ describe('tailleNom', () => {
     const { personnages, sorts } = donnees();
     for (const { nom } of [...personnages, ...sorts]) expect(tailleNom(nom).taille).toBeGreaterThanOrEqual(9);
   });
+
+  it('écrit le nom en entier, plus petit, sur une petite carte', () => {
+    const { personnages, sorts } = donnees();
+    const echelle = 0.33;
+    const place = 150 * echelle;
+    for (const { nom } of [...personnages, ...sorts]) {
+      const { taille, lignes } = tailleNom(nom, place, echelle);
+      expect(taille).toBeLessThanOrEqual(GABARIT.entete.nom * echelle);
+      expect(taille * nom.length * 0.78).toBeLessThanOrEqual(place * (lignes === 1 ? 1 : 1.8) + 1e-9);
+    }
+  });
 });

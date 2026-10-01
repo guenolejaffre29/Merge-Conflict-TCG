@@ -22,11 +22,13 @@ import {
   BarreAnimee,
   CarteAnimee,
   ChiffreFlottant,
+  DEPART_DEFAUSSE,
   Direction,
-  Disparition,
   DUREE_SCENE,
+  Position,
   SceneJouee,
   Secousse,
+  Trajet,
 } from '../../components/combat/Animations';
 import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance } from '../../components/combat/CarteJeu';
 import { CLE_MOYENNE, clePlace } from '../../components/combat/cibles';
@@ -44,6 +46,7 @@ import { MenuCarte, OptionMenu } from '../../components/combat/MenuCarte';
 import { PoseAnimee } from '../../components/combat/PoseAnimee';
 import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
 import { DosDeCarte } from '../../components/carte/CarteVisuelle';
+import { useDemanderPleinEcran } from '../../components/PleinEcran';
 import { Bouton, EcranDefilant, Fond, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { erreursDeck } from '../../decks/decks';
 import { partieDuDefi } from '../../defi/defi';
@@ -129,6 +132,8 @@ export default function Combat() {
   } | null>(null);
   // Dernière action jouée, pour ses animations.
   const [scene, setScene] = useState<SceneAffichee | null>(null);
+  // Pendant une partie, la barre d'onglets se cache.
+  useDemanderPleinEcran(partie !== null);
   // Actions du tour de l'ordinateur qui restent à montrer.
   const [fileOrdinateur, setFileOrdinateur] = useState<Action[]>([]);
   const numeroScene = useRef(0);
@@ -523,19 +528,79 @@ export default function Combat() {
       );
     };
 
-    // Carte licenciée par la dernière action, qui s'efface à sa place.
-    const fantome = (mort: Mort, rect: Rect) => (
-      <Disparition key={`fantome-${mort.carte.uid}`} style={[styles.place, { left: rect.x, top: rect.y, zIndex: 3 }]}>
-        <CarteAnimee scene={scene} uid={mort.carte.uid} vers={vers(mort.joueur)} largeur={rect.largeur}>
-          <CarteJeu
-            partie={partie}
-            carte={mort.carte}
-            rarete={rareteDe(mort.carte.idCarte, mort.joueur)}
-            largeur={rect.largeur}
-          />
-        </CarteAnimee>
-      </Disparition>
-    );
+    // Carte licenciée par la dernière action : elle encaisse le coup à sa place, puis part à la défausse.
+    const fantome = (mort: Mort, rect: Rect) => {
+      const arrivee = camp(mort.joueur).defausse;
+      return (
+        <Trajet key={`fantome-${mort.carte.uid}`} depart={rect} arrivee={arrivee} delai={DEPART_DEFAUSSE}>
+          <CarteAnimee scene={scene} uid={mort.carte.uid} vers={vers(mort.joueur)} largeur={arrivee.largeur}>
+            <CarteJeu
+              partie={partie}
+              carte={{ ...mort.carte, vie: mort.carte.vieBase, attaque: mort.carte.attaqueBase, etats: [] }}
+              rarete={rareteDe(mort.carte.idCarte, mort.joueur)}
+              largeur={arrivee.largeur}
+            />
+          </CarteAnimee>
+        </Trajet>
+      );
+    };
+
+    // Place d'une carte dans la main d'un joueur, à l'écran (celle de l'adversaire est de dos, en haut).
+    const placeDansLaMain = (indice: 0 | 1, index: number, nombre: number): Position => {
+      if (indice === moi) {
+        const p = eventail(nombre, d.main, d.largeurMain)[index] ?? placesMain[0];
+        return { x: p.x, y: p.y, largeur: d.largeurMain, hauteur: d.largeurMain * FORMAT_CARTE_JEU, angle: p.angle };
+      }
+      const p = eventail(nombre, zoneAdverse, d.largeurDos)[index];
+      return {
+        x: p.x,
+        y: d.mainAdverse.hauteur - hauteurDos - (p.y - 10),
+        largeur: d.largeurDos,
+        hauteur: hauteurDos,
+        angle: 180 - p.angle,
+      };
+    };
+    const piochees = new Set(scene?.piochees.map((p) => p.uid) ?? []);
+    const enRoutePourLaDefausse = new Set([
+      ...(scene?.morts.map((m) => m.carte.uid) ?? []),
+      ...(scene?.jetees.map((j) => j.carte.uid) ?? []),
+    ]);
+    // Cartes piochées (de la pioche à la main) et sorts joués (de la main à la défausse).
+    const trajets = scene
+      ? [
+          ...scene.piochees.map(({ uid, joueur }) => {
+            const main = partie.joueurs[joueur].main;
+            const arrivee = placeDansLaMain(joueur, main.findIndex((c) => c.uid === uid), main.length);
+            const c = main.find((m) => m.uid === uid);
+            return (
+              <Trajet key={`pioche-${scene.id}-${uid}`} depart={camp(joueur).pioche} arrivee={arrivee}>
+                {joueur === moi && c ? (
+                  <CarteJeu partie={partie} carte={c} rarete={rareteDe(c.idCarte, joueur)} largeur={arrivee.largeur} />
+                ) : (
+                  <DosDeCarte largeur={arrivee.largeur} />
+                )}
+              </Trajet>
+            );
+          }),
+          ...scene.jetees.map((j) => {
+            const arrivee = camp(j.joueur).defausse;
+            return (
+              <Trajet
+                key={`jetee-${scene.id}-${j.carte.uid}`}
+                depart={placeDansLaMain(j.joueur, j.index, j.nombre)}
+                arrivee={arrivee}
+              >
+                <CarteJeu
+                  partie={partie}
+                  carte={j.carte}
+                  rarete={rareteDe(j.carte.idCarte, j.joueur)}
+                  largeur={arrivee.largeur}
+                />
+              </Trajet>
+            );
+          }),
+        ]
+      : [];
 
     const place = (cle: string, rect: Rect, contenu: ReactNode, devant = false) => (
       <View key={cle} style={[styles.place, { left: rect.x, top: rect.y, zIndex: devant ? 4 : 1 }]}>
@@ -804,6 +869,7 @@ export default function Combat() {
                   top: d.mainAdverse.hauteur - hauteurDos - (p.y - 10),
                   transform: [{ rotate: `${180 - p.angle}deg` }],
                 },
+                piochees.has(mainAutre[i].uid) && styles.cache,
               ]}
             >
               <DosDeCarte largeur={d.largeurDos} />
@@ -898,7 +964,7 @@ export default function Combat() {
           const c = camp(indice);
           const active = indice === moi && peutPiocher;
           const nombre = partie.joueurs[indice].pioche.length;
-          const licenciees = partie.joueurs[indice].licenciement.slice(-3);
+          const licenciees = partie.joueurs[indice].licenciement.filter((x) => !enRoutePourLaDefausse.has(x.uid)).slice(-3);
           const epaisseur = Math.min(4, Math.ceil(nombre / 5));
           const decalage = Math.max(1.5, c.pioche.largeur * 0.025);
           return [
@@ -992,6 +1058,8 @@ export default function Combat() {
                   zIndex: levee ? 15 : 6 + i,
                   transform: [{ rotate: `${levee ? 0 : p.angle}deg` }],
                 },
+                // La carte qui arrive de la pioche apparaît à la fin de son trajet.
+                piochees.has(c.uid) && styles.cache,
               ]}
             >
               {carte(c, moi, d.largeurMain, peutChoisir)}
@@ -999,6 +1067,7 @@ export default function Combat() {
           );
         })}
 
+        {trajets}
         {menu}
         {animationPose}
 

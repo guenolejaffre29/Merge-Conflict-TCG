@@ -45,12 +45,21 @@ export const GABARIT = {
   },
 } as const;
 
-// Taille du nom, pour qu'il tienne entre les deux badges : sur une ligne tant que possible,
-// sinon sur deux lignes, plus petit.
-export function tailleNom(nom: string): { taille: number; lignes: number } {
-  const { largeur, cadre, marge, entete } = GABARIT;
-  const place = largeur - 2 * (cadre + marge) - entete.badge - entete.coeur - 12;
-  const uneLigne = place / (nom.length * 0.78);
-  if (uneLigne >= entete.nomDeuxLignes) return { taille: Math.min(entete.nom, uneLigne), lignes: 1 };
-  return { taille: Math.min(entete.nomDeuxLignes, (place * 1.8) / (nom.length * 0.78)), lignes: 2 };
+// Place du nom, entre les deux badges, sur une carte de la taille du gabarit.
+const PLACE_NOM =
+  GABARIT.largeur - 2 * (GABARIT.cadre + GABARIT.marge) - GABARIT.entete.badge - GABARIT.entete.coeur - 12;
+
+// Taille du nom, pour qu'il tienne en entier entre les deux badges : sur une ligne tant que
+// possible, sinon sur deux lignes, plus petit. `place` est la largeur disponible et `echelle`
+// la taille de la carte par rapport au gabarit (une petite carte écrit son nom plus petit).
+export function tailleNom(
+  nom: string,
+  place: number = PLACE_NOM,
+  echelle = 1,
+): { taille: number; lignes: number } {
+  const { entete } = GABARIT;
+  const largeurLettre = nom.length * 0.78;
+  const uneLigne = place / largeurLettre;
+  if (uneLigne >= entete.nomDeuxLignes * echelle) return { taille: Math.min(entete.nom * echelle, uneLigne), lignes: 1 };
+  return { taille: Math.min(entete.nomDeuxLignes * echelle, (place * 1.8) / largeurLettre), lignes: 2 };
 }

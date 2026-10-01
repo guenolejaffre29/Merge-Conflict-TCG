@@ -61,6 +61,13 @@ describe('scène d’une action', () => {
     expect(variationDe(s, 'fort-1')).toBe(0);
   });
 
+  it('suit la carte piochée jusqu’à la main', () => {
+    const partie = construirePlateau(catalogue, regles, { classe: ['fort'], pioche: ['faible'] });
+    const s = scene(partie, { type: 'piocher' });
+    expect(s.piochees).toEqual([{ uid: 'faible-1', joueur: 0 }]);
+    expect(s.jetees).toEqual([]);
+  });
+
   it('montre la baisse de moyenne', () => {
     const partie = construirePlateau(catalogue, regles, { classe: ['fort'] });
     const s = scene(partie, { type: 'attaquer', carte: 'fort-0', cible: 'moyenne' });
@@ -70,7 +77,7 @@ describe('scène d’une action', () => {
   it('n’a rien à montrer pour une action sans dégâts', () => {
     const partie = construirePlateau(catalogue, regles, { main: ['fort'], pioche: ['faible'] });
     const s = scene(partie, { type: 'poser', carte: 'fort-0' });
-    expect(s).toEqual({ attaquant: null, variations: [], morts: [] });
+    expect(s).toEqual({ attaquant: null, variations: [], morts: [], piochees: [], jetees: [] });
   });
 
   it('choisit le son et la vibration selon qui prend les coups', () => {
@@ -80,7 +87,7 @@ describe('scène d’une action', () => {
     expect(retourDAction(attaque, s, 0)).toEqual({ son: 'coup', vibration: 'legere' });
     expect(retourDAction(attaque, s, 1)).toEqual({ son: 'coup', vibration: 'forte' });
     expect(retourDAction(attaque, s, null)).toEqual({ son: 'coup', vibration: 'moyenne' });
-    const vide = { attaquant: null, variations: [], morts: [] };
+    const vide = { attaquant: null, variations: [], morts: [], piochees: [], jetees: [] };
     expect(retourDAction({ type: 'poser', carte: 'x' }, vide, 0).son).toBe('pose');
     expect(retourDAction({ type: 'finir_tour' }, vide, 0)).toEqual({ son: null, vibration: null });
   });

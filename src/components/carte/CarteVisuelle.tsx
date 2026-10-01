@@ -38,8 +38,19 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
   const numero = `${String(carte.numero).padStart(3, '0')}/${carte.total}`;
   const fb = Math.max(f, miniature ? 0.42 : 0.6);
   const typeSort = carte.typeSort ? STYLES_TYPE_SORT[carte.typeSort] : null;
-  const nom = tailleNom(carte.nom);
   const petit = largeur < 80;
+  // Le nom s'écrit en entier, plus petit s'il le faut, dans la place laissée par les badges.
+  // À droite du nom : le cœur de vie, ou pour un sort son bandeau BONUS / MALUS / AU CHOIX.
+  const droite = !sort
+    ? G.entete.coeur * fb
+    : typeSort && !miniature
+      ? typeSort.libelle.length * (t(7, 5.5) * 0.72 + 0.5) + 8 * f
+      : G.entete.badge * fb;
+  const placeNom = largeur - 2 * bord - 2 * (petit ? 4 : G.marge) * f - G.entete.badge * fb - droite - 12 * f;
+  const nomCalcule = tailleNom(carte.nom, Math.max(0, placeNom), f);
+  const nom = miniature
+    ? { taille: Math.min(nomCalcule.taille, placeNom / (carte.nom.length * 0.78)), lignes: 1 }
+    : nomCalcule;
   const legendaire = style.decor === 'etoilesLegendaire';
   const ombreTexte = plein || style.or;
 
@@ -56,14 +67,15 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
         style={[
           styles.nom,
           {
-            fontSize: t(nom.taille, miniature ? 6 : 8),
-            lineHeight: t(nom.taille, miniature ? 6 : 8) * 1.08,
+            fontSize: nom.taille,
+            lineHeight: nom.taille * 1.08,
+            letterSpacing: 0.6 * f,
             color: style.titre,
           },
           ombreTexte && styles.ombre,
           legendaire && styles.ombreLegendaire,
         ]}
-        numberOfLines={miniature ? 1 : nom.lignes}
+        numberOfLines={nom.lignes}
       >
         {carte.nom.toUpperCase()}
       </Text>
@@ -466,7 +478,6 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     fontWeight: '900',
-    letterSpacing: 0.6,
   },
   ombre: {
     textShadowColor: 'rgba(0,0,0,0.55)',

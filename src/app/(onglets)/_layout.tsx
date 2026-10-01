@@ -6,6 +6,7 @@ import { AmisProvider } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { BandeauJeu } from '../../components/BandeauJeu';
+import { PleinEcranProvider, usePleinEcran } from '../../components/PleinEcran';
 import { SuccesAutomatiques } from '../../components/Succes';
 import { DecksProvider } from '../../decks/DecksProvider';
 import { DefiProvider } from '../../defi/DefiProvider';
@@ -41,7 +42,9 @@ export default function OngletsLayout() {
                         <AmisProvider>
                           <EchangesProvider>
                             <NotificationsProvider>
-                              <Onglets />
+                              <PleinEcranProvider>
+                                <Onglets />
+                              </PleinEcranProvider>
                             </NotificationsProvider>
                           </EchangesProvider>
                         </AmisProvider>
@@ -65,6 +68,8 @@ function Onglets() {
   const { pastilles } = useNotifications();
   const insets = useSafeAreaInsets();
   const { bottom } = insets;
+  // Pendant un combat, la barre se cache pour agrandir le plateau.
+  const pleinEcran = usePleinEcran();
   return (
     <View style={styles.ecran}>
       <BandeauJeu />
@@ -74,7 +79,7 @@ function Onglets() {
           screenOptions={{
             headerShown: false,
             sceneStyle: { backgroundColor: couleurs.nuit },
-            tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }],
+            tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }, pleinEcran && { display: 'none' }],
             tabBarItemStyle: styles.onglet,
             tabBarActiveBackgroundColor: 'rgba(216,169,59,0.16)',
             tabBarActiveTintColor: couleurs.orClair,

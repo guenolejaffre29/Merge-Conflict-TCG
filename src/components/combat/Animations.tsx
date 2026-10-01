@@ -1,5 +1,6 @@
 // Animations du combat : la carte qui s'élance pour attaquer, celle qui encaisse (secousse,
-// éclat rouge, chiffre qui s'envole), la moyenne qui tremble et la carte licenciée qui s'efface.
+// éclat rouge, chiffre qui s'envole), la moyenne qui tremble, et les cartes qui font le trajet de la
+// pioche à la main ou vers la défausse.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useEffect, useState } from 'react';
@@ -15,6 +16,8 @@ export type SceneJouee = Scene & { id: number };
 export const DUREE_SCENE = 1100;
 // Moment où l'attaquant touche sa cible : les dégâts s'affichent à cet instant.
 const IMPACT = 150;
+// Une carte licenciée encaisse le coup avant de partir à la défausse.
+export const DEPART_DEFAUSSE = IMPACT + 300;
 
 // Le pilote natif n'existe pas dans un navigateur.
 const natif = Platform.OS !== 'web';
@@ -161,26 +164,54 @@ function Eclat({ rayon }: { rayon: number }) {
   );
 }
 
-// Carte licenciée : elle s'efface en tournant, à la place qu'elle occupait.
-export function Disparition({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+// Rectangle d'une carte à l'écran, avec son inclinaison en degrés.
+export type Position = { x: number; y: number; largeur: number; hauteur: number; angle?: number };
+
+// Carte qui fait le trajet d'un point à un autre (de la pioche à la main, du plateau ou de la main
+// à la défausse) puis reste à l'arrivée. Elle est dessinée à la taille d'arrivée.
+export function Trajet({
+  depart,
+  arrivee,
+  delai = 0,
+  duree = 480,
+  children,
+}: {
+  depart: Position;
+  arrivee: Position;
+  delai?: number;
+  duree?: number;
+  children: ReactNode;
+}) {
   const [temps] = useState(() => new Animated.Value(0));
   useEffect(() => {
-    Animated.sequence([
-      Animated.delay(IMPACT + 250),
-      Animated.timing(temps, { toValue: 1, duration: 550, easing: Easing.in(Easing.quad), useNativeDriver: natif }),
-    ]).start();
-  }, [temps]);
+    const animation = Animated.sequence([
+      Animated.delay(delai),
+      Animated.timing(temps, { toValue: 1, duration: duree, easing: Easing.inOut(Easing.cubic), useNativeDriver: natif }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [temps, delai, duree]);
+  const entre = (a: number, b: number) => temps.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
+  const dx = depart.x + depart.largeur / 2 - (arrivee.x + arrivee.largeur / 2);
+  const dy = depart.y + depart.hauteur / 2 - (arrivee.y + arrivee.hauteur / 2);
   return (
     <Animated.View
       style={[
-        style,
-        styles.sansToucher,
+        styles.trajet,
         {
-          opacity: temps.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+          left: arrivee.x,
+          top: arrivee.y,
+          width: arrivee.largeur,
           transform: [
-            { translateY: temps.interpolate({ inputRange: [0, 1], outputRange: [0, 18] }) },
-            { rotate: temps.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-14deg'] }) },
-            { scale: temps.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }) },
+            { translateX: entre(dx, 0) },
+            { translateY: entre(dy, 0) },
+            {
+              rotate: temps.interpolate({
+                inputRange: [0, 1],
+                outputRange: [`${depart.angle ?? 0}deg`, `${arrivee.angle ?? 0}deg`],
+              }),
+            },
+            { scale: entre(depart.largeur / arrivee.largeur, 1) },
           ],
         },
       ]}
@@ -240,11 +271,13 @@ export function BarreAnimee({ part, colors }: { part: number; colors: readonly [
 }
 
 const styles = StyleSheet.create({
+  trajet: {
+    position: 'absolute',
+    zIndex: 12,
+    pointerEvents: 'none',
+  },
   devant: {
     zIndex: 2,
-  },
-  sansToucher: {
-    pointerEvents: 'none',
   },
   chiffre: {
     position: 'absolute',

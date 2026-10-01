@@ -13,11 +13,22 @@ export type Mort = {
   place: number;
 };
 
+// Carte qui part de la main à la défausse (un sort joué), avec sa place dans la main d'avant.
+export type Jetee = {
+  carte: CarteEnJeu;
+  joueur: 0 | 1;
+  index: number;
+  nombre: number;
+};
+
 export type Scene = {
   attaquant: { uid: string; joueur: 0 | 1 } | null;
   // Changements de vie (clé : uid de la carte) ou de moyenne (clé : cleMoyenneDe(joueur)).
   variations: { cle: string; joueur: 0 | 1; valeur: number }[];
   morts: Mort[];
+  // Cartes arrivées de la pioche dans la main, et cartes de la main parties à la défausse.
+  piochees: { uid: string; joueur: 0 | 1 }[];
+  jetees: Jetee[];
 };
 
 export function cleMoyenneDe(joueur: 0 | 1): string {
@@ -31,9 +42,18 @@ export function variationDe(scene: Scene | null, cle: string): number {
 export function evenementsVisuels(avant: Partie, apres: Partie, action: Action): Scene {
   const variations: Scene['variations'] = [];
   const morts: Mort[] = [];
+  const piochees: Scene['piochees'] = [];
+  const jetees: Jetee[] = [];
   for (const joueur of [0, 1] as const) {
     const ancien = avant.joueurs[joueur];
     const nouveau = apres.joueurs[joueur];
+    for (const carte of nouveau.main) {
+      if (ancien.pioche.some((c) => c.uid === carte.uid)) piochees.push({ uid: carte.uid, joueur });
+    }
+    ancien.main.forEach((carte, index) => {
+      const jetee = nouveau.licenciement.find((c) => c.uid === carte.uid);
+      if (jetee) jetees.push({ carte: jetee, joueur, index, nombre: ancien.main.length });
+    });
     for (const carte of cartesDuPlateau(ancien)) {
       if (carte.genre !== 'personnage') continue;
       const toujours = cartesDuPlateau(nouveau).find((c) => c.uid === carte.uid);
@@ -55,7 +75,7 @@ export function evenementsVisuels(avant: Partie, apres: Partie, action: Action):
     }
   }
   const attaquant = action.type === 'attaquer' && !avant.reaction ? { uid: action.carte, joueur: avant.actif } : null;
-  return { attaquant, variations, morts };
+  return { attaquant, variations, morts, piochees, jetees };
 }
 
 // Son et vibration d'une action. `joueurVu` tient l'appareil (null à deux sur le même appareil) :
