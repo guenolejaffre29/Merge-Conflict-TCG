@@ -47,6 +47,7 @@ export const PREMIERS_JOUEURS = ['hasard'] as const;
 export type Regles = {
   moyenne_depart: number;
   places_salle_de_classe: number;
+  places_salle_des_profs: number;
   actions_par_tour: number;
   main_depart: number;
   pioche_debut_tour: number;

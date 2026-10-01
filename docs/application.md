@@ -19,6 +19,7 @@ Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvr
 - Un classement.
 - Peut-être un gros bouton « Partir en partiel » pour lancer une partie.
 - Défi du jour : une partie contre l'ordinateur avec des decks imposés, la même pour tous les joueurs ce jour-là, avec une variante tirée dans `data/defi.json` ; la première victoire du jour rapporte un booster bonus.
+- Pendant une partie, tout tient dans l'écran : les deux camps côte à côte, les salles de classe face à face au milieu, sa main en éventail en bas ; on joue en touchant les cartes et les places (détail dans [graphisme.md](graphisme.md)).
 - Chaque coup se voit et s'entend : la carte qui attaque s'élance, les dégâts s'envolent en chiffres, la moyenne tremble (détail dans [graphisme.md](graphisme.md)).
 
 ## Quêtes

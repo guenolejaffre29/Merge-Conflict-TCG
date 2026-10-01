@@ -1,0 +1,66 @@
+import { CarteEnJeu } from '../../../combat/partie';
+import { disposer, eventail, noterEmplacements, rangerSalleDesProfs, Rect } from '../disposition';
+
+const dedans = (r: Rect, largeur: number, hauteur: number) =>
+  r.x >= 0 && r.y >= 0 && r.x + r.largeur <= largeur + 0.5 && r.y + r.hauteur <= hauteur + 0.5;
+
+const chevauche = (a: Rect, b: Rect) =>
+  a.x < b.x + b.largeur && b.x < a.x + a.largeur && a.y < b.y + b.hauteur && b.y < a.y + a.hauteur;
+
+describe('disposer', () => {
+  for (const [largeur, hauteur] of [
+    [390, 690],
+    [360, 560],
+    [1100, 560],
+    [800, 900],
+  ]) {
+    it(`tient tout le plateau dans ${largeur} × ${hauteur}`, () => {
+      const d = disposer(largeur, hauteur, 3, 5);
+      const places = [d.gauche, d.droite].flatMap((c) => [...c.classe, ...c.profs]);
+      expect(places).toHaveLength(16);
+      for (const p of places) {
+        expect(dedans(p, largeur, hauteur)).toBe(true);
+        expect(p.y).toBeGreaterThanOrEqual(d.plateau.y);
+        expect(p.y + p.hauteur).toBeLessThanOrEqual(d.plateau.y + d.plateau.hauteur + 0.5);
+        expect(p.largeur).toBeGreaterThan(40);
+      }
+      places.forEach((a, i) => places.slice(i + 1).forEach((b) => expect(chevauche(a, b)).toBe(false)));
+    });
+  }
+
+  it('met son camp à gauche et les salles de classe face à face au milieu', () => {
+    const d = disposer(390, 690, 3, 5);
+    expect(d.gauche.profs[0].x).toBeLessThan(d.gauche.classe[0].x);
+    expect(d.gauche.classe[0].x).toBeLessThan(d.droite.classe[0].x);
+    expect(d.droite.classe[0].x).toBeLessThan(d.droite.profs[0].x);
+  });
+});
+
+describe('eventail', () => {
+  it('centre les cartes et les incline de part et d’autre', () => {
+    const zone = { x: 0, y: 500, largeur: 300, hauteur: 100 };
+    const places = eventail(5, zone, 70);
+    expect(places[2].angle).toBe(0);
+    expect(places[0].angle).toBeLessThan(0);
+    expect(places[4].angle).toBeGreaterThan(0);
+    expect(places[0].x).toBeGreaterThanOrEqual(0);
+    expect(places[4].x + 70).toBeLessThanOrEqual(300);
+    expect(eventail(0, zone, 70)).toEqual([]);
+  });
+});
+
+describe('rangerSalleDesProfs', () => {
+  const carte = (uid: string) => ({ uid }) as CarteEnJeu;
+
+  it('garde la place choisie et remplit les autres places libres', () => {
+    const rangee = rangerSalleDesProfs([carte('a'), carte('b'), carte('c')], { b: 3 }, 5);
+    expect(rangee.map((c) => c?.uid ?? null)).toEqual(['a', 'c', null, 'b', null]);
+    expect(noterEmplacements([rangee])).toEqual({ a: 0, c: 1, b: 3 });
+  });
+
+  it('ignore une place déjà prise ou hors de la salle', () => {
+    const rangee = rangerSalleDesProfs([carte('a'), carte('b')], { a: 1, b: 1 }, 2);
+    expect(rangee.map((c) => c?.uid)).toEqual(['b', 'a']);
+    expect(rangerSalleDesProfs([carte('a')], { a: 9 }, 2).map((c) => c?.uid ?? null)).toEqual(['a', null]);
+  });
+});

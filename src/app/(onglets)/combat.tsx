@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aleatoireAvecGraine } from '../../boosters/tirage';
 import { useCollection } from '../../collection/CollectionProvider';
@@ -14,6 +14,7 @@ import {
   jouer,
   joueurQuiJoue,
   Partie,
+  raisonInterdite,
 } from '../../combat/partie';
 import { cartesDuDeck, catalogueDePartie, deckAuHasard, personnagesEnEssai } from '../../combat/preparation';
 import {
@@ -26,9 +27,22 @@ import {
   Secousse,
 } from '../../components/combat/Animations';
 import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance } from '../../components/combat/CarteJeu';
-import { CLE_MOYENNE, clePlace, rangerActions } from '../../components/combat/cibles';
+import { CLE_MOYENNE, clePlace } from '../../components/combat/cibles';
+import {
+  centre,
+  disposer,
+  eventail,
+  noterEmplacements,
+  rangerSalleDesProfs,
+  Rect,
+} from '../../components/combat/disposition';
+import { FORMAT_CARTE_JEU } from '../../components/combat/formats';
+import { actionsDuGeste, Geste, gestesPossibles, LIBELLES_GESTES } from '../../components/combat/gestes';
+import { MenuCarte, OptionMenu } from '../../components/combat/MenuCarte';
+import { PoseAnimee } from '../../components/combat/PoseAnimee';
 import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
-import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
+import { DosDeCarte } from '../../components/carte/CarteVisuelle';
+import { Bouton, EcranDefilant, Fond, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { erreursDeck } from '../../decks/decks';
 import { partieDuDefi } from '../../defi/defi';
 import { useDefi } from '../../defi/DefiProvider';
@@ -48,6 +62,19 @@ const DELAI_ORDINATEUR = 700;
 const DELAI_ACTION = 450;
 const DELAI_APRES_COUP = 850;
 
+// Scène de la dernière action, avec la place qu'avaient les cartes de la salle des profs
+// (une carte licenciée s'efface là où elle était).
+type SceneAffichee = SceneJouee & { places: Record<string, number> };
+
+// Carte en train d'être posée : elle sort de la main (indice `index` sur `nombre` cartes).
+type Pose = {
+  id: number;
+  uid: string;
+  joueur: 0 | 1;
+  index: number;
+  nombre: number;
+};
+
 export default function Combat() {
   const { personnages, sorts, regles } = donnees();
   const { collection } = useCollection();
@@ -55,7 +82,6 @@ export default function Combat() {
   const { signaler } = useQuetes();
   const { defi, gagneAujourdhui, serie, recompense, victoire } = useDefi();
   const { enregistrer } = useHistorique();
-  const { width } = useWindowDimensions();
 
   const catalogue = useMemo(() => catalogueDePartie({ personnages, sorts }, regles), [personnages, sorts, regles]);
   const enEssai = useMemo(
@@ -74,14 +100,25 @@ export default function Combat() {
   const [mode, setMode] = useState<Mode>('ordinateur');
   const [partie, setPartie] = useState<Partie | null>(null);
   const [selection, setSelection] = useState<string | null>(null);
-  // Cible touchée quand plusieurs actions la visent (ex. attaquer ou utiliser l'effet) : on demande laquelle.
-  const [choixCible, setChoixCible] = useState<string | null>(null);
+  // Geste choisi dans le menu de la carte (null : se déplacer ou attaquer, en touchant la cible).
+  const [geste, setGeste] = useState<Geste | null>(null);
+  // Place de chaque carte dans la salle des profs (uid → place), pour qu'elle reste où on l'a posée.
+  const [emplacements, setEmplacements] = useState<Record<string, number>>({});
+  const [pose, setPose] = useState<Pose | null>(null);
+  // Taille de l'écran de jeu, pour que tout y tienne sans défiler.
+  const [taille, setTaille] = useState<{
+    largeur: number;
+    hauteur: number;
+  } | null>(null);
   // En partie à deux : joueur qui a pris l'appareil (l'écran se cache au changement de joueur).
   const [devant, setDevant] = useState<0 | 1>(0);
   // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
-  const [defiEnCours, setDefiEnCours] = useState<{ jour: string; dejaGagne: boolean } | null>(null);
+  const [defiEnCours, setDefiEnCours] = useState<{
+    jour: string;
+    dejaGagne: boolean;
+  } | null>(null);
   // Dernière action jouée, pour ses animations.
-  const [scene, setScene] = useState<SceneJouee | null>(null);
+  const [scene, setScene] = useState<SceneAffichee | null>(null);
   // Actions du tour de l'ordinateur qui restent à montrer.
   const [fileOrdinateur, setFileOrdinateur] = useState<Action[]>([]);
   const numeroScene = useRef(0);
@@ -90,13 +127,20 @@ export default function Combat() {
   // Deck du joueur 1 : le deck choisi s'il est valide (les cartes sans stats jouent avec les valeurs d'essai).
   const deckChoisi = decks.find((d) => d.id === choisi) ?? null;
   const erreurs = deckChoisi
-    ? erreursDeck(deckChoisi, { regles, personnages: catalogue.personnages, sorts, collection })
+    ? erreursDeck(deckChoisi, {
+        regles,
+        personnages: catalogue.personnages,
+        sorts,
+        collection,
+      })
     : ['Aucun deck choisi.'];
 
   const lancer = (nouvelle: Partie) => {
     signalee.current = false;
     setSelection(null);
-    setChoixCible(null);
+    setGeste(null);
+    setEmplacements({});
+    setPose(null);
     setScene(null);
     setFileOrdinateur([]);
     setDevant(nouvelle.actif);
@@ -105,12 +149,14 @@ export default function Combat() {
 
   const quitter = () => {
     setFileOrdinateur([]);
+    setPose(null);
     setPartie(null);
   };
 
   // Joue une action (du joueur ou de l'ordinateur) avec ses animations, son son et sa vibration.
+  // `placeProfs` : place de la salle des profs choisie pour une carte posée.
   const appliquer = useCallback(
-    (avant: Partie, action: Action): boolean => {
+    (avant: Partie, action: Action, placeProfs?: number): boolean => {
       const resultat = jouer(avant, action);
       if (!resultat.ok) return false;
       const evenements = evenementsVisuels(avant, resultat.partie, action);
@@ -118,12 +164,35 @@ export default function Combat() {
       if (son) jouerSon(son);
       if (vibration) vibrer(vibration);
       numeroScene.current += 1;
-      setScene({ ...evenements, id: numeroScene.current });
+      const voulus =
+        action.type === 'poser' && placeProfs !== undefined
+          ? { ...emplacements, [action.carte]: placeProfs }
+          : emplacements;
+      const places = avant.regles.places_salle_des_profs;
+      setEmplacements(
+        noterEmplacements(resultat.partie.joueurs.map((j) => rangerSalleDesProfs(j.salleDesProfs, voulus, places))),
+      );
+      if (action.type === 'poser') {
+        const main = avant.joueurs[avant.actif].main;
+        setPose({
+          id: numeroScene.current,
+          uid: action.carte,
+          joueur: avant.actif,
+          index: main.findIndex((c) => c.uid === action.carte),
+          nombre: main.length,
+        });
+      }
+      setScene({
+        ...evenements,
+        id: numeroScene.current,
+        places: emplacements,
+      });
       setPartie(resultat.partie);
       return true;
     },
-    [mode],
+    [mode, emplacements],
   );
+  const finPose = useCallback(() => setPose(null), []);
 
   // Le défi du jour se joue contre l'ordinateur, avec les decks du jour.
   const commencerDefi = () => {
@@ -151,7 +220,8 @@ export default function Combat() {
   // puis ses actions sont jouées une à une pour qu'on voie chaque coup.
   const coupVisible = scene !== null && (scene.attaquant !== null || scene.variations.length > 0);
   useEffect(() => {
-    if (!partie || mode !== 'ordinateur' || partie.vainqueur !== null) return;
+    // Pendant qu'une carte est posée (animation), l'ordinateur attend.
+    if (!partie || mode !== 'ordinateur' || partie.vainqueur !== null || pose) return;
     if (fileOrdinateur.length > 0) {
       const minuteur = setTimeout(
         () => {
@@ -171,7 +241,7 @@ export default function Combat() {
       appliquer(partie, action);
     }, DELAI_ORDINATEUR);
     return () => clearTimeout(minuteur);
-  }, [partie, mode, fileOrdinateur, appliquer, coupVisible]);
+  }, [partie, mode, fileOrdinateur, appliquer, coupVisible, pose]);
 
   // Les cartes licenciées restent affichées le temps de leur animation.
   useEffect(() => {
@@ -250,7 +320,8 @@ export default function Combat() {
           ) : (
             <Texte>
               Joueur 1 : deck tiré au hasard (
-              {deckChoisi ? `« ${deckChoisi.nom} » n'est pas valide : ${erreurs[0]}` : erreurs[0]}).
+              {deckChoisi ? `« ${deckChoisi.nom} » n'est pas valide : ${erreurs[0]}` : erreurs[0]}
+              ).
             </Texte>
           )}
           <Texte>Joueur 2 : deck tiré au hasard.</Texte>
@@ -269,7 +340,7 @@ export default function Combat() {
 
   // Joueur qui doit jouer : le joueur actif, ou celui qui peut réagir à un effet.
   const qui = joueurQuiJoue(partie);
-  // Joueur dont on montre la main : toi contre l'ordinateur, celui qui joue à deux.
+  // Joueur dont on montre la main (camp de gauche) : toi contre l'ordinateur, celui qui joue à deux.
   const moi: 0 | 1 = mode === 'ordinateur' ? 0 : qui;
   const autre: 0 | 1 = moi === 0 ? 1 : 0;
   const nomJoueur = (indice: 0 | 1) =>
@@ -291,175 +362,75 @@ export default function Combat() {
     );
   }
 
-  const aMoi = qui === moi && partie.vainqueur === null;
+  const vainqueur = partie.vainqueur;
+  const aMoi = qui === moi && vainqueur === null;
   const reaction = partie.reaction;
-  // Pendant une réaction, on répond avec les boutons : les cartes ne se choisissent pas.
-  const peutChoisir = aMoi && !reaction;
+  // Pendant une réaction, on répond avec les boutons ; pendant une pose, on regarde la carte.
+  const peutChoisir = aMoi && !reaction && !pose;
   const actions = aMoi ? actionsPossibles(partie) : [];
   const actionsCarte = selection && peutChoisir ? actions.filter((a) => carteDeLAction(a) === selection) : [];
+  const mainMoi = partie.joueurs[moi].main;
+  const mainAutre = partie.joueurs[autre].main;
+  const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
+  const dansMain = mainMoi.some((c) => c.uid === selection);
+  const aMoiCarte = dansMain || cartesDuPlateau(partie.joueurs[moi]).some((c) => c.uid === selection);
+  // Une carte de la main se pose (personnage) ou se joue (sort) ; une carte posée suit le menu.
+  const gesteActif: Geste | null = dansMain ? (carteChoisie?.genre === 'sort' ? 'sort' : 'poser') : geste;
+  const posable = gesteActif === 'poser' && actionsCarte.some((a) => a.type === 'poser');
 
   // Ce qu'on peut toucher pour jouer la carte choisie.
   const visibles = new Set([
     ...cartesDuPlateau(partie.joueurs[0]).map((c) => c.uid),
     ...cartesDuPlateau(partie.joueurs[1]).map((c) => c.uid),
-    ...partie.joueurs[moi].main.map((c) => c.uid),
+    ...mainMoi.map((c) => c.uid),
   ]);
-  const { parCible, enBoutons } = rangerActions(actionsCarte, visibles);
-  const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
+  const { parCible, enBoutons } =
+    gesteActif === 'poser'
+      ? { parCible: new Map<string, Action[]>(), enBoutons: [] as Action[] }
+      : actionsDuGeste(actionsCarte, gesteActif, visibles);
 
-  const faire = (action: Action) => {
-    if (!appliquer(partie, action)) return;
+  const faire = (action: Action, placeProfs?: number) => {
+    if (!appliquer(partie, action, placeProfs)) return;
     setSelection(null);
-    setChoixCible(null);
+    setGeste(null);
   };
 
-  // Toucher une cible : on joue l'action, ou on demande laquelle si plusieurs la visent.
+  // Toucher une cible en surbrillance joue l'action.
   const viser = (cle: string) => {
     const possibles = parCible.get(cle) ?? [];
-    if (possibles.length === 1) faire(possibles[0]);
-    else setChoixCible(cle);
+    if (possibles.length > 0) faire(possibles[0]);
   };
 
   const choisir = (uid: string | null) => {
-    setChoixCible(null);
-    setSelection(uid);
+    // Toucher la carte choisie après un geste rouvre son menu ; sinon elle est lâchée.
+    setSelection(uid === selection && geste === null ? null : uid);
+    setGeste(null);
   };
 
-  // Largeur des cartes : trois places de salle de classe côte à côte.
-  const largeurUtile = Math.min(width, 900) - 32 - 24;
-  const largeurCarte = Math.min(118, Math.floor((largeurUtile - 2 * 10) / 3));
-  const largeurMain = Math.min(104, largeurCarte);
-
-  const carte = (c: CarteEnJeu, indice: 0 | 1, choisissable: boolean, largeur = largeurCarte) => {
-    const cible = parCible.has(c.uid);
-    const surbrillance: Surbrillance = cible ? 'cible' : selection === c.uid ? 'selection' : null;
-    const onPress = cible
-      ? () => viser(c.uid)
-      : choisissable
-        ? () => choisir(selection === c.uid ? null : c.uid)
-        : undefined;
-    return (
-      <CarteAnimee key={c.uid} scene={scene} uid={c.uid} versLeHaut={indice === moi} largeur={largeur}>
-        <CarteJeu
-          partie={partie}
-          carte={c}
-          essai={enEssai.has(c.idCarte)}
-          largeur={largeur}
-          surbrillance={surbrillance}
-          attenuee={selection !== null && !cible && selection !== c.uid && parCible.size > 0}
-          onPress={onPress}
-        />
-      </CarteAnimee>
-    );
-  };
-
-  // Carte licenciée par la dernière action, qui s'efface à sa place.
-  const fantome = (mort: Mort, largeur: number, style?: object) => (
-    <Disparition key={`fantome-${mort.carte.uid}`} style={style}>
-      <CarteAnimee scene={scene} uid={mort.carte.uid} versLeHaut={mort.joueur === moi} largeur={largeur}>
-        <CarteJeu partie={partie} carte={mort.carte} essai={enEssai.has(mort.carte.idCarte)} largeur={largeur} />
-      </CarteAnimee>
-    </Disparition>
-  );
-  const mortsDe = (indice: 0 | 1, zone: Mort['zone']) =>
-    (scene?.morts ?? []).filter((m) => m.joueur === indice && m.zone === zone);
-
-  const salleDeClasse = (indice: 0 | 1) => {
-    const miens = indice === moi && peutChoisir;
-    const morts = mortsDe(indice, 'classe');
-    return (
-      <View style={[styles.rangee, scene?.attaquant?.joueur === indice && styles.rangeeDevant]}>
-        {partie.joueurs[indice].salleDeClasse.map((c, place) => {
-          const cible = !c && miens && parCible.has(clePlace(place));
-          const mort = morts.find((m) => m.place === place);
-          return (
-            <View key={`place-${place}`}>
-              {c ? (
-                carte(c, indice, miens)
-              ) : (
-                <PlaceVide
-                  numero={place + 1}
-                  largeur={largeurCarte}
-                  cible={cible}
-                  onPress={cible ? () => viser(clePlace(place)) : undefined}
-                />
-              )}
-              {mort ? fantome(mort, largeurCarte, styles.fantome) : null}
-            </View>
-          );
-        })}
-      </View>
-    );
-  };
-
-  const salleDesProfs = (indice: 0 | 1) => {
-    const cartes = partie.joueurs[indice].salleDesProfs.map((c) =>
-      carte(c, indice, indice === moi && peutChoisir, largeurMain),
-    );
-    // Les cartes licenciées s'effacent à la place qu'elles avaient.
-    for (const mort of [...mortsDe(indice, 'profs')].sort((a, b) => a.place - b.place)) {
-      cartes.splice(mort.place, 0, fantome(mort, largeurMain));
+  const choisirGeste = (choix: Geste) => {
+    if (choix === 'effet') {
+      // Un effet sans cible se joue tout de suite ; sinon on touche sa cible (ou on choisit l'option).
+      const effet = actionsDuGeste(actionsCarte, 'effet', visibles);
+      if (effet.parCible.size === 0 && effet.enBoutons.length === 1) {
+        faire(effet.enBoutons[0]);
+        return;
+      }
     }
-    return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
-        {cartes.length > 0 ? cartes : <Text style={styles.vide}>Salle des profs vide</Text>}
-      </ScrollView>
-    );
+    setGeste(geste === choix ? null : choix);
   };
 
-  const enTete = (indice: 0 | 1) => {
-    const joueur = partie.joueurs[indice];
-    const visee = indice === autre && parCible.has(CLE_MOYENNE);
-    const variation = variationDe(scene, cleMoyenneDe(indice));
-    return (
-      <Secousse jeton={variation < 0 && scene ? scene.id : null} amplitude={8} style={styles.devantSiBouge}>
-        <Pressable
-          onPress={visee ? () => viser(CLE_MOYENNE) : undefined}
-          disabled={!visee}
-          accessibilityLabel={visee ? 'Attaquer la moyenne adverse' : undefined}
-          style={[styles.enTete, partie.actif === indice && styles.enTeteActif, visee && styles.enTeteVise]}
-        >
-          <View style={styles.enTeteLigne}>
-            <Text style={styles.joueurNom}>{nomJoueur(indice)}</Text>
-            {partie.actif === indice && partie.vainqueur === null ? <Pastille or>À son tour</Pastille> : null}
-            <View style={styles.moyenne}>
-              {visee ? <Text style={styles.viseur}>🎯</Text> : null}
-              <Text style={[styles.moyenneValeur, joueur.moyenne < 8 && styles.moyenneBasse]}>{joueur.moyenne}</Text>
-              <Text style={styles.moyenneSur}>/{regles.moyenne_depart}</Text>
-              {variation !== 0 && scene ? (
-                <ChiffreFlottant key={scene.id} valeur={variation} style={styles.chiffreMoyenne} />
-              ) : null}
-            </View>
-          </View>
-          <View style={styles.barre}>
-            <BarreAnimee
-              part={Math.max(0, Math.min(1, joueur.moyenne / regles.moyenne_depart))}
-              colors={joueur.moyenne < 8 ? ['#F07A8C', couleurs.rouge] : degrades.or}
-            />
-          </View>
-          <Text style={styles.compteurs}>
-            {visee
-              ? 'Touche ici pour attaquer la moyenne'
-              : `Main ${joueur.main.length} · Pioche ${joueur.pioche.length} · Licenciés ${joueur.licenciement.length}`}
-          </Text>
-        </Pressable>
-      </Secousse>
-    );
-  };
-
-  const vainqueur = partie.vainqueur;
-  const titreFin =
-    vainqueur === null
-      ? null
-      : mode === 'ordinateur'
-        ? vainqueur === 0
-          ? defiEnCours
-            ? 'Défi réussi !'
-            : 'Victoire !'
-          : 'Défaite…'
-        : `Le joueur ${vainqueur + 1} gagne !`;
+  const fin = vainqueur !== null;
+  const titreFin = !fin
+    ? null
+    : mode === 'ordinateur'
+      ? vainqueur === 0
+        ? defiEnCours
+          ? 'Défi réussi !'
+          : 'Victoire !'
+        : 'Défaite…'
+      : `Le joueur ${vainqueur + 1} gagne !`;
   const messageDefi =
-    !defiEnCours || vainqueur === null
+    !defiEnCours || !fin
       ? null
       : vainqueur !== 0
         ? 'Même défi, mêmes cartes : retente ta chance.'
@@ -467,182 +438,532 @@ export default function Combat() {
           ? 'Tu avais déjà gagné le défi aujourd’hui.'
           : `+${recompense} booster${recompense > 1 ? 's' : ''} bonus, à ouvrir dans l’onglet Boosters.`;
 
-  const possiblesChoix = choixCible ? (parCible.get(choixCible) ?? []) : [];
-  const texteEffet = carteChoisie ? (textes.get(carteChoisie.idCarte) ?? null) : null;
-  const etatsChoisie = carteChoisie ? etatsDeCarte(partie, carteChoisie) : [];
+  const consigne = fin
+    ? ''
+    : reaction
+      ? aMoi
+        ? 'À toi de réagir'
+        : `${nomJoueur(qui)} réfléchit…`
+      : !aMoi
+        ? `${nomJoueur(partie.actif)} joue…`
+        : pose
+          ? ''
+          : posable
+            ? 'Choisis une place en salle des profs'
+            : parCible.size > 0
+              ? 'Touche une cible'
+              : 'À toi de jouer';
 
-  return (
-    <EcranDefilant gap={12}>
-      {titreFin ? (
-        <Panneau or style={styles.fin}>
-          <Titre style={styles.centreTexte}>{titreFin}</Titre>
-          <Texte doux style={styles.centreTexte}>
-            Moyennes : {nomJoueur(0)} {partie.joueurs[0].moyenne}, {nomJoueur(1)} {partie.joueurs[1].moyenne}, en{' '}
-            {partie.tour} tours.
-          </Texte>
-          {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
-          <View style={styles.choixRangee}>
-            <Bouton titre="Rejouer" onPress={defiEnCours ? commencerDefi : commencer} style={styles.flex} />
-            <Bouton titre="Retour" variante="violet" onPress={quitter} style={styles.flex} />
-          </View>
-        </Panneau>
-      ) : (
-        <View style={styles.bandeau}>
-          <Text style={styles.tour}>
-            {defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}
-          </Text>
-          <Text style={styles.bandeauTexte}>
-            {reaction
-              ? aMoi
-                ? 'À toi de réagir'
-                : `${nomJoueur(qui)} réfléchit…`
-              : aMoi
-                ? 'À toi de jouer'
-                : `${nomJoueur(partie.actif)} joue…`}
-          </Text>
-          <View style={styles.pointsAction}>
-            {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
-              <View key={i} style={styles.pointAction} />
-            ))}
-            <Text style={styles.pointsTexte}>
-              {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
-            </Text>
-          </View>
-        </View>
-      )}
+  const d = taille
+    ? disposer(taille.largeur, taille.hauteur, regles.places_salle_de_classe, regles.places_salle_des_profs)
+    : null;
 
-      {/* Plateau : l'adversaire en haut, en miroir, et soi en bas. */}
-      <LinearGradient colors={['#2A1238', '#1B0B26', '#2A1238']} style={styles.plateau}>
-        {enTete(autre)}
-        <Text style={styles.zoneTitre}>Salle des profs</Text>
-        {salleDesProfs(autre)}
-        <Text style={styles.zoneTitre}>Salle de classe</Text>
-        {salleDeClasse(autre)}
-        <View style={styles.ligneMilieu}>
-          <View style={styles.trait} />
-          <Text style={styles.vs}>VS</Text>
-          <View style={styles.trait} />
-        </View>
-        {salleDeClasse(moi)}
-        <Text style={styles.zoneTitre}>Salle des profs</Text>
-        {salleDesProfs(moi)}
-        {enTete(moi)}
-      </LinearGradient>
+  let table = null;
+  if (d) {
+    const camp = (indice: 0 | 1) => (indice === moi ? d.gauche : d.droite);
+    const profsAffiches = ([0, 1] as const).map((j) =>
+      rangerSalleDesProfs(partie.joueurs[j].salleDesProfs, emplacements, regles.places_salle_des_profs),
+    );
+    const placesMain = eventail(mainMoi.length, d.main, d.largeurMain);
+    const zoneAdverse: Rect = {
+      x: d.largeur * 0.12,
+      y: 0,
+      largeur: d.largeur * 0.6,
+      hauteur: d.mainAdverse.hauteur,
+    };
+    const hauteurDos = d.largeurDos * 1.4;
+    const leveeMain = Math.round(d.largeurMain * 0.32);
 
-      <View style={styles.mainEnTete}>
-        <SousTitre>Ta main{mode === 'deux' ? ` (joueur ${moi + 1})` : ''}</SousTitre>
-        <Texte doux style={styles.petit}>
-          {partie.joueurs[moi].main.length} carte{partie.joueurs[moi].main.length > 1 ? 's' : ''}
-        </Texte>
+    // Rectangle d'une carte affichée (main ou plateau), pour ouvrir son menu à côté.
+    const rectDe = (uid: string): Rect | null => {
+      const i = mainMoi.findIndex((c) => c.uid === uid);
+      if (i >= 0) {
+        const p = placesMain[i];
+        return {
+          x: p.x,
+          y: p.y - leveeMain,
+          largeur: d.largeurMain,
+          hauteur: d.largeurMain * FORMAT_CARTE_JEU,
+        };
+      }
+      for (const j of [0, 1] as const) {
+        const classe = partie.joueurs[j].salleDeClasse.findIndex((c) => c?.uid === uid);
+        if (classe >= 0) return camp(j).classe[classe];
+        const profs = profsAffiches[j].findIndex((c) => c?.uid === uid);
+        if (profs >= 0) return camp(j).profs[profs];
+      }
+      return null;
+    };
+
+    const carte = (c: CarteEnJeu, indice: 0 | 1, largeur: number, choisissable: boolean) => {
+      const cible = parCible.has(c.uid);
+      const surbrillance: Surbrillance = cible ? 'cible' : selection === c.uid ? 'selection' : null;
+      // On peut aussi toucher une carte adverse pour lire son effet.
+      const onPress = cible ? () => viser(c.uid) : choisissable || indice !== moi ? () => choisir(c.uid) : undefined;
+      return (
+        <CarteAnimee scene={scene} uid={c.uid} versLaDroite={indice === moi} largeur={largeur}>
+          <CarteJeu
+            partie={partie}
+            carte={c}
+            essai={enEssai.has(c.idCarte)}
+            largeur={largeur}
+            surbrillance={surbrillance}
+            attenuee={selection !== null && parCible.size > 0 && !cible && selection !== c.uid}
+            onPress={onPress}
+          />
+        </CarteAnimee>
+      );
+    };
+
+    // Carte licenciée par la dernière action, qui s'efface à sa place.
+    const fantome = (mort: Mort, rect: Rect) => (
+      <Disparition key={`fantome-${mort.carte.uid}`} style={[styles.place, { left: rect.x, top: rect.y, zIndex: 3 }]}>
+        <CarteAnimee scene={scene} uid={mort.carte.uid} versLaDroite={mort.joueur === moi} largeur={rect.largeur}>
+          <CarteJeu partie={partie} carte={mort.carte} essai={enEssai.has(mort.carte.idCarte)} largeur={rect.largeur} />
+        </CarteAnimee>
+      </Disparition>
+    );
+
+    const place = (cle: string, rect: Rect, contenu: ReactNode, devant = false) => (
+      <View key={cle} style={[styles.place, { left: rect.x, top: rect.y, zIndex: devant ? 4 : 1 }]}>
+        {contenu}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.defile}>
-        {partie.joueurs[moi].main.length > 0 ? (
-          partie.joueurs[moi].main.map((c) => carte(c, moi, peutChoisir, largeurMain))
-        ) : (
-          <Text style={styles.vide}>Main vide</Text>
-        )}
-      </ScrollView>
+    );
 
-      {aMoi && reaction ? (
-        <Panneau or style={styles.reaction}>
-          <SousTitre>
-            {nomJoueur(partie.actif)}{' '}
-            {reaction.genre === 'sort'
-              ? `joue le sort ${reaction.source.nom}`
-              : `utilise l'effet de ${reaction.source.nom}`}
-          </SousTitre>
-          {textes.get(reaction.source.idCarte) ? <Texte>{textes.get(reaction.source.idCarte)}</Texte> : null}
-          <Texte doux>Tu peux réagir avant que l’effet s’applique.</Texte>
-          {actions.map((action, i) => (
-            <Bouton
-              key={i}
-              titre={libelleAction(partie, action)}
-              variante={action.type === 'laisser_passer' ? 'violet' : 'or'}
-              onPress={() => faire(action)}
-            />
-          ))}
-        </Panneau>
-      ) : null}
-
-      {peutChoisir ? (
-        <Panneau or={carteChoisie !== null}>
-          {carteChoisie === null ? (
-            <Texte doux>Touche une de tes cartes pour voir ce qu’elle peut faire.</Texte>
-          ) : (
-            <>
-              <View style={styles.choisieEnTete}>
-                <Text style={styles.choisieNom}>{carteChoisie.nom}</Text>
-                <Bouton titre="Annuler" variante="discret" onPress={() => choisir(null)} />
-              </View>
-              {carteChoisie.nomEffet || texteEffet ? (
-                <Text style={styles.choisieEffet}>
-                  {carteChoisie.genre === 'sort' ? 'Sort' : `Effet « ${carteChoisie.nomEffet} »`}
-                  {texteEffet ? ` : ${texteEffet}` : ''}
-                  {!carteChoisie.regle ? ' (pas encore programmé)' : ''}
-                </Text>
-              ) : null}
-              {etatsChoisie.length > 0 ? (
-                <Texte doux style={styles.petit}>
-                  {etatsChoisie.join(' · ')}
-                </Texte>
-              ) : null}
-              {choixCible ? (
-                <>
-                  <Texte>Que faire sur cette cible ?</Texte>
-                  {possiblesChoix.map((action, i) => (
-                    <Bouton key={i} titre={libelleAction(partie, action)} onPress={() => faire(action)} />
-                  ))}
-                </>
-              ) : (
-                <>
-                  {parCible.size > 0 ? (
-                    <Texte style={styles.consigne}>
-                      🎯 Touche une cible en surbrillance{parCible.has(CLE_MOYENNE) ? ' (ou la moyenne adverse)' : ''}.
-                    </Texte>
-                  ) : null}
-                  {enBoutons.map((action, i) => (
-                    <Bouton
-                      key={i}
-                      titre={libelleAction(partie, action)}
-                      variante="violet"
-                      onPress={() => faire(action)}
-                    />
-                  ))}
-                  {parCible.size === 0 && enBoutons.length === 0 ? (
-                    <Texte doux>Cette carte ne peut rien faire pour l’instant.</Texte>
-                  ) : null}
-                </>
-              )}
-            </>
-          )}
-          <View style={styles.choixRangee}>
-            {actions.some((a) => a.type === 'piocher') ? (
-              <Bouton
-                titre="Piocher"
-                variante="violet"
-                onPress={() => faire({ type: 'piocher' })}
-                style={styles.flex}
+    const salles = ([0, 1] as const).flatMap((indice) => {
+      const miens = indice === moi && peutChoisir;
+      const joueur = partie.joueurs[indice];
+      const elements = [
+        ...joueur.salleDeClasse.map((c, p) => {
+          const rect = camp(indice).classe[p];
+          const cible = !c && miens && parCible.has(clePlace(p));
+          return place(
+            `classe-${indice}-${p}`,
+            rect,
+            c ? (
+              carte(c, indice, rect.largeur, miens)
+            ) : (
+              <PlaceVide
+                numero={p + 1}
+                largeur={rect.largeur}
+                cible={cible}
+                onPress={cible ? () => viser(clePlace(p)) : undefined}
               />
-            ) : null}
-            <Bouton titre="Finir le tour" onPress={() => faire({ type: 'finir_tour' })} style={styles.flex} />
-          </View>
-        </Panneau>
-      ) : null}
+            ),
+            scene?.attaquant?.uid === c?.uid,
+          );
+        }),
+        ...profsAffiches[indice].map((c, p) => {
+          const rect = camp(indice).profs[p];
+          const enPose = c !== null && pose?.uid === c.uid;
+          const cible = !c && indice === moi && posable;
+          return place(
+            `profs-${indice}-${p}`,
+            rect,
+            c && !enPose ? (
+              carte(c, indice, rect.largeur, miens)
+            ) : (
+              <PlaceVide
+                numero={p + 1}
+                largeur={rect.largeur}
+                cible={cible}
+                onPress={cible && selection ? () => faire({ type: 'poser', carte: selection }, p) : undefined}
+              />
+            ),
+          );
+        }),
+      ];
+      for (const mort of scene?.morts.filter((m) => m.joueur === indice) ?? []) {
+        const rect =
+          mort.zone === 'classe'
+            ? camp(indice).classe[mort.place]
+            : camp(indice).profs[scene?.places[mort.carte.uid] ?? mort.place];
+        if (rect) elements.push(fantome(mort, rect));
+      }
+      return elements;
+    });
 
-      <Panneau>
-        <SousTitre>Journal</SousTitre>
-        {partie.journal
-          .slice(-8)
-          .reverse()
-          .map((ligne, i) => (
-            <Text key={i} style={[styles.journal, i === 0 && styles.journalRecent]}>
-              {ligne}
-            </Text>
+    const entete = (indice: 0 | 1) => {
+      const r = camp(indice).entete;
+      const joueur = partie.joueurs[indice];
+      const visee = indice === autre && parCible.has(CLE_MOYENNE);
+      const variation = variationDe(scene, cleMoyenneDe(indice));
+      return (
+        <Secousse
+          key={`entete-${indice}`}
+          jeton={variation < 0 && scene ? scene.id : null}
+          amplitude={8}
+          style={[
+            styles.place,
+            {
+              left: r.x,
+              top: r.y,
+              width: r.largeur,
+              height: r.hauteur,
+              zIndex: 5,
+            },
+          ]}
+        >
+          <Pressable
+            onPress={visee ? () => viser(CLE_MOYENNE) : undefined}
+            disabled={!visee}
+            accessibilityLabel={visee ? 'Attaquer la moyenne adverse' : undefined}
+            style={[styles.entete, partie.actif === indice && !fin && styles.enteteActif, visee && styles.enteteVise]}
+          >
+            <View style={styles.enteteLigne}>
+              <Text style={styles.joueurNom} numberOfLines={1}>
+                {visee ? '🎯 ' : ''}
+                {nomJoueur(indice)}
+              </Text>
+              <Text style={[styles.moyenneValeur, joueur.moyenne < 8 && styles.moyenneBasse]}>
+                {joueur.moyenne}
+                <Text style={styles.moyenneSur}>/{regles.moyenne_depart}</Text>
+              </Text>
+              {variation !== 0 && scene ? (
+                <ChiffreFlottant key={scene.id} valeur={variation} style={styles.chiffreMoyenne} />
+              ) : null}
+            </View>
+            <View style={styles.barreMoyenne}>
+              <BarreAnimee
+                part={Math.max(0, Math.min(1, joueur.moyenne / regles.moyenne_depart))}
+                colors={joueur.moyenne < 8 ? ['#F07A8C', couleurs.rouge] : degrades.or}
+              />
+            </View>
+          </Pressable>
+        </Secousse>
+      );
+    };
+
+    // Menu de la carte choisie : son nom, son effet, et ce qu'elle peut faire.
+    let menu = null;
+    // Une fois le geste choisi, le menu se range pour laisser voir les cibles (toucher la carte le rouvre).
+    const menuRange = geste !== null && parCible.size > 0 && !dansMain;
+    const rectChoisie =
+      carteChoisie && !pose && !fin && !menuRange && !(aMoi && reaction) ? rectDe(carteChoisie.uid) : null;
+    if (carteChoisie && rectChoisie) {
+      const texteEffet = textes.get(carteChoisie.idCarte) ?? null;
+      const effet =
+        carteChoisie.genre === 'sort'
+          ? texteEffet
+          : carteChoisie.nomEffet
+            ? `« ${carteChoisie.nomEffet} »${texteEffet ? ` : ${texteEffet}` : ''}${!carteChoisie.regle ? ' (pas encore programmé)' : ''}`
+            : null;
+      const etats = etatsDeCarte(partie, carteChoisie);
+      const texte = [effet, etats.length > 0 ? etats.join(' · ') : null].filter(Boolean).join('\n');
+      let options: OptionMenu[] = [];
+      let note: string | null = null;
+      if (aMoiCarte && peutChoisir) {
+        if (dansMain && carteChoisie.genre === 'sort') {
+          options = enBoutons.map((a) => ({
+            libelle: enBoutons.length > 1 ? libelleAction(partie, a) : LIBELLES_GESTES.sort,
+            onPress: () => faire(a),
+          }));
+          note =
+            parCible.size > 0
+              ? 'Touche une cible en surbrillance.'
+              : enBoutons.length === 0
+                ? raisonInterdite(partie, {
+                    type: 'sort',
+                    carte: carteChoisie.uid,
+                  })
+                : null;
+        } else if (dansMain) {
+          note = posable
+            ? `Touche une place libre de ta salle des profs${partie.joueurs[moi].premierePoseGratuite ? ' (pose gratuite)' : ''}.`
+            : raisonInterdite(partie, {
+                type: 'poser',
+                carte: carteChoisie.uid,
+              });
+        } else {
+          const gestes = gestesPossibles(actionsCarte);
+          options = gestes.map((g) => ({
+            libelle: LIBELLES_GESTES[g],
+            actif: geste === g,
+            onPress: () => choisirGeste(g),
+          }));
+          if (geste === 'effet' && enBoutons.length > 1) {
+            options.push(
+              ...enBoutons.map((a) => ({
+                libelle: libelleAction(partie, a),
+                onPress: () => faire(a),
+              })),
+            );
+          }
+          note =
+            gestes.length === 0
+              ? 'Rien à faire pour l’instant.'
+              : parCible.size > 0
+                ? 'Touche une cible en surbrillance.'
+                : null;
+        }
+      }
+      menu = (
+        <MenuCarte
+          carte={rectChoisie}
+          largeurEcran={d.largeur}
+          hauteurEcran={d.hauteur}
+          auDessus={dansMain}
+          aGauche={rectChoisie.x + rectChoisie.largeur / 2 < d.largeur / 2}
+          titre={carteChoisie.nom}
+          texte={texte || null}
+          note={note}
+          options={options}
+        />
+      );
+    }
+
+    // Carte posée : elle sort de la main, s'affiche en grand, puis va à sa place.
+    let animationPose = null;
+    const cartePosee = pose ? carteParUid(partie, pose.uid) : undefined;
+    if (pose && cartePosee) {
+      const deMoi = pose.joueur === moi;
+      const depart = deMoi
+        ? (() => {
+            const p = eventail(pose.nombre, d.main, d.largeurMain)[pose.index] ?? placesMain[0];
+            return {
+              x: (p?.x ?? d.largeur / 2) + d.largeurMain / 2,
+              y: (p?.y ?? d.main.y) + (d.largeurMain * FORMAT_CARTE_JEU) / 2,
+              largeur: d.largeurMain,
+              angle: p?.angle ?? 0,
+            };
+          })()
+        : (() => {
+            const p = eventail(pose.nombre, zoneAdverse, d.largeurDos)[pose.index];
+            return {
+              x: (p?.x ?? d.largeur / 2) + d.largeurDos / 2,
+              y: 0,
+              largeur: d.largeurDos,
+            };
+          })();
+      const arrivee = camp(pose.joueur).profs[emplacements[pose.uid] ?? 0];
+      const largeurGrande = Math.round(Math.min(230, d.largeur * 0.5, (d.plateau.hauteur * 0.7) / FORMAT_CARTE_JEU));
+      const centrePlateau = centre(d.plateau);
+      const texteEffet = textes.get(cartePosee.idCarte) ?? null;
+      animationPose = (
+        <PoseAnimee
+          key={pose.id}
+          depart={depart}
+          grand={{
+            x: centrePlateau.x,
+            y: centrePlateau.y - 20,
+            largeur: largeurGrande,
+          }}
+          arrivee={{ ...centre(arrivee), largeur: arrivee.largeur }}
+          legende={cartePosee.nomEffet ? `« ${cartePosee.nomEffet} »${texteEffet ? ` : ${texteEffet}` : ''}` : null}
+          onFin={finPose}
+        >
+          <CarteJeu
+            partie={partie}
+            carte={cartePosee}
+            essai={enEssai.has(cartePosee.idCarte)}
+            largeur={largeurGrande}
+          />
+        </PoseAnimee>
+      );
+    }
+
+    const peutPiocher = peutChoisir && actions.some((a) => a.type === 'piocher');
+
+    table = (
+      <>
+        {/* Toucher le fond referme le menu. */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => choisir(null)} accessible={false} />
+
+        {/* Main adverse, de dos, en haut de l'écran. */}
+        <View style={[styles.mainAdverse, { height: d.mainAdverse.hauteur }]}>
+          {eventail(mainAutre.length, zoneAdverse, d.largeurDos).map((p, i) => (
+            <View
+              key={mainAutre[i].uid}
+              style={[
+                styles.place,
+                {
+                  left: p.x,
+                  top: d.mainAdverse.hauteur - hauteurDos - (p.y - 10),
+                  transform: [{ rotate: `${180 - p.angle}deg` }],
+                },
+              ]}
+            >
+              <DosDeCarte largeur={d.largeurDos} />
+            </View>
           ))}
-      </Panneau>
+          <Text style={styles.piocheAdverse}>Pioche {partie.joueurs[autre].pioche.length}</Text>
+        </View>
 
-      {vainqueur === null ? <Bouton titre="Abandonner la partie" variante="danger" onPress={quitter} /> : null}
-    </EcranDefilant>
+        {/* Barre du tour. */}
+        <View style={[styles.barreTour, { top: d.barre.y, height: d.barre.hauteur }]}>
+          <View style={styles.flex}>
+            <Text style={styles.consigne} numberOfLines={1}>
+              <Text style={styles.tour}>
+                {defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}
+              </Text>
+              {consigne ? `  ${consigne}` : ''}
+            </Text>
+            <Text style={styles.journal} numberOfLines={1}>
+              {partie.journal[partie.journal.length - 1] ?? ''}
+            </Text>
+          </View>
+          {!fin ? (
+            <View style={styles.pointsAction} accessibilityLabel={`${partie.actionsRestantes} actions restantes`}>
+              {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
+                <View key={i} style={styles.pointAction} />
+              ))}
+            </View>
+          ) : null}
+          {peutChoisir ? (
+            <Pressable
+              onPress={() => faire({ type: 'finir_tour' })}
+              style={({ pressed }) => [styles.finir, pressed && styles.appuye]}
+            >
+              <Text style={styles.finirTexte}>Finir le tour</Text>
+            </Pressable>
+          ) : null}
+          {!fin ? (
+            <Pressable onPress={quitter} accessibilityLabel="Abandonner la partie" style={styles.quitter}>
+              <Text style={styles.quitterTexte}>✕</Text>
+            </Pressable>
+          ) : null}
+        </View>
+
+        {/* Plateau : son camp à gauche, l'adversaire à droite, les salles de classe face à face. */}
+        <LinearGradient
+          colors={['#2A1238', '#1B0B26', '#2A1238']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={[styles.plateau, { top: d.plateau.y, height: d.plateau.hauteur }]}
+        >
+          <View style={[styles.ligneMilieu, { left: d.largeur / 2 - 0.5 }]} />
+        </LinearGradient>
+        {([d.gauche, d.droite] as const).flatMap((c, i) => [
+          <View
+            key={`cadre-profs-${i}`}
+            style={[
+              styles.cadre,
+              styles.cadreProfs,
+              {
+                left: c.cadreProfs.x,
+                top: c.cadreProfs.y,
+                width: c.cadreProfs.largeur,
+                height: c.cadreProfs.hauteur,
+              },
+            ]}
+          />,
+          <View
+            key={`cadre-classe-${i}`}
+            style={[
+              styles.cadre,
+              styles.cadreClasse,
+              {
+                left: c.cadreClasse.x,
+                top: c.cadreClasse.y,
+                width: c.cadreClasse.largeur,
+                height: c.cadreClasse.hauteur,
+              },
+            ]}
+          />,
+        ])}
+        {entete(moi)}
+        {entete(autre)}
+        {salles}
+
+        {/* Sa pioche : on la touche pour piocher. */}
+        <Pressable
+          onPress={peutPiocher ? () => faire({ type: 'piocher' }) : undefined}
+          disabled={!peutPiocher}
+          accessibilityLabel="Piocher une carte"
+          style={[
+            styles.place,
+            styles.pioche,
+            { left: d.pioche.x, top: d.pioche.y },
+            peutPiocher && styles.piocheActive,
+          ]}
+        >
+          <DosDeCarte largeur={d.pioche.largeur} />
+          <Text style={styles.piocheNombre}>{partie.joueurs[moi].pioche.length}</Text>
+        </Pressable>
+
+        {/* Sa main, en éventail en bas de l'écran. */}
+        {mainMoi.map((c, i) => {
+          const p = placesMain[i];
+          const levee = selection === c.uid;
+          return (
+            <View
+              key={c.uid}
+              style={[
+                styles.place,
+                {
+                  left: p.x,
+                  top: p.y - (levee ? leveeMain : 0),
+                  zIndex: levee ? 15 : 6 + i,
+                  transform: [{ rotate: `${levee ? 0 : p.angle}deg` }],
+                },
+              ]}
+            >
+              {carte(c, moi, d.largeurMain, peutChoisir)}
+            </View>
+          );
+        })}
+
+        {menu}
+        {animationPose}
+
+        {aMoi && reaction ? (
+          <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
+            <Panneau or style={styles.fenetre}>
+              <SousTitre>
+                {nomJoueur(partie.actif)}{' '}
+                {reaction.genre === 'sort'
+                  ? `joue le sort ${reaction.source.nom}`
+                  : `utilise l'effet de ${reaction.source.nom}`}
+              </SousTitre>
+              {textes.get(reaction.source.idCarte) ? <Texte>{textes.get(reaction.source.idCarte)}</Texte> : null}
+              <Texte doux>Tu peux réagir avant que l’effet s’applique.</Texte>
+              {actions.map((action, i) => (
+                <Bouton
+                  key={i}
+                  titre={libelleAction(partie, action)}
+                  variante={action.type === 'laisser_passer' ? 'violet' : 'or'}
+                  onPress={() => faire(action)}
+                />
+              ))}
+            </Panneau>
+          </View>
+        ) : null}
+
+        {titreFin ? (
+          <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
+            <Panneau or style={styles.fenetre}>
+              <Titre style={styles.centreTexte}>{titreFin}</Titre>
+              <Texte doux style={styles.centreTexte}>
+                Moyennes : {nomJoueur(0)} {partie.joueurs[0].moyenne}, {nomJoueur(1)} {partie.joueurs[1].moyenne}, en{' '}
+                {partie.tour} tours.
+              </Texte>
+              {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
+              <View style={styles.choixRangee}>
+                <Bouton titre="Rejouer" onPress={defiEnCours ? commencerDefi : commencer} style={styles.flex} />
+                <Bouton titre="Retour" variante="violet" onPress={quitter} style={styles.flex} />
+              </View>
+            </Panneau>
+          </View>
+        ) : null}
+      </>
+    );
+  }
+
+  // Tout tient dans l'écran : rien ne défile pendant une partie.
+  return (
+    <Fond>
+      <View
+        style={styles.table}
+        onLayout={(e) =>
+          setTaille({
+            largeur: e.nativeEvent.layout.width,
+            hauteur: e.nativeEvent.layout.height,
+          })
+        }
+      >
+        {table}
+      </View>
+    </Fond>
   );
 }
 
@@ -738,26 +1059,55 @@ const styles = StyleSheet.create({
     color: couleurs.texteDoux,
     fontSize: 13,
   },
-  fin: {
-    alignItems: 'stretch',
-    gap: 12,
+  // Écran de jeu : tout y est placé à la main (voir disposition.ts), rien ne défile.
+  table: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 1100,
+    alignSelf: 'center',
+    overflow: 'hidden',
   },
-  bandeau: {
+  place: {
+    position: 'absolute',
+  },
+  mainAdverse: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    overflow: 'hidden',
+    pointerEvents: 'none',
+  },
+  piocheAdverse: {
+    position: 'absolute',
+    right: 10,
+    top: 4,
+    color: couleurs.texteDoux,
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  barreTour: {
+    position: 'absolute',
+    left: 8,
+    right: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+    zIndex: 5,
   },
   tour: {
     color: couleurs.orClair,
-    fontSize: 20,
     fontWeight: '900',
     textTransform: 'uppercase',
   },
-  bandeauTexte: {
-    flex: 1,
+  consigne: {
     color: couleurs.texte,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
+  },
+  journal: {
+    color: couleurs.texteDoux,
+    fontSize: 11,
   },
   pointsAction: {
     flexDirection: 'row',
@@ -771,57 +1121,84 @@ const styles = StyleSheet.create({
     backgroundColor: couleurs.orClair,
     boxShadow: `0px 0px 6px ${couleurs.or}`,
   },
-  pointsTexte: {
-    color: couleurs.texteDoux,
+  finir: {
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    backgroundColor: couleurs.or,
+  },
+  finirTexte: {
+    color: couleurs.encre,
     fontSize: 12,
-    marginLeft: 4,
-  },
-  plateau: {
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: couleurs.violet,
-    padding: 12,
-    gap: 10,
-  },
-  enTete: {
-    gap: 6,
-    padding: 10,
-    borderRadius: 12,
-    backgroundColor: 'rgba(58,27,77,0.6)',
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  enTeteActif: {
-    borderColor: couleurs.or,
-  },
-  enTeteVise: {
-    borderColor: couleurs.rouge,
-    boxShadow: `0px 0px 16px ${couleurs.rouge}`,
-  },
-  enTeteLigne: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  joueurNom: {
-    color: couleurs.texte,
-    fontSize: 15,
     fontWeight: '900',
     textTransform: 'uppercase',
   },
-  moyenne: {
-    marginLeft: 'auto',
+  appuye: {
+    opacity: 0.8,
+  },
+  quitter: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+  },
+  quitterTexte: {
+    color: couleurs.texteDoux,
+    fontSize: 14,
+    fontWeight: '900',
+  },
+  plateau: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: couleurs.bord,
+    pointerEvents: 'none',
+  },
+  ligneMilieu: {
+    position: 'absolute',
+    top: 8,
+    bottom: 8,
+    width: 1,
+    backgroundColor: 'rgba(216,169,59,0.45)',
+  },
+  entete: {
+    flex: 1,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    backgroundColor: 'rgba(58,27,77,0.6)',
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+    justifyContent: 'center',
+  },
+  enteteActif: {
+    borderColor: couleurs.or,
+  },
+  enteteVise: {
+    borderColor: couleurs.rouge,
+    boxShadow: `0px 0px 16px ${couleurs.rouge}`,
+  },
+  enteteLigne: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 2,
+    gap: 6,
   },
-  viseur: {
-    fontSize: 16,
-    marginRight: 4,
+  joueurNom: {
+    flex: 1,
+    color: couleurs.texte,
+    fontSize: 12,
+    fontWeight: '900',
+    textTransform: 'uppercase',
   },
   moyenneValeur: {
     color: couleurs.orClair,
-    fontSize: 24,
+    fontSize: 16,
     fontWeight: '900',
   },
   moyenneBasse: {
@@ -829,111 +1206,68 @@ const styles = StyleSheet.create({
   },
   moyenneSur: {
     color: couleurs.texteDoux,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  barre: {
-    height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
-    backgroundColor: couleurs.violetFonce,
-  },
-  compteurs: {
-    color: couleurs.texteDoux,
-    fontSize: 12,
-  },
-  zoneTitre: {
-    color: couleurs.texteDoux,
     fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-  },
-  rangee: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 10,
-    paddingTop: 6,
-  },
-  // La rangée de la carte qui attaque passe au-dessus du reste du plateau pendant son élan.
-  rangeeDevant: {
-    zIndex: 2,
-  },
-  fantome: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-  },
-  devantSiBouge: {
-    zIndex: 1,
+    fontWeight: '700',
   },
   chiffreMoyenne: {
     right: 0,
     top: -10,
   },
-  defile: {
-    gap: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 2,
-    minHeight: 40,
-    alignItems: 'center',
+  barreMoyenne: {
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+    backgroundColor: couleurs.violetFonce,
   },
-  vide: {
-    color: couleurs.texteDoux,
-    fontSize: 12,
-    fontStyle: 'italic',
+  pioche: {
+    zIndex: 5,
+    borderRadius: 8,
   },
-  ligneMilieu: {
-    flexDirection: 'row',
+  piocheActive: {
+    boxShadow: `0px 0px 0px 2px ${couleurs.orClair}, 0px 0px 14px ${couleurs.or}`,
+  },
+  piocheNombre: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    minWidth: 20,
+    paddingHorizontal: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: couleurs.or,
+    color: couleurs.encre,
+    fontSize: 11,
+    fontWeight: '900',
+    textAlign: 'center',
+  },
+  // Fonds des salles : la salle de classe, où l'on se bat, en doré ; la salle des profs en violet.
+  cadre: {
+    position: 'absolute',
+    borderRadius: 12,
+    borderWidth: 1,
+    pointerEvents: 'none',
+  },
+  cadreProfs: {
+    borderColor: couleurs.bord,
+    backgroundColor: 'rgba(139,63,178,0.10)',
+  },
+  cadreClasse: {
+    borderColor: 'rgba(216,169,59,0.30)',
+    backgroundColor: 'rgba(216,169,59,0.06)',
+  },
+  surPlateau: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    zIndex: 40,
     alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+    backgroundColor: 'rgba(10,4,16,0.55)',
+  },
+  fenetre: {
+    width: '100%',
+    maxWidth: 420,
     gap: 10,
-  },
-  trait: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'rgba(216,169,59,0.45)',
-  },
-  vs: {
-    color: couleurs.or,
-    fontSize: 13,
-    fontWeight: '900',
-    letterSpacing: 2,
-  },
-  mainEnTete: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-  },
-  choisieEnTete: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  choisieNom: {
-    color: couleurs.orClair,
-    fontSize: 17,
-    fontWeight: '900',
-    textTransform: 'uppercase',
-    flexShrink: 1,
-  },
-  choisieEffet: {
-    color: couleurs.texte,
-    fontSize: 14,
-  },
-  consigne: {
-    color: '#F7A8B6',
-    fontWeight: '700',
-  },
-  reaction: {
-    boxShadow: `0px 0px 18px rgba(216,169,59,0.45)`,
-  },
-  journal: {
-    color: couleurs.texteDoux,
-    fontSize: 12,
-  },
-  journalRecent: {
-    color: couleurs.texte,
-    fontWeight: '700',
   },
 });

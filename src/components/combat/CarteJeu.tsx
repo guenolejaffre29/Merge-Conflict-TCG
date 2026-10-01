@@ -5,6 +5,7 @@ import { aEtat, CarteEnJeu, Partie } from '../../combat/partie';
 import { Coeur } from '../carte/dessins';
 import { initiales } from '../carte/infosCarte';
 import { couleurs, degrades } from '../../theme/theme';
+import { FORMAT_CARTE_JEU } from './formats';
 
 // Rôle de la carte dans ce que le joueur est en train de faire.
 export type Surbrillance = 'selection' | 'cible' | null;
@@ -21,7 +22,7 @@ type Props = {
   onPress?: () => void;
 };
 
-export const FORMAT_CARTE_JEU = 1.35;
+export { FORMAT_CARTE_JEU };
 
 // États en cours d'une carte, en texte court pour l'affichage.
 export function etatsDeCarte(partie: Partie, carte: CarteEnJeu): string[] {

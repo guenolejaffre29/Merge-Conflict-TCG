@@ -22,12 +22,12 @@ const natif = Platform.OS !== 'web';
 // Élan d'une carte qui attaque : elle fonce vers l'adversaire puis revient à sa place.
 export function Elan({
   jeton,
-  versLeHaut,
+  versLaDroite,
   distance,
   children,
 }: {
   jeton: number | null;
-  versLeHaut: boolean;
+  versLaDroite: boolean;
   distance: number;
   children: ReactNode;
 }) {
@@ -52,9 +52,9 @@ export function Elan({
         {
           transform: [
             {
-              translateY: avance.interpolate({
+              translateX: avance.interpolate({
                 inputRange: [0, 1],
-                outputRange: [0, versLeHaut ? -distance : distance],
+                outputRange: [0, versLaDroite ? distance : -distance],
               }),
             },
             { scale: avance.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
@@ -191,21 +191,21 @@ export function Disparition({ children, style }: { children: ReactNode; style?: 
 export function CarteAnimee({
   scene,
   uid,
-  versLeHaut,
+  versLaDroite,
   largeur,
   children,
 }: {
   scene: SceneJouee | null;
   uid: string;
-  // Sens de l'adversaire : vers le haut pour les cartes du bas de l'écran.
-  versLeHaut: boolean;
+  // Sens de l'adversaire : vers la droite pour les cartes du camp de gauche.
+  versLaDroite: boolean;
   largeur: number;
   children: ReactNode;
 }) {
   const variation = variationDe(scene, uid);
   const attaque = scene?.attaquant?.uid === uid;
   return (
-    <Elan jeton={attaque ? scene!.id : null} versLeHaut={versLeHaut} distance={Math.round(largeur * 0.35)}>
+    <Elan jeton={attaque ? scene!.id : null} versLaDroite={versLaDroite} distance={Math.round(largeur * 0.45)}>
       <Secousse jeton={variation < 0 ? scene!.id : null} amplitude={Math.max(4, largeur * 0.05)}>
         {children}
         {variation < 0 ? <Eclat key={scene!.id} rayon={largeur / 10} /> : null}

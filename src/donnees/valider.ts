@@ -178,6 +178,7 @@ export function validerSorts(donnees: unknown, fichier = 'data/cartes/sorts.json
 const CHAMPS_REGLES = [
   'moyenne_depart',
   'places_salle_de_classe',
+  'places_salle_des_profs',
   'actions_par_tour',
   'main_depart',
   'pioche_debut_tour',
@@ -195,6 +196,7 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   const controle = new Controle(fichier, donnees, erreurs);
   controle.entier('moyenne_depart', 1);
   controle.entier('places_salle_de_classe', 1);
+  controle.entier('places_salle_des_profs', 1);
   controle.entier('actions_par_tour', 1);
   controle.entier('main_depart', 0);
   controle.entier('pioche_debut_tour', 0);

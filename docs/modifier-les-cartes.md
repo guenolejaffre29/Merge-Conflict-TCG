@@ -60,6 +60,7 @@ Dans `data/regles.json`, tous les nombres sont des entiers :
 | --- | --- | --- |
 | `moyenne_depart` | Moyenne (points de vie) de départ de chaque joueur | 20 |
 | `places_salle_de_classe` | Nombre de places en salle de classe | 3 |
+| `places_salle_des_profs` | Nombre de places en salle des profs | 5 |
 | `actions_par_tour` | Actions par tour | 3 (provisoire) |
 | `main_depart` | Cartes en main au début de la partie | 5 (provisoire) |
 | `pioche_debut_tour` | Cartes piochées automatiquement au début de chaque tour | 1 (provisoire) |

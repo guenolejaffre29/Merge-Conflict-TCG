@@ -255,6 +255,10 @@ export function appliquerEffet(
       break;
     case 'copier':
       for (const carte of touchees(partie, regle.cible, source, choix)) {
+        if (soi.salleDesProfs.length >= partie.regles.places_salle_des_profs) {
+          partie.journal.push(`La salle des profs est pleine : pas de copie de ${carte.nom}.`);
+          continue;
+        }
         partie.copies += 1;
         const copie: CarteEnJeu = JSON.parse(JSON.stringify(carte));
         copie.uid = `copie-${partie.copies}-${carte.uid}`;

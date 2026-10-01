@@ -40,6 +40,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-01 (GornSoup) : la rareté Secrète + s'appelle Légendaire (jeu et Figma). Les sauvegardes, vitrines et échanges qui portent encore « Secrète + » sont relus en Légendaire par `nomDeRarete()` de `src/collection/collection.ts`.
 - 2026-10-01 (GornSoup) : les cartes du jeu et le booster suivent le fichier Figma (couleurs par rareté dans `theme.ts`, décors dans `src/components/carte/decor.tsx`, sachet dans `Paquet.tsx`) ; seules les données de `data/` changent le contenu des cartes. Dans la Collection et le catalogue, les cartes s'inclinent au survol ou au toucher (`CarteInclinable`).
 - 2026-10-01 (GornSoup) : mise en page inspirée d'Hémicycle, dans nos couleurs (titres à empattements, bords fins, tuiles de chiffres, barre d'onglets flottante avec pastilles), sans rien ajouter au jeu qu'il n'a pas demandé. Le Boosters (page principale) tient sans défiler : 6 chiffres, le sachet en grand avec les chances sur le côté, sans bouton d'ouverture ; les autres chiffres sont dans le Compte. Logo et titre du jeu en haut de tous les onglets. La Collection est le catalogue, les decks s'ouvrent depuis elle. Un deck ne prend que les exemplaires possédés, deux au plus (`exemplairesPermis()` de `src/decks/decks.ts`). Décrit dans `docs/graphisme.md`.
+- 2026-10-01 (GornSoup) : l'écran de combat tient sans défiler : camps à gauche (soi) et à droite, salles de classe face à face au milieu, salle des profs limitée à 5 places (`places_salle_des_profs` de `data/regles.json`), main en éventail en bas, main adverse de dos en haut. Pas de bouton pour poser ni attaquer : on touche la carte puis la place ou la cible ; une carte du plateau ouvre un petit menu (Se déplacer, Attaquer, Jouer l'effet). Une carte posée s'affiche en grand avant d'aller à sa place. Décrit dans `docs/graphisme.md`.
 - 2026-10-01 (GornSoup) : l'ouverture des boosters suit le déroulé de Pokémon TCG Pocket (découpe au doigt, pile qu'on chasse, rares face cachée, récapitulatif), avec nos propres visuels et sons ; décrite dans `docs/graphisme.md`.
 
 ## Conventions
@@ -62,6 +63,13 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-xblo4z` · plateau de combat sans défilement
+- Demande de GornSoup : `combat.tsx` refait. Tout est placé à la main d'après `disposer()` de `src/components/combat/disposition.ts` (testé : rien ne dépasse ni ne se chevauche en téléphone comme en PC) ; `eventail()` pour les mains, `rangerSalleDesProfs()` garde chaque carte à la place où on l'a posée (côté écran seulement, le moteur garde une liste).
+- Moteur : `places_salle_des_profs: 5` dans `data/regles.json` ; `poser` refusé quand la salle est pleine, l'effet `copier` n'ajoute rien (testé). Les fixtures `Regles` des tests ont le nouveau champ.
+- Sélection : `gestes.ts` (Se déplacer, Attaquer, Jouer l'effet, testé), `MenuCarte.tsx`, `PoseAnimee.tsx` (sortie de la main, carte en grand, arrivée) ; `Elan` s'élance maintenant de côté (`versLaDroite`). Les boutons « Piocher », « Annuler », le journal complet et l'en-tête de l'onglet ont disparu (on touche la pioche ; la dernière ligne du journal est dans la barre du tour).
+- Appris : Playwright fait défiler les conteneurs `overflow: hidden` pour cliquer une carte de la main (fausse capture décalée) ; dans le conteneur, `pkill -f "[e]xpo start"` évite de tuer son propre shell.
+- Reste : essai sur téléphone (taille des cartes, gestes), le menu par défaut peut cacher une place de la salle de classe (choisir le geste le range).
 
 ### 2026-10-01 · `claude/project-thread-7ocpr2` · version téléphone de Boosters, Collection, Quêtes, Compte
 - Demande de GornSoup : « Mode test », Gratuits et Bonus retirés de la page principale ; Combat pas touché.

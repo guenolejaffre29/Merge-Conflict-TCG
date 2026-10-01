@@ -6,6 +6,7 @@ import { construirePlateau } from '../plateauDeTest';
 const regles: Regles = {
   moyenne_depart: 20,
   places_salle_de_classe: 3,
+  places_salle_des_profs: 5,
   actions_par_tour: 3,
   main_depart: 5,
   pioche_debut_tour: 1,
@@ -105,6 +106,12 @@ describe('circulation des cartes', () => {
     expect(partie.actionsRestantes).toBe(3);
     partie = appliquer(partie, { type: 'poser', carte: uid(partie, 'main', actif) });
     expect(partie.actionsRestantes).toBe(2);
+  });
+
+  it('refuse de poser quand la salle des profs est pleine (5 places)', () => {
+    const partie = plateau({ main: ['fort'], profs: ['faible', 'faible', 'faible', 'faible', 'faible'] });
+    expect(erreur(partie, { type: 'poser', carte: uid(partie, 'main') })).toContain('pleine');
+    expect(actionsPossibles(partie).some((a) => a.type === 'poser')).toBe(false);
   });
 
   it('refuse de poser un sort (il se joue)', () => {

@@ -48,6 +48,7 @@ En attendant une décision, le moteur de partie (`src/combat/partie.ts`) appliqu
 - Une carte attaque au plus une fois par tour ; la carte attaquée perd autant de vie que l'attaque reçue, sans riposter.
 - Le remplaçant gratuit d'une carte morte est la première carte arrivée en salle des profs.
 - Une pioche vide ne fait pas perdre.
+- La salle des profs a 5 places (demande de GornSoup, 1er octobre) : on ne pose plus de carte quand elle est pleine, et une copie (effet `copier`) n’y arrive pas.
 - Un personnage sans vie ni attaque dans les données joue avec les valeurs d'essai `partie_essai` de [data/regles.json](../data/regles.json) (3 de vie, 2 d'attaque).
 
 ## 6. Les effets de cartes

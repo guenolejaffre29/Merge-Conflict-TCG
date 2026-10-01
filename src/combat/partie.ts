@@ -288,6 +288,7 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
       const carte = trouver(joueur.main, action.carte);
       if (!carte) return "Cette carte n'est pas dans ta main.";
       if (carte.genre !== 'personnage') return 'Un sort se joue, il ne se pose pas.';
+      if (joueur.salleDesProfs.length >= partie.regles.places_salle_des_profs) return 'La salle des profs est pleine.';
       return null;
     }
     case 'avancer': {

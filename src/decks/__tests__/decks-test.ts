@@ -13,6 +13,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 const regles: Regles = {
   moyenne_depart: 20,
   places_salle_de_classe: 3,
+  places_salle_des_profs: 5,
   actions_par_tour: 3,
   main_depart: 5,
   pioche_debut_tour: 1,
