@@ -58,6 +58,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-01 · `claude/project-thread-5k9rlq` · secrètes cachées
+- Demande de GornSoup : le catalogue (`cartes.tsx`) n'affiche une carte Secrète ou Secrète + qu'une fois obtenue ; l'onglet Boosters n'affiche pas Secrète +, ses chances sont comptées avec Secrète (`chancesAffichees()` et `RARETES_CACHEES` de `src/donnees/`).
+- Merciol n'a pas d'effet, juste des stats plus hautes (à saisir après les tests d'équilibre) ; description « Lemaître au masculin. ».
+
 ### 2026-10-01 · `claude/project-thread-5k9rlq` · personnages du document du 1er octobre
 - `data/cartes/personnages.json` aligné sur le nouveau document (noms, descriptions, effets, raretés) ; stats et sorts pas touchés. Kamp Eclipse retiré ; Roussas, Reda et Lalande DE ajoutés ; Paf Godin devient Godeux et Hétéroouieau Gaynolé (ids `paf-godin` et `heteroouieau` gardés pour les collections).
 - `secrete` remplacé par `raretes` (validé, et vérifié contre `data/boosters.json`) ; nouvelle rareté Secrète + (0,1 % pris sur Secrète, provisoire) avec son style dans `theme.ts`. Le tirage choisit la rareté puis une carte qui existe dans cette rareté ; le catalogue (`cartes.tsx`) n'affiche que les cartes de la rareté choisie.

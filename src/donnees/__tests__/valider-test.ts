@@ -1,4 +1,4 @@
-import { validerDefi, validerDonnees, validerSucces } from '..';
+import { chancesAffichees, donnees, validerDefi, validerDonnees, validerSucces } from '..';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from '../valider';
 
 const personnage = {
@@ -289,5 +289,15 @@ describe('validerSucces', () => {
       'data/succes.json, succès "Redoublant" : "condition.nombre" doit être un nombre entier d\'au moins 1 (champ absent).',
     ]);
     expect(erreurs(validerSucces([succes, succes]))[0]).toContain('déjà utilisé');
+  });
+});
+
+describe('chancesAffichees', () => {
+  it('compte Secrète + avec Secrète sans l’afficher', () => {
+    const { boosters: vrais } = donnees();
+    const affichees = chancesAffichees(vrais.raretes);
+    expect(affichees.map((r) => r.nom)).not.toContain('Secrète +');
+    const secrete = affichees.find((r) => r.nom === 'Secrète')!;
+    expect([secrete.chance, secrete.chance_derniere_carte]).toEqual([0.5, 1]);
   });
 });

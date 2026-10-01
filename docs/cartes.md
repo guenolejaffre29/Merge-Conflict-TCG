@@ -46,4 +46,6 @@ Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète, S
 
 Un booster tire d'abord la rareté de chaque carte, puis une carte au hasard parmi celles qui existent dans cette rareté. Les sorts existent dans les raretés de `raretes_des_sorts` (de Commune à Alternative Full Art pour l'instant).
 
+Dans l'onglet Boosters, Secrète + n'est pas affichée : ses chances sont comptées avec Secrète (0,5 % et 1 %). Dans le catalogue, une carte secrète n'apparaît qu'une fois obtenue.
+
 Secrète + n'a pas de chance propre dans le document : provisoirement, elle prend 0,1 % (0,2 % pour la dernière carte) sur les 0,5 % (1 %) de Secrète, qui passe à 0,4 % (0,8 %).

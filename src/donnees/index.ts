@@ -11,7 +11,7 @@ import succesJson from '../../data/succes.json';
 import { DEFI_PAR_DEFAUT, validerDefi } from './defi';
 import { validerQuetes } from './quetes';
 import { validerSucces } from './succes';
-import { Donnees, Personnage, Resultat } from './types';
+import { Donnees, Personnage, Rarete, Resultat } from './types';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from './valider';
 
 export * from './defi';
@@ -99,6 +99,28 @@ export function donnees(): Donnees {
 
 // Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
 export const RARETES_SECRETES = ['Secrète', 'Secrète +'];
+
+// Raretés gardées secrètes à l'écran (tableau des chances) : leurs chances sont comptées
+// avec la rareté juste avant elles dans data/boosters.json.
+export const RARETES_CACHEES = ['Secrète +'];
+
+// Chances affichées dans l'onglet Boosters, sans les raretés cachées.
+export function chancesAffichees(raretes: Rarete[]): Rarete[] {
+  const affichees: Rarete[] = [];
+  for (const r of raretes) {
+    const precedente = affichees[affichees.length - 1];
+    if (RARETES_CACHEES.includes(r.nom) && precedente) {
+      affichees[affichees.length - 1] = {
+        ...precedente,
+        chance: Math.round((precedente.chance + r.chance) * 1000) / 1000,
+        chance_derniere_carte: Math.round((precedente.chance_derniere_carte + r.chance_derniere_carte) * 1000) / 1000,
+      };
+    } else {
+      affichees.push(r);
+    }
+  }
+  return affichees;
+}
 
 export function estSecrete(carte: { raretes: string[] }): boolean {
   return carte.raretes.every((r) => RARETES_SECRETES.includes(r));

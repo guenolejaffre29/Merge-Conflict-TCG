@@ -31,8 +31,12 @@ export default function Cartes() {
   // Chaque carte n'existe que dans certaines raretés : on montre celles de la rareté choisie.
   // Le filtre « Secrètes » montre les cartes secrètes, chacune dans sa rareté.
   const raretes = boosters.raretes.map((r) => r.nom).filter((r) => !RARETES_SECRETES.includes(r));
+  // Une carte secrète n'apparaît qu'une fois obtenue.
+  const visible = (p: (typeof personnages)[number]) => !estSecrete(p) || nombreExemplaires(collection, p.id) > 0;
   const ids = [
-    ...(filtre === 'sorts' ? [] : personnages.filter((p) => (filtre === 'secretes' ? estSecrete(p) : true))),
+    ...(filtre === 'sorts'
+      ? []
+      : personnages.filter(visible).filter((p) => (filtre === 'secretes' ? estSecrete(p) : true))),
     ...(filtre === 'profs' || filtre === 'secretes' ? [] : sorts),
   ]
     .map((c) => c.id)
@@ -52,8 +56,8 @@ export default function Cartes() {
         <Bouton titre="‹ Collection" variante="discret" onPress={() => router.push('/collection')} />
       </View>
       <Texte doux>
-        Les {personnages.length + sorts.length} cartes du jeu. Chaque prof n’existe que dans certaines raretés : les
-        Alternatives ont leurs propres profs, et les cartes secrètes n’existent qu’en Secrète ou Secrète +.
+        Les cartes du jeu. Chaque prof n’existe que dans certaines raretés : les Alternatives ont leurs propres
+        profs, et les cartes secrètes n’apparaissent ici qu’une fois obtenues.
       </Texte>
 
       <View style={styles.puces}>
@@ -69,6 +73,11 @@ export default function Cartes() {
         </View>
       ) : null}
 
+      {ids.length === 0 ? (
+        <Texte doux>
+          {filtre === 'secretes' ? 'Aucune carte secrète obtenue pour l’instant.' : 'Aucune carte dans cette rareté.'}
+        </Texte>
+      ) : null}
       <View style={styles.grille}>
         {ids.map((id) => {
           const infos = infosCarte(id);

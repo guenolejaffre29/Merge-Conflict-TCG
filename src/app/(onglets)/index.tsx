@@ -11,7 +11,7 @@ import { Rayons } from '../../components/carte/dessins';
 import { Paquet } from '../../components/carte/Paquet';
 import { Bouton, EcranDefilant, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
-import { donnees, raretesDeCarte } from '../../donnees';
+import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { couleurs, estRareteOr, styleRarete } from '../../theme/theme';
 
@@ -208,7 +208,7 @@ export default function Boosters() {
               <Text style={styles.legende}>cartes 1 à {boosters.cartes_par_booster - 1}</Text>
               <Text style={styles.legende}>dernière</Text>
             </View>
-            {boosters.raretes.map((r) => (
+            {chancesAffichees(boosters.raretes).map((r) => (
               <View key={r.nom} style={styles.ligneChance}>
                 <Text style={[styles.symbole, { color: estRareteOr(r.nom) ? couleurs.or : couleurs.violetVif }]}>
                   {styleRarete(r.nom).symbole}
