@@ -244,6 +244,11 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
           style={[StyleSheet.absoluteFill, { borderRadius: G.rayonCarte * f }]}
         />
       ) : null}
+      {/* Reflet sur toute la carte, plus léger que sur l'illustration pour garder le texte lisible.
+          Sur les cartes à illustration pleine, l'illustration couvre déjà la carte. */}
+      {style.holo && !plein ? (
+        <Holo couleurs={style.holo} opacite={style.opaciteHolo * 0.4} rayon={G.rayonCarte * f} bande={0.3} />
+      ) : null}
     </LinearGradient>
   );
 }
@@ -267,8 +272,39 @@ function Voiles({ couleur }: { couleur: string }) {
   );
 }
 
+// Reflet arc-en-ciel et bande de lumière des raretés brillantes : sur l'illustration et, pour
+// Holographique, aussi sur toute la carte, cadre compris.
+function Holo({
+  couleurs: degrade,
+  opacite,
+  rayon,
+  bande = 0.55,
+}: {
+  couleurs: NonNullable<StyleRarete['holo']>;
+  opacite: number;
+  rayon: number;
+  bande?: number;
+}) {
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: rayon, overflow: 'hidden' }]}>
+      <LinearGradient
+        colors={degrade}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[StyleSheet.absoluteFill, { opacity: opacite, mixBlendMode: 'overlay' }]}
+      />
+      <LinearGradient
+        colors={['rgba(255,255,255,0)', `rgba(255,255,255,${bande})`, 'rgba(255,255,255,0)']}
+        locations={[0.38, 0.5, 0.62]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[StyleSheet.absoluteFill, { mixBlendMode: 'soft-light' }]}
+      />
+    </View>
+  );
+}
+
 // Illustration de la carte, ou sa place réservée : silhouette de prof (ou étincelle de sort) et initiales.
-// Les raretés brillantes ont un reflet arc-en-ciel et une bande de lumière par-dessus.
 function Illustration({
   carte,
   style,
@@ -326,25 +362,7 @@ function Illustration({
           ) : null}
         </>
       )}
-      {style.holo ? (
-        <>
-          <LinearGradient
-            pointerEvents="none"
-            colors={style.holo}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[StyleSheet.absoluteFill, { opacity: style.opaciteHolo, mixBlendMode: 'overlay' }]}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
-            locations={[0.38, 0.5, 0.62]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[StyleSheet.absoluteFill, { mixBlendMode: 'soft-light' }]}
-          />
-        </>
-      ) : null}
+      {style.holo ? <Holo couleurs={style.holo} opacite={style.opaciteHolo} rayon={0} /> : null}
     </View>
   );
 }

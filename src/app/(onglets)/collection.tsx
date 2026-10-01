@@ -104,7 +104,7 @@ export default function Collection() {
               return (
                 <Pressable key={`${ligne.idCarte}/${ligne.rarete}`} onPress={() => setOuverte(ligne)}>
                   <CarteInclinable rarete={ligne.rarete} largeur={largeurMini}>
-                    <CarteVisuelle carte={infos} rarete={ligne.rarete} largeur={largeurMini} miniature />
+                    <CarteVisuelle carte={infos} rarete={ligne.rarete} largeur={largeurMini} />
                   </CarteInclinable>
                   {ligne.exemplaires > 1 ? (
                     <View style={styles.exemplaires}>

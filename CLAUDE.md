@@ -62,6 +62,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-01 · `claude/project-thread-u925dn` · vignettes de la Collection et holo
+- Demande de GornSoup : la grille de la Collection montre la carte complète (nom, badges, illustration, effet, pied) comme le zoom et le catalogue ; la prop `miniature` n'y est plus utilisée (elle reste pour Vitrine, Decks, Échanges).
+- Holographique : le reflet arc-en-ciel couvre toute la carte, cadre compris (`Holo` de `CarteVisuelle.tsx`, plus léger que sur l'illustration pour garder le texte lisible). Les raretés à illustration pleine gardent leur reflet dans l'illustration.
+- Appris : dans le conteneur, `pkill -f "expo start"` tue aussi le shell qui le lance (sa ligne de commande contient le motif) ; relancer Metro depuis un petit script.
+
 ### 2026-10-01 · `claude/project-thread-c6wd3e` · ouverture des boosters façon TCG Pocket
 - Demande de GornSoup : l'ouverture reprend le déroulé de Pokémon TCG Pocket (avec nos visuels, aucun élément de Pokémon). Plein écran dans `src/components/booster/OuvertureBooster.tsx` (monté seulement pendant une ouverture) : découpe du sachet au doigt le long de « Ouvrir ici », cartes qui sortent par le haut, pile qu'on chasse d'un glissement, cartes Full Art et plus face cachée à retourner, récapitulatif 3 + 2 avec « Nouvelle ».
 - Logique pure testée dans `src/boosters/ouverture.ts` (`ordreDeRevelation`, `arriveCachee`, `cartesNouvelles`, `avancerDecoupe`). Le booster n'est consommé qu'une fois le sachet découpé (fermer avant ne coûte rien).
