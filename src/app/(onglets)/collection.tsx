@@ -1,6 +1,7 @@
+import { BlurView } from 'expo-blur';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
@@ -89,7 +90,7 @@ export default function Collection() {
         </View>
         <BarreProgression valeur={possedees} max={tousLesIds.length} />
         <Texte doux style={styles.aide}>
-          Chaque prof n’existe que dans certaines raretés. Les cartes que tu n’as pas sont en retrait, les
+          Chaque prof n’existe que dans certaines raretés. Les cartes que tu n’as pas sont floues, les
           secrètes n’apparaissent qu’une fois obtenues.
         </Texte>
       </Panneau>
@@ -124,11 +125,18 @@ export default function Collection() {
               key={id}
               onPress={() => setOuverte(id)}
               accessibilityLabel={`Agrandir ${infos.nom}`}
-              style={exemplaires === 0 && styles.absente}
             >
-              <CarteInclinable rarete={r} largeur={largeurCarte}>
-                <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} />
-              </CarteInclinable>
+              {exemplaires > 0 ? (
+                <CarteInclinable rarete={r} largeur={largeurCarte}>
+                  <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} />
+                </CarteInclinable>
+              ) : (
+                // Carte pas encore découverte dans cette rareté : floutée.
+                <View style={[styles.absente, Platform.OS === 'android' && styles.floueAndroid]}>
+                  <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} />
+                  <BlurView intensity={28} tint="dark" style={styles.flou} />
+                </View>
+              )}
               {exemplaires > 0 ? (
                 <View style={styles.exemplaires}>
                   <Text style={styles.exemplairesTexte}>×{exemplaires}</Text>
@@ -237,7 +245,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   absente: {
-    opacity: 0.32,
+    opacity: 0.75,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  flou: {
+    ...StyleSheet.absoluteFill,
+  },
+  // Sur Android, le flou de BlurView demande une vue cible : le filtre de style fait le travail.
+  floueAndroid: {
+    filter: 'blur(6px)',
   },
   exemplaires: {
     position: 'absolute',

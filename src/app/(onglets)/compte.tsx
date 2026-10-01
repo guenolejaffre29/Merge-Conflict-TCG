@@ -7,12 +7,12 @@ import { useAmis } from '../../amis/AmisProvider';
 import { lignesParRarete } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { Avatar } from '../../components/Avatar';
+import { StatsDuJoueur } from '../../components/BandeauStats';
 import { EchangesEnCours } from '../../components/Echanges';
 import { ListeSucces } from '../../components/Succes';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
-import { useDecks } from '../../decks/DecksProvider';
 import { useDefi } from '../../defi/DefiProvider';
 import { donnees } from '../../donnees';
 import { useCompte } from '../../enLigne/CompteProvider';
@@ -36,7 +36,6 @@ import { couleurs, estRareteOr } from '../../theme/theme';
 export default function Compte() {
   const { personnages, sorts, boosters } = donnees();
   const { collection } = useCollection();
-  const { decks } = useDecks();
   const { profil, charge, renommer, basculer, changerAvatar } = useProfil();
   const { utilisateur, pret, connexionPossible, erreur, connecter, deconnecter } = useCompte();
   const [edition, setEdition] = useState(false);
@@ -137,11 +136,7 @@ export default function Compte() {
       ) : null}
 
       <SousTitre>Statistiques</SousTitre>
-      <View style={styles.tuiles}>
-        <Tuile valeur={`${stats.cartesDifferentes}/${stats.cartesExistantes}`} libelle="Cartes différentes" />
-        <Tuile valeur={String(stats.exemplaires)} libelle="Exemplaires" />
-        <Tuile valeur={String(decks.length)} libelle="Decks" />
-      </View>
+      <StatsDuJoueur />
       {stats.parRarete.length > 0 ? (
         <Panneau>
           {stats.parRarete.map(({ rarete, exemplaires }) => (

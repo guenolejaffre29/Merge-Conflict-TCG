@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   BarreProgression,
@@ -39,6 +40,15 @@ const OBJECTIFS: Record<Quete['objectif']['type'], string> = {
   cartes_differentes: 'Posséder des cartes différentes',
 };
 
+// Nom court de chaque type, sur les boutons du haut.
+const BOUTONS: Record<PeriodeQuete, string> = {
+  jour: 'Jour',
+  semaine: 'Semaine',
+  mois: 'Mois',
+  evenement: 'Événements',
+  unique: 'Objectifs',
+};
+
 export default function Quetes() {
   const { quetes } = donnees();
   const { suivi, charge, reclamer, reclamerTout } = useQuetes();
@@ -52,9 +62,16 @@ export default function Quetes() {
     }))
     .filter((section) => section.quetes.length > 0);
 
-  const aRecuperer = sections
-    .flatMap((section) => section.quetes)
-    .filter((q) => estTerminee(suivi, q, maintenant) && !suiviActuel(suivi, q, maintenant).recompenseRecue).length;
+  const enAttente = (liste: Quete[]) =>
+    liste.filter((q) => estTerminee(suivi, q, maintenant) && !suiviActuel(suivi, q, maintenant).recompenseRecue)
+      .length;
+  const aRecuperer = enAttente(sections.flatMap((section) => section.quetes));
+
+  // Un bouton par type de quête en haut ; on ne voit que les quêtes du type choisi.
+  const [choisie, setChoisie] = useState<PeriodeQuete>('jour');
+  const visibles = sections.filter((section) => section.periode === choisie);
+  const affichees = visibles.length > 0 ? visibles : sections.slice(0, 1);
+  const active = affichees[0]?.periode;
 
   return (
     <EcranDefilant>
@@ -70,7 +87,34 @@ export default function Quetes() {
           <Bouton titre="Tout récupérer" onPress={reclamerTout} desactive={!charge} />
         </Panneau>
       ) : null}
-      {sections.map((section) => (
+      <View style={styles.boutons}>
+        {sections.map((section) => {
+          const attente = enAttente(section.quetes);
+          const selectionne = section.periode === active;
+          return (
+            <Pressable
+              key={section.periode}
+              onPress={() => setChoisie(section.periode)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: selectionne }}
+              style={[styles.bouton, selectionne && styles.boutonActif]}
+            >
+              <Text style={[styles.boutonIcone, selectionne && styles.boutonTexteActif]}>
+                {ENTETES[section.periode].icone}
+              </Text>
+              <Text style={[styles.boutonTexte, selectionne && styles.boutonTexteActif]}>
+                {BOUTONS[section.periode]}
+              </Text>
+              {attente > 0 ? (
+                <View style={styles.boutonPastille}>
+                  <Text style={styles.boutonPastilleTexte}>{attente}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
+      {affichees.map((section) => (
         <View key={section.titre} style={styles.section}>
           <View style={styles.entete}>
             <View style={styles.pictogramme}>
@@ -120,6 +164,52 @@ export default function Quetes() {
 }
 
 const styles = StyleSheet.create({
+  boutons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  bouton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+    backgroundColor: couleurs.nuitClaire,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  boutonActif: {
+    backgroundColor: 'rgba(216,169,59,0.16)',
+    borderColor: couleurs.bordOr,
+  },
+  boutonIcone: {
+    color: couleurs.texteDoux,
+    fontSize: 14,
+  },
+  boutonTexte: {
+    color: couleurs.texteDoux,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  boutonTexteActif: {
+    color: couleurs.orClair,
+  },
+  boutonPastille: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: couleurs.or,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boutonPastilleTexte: {
+    color: couleurs.encre,
+    fontSize: 11,
+    fontWeight: '900',
+  },
   section: {
     gap: 10,
   },

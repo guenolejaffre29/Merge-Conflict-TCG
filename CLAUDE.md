@@ -39,7 +39,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-01 (GornSoup) : les cartes personnages sont aussi dans Figma, fichier « Merge Conflict TCG – Cartes » (https://www.figma.com/design/t6ICZKajbMmwD3R4nSyp6x) : une page par rareté, un composant par rareté dans la page Modèles (modifier le modèle met à jour toutes les cartes de la rareté). Les sorts n'y sont pas, à la demande de GornSoup.
 - 2026-10-01 (GornSoup) : la rareté Secrète + s'appelle Légendaire (jeu et Figma). Les sauvegardes, vitrines et échanges qui portent encore « Secrète + » sont relus en Légendaire par `nomDeRarete()` de `src/collection/collection.ts`.
 - 2026-10-01 (GornSoup) : les cartes du jeu et le booster suivent le fichier Figma (couleurs par rareté dans `theme.ts`, décors dans `src/components/carte/decor.tsx`, sachet dans `Paquet.tsx`) ; seules les données de `data/` changent le contenu des cartes. Dans la Collection et le catalogue, les cartes s'inclinent au survol ou au toucher (`CarteInclinable`).
-- 2026-10-01 (GornSoup) : mise en page inspirée d'Hémicycle, dans nos couleurs (titres à empattements, bords fins, tuiles de chiffres, barre d'onglets flottante avec pastilles), sans rien ajouter au jeu qu'il n'a pas demandé. Le Boosters (page principale) porte le bandeau de statistiques, le sachet en grand avec les chances sur le côté, sans bouton d'ouverture. La Collection est le catalogue, les decks s'ouvrent depuis elle. Un deck ne prend que les exemplaires possédés, deux au plus (`exemplairesPermis()` de `src/decks/decks.ts`). Décrit dans `docs/graphisme.md`.
+- 2026-10-01 (GornSoup) : mise en page inspirée d'Hémicycle, dans nos couleurs (titres à empattements, bords fins, tuiles de chiffres, barre d'onglets flottante avec pastilles), sans rien ajouter au jeu qu'il n'a pas demandé. Le Boosters (page principale) tient sans défiler : 6 chiffres, le sachet en grand avec les chances sur le côté, sans bouton d'ouverture ; les autres chiffres sont dans le Compte. Logo et titre du jeu en haut de tous les onglets. La Collection est le catalogue, les decks s'ouvrent depuis elle. Un deck ne prend que les exemplaires possédés, deux au plus (`exemplairesPermis()` de `src/decks/decks.ts`). Décrit dans `docs/graphisme.md`.
 - 2026-10-01 (GornSoup) : l'ouverture des boosters suit le déroulé de Pokémon TCG Pocket (découpe au doigt, pile qu'on chasse, rares face cachée, récapitulatif), avec nos propres visuels et sons ; décrite dans `docs/graphisme.md`.
 
 ## Conventions
@@ -62,6 +62,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-7ocpr2` · page principale sans défilement, bandeau du jeu
+- Demande de GornSoup : `BandeauJeu` (logo `assets/splash-icon.png` et titre) en haut de tous les onglets, monté dans `(onglets)/_layout.tsx` ; il gère l'encoche, les écrans reçoivent `top: 0` par `SafeAreaInsetsContext`.
+- Page principale sans défilement : `EcranDefilant remplir`, 6 tuiles (`StatsPrincipales`), sachet dimensionné sur la hauteur restante (`onLayout`). Les 6 autres chiffres vont dans le Compte (`StatsDuJoueur`).
+- Collection : cartes non découvertes floues (`expo-blur` installé, filtre `blur` sur Android). Quêtes : boutons par type en haut, une section à la fois.
 
 ### 2026-10-01 · `claude/project-thread-7ocpr2` · style Hémicycle, catalogue, decks, pastilles
 - Demande de GornSoup (capture d'Hémicycle en modèle) : `ui.tsx` refait (`Titre` et `SousTitre` en police à empattements `polices.titre`, `Surtitre`, `TuileStat`, panneaux aux bords fins `couleurs.bord`), barre d'onglets flottante dans `(onglets)/_layout.tsx`.

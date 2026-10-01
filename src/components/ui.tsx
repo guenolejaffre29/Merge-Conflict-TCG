@@ -275,16 +275,34 @@ const styles = StyleSheet.create({
 });
 
 // Écran qui défile sur le fond du thème, en laissant la place de l'encoche en haut.
-export function EcranDefilant({ children, gap = 14 }: { children: ReactNode; gap?: number }) {
+// Avec `remplir`, le contenu occupe au moins toute la hauteur de l'écran (un enfant en flex: 1
+// prend la place qui reste).
+export function EcranDefilant({
+  children,
+  gap = 14,
+  remplir = false,
+}: {
+  children: ReactNode;
+  gap?: number;
+  remplir?: boolean;
+}) {
   const { top } = useSafeAreaInsets();
   return (
     <Fond>
-      <ScrollView contentContainerStyle={[stylesEcran.contenu, { paddingTop: top + 16, gap }]}>{children}</ScrollView>
+      <ScrollView
+        contentContainerStyle={[stylesEcran.contenu, { paddingTop: top + 16, gap }, remplir && stylesEcran.remplir]}
+      >
+        {children}
+      </ScrollView>
     </Fond>
   );
 }
 
 const stylesEcran = StyleSheet.create({
+  remplir: {
+    flexGrow: 1,
+    paddingBottom: 16,
+  },
   contenu: {
     padding: 16,
     paddingBottom: 32,

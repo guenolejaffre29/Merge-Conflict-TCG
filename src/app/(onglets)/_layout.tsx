@@ -1,10 +1,11 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { ColorValue, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AmisProvider } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
+import { BandeauJeu } from '../../components/BandeauJeu';
 import { SuccesAutomatiques } from '../../components/Succes';
 import { DecksProvider } from '../../decks/DecksProvider';
 import { DefiProvider } from '../../defi/DefiProvider';
@@ -62,39 +63,44 @@ export default function OngletsLayout() {
 // (boosters à ouvrir, nouvelles cartes, défi du jour, quêtes à récupérer, amis et succès).
 function Onglets() {
   const { pastilles } = useNotifications();
-  const { bottom } = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const { bottom } = insets;
   return (
     <View style={styles.ecran}>
-      <Tabs
-        screenOptions={{
-          headerShown: false,
-          sceneStyle: { backgroundColor: couleurs.nuit },
-          tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }],
-          tabBarItemStyle: styles.onglet,
-          tabBarActiveBackgroundColor: 'rgba(216,169,59,0.16)',
-          tabBarActiveTintColor: couleurs.orClair,
-          tabBarInactiveTintColor: couleurs.texteDoux,
-          tabBarLabelStyle: { fontWeight: '700', fontSize: 10 },
-          tabBarBadgeStyle: styles.pastille,
-          tabBarLabelPosition: 'below-icon',
-        }}
-      >
-        <Tabs.Screen
-          name="index"
-          options={{ title: 'Boosters', tabBarIcon: icone('✦'), tabBarBadge: pastilles.boosters }}
-        />
-        <Tabs.Screen
-          name="collection"
-          options={{ title: 'Collection', tabBarIcon: icone('▦'), tabBarBadge: pastilles.collection }}
-        />
-        <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔'), tabBarBadge: pastilles.combat }} />
-        <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★'), tabBarBadge: pastilles.quetes }} />
-        <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺'), tabBarBadge: pastilles.compte }} />
-        {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
-        <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
-        {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
-        <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
-      </Tabs>
+      <BandeauJeu />
+      {/* Le bandeau prend déjà la place de l'encoche : les écrans n'ont plus à la laisser. */}
+      <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
+        <Tabs
+          screenOptions={{
+            headerShown: false,
+            sceneStyle: { backgroundColor: couleurs.nuit },
+            tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }],
+            tabBarItemStyle: styles.onglet,
+            tabBarActiveBackgroundColor: 'rgba(216,169,59,0.16)',
+            tabBarActiveTintColor: couleurs.orClair,
+            tabBarInactiveTintColor: couleurs.texteDoux,
+            tabBarLabelStyle: { fontWeight: '700', fontSize: 10 },
+            tabBarBadgeStyle: styles.pastille,
+            tabBarLabelPosition: 'below-icon',
+          }}
+        >
+          <Tabs.Screen
+            name="index"
+            options={{ title: 'Boosters', tabBarIcon: icone('✦'), tabBarBadge: pastilles.boosters }}
+          />
+          <Tabs.Screen
+            name="collection"
+            options={{ title: 'Collection', tabBarIcon: icone('▦'), tabBarBadge: pastilles.collection }}
+          />
+          <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔'), tabBarBadge: pastilles.combat }} />
+          <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★'), tabBarBadge: pastilles.quetes }} />
+          <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺'), tabBarBadge: pastilles.compte }} />
+          {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
+          <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
+          {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
+          <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
+        </Tabs>
+      </SafeAreaInsetsContext.Provider>
       <SuccesAutomatiques />
     </View>
   );

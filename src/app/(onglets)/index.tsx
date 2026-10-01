@@ -5,8 +5,8 @@ import { useBoosters } from '../../boosters/BoostersProvider';
 import { cartesNouvelles } from '../../boosters/ouverture';
 import { CarteTirable, contientRareteGarantie, tirerBooster } from '../../boosters/tirage';
 import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
-import { Paquet } from '../../components/carte/Paquet';
-import { BandeauStats } from '../../components/BandeauStats';
+import { FORMAT_PAQUET, Paquet } from '../../components/carte/Paquet';
+import { StatsPrincipales } from '../../components/BandeauStats';
 import { EcranDefilant, Pastille, SousTitre, Surtitre, Texte } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
@@ -47,7 +47,12 @@ export default function Boosters() {
   // Le sachet prend toute la place laissée par la colonne des chances.
   const largeurUtile = Math.min(width, 900) - 32;
   const largeurChances = largeurUtile > 600 ? 210 : 96;
-  const largeurPaquet = Math.min(400, largeurUtile - largeurChances - 12);
+  // Tout tient sans défiler : le sachet prend la hauteur qui reste sous les chiffres.
+  const [hauteurZone, setHauteurZone] = useState(0);
+  const largeurPaquet = Math.max(
+    120,
+    Math.min(400, largeurUtile - largeurChances - 12, hauteurZone > 0 ? (hauteurZone - 28) / FORMAT_PAQUET : 250),
+  );
 
   const commencer = () => {
     if (charge && disponibles > 0) setOuverture(true);
@@ -73,67 +78,69 @@ export default function Boosters() {
   const chances = chancesAffichees(boosters.raretes);
 
   return (
-    <EcranDefilant>
-      <BandeauStats />
+    <EcranDefilant remplir gap={12}>
+      <StatsPrincipales />
 
       <View style={styles.entete}>
         <View style={styles.enteteTexte}>
           <Surtitre>Booster · {boosters.cartes_par_booster} cartes</Surtitre>
           <SousTitre>{indications}</SousTitre>
         </View>
-        {illimite ? <Pastille or>Mode test</Pastille> : null}
-      </View>
-      <View style={styles.compteurs}>
-        <Compteur titre="Gratuits" valeur={illimite ? '∞' : String(gratuits)} />
-        <Compteur titre="Bonus" valeur={illimite ? '∞' : String(bonus)} or />
-      </View>
-
-      {/* Le sachet, en grand, et les chances de chaque rareté sur le côté. */}
-      <View style={styles.zone}>
-        <View style={styles.scene}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.socle,
-              {
-                width: largeurPaquet * 0.8,
-                opacity: flotte.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.35] }),
-                transform: [{ scaleX: flotte.interpolate({ inputRange: [0, 1], outputRange: [1, 0.85] }) }],
-              },
-            ]}
-          />
-          <Animated.View
-            style={{ transform: [{ translateY: flotte.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}
-          >
-            <Pressable
-              onPress={commencer}
-              disabled={!charge || disponibles === 0}
-              accessibilityRole="button"
-              accessibilityLabel="Ouvrir le booster"
-              style={disponibles === 0 && charge ? styles.eteint : null}
-            >
-              <Paquet largeur={largeurPaquet} />
-            </Pressable>
-          </Animated.View>
+        <View style={styles.compteurs}>
+          {illimite ? <Pastille or>Mode test</Pastille> : null}
+          <Compteur titre="Gratuits" valeur={illimite ? '∞' : String(gratuits)} />
+          <Compteur titre="Bonus" valeur={illimite ? '∞' : String(bonus)} or />
         </View>
+      </View>
 
-        <View style={[styles.chances, { width: largeurChances }]}>
-          {chances.map((r) => {
-            const or = estRareteOr(r.nom);
-            return (
-              <View key={r.nom} style={[styles.chance, or && styles.chanceOr]}>
-                <Text style={[styles.chanceNom, or && { color: couleurs.orClair }]}>
-                  <Text style={{ color: or ? couleurs.or : couleurs.violetVif }}>{styleRarete(r.nom).symbole} </Text>
-                  {r.nom}
-                </Text>
-                <View style={styles.chanceChiffres}>
-                  <Text style={styles.chanceValeur}>{r.chance} %</Text>
-                  <Text style={styles.chanceDerniere}>↑ {r.chance_derniere_carte} %</Text>
+      {/* Le sachet, en grand, et les chances de chaque rareté sur le côté, dans la place qui reste. */}
+      <View style={styles.place} onLayout={(e) => setHauteurZone(e.nativeEvent.layout.height)}>
+        <View style={styles.zone}>
+          <View style={styles.scene}>
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.socle,
+                {
+                  width: largeurPaquet * 0.8,
+                  opacity: flotte.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0.35] }),
+                  transform: [{ scaleX: flotte.interpolate({ inputRange: [0, 1], outputRange: [1, 0.85] }) }],
+                },
+              ]}
+            />
+            <Animated.View
+              style={{ transform: [{ translateY: flotte.interpolate({ inputRange: [0, 1], outputRange: [0, -8] }) }] }}
+            >
+              <Pressable
+                onPress={commencer}
+                disabled={!charge || disponibles === 0}
+                accessibilityRole="button"
+                accessibilityLabel="Ouvrir le booster"
+                style={disponibles === 0 && charge ? styles.eteint : null}
+              >
+                <Paquet largeur={largeurPaquet} />
+              </Pressable>
+            </Animated.View>
+          </View>
+
+          <View style={[styles.chances, { width: largeurChances }]}>
+            {chances.map((r) => {
+              const or = estRareteOr(r.nom);
+              return (
+                <View key={r.nom} style={[styles.chance, or && styles.chanceOr]}>
+                  <Text style={[styles.chanceNom, or && { color: couleurs.orClair }]}>
+                    <Text style={{ color: or ? couleurs.or : couleurs.violetVif }}>{styleRarete(r.nom).symbole} </Text>
+                    {r.nom}
+                  </Text>
+                  <View style={styles.chanceChiffres}>
+                    <Text style={styles.chanceValeur}>{r.chance} %</Text>
+                    <Text style={styles.chanceDerniere}>↑ {r.chance_derniere_carte} %</Text>
+                  </View>
                 </View>
-              </View>
-            );
-          })}
-          <Text style={styles.legende}>↑ : la dernière carte, qui a plus de chances d’être rare.</Text>
+              );
+            })}
+            <Text style={styles.legende}>↑ : la dernière carte, qui a plus de chances d’être rare.</Text>
+          </View>
         </View>
       </View>
 
@@ -181,8 +188,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   compteurs: {
-    flexDirection: 'row',
-    gap: 8,
+    alignItems: 'flex-end',
+    gap: 4,
+  },
+  place: {
+    flexGrow: 1,
+    flexBasis: 0,
+    minHeight: 320,
   },
   compteur: {
     flexDirection: 'row',
@@ -192,8 +204,8 @@ const styles = StyleSheet.create({
     borderColor: couleurs.bord,
     backgroundColor: couleurs.nuitClaire,
     borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
   },
   compteurOr: {
     borderColor: couleurs.bordOr,
@@ -211,6 +223,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   zone: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -219,7 +236,7 @@ const styles = StyleSheet.create({
   scene: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
+    paddingVertical: 12,
   },
   socle: {
     position: 'absolute',
