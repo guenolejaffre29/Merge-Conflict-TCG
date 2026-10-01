@@ -123,6 +123,11 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Holographique : reflet étendu à toute la carte, puis remis sur l'illustration seulement à la demande de GornSoup (composant `Holo` de `CarteVisuelle.tsx`). L'irisation au survol de `CarteInclinable` couvre toujours toute la carte.
 - Appris : dans le conteneur, `pkill -f "expo start"` tue aussi le shell qui le lance (sa ligne de commande contient le motif) ; relancer Metro depuis un petit script.
 
+### 2026-10-01 · `claude/project-thread-c6wd3e` · ouverture des boosters plus fluide
+- Demande de GornSoup : animation d'ouverture « plus fluide et naturelle ». `OuvertureBooster.tsx` : valeurs animées par carte (fini le saut de la carte du dessus remise au centre avant de disparaître), cartes du dessous visibles face visible et qui remontent avec un ressort, carte lancée avec l'élan du doigt (vitesse lissée), carte soulevée au toucher, retournement 3D (`rotateY`), sortie du sachet en étapes qui se chevauchent, bande qui se soulève pendant la découpe, sachet qui flotte, récapitulatif en cascade.
+- `useNativeDriver` sur téléphone pour tout ce qui est transformation ou opacité ; le trait de découpe (`left`/`width`) reste sur le fil JavaScript, dans un calque à part.
+- Appris : dans le conteneur, Metro ne recharge pas les fichiers modifiés, il faut relancer `expo start --clear` (et `pkill -f "expo start"` tue aussi le shell qui le lance).
+
 ### 2026-10-01 · `claude/project-thread-c6wd3e` · ouverture des boosters façon TCG Pocket
 - Demande de GornSoup : l'ouverture reprend le déroulé de Pokémon TCG Pocket (avec nos visuels, aucun élément de Pokémon). Plein écran dans `src/components/booster/OuvertureBooster.tsx` (monté seulement pendant une ouverture) : découpe du sachet au doigt le long de « Ouvrir ici », cartes qui sortent par le haut, pile qu'on chasse d'un glissement, cartes Full Art et plus face cachée à retourner, récapitulatif 3 + 2 avec « Nouvelle ».
 - Logique pure testée dans `src/boosters/ouverture.ts` (`ordreDeRevelation`, `arriveCachee`, `cartesNouvelles`, `avancerDecoupe`). Le booster n'est consommé qu'une fois le sachet découpé (fermer avant ne coûte rien).
