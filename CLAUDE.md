@@ -38,6 +38,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-01 (GornSoup, document de conception du 1er octobre) : chaque personnage a ses raretés dans `raretes` de `data/cartes/personnages.json` (profs de base en Commune / Holographique / Full Art, versions alternatives en Alternative / Alternative Full Art, secrètes en Secrète, les quatre créateurs en Secrète +). Les sorts sont dans `raretes_des_sorts` de `data/boosters.json`. Le code passe par `raretesDeCarte()` et `estSecrete()` de `src/donnees/`. Vie et attaque restent à fixer après les tests d'équilibre.
 - 2026-10-01 (GornSoup) : les cartes personnages sont aussi dans Figma, fichier « Merge Conflict TCG – Cartes » (https://www.figma.com/design/t6ICZKajbMmwD3R4nSyp6x) : une page par rareté, un composant par rareté dans la page Modèles (modifier le modèle met à jour toutes les cartes de la rareté). Les sorts n'y sont pas, à la demande de GornSoup.
 - 2026-10-01 (GornSoup) : la rareté Secrète + s'appelle Légendaire (jeu et Figma). Les sauvegardes, vitrines et échanges qui portent encore « Secrète + » sont relus en Légendaire par `nomDeRarete()` de `src/collection/collection.ts`.
+- 2026-10-01 (GornSoup) : les cartes du jeu et le booster suivent le fichier Figma (couleurs par rareté dans `theme.ts`, décors dans `src/components/carte/decor.tsx`, sachet dans `Paquet.tsx`) ; seules les données de `data/` changent le contenu des cartes. Dans la Collection et le catalogue, les cartes s'inclinent au survol ou au toucher (`CarteInclinable`).
 
 ## Conventions
 
@@ -59,6 +60,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-01 · `claude/project-thread-sz7ff1` · design Figma dans le jeu
+- Cartes redessinées d'après les modèles Figma : `StyleRarete` refait (cadre, fond, liseré, badges, cœur, irisation, voiles, décor, halo), décors SVG dans `decor.tsx` (formes, nuit étoilée, nébuleuses, éclats, reflets en diagonale), cotes de `gabarit.ts` alignées sur Figma. Légendaire dans son style prismatique.
+- `CarteInclinable` (Collection, catalogue et leurs zooms) : inclinaison, reflet qui suit le pointeur, irisation sur les raretés brillantes ; `inclinaison()` testée. Dans le zoom, toucher la carte ne ferme plus la fenêtre.
+- Booster `Paquet.tsx` refait comme « Booster – Face avant » du Figma (la prop `vedette` a disparu).
+- Appris : dans le conteneur, Metro ne voit pas les fichiers modifiés ; relancer `expo start --clear` pour essayer. Reste : vraies illustrations (les photos de Kamp ne sont que dans Figma), dos de carte pas encore dans Figma.
 
 ### 2026-10-01 · `claude/project-thread-sz7ff1` · Légendaire et retouches Figma
 - Secrète + renommée Légendaire partout (`data/`, `theme.ts`, `RARETES_SECRETES`, `RARETES_CACHEES`, tests, docs) ; ancien nom relu par `nomDeRarete()` dans `lireCollection`, `lireProfil`, échanges et profils d'amis (testé).

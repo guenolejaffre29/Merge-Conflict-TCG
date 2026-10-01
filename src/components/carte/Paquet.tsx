@@ -1,158 +1,163 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-
-import { couleurs, degrades } from '../../theme/theme';
-import { CarteVisuelle, DosDeCarte } from './CarteVisuelle';
-import { BordCrante, IconeMerge, Rayons, Rayures } from './dessins';
-import { InfosCarte } from './infosCarte';
+import Svg, {
+  Circle,
+  ClipPath,
+  Defs,
+  G,
+  Line,
+  LinearGradient as Degrade,
+  Path,
+  Polygon,
+  Rect,
+  Stop,
+} from 'react-native-svg';
 
 type Props = {
   largeur?: number;
-  // Carte mise en avant sur le sachet, comme le Pokémon d'un booster.
-  vedette: InfosCarte | null;
   // De 0 à 1 : la bande du haut se détache quand on déchire le sachet.
   dechirure?: Animated.Value;
 };
 
-export const FORMAT_PAQUET = 1.62;
+// Le sachet est dessiné comme la face avant du booster dans Figma (« Booster – Face avant », 640 × 1080).
+const L = 640;
+const H = 1080;
+export const FORMAT_PAQUET = H / L;
+// Hauteur de la bande qui part à la déchirure : juste sous la ligne « Ouvrir ici ».
+const BANDE = 100;
 
-// Aluminium du sachet : violet profond avec des reflets clairs, et bords argentés.
-const ALU: readonly [string, string, ...string[]] = ['#9A52C4', '#5A1D78', '#2A0E38', '#4A1860', '#8B3FB2'];
-const BORD = '#CDBBD9';
-const BORD_FONCE = '#8E77A0';
+// Contour du sachet : bords crantés en haut et en bas (dents de 10 px).
+function contour(): string {
+  const pas = 20;
+  let d = 'M0 10';
+  for (let x = 0; x < L; x += pas) d += ` L${x + pas / 2} 0 L${x + pas} 10`;
+  d += ` L${L} ${H - 10}`;
+  for (let x = L; x > 0; x -= pas) d += ` L${x - pas / 2} ${H} L${x - pas} ${H - 10}`;
+  return d + ' Z';
+}
+const CONTOUR = contour();
 
-// Sachet de booster façon Pokémon ou Magic : bords crantés argentés, aluminium violet,
-// rayons de lumière derrière la carte vedette, éventail de cartes et bandeau d'édition.
-export function Paquet({ largeur = 220, vedette, dechirure }: Props) {
-  const f = largeur / 220;
+// Bandes en diagonale (45°), entre les droites x + y = debut et x + y = fin.
+const BANDES: { debut: number; fin: number; couleur: string; opacite: number }[] = [
+  { debut: 700, fin: 880, couleur: '#A3509B', opacite: 0.5 },
+  { debut: 960, fin: 1140, couleur: '#8E2A85', opacite: 0.5 },
+  { debut: 1180, fin: 1360, couleur: '#C99BC4', opacite: 0.22 },
+];
+const bande = (a: number, b: number) => `${a},0 ${b},0 ${b - H},${H} ${a - H},${H}`;
+const STRIES = Array.from({ length: L / 8 }, (_, i) => i * 8 + 3);
+
+function Sachet() {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <Svg width="100%" height="100%" viewBox={`0 0 ${L} ${H}`}>
+      <Defs>
+        <Degrade id={`${id}f`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#6A1A63" />
+          <Stop offset="1" stopColor="#3F0E3A" />
+        </Degrade>
+        <ClipPath id={`${id}c`}>
+          <Rect x={0} y={70} width={L} height={H - 140} />
+        </ClipPath>
+      </Defs>
+      <Path d={CONTOUR} fill={`url(#${id}f)`} />
+      {/* Sertissages striés du haut et du bas */}
+      <Rect x={0} y={0} width={L} height={70} fill="#2E0A2A" opacity={0.35} />
+      <Rect x={0} y={H - 70} width={L} height={70} fill="#2E0A2A" opacity={0.35} />
+      <G stroke="#FFFFFF" strokeOpacity={0.08} strokeWidth={2}>
+        {STRIES.map((x) => (
+          <Line key={`h${x}`} x1={x} y1={10} x2={x} y2={60} />
+        ))}
+        {STRIES.map((x) => (
+          <Line key={`b${x}`} x1={x} y1={H - 60} x2={x} y2={H - 10} />
+        ))}
+      </G>
+      <G clipPath={`url(#${id}c)`}>
+        {BANDES.map((b) => (
+          <Polygon key={b.debut} points={bande(b.debut, b.fin)} fill={b.couleur} opacity={b.opacite} />
+        ))}
+      </G>
+      <Line x1={40} y1={96} x2={600} y2={96} stroke="#EEDDEB" strokeOpacity={0.45} strokeWidth={2} strokeDasharray="8 8" />
+      {/* Emblème : deux branches qui fusionnent */}
+      <G transform="translate(270 392)">
+        <Path d="M30 20 V100" stroke="#FFFFFF" strokeWidth={9} strokeLinecap="round" />
+        <Path d="M30 100 C30 70 60 70 90 50" stroke="#C99BC4" strokeWidth={9} strokeLinecap="round" fill="none" />
+        <Circle cx={30} cy={16} r={14} fill="#5C1556" stroke="#FFFFFF" strokeWidth={7} />
+        <Circle cx={30} cy={104} r={14} fill="#A3509B" stroke="#FFFFFF" strokeWidth={7} />
+        <Circle cx={92} cy={46} r={14} fill="#5C1556" stroke="#C99BC4" strokeWidth={7} />
+      </G>
+    </Svg>
+  );
+}
+
+// Sachet de booster, d'après la maquette Figma : aluminium violet, sertissages striés, bandes en
+// diagonale, logo au centre. La bande du haut part quand on déchire le sachet.
+export function Paquet({ largeur = 220, dechirure }: Props) {
+  const f = largeur / L;
   const hauteur = largeur * FORMAT_PAQUET;
-  const cran = 12 * f;
-  const bande = 30 * f;
   const [reflet] = useState(() => new Animated.Value(0));
-  const [rotation] = useState(() => new Animated.Value(0));
+  const [zero] = useState(() => new Animated.Value(0));
+  const tirage = dechirure ?? zero;
 
-  // Reflet de lumière qui balaie le sachet, et rayons qui tournent lentement.
+  // Reflet de lumière qui balaie le sachet.
   useEffect(() => {
     const boucle = Animated.loop(
       Animated.sequence([
-        Animated.timing(reflet, {
-          toValue: 1,
-          duration: 2200,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: false,
-        }),
+        Animated.timing(reflet, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
         Animated.delay(1400),
         Animated.timing(reflet, { toValue: 0, duration: 0, useNativeDriver: false }),
       ]),
     );
-    const tour = Animated.loop(
-      Animated.timing(rotation, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: false }),
-    );
     boucle.start();
-    tour.start();
-    return () => {
-      boucle.stop();
-      tour.stop();
-    };
-  }, [reflet, rotation]);
+    return () => boucle.stop();
+  }, [reflet]);
 
-  const zero = dechirure ?? new Animated.Value(0);
   const bandeStyle = {
-    opacity: zero.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
+    opacity: tirage.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
     transform: [
-      { translateY: zero.interpolate({ inputRange: [0, 1], outputRange: [0, -70 * f] }) },
-      { translateX: zero.interpolate({ inputRange: [0, 1], outputRange: [0, 40 * f] }) },
-      { rotate: zero.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '14deg'] }) },
+      { translateY: tirage.interpolate({ inputRange: [0, 1], outputRange: [0, -70 * f * 3] }) },
+      { translateX: tirage.interpolate({ inputRange: [0, 1], outputRange: [0, 40 * f * 3] }) },
+      { rotate: tirage.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '14deg'] }) },
     ],
   };
-  const largeurVedette = 92 * f;
-  const rayons = 230 * f;
+  const texte = (taille: number) => ({ fontSize: Math.max(5, taille * f) });
 
   return (
     <View style={[styles.paquet, { width: largeur, height: hauteur }]}>
-      {/* Bande du haut, soudée et crantée, qui part quand on déchire. */}
-      <Animated.View style={[styles.bande, { height: cran + bande }, bandeStyle]}>
-        <BordCrante largeur={largeur} hauteur={cran} couleur={BORD} />
-        <LinearGradient colors={[BORD, BORD_FONCE]} style={[styles.remplir, styles.centre]}>
-          <Rayures couleur="#FFFFFF" ecart={4 * f} opacite={0.18} />
-          <Text style={[styles.bandeTexte, { fontSize: 8.5 * f }]}>✂ DÉCHIRER ICI ✂</Text>
-        </LinearGradient>
+      {/* Corps du sachet, sous la ligne d'ouverture */}
+      <View style={[styles.morceau, { top: BANDE * f, height: hauteur - BANDE * f }]}>
+        <View style={{ width: largeur, height: hauteur, marginTop: -BANDE * f }}>
+          <Sachet />
+        </View>
+      </View>
+      {/* Bande du haut, qui part à la déchirure */}
+      <Animated.View style={[styles.morceau, { top: 0, height: BANDE * f }, bandeStyle]}>
+        <View style={{ width: largeur, height: hauteur }}>
+          <Sachet />
+        </View>
       </Animated.View>
 
-      <View style={[styles.corps, { top: cran + bande, bottom: cran + 10 * f }]}>
-        <LinearGradient
-          colors={ALU}
-          locations={[0, 0.3, 0.55, 0.8, 1]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <Rayures couleur="#FFFFFF" ecart={10 * f} opacite={0.04} />
-
-        {/* Rayons qui tournent derrière les cartes */}
-        <View style={[StyleSheet.absoluteFill, styles.centre, { top: 70 * f }]}>
-          <Animated.View
-            style={{
-              transform: [{ rotate: rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
-            }}
-          >
-            <Rayons taille={rayons} couleur={couleurs.orClair} nombre={18} opacite={0.16} />
-          </Animated.View>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.centre]}>
+        <Text style={[styles.ouvrir, texte(11), { position: 'absolute', top: 104 * f, letterSpacing: 2 * f }]}>
+          OUVRIR ICI
+        </Text>
+        <View style={[styles.centre, { marginTop: 270 * f }]}>
+          <Text style={[styles.logo, texte(82), { lineHeight: 80 * f }]}>MERGE</Text>
+          <Text style={[styles.logo, texte(82), { lineHeight: 80 * f }]}>CONFLICT</Text>
+          <Text style={[styles.tcg, texte(16), { marginTop: 14 * f, letterSpacing: 6 * f }]}>TRADING CARD GAME</Text>
         </View>
-
-        {/* Logo */}
-        <View style={[styles.centre, { paddingTop: 8 * f, gap: 1 * f }]}>
-          <LinearGradient
-            colors={degrades.or}
-            style={[
-              styles.centre,
-              styles.medaillon,
-              { width: 30 * f, height: 30 * f, borderRadius: 15 * f, borderWidth: 1.5 * f },
-            ]}
-          >
-            <IconeMerge taille={19 * f} couleur={couleurs.encre} />
-          </LinearGradient>
-          <Text style={[styles.logo, { fontSize: 21 * f, lineHeight: 22 * f }]}>MERGE</Text>
-          <Text style={[styles.logo, { fontSize: 21 * f, lineHeight: 22 * f }]}>CONFLICT</Text>
-          <Text style={[styles.tcg, { fontSize: 7.5 * f }]}>TRADING CARD GAME</Text>
-        </View>
-
-        {/* Éventail de cartes : deux dos et la carte vedette devant */}
-        <View style={[styles.remplir, styles.centre]}>
-          <View style={[styles.halo, { width: 120 * f, height: 120 * f, borderRadius: 60 * f }]} />
-          <View style={[styles.eventail, { transform: [{ rotate: '-16deg' }, { translateX: -34 * f }] }]}>
-            <DosDeCarte largeur={largeurVedette * 0.86} />
-          </View>
-          <View style={[styles.eventail, { transform: [{ rotate: '14deg' }, { translateX: 34 * f }] }]}>
-            <DosDeCarte largeur={largeurVedette * 0.86} />
-          </View>
-          {vedette ? (
-            <View style={{ transform: [{ rotate: '-3deg' }] }}>
-              <CarteVisuelle carte={vedette} rarete="Secrète" largeur={largeurVedette} miniature />
+        <View style={[styles.infos, { top: 930 * f, left: 48 * f, right: 48 * f }]}>
+          {['5 CARTES', 'ÉDITION 1'].map((t) => (
+            <View key={t} style={[styles.pastille, { borderRadius: 8 * f, paddingHorizontal: 14 * f, paddingVertical: 8 * f }]}>
+              <Text style={[styles.pastilleTexte, texte(14), { letterSpacing: 1.4 * f }]}>{t}</Text>
             </View>
-          ) : null}
+          ))}
         </View>
+      </View>
 
-        {/* Bandeau du bas */}
-        <LinearGradient
-          colors={['#8E6618', '#F5D98A', '#D8A93B', '#FBE7A1', '#8E6618']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={[styles.centre, { paddingVertical: 4 * f }]}
-        >
-          <Text style={[styles.edition, { fontSize: 9.5 * f }]}>ÉDITION RENTRÉE 2026</Text>
-        </LinearGradient>
-        <View style={[styles.ligneBas, { paddingVertical: 5 * f, paddingHorizontal: 10 * f }]}>
-          <Text style={[styles.cartes, { fontSize: 8 * f }]}>IUT INFO</Text>
-          <View style={[styles.pastilleCartes, { borderRadius: 8 * f, paddingHorizontal: 6 * f }]}>
-            <Text style={[styles.cartesNombre, { fontSize: 8.5 * f }]}>5 CARTES</Text>
-          </View>
-        </View>
-
-        {/* Reflet qui balaie l'aluminium */}
+      {/* Reflet qui balaie l'aluminium */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.coupe]}>
         <Animated.View
-          pointerEvents="none"
           style={[
             styles.reflet,
             {
@@ -165,36 +170,12 @@ export function Paquet({ largeur = 220, vedette, dechirure }: Props) {
           ]}
         >
           <LinearGradient
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
+            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
-
-        {/* Plis de l'aluminium sur les côtés */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(0,0,0,0.35)', 'rgba(255,255,255,0.08)', 'rgba(0,0,0,0)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={[styles.pli, { left: 0, width: 14 * f }]}
-        />
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(0,0,0,0)', 'rgba(255,255,255,0.08)', 'rgba(0,0,0,0.35)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={[styles.pli, { right: 0, width: 14 * f }]}
-        />
-      </View>
-
-      {/* Soudure et bord cranté du bas */}
-      <View style={[styles.bas, { height: cran + 10 * f }]}>
-        <LinearGradient colors={[BORD_FONCE, BORD]} style={{ height: 10 * f }}>
-          <Rayures couleur="#FFFFFF" ecart={4 * f} opacite={0.18} />
-        </LinearGradient>
-        <BordCrante largeur={largeur} hauteur={cran} couleur={BORD} bas />
       </View>
     </View>
   );
@@ -202,98 +183,50 @@ export function Paquet({ largeur = 220, vedette, dechirure }: Props) {
 
 const styles = StyleSheet.create({
   paquet: {
-    filter: 'drop-shadow(0px 10px 18px rgba(0,0,0,0.55))',
+    filter: 'drop-shadow(0px 12px 18px rgba(26,0,20,0.55))',
   },
-  bande: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 2,
-  },
-  corps: {
+  morceau: {
     position: 'absolute',
     left: 0,
     right: 0,
     overflow: 'hidden',
   },
-  bas: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  remplir: {
-    flex: 1,
-  },
   centre: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bandeTexte: {
-    color: '#3A2248',
-    fontWeight: '900',
-    letterSpacing: 2,
+  coupe: {
+    overflow: 'hidden',
   },
-  medaillon: {
-    borderColor: '#FBE7A1',
+  ouvrir: {
+    color: '#EEDDEB',
+    opacity: 0.6,
+    fontWeight: '600',
   },
   logo: {
-    color: couleurs.orClair,
+    color: '#FFFFFF',
     fontWeight: '900',
-    letterSpacing: 2,
-    textShadowColor: 'rgba(0,0,0,0.7)',
-    textShadowRadius: 6,
-    textShadowOffset: { width: 0, height: 2 },
+    letterSpacing: -1,
   },
   tcg: {
-    color: couleurs.lavande,
-    fontWeight: '800',
-    letterSpacing: 3,
+    color: '#C99BC4',
+    fontWeight: '700',
   },
-  halo: {
+  infos: {
     position: 'absolute',
-    backgroundColor: 'rgba(245,217,138,0.16)',
-    boxShadow: '0px 0px 40px rgba(245,217,138,0.5)',
-  },
-  eventail: {
-    position: 'absolute',
-    opacity: 0.95,
-  },
-  edition: {
-    color: couleurs.encre,
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  },
-  ligneBas: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
   },
-  cartes: {
-    color: couleurs.lavande,
-    fontWeight: '800',
-    letterSpacing: 2,
+  pastille: {
+    backgroundColor: 'rgba(46,10,42,0.55)',
   },
-  pastilleCartes: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    borderWidth: 1,
-    borderColor: 'rgba(245,217,138,0.6)',
-    paddingVertical: 1,
-  },
-  cartesNombre: {
-    color: couleurs.orClair,
-    fontWeight: '900',
-    letterSpacing: 1,
+  pastilleTexte: {
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   reflet: {
     position: 'absolute',
-    top: -40,
-    bottom: -40,
-  },
-  pli: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
+    top: -60,
+    bottom: -60,
   },
 });

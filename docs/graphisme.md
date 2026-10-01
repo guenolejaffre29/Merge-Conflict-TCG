@@ -23,16 +23,27 @@ Tant qu'une carte n'a pas d'illustration, sa place montre un fond à points, une
 
 ### Selon la rareté
 
-| Rareté | Symbole | Cadre | Corps | Illustration |
-| --- | --- | --- | --- | --- |
-| Commune | ● | violet | lavande | dans le cadre |
-| Holographique | ◆ | violet | lavande | dans le cadre, reflet arc-en-ciel |
-| Full Art | ★ | violet foncé | – | toute la carte, textes en blanc |
-| Alternative | ★★ | or | noir violacé, textes or | dans le cadre |
-| Alternative Full Art | ★★★ | or | – | toute la carte |
-| Secrète | ♛ | or | noir | toute la carte, reflet arc-en-ciel doré |
+Depuis le 2026-10-01, chaque rareté reprend son modèle du fichier Figma « Merge Conflict TCG – Cartes » (page Modèles) : couleurs dans `STYLES_RARETE` de `theme.ts`, décors (formes, ciel étoilé, éclats, reflets en diagonale, liseré) dans [src/components/carte/decor.tsx](../src/components/carte/decor.tsx).
 
-Les cadres et badges sont en dégradés (or métallique ou violet), le cœur de vie est dessiné en SVG, et les raretés brillantes (Holographique, Alternative, Secrète) ont un reflet de lumière en diagonale.
+| Rareté | Symbole | Cadre | Fond | Illustration |
+| --- | --- | --- | --- | --- |
+| Commune | ● | prune | gris lavande, formes rondes | dans le cadre |
+| Holographique | ◆ | prune | gris lavande, formes rondes | dans le cadre, irisation arc-en-ciel |
+| Full Art | ★ | prune | – | toute la carte, irisation, voiles légers pour lire le texte |
+| Alternative | ★★ | or | prune sombre, liseré et cercles dorés | dans le cadre |
+| Alternative Full Art | ★★★ | or | – | toute la carte, irisation |
+| Secrète | ♛ | or irisé, halo doré | nuit étoilée, nébuleuse, éclats | toute la carte |
+| Légendaire | ♛+ | prismatique, halo rose et bleu | nuit étoilée, deux nébuleuses, éclats colorés | toute la carte |
+
+Les textes restent un peu plus grands que dans Figma pour être lisibles sur téléphone. Le nom, l'attaque, la vie et l'effet viennent toujours de `data/cartes/`.
+
+### Cartes inclinables
+
+Dans la Collection et le catalogue, les cartes sont enveloppées dans `CarteInclinable` ([src/components/carte/CarteInclinable.tsx](../src/components/carte/CarteInclinable.tsx)) : au survol (web) ou au toucher (téléphone), la carte s'incline vers le pointeur, une tache de lumière le suit et, sur les raretés brillantes, une irisation arc-en-ciel glisse dans l'autre sens. Elle revient en place quand on lâche.
+
+### Booster
+
+Le sachet ([src/components/carte/Paquet.tsx](../src/components/carte/Paquet.tsx)) reprend « Booster – Face avant » du Figma : aluminium prune, sertissages striés, bandes en diagonale, logo, pastilles « 5 CARTES » et « ÉDITION 1 ». La bande au-dessus de « Ouvrir ici » part quand on déchire le sachet.
 
 ### Catalogue
 

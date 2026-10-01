@@ -31,28 +31,47 @@ export const degrades = {
 
 type Degrade = readonly [string, string, ...string[]];
 
-// Or métallique : plusieurs reflets pour imiter la dorure.
-const orMetal: Degrade = ['#FBE7A1', '#D8A93B', '#8E6618', '#F5D98A', '#B8862A'];
-const violetCadre: Degrade = ['#9B4FC4', '#5C1F73', '#3B1450'];
-
-// Apparence d'une carte selon sa rareté.
+// Apparence d'une carte selon sa rareté, d'après le fichier Figma « Merge Conflict TCG – Cartes »
+// (page Modèles, un composant par rareté). Les couleurs viennent des composants.
 export type StyleRarete = {
+  // Cadre extérieur de la carte (dégradé en diagonale).
   cadre: Degrade;
-  // Fond du corps de la carte (hors illustration).
+  // Fond de la carte, à l'intérieur du cadre (hors illustration pleine).
   corps: Degrade;
+  // Liseré du fond (null : pas de liseré).
+  contourCorps: Degrade | null;
   titre: string;
   texte: string;
-  // Badges attaque et vie, pastille « Effet ».
+  // Citation et pied de carte.
+  citation: string;
+  pied: string;
+  // Badge d'attaque et pastille « Effet ».
   badge: Degrade;
   badgeTexte: string;
-  // Couleur des liserés (cadre de l'illustration, bloc effet).
+  badgeContour: string | null;
+  // Cœur de vie.
+  coeur: Degrade;
+  coeurTexte: string;
+  coeurContour: string;
+  // Liserés : cadre de l'illustration, bloc effet, séparateur.
   accent: string;
-  // Fond du bloc effet.
+  // Fond et bord du bloc effet.
   effet: string;
+  effetBord: string;
+  // Fond de la place réservée à l'illustration, et couleur des initiales.
+  illustration: Degrade;
+  initiales: string;
   // L'illustration couvre toute la carte.
   pleineIllustration: boolean;
-  // Reflet arc-en-ciel sur l'illustration.
+  // Voile sombre en haut et en bas des cartes à illustration pleine, juste pour lire le texte.
+  voile: string | null;
+  // Reflet arc-en-ciel sur l'illustration, et son opacité.
   holo: Degrade | null;
+  opaciteHolo: number;
+  // Décor du fond : formes rondes, ou ciel étoilé avec éclats (raretés secrètes).
+  decor: 'formes' | 'formesOr' | 'etoiles' | 'etoilesLegendaire' | null;
+  // Halo autour de la carte.
+  lueur: string;
   // Reflet de lumière sur toute la carte (cartes brillantes).
   brillance: boolean;
   // Rareté noir et or.
@@ -61,69 +80,140 @@ export type StyleRarete = {
   symbole: string;
 };
 
+const IRISATION: Degrade = ['#FF4FD8', '#6A5BFF', '#3FE0FF', '#7CFF8A', '#FFE45C', '#FF4FD8'];
+const OR_METAL: Degrade = ['#FFF1B5', '#E3B347', '#9C6A14', '#F6D774', '#B7841F'];
+const PRISME: Degrade = ['#FF6FD8', '#FFD36F', '#6FFFB0', '#6FC8FF', '#B36FFF', '#FF6FD8'];
+
 const commune: StyleRarete = {
-  cadre: violetCadre,
-  corps: ['#EFE8F4', '#D5C9E0'],
-  titre: couleurs.encre,
-  texte: '#2B1A33',
-  badge: [couleurs.violetVif, '#5C1F73'],
+  cadre: ['#5A1755', '#4A1245', '#3A0D36'],
+  corps: ['#C6BEC9', '#BCB4BF', '#B2A9B5'],
+  contourCorps: null,
+  titre: '#2E0A2A',
+  texte: '#352A36',
+  citation: '#5F5263',
+  pied: '#5F5263',
+  badge: ['#8E2A85', '#7B2074', '#661A60'],
   badgeTexte: '#FFFFFF',
-  accent: couleurs.violet,
-  effet: '#FAF7FC',
+  badgeContour: null,
+  coeur: ['#A0389A', '#8E2A85', '#74206C'],
+  coeurTexte: '#FFFFFF',
+  coeurContour: 'rgba(255,255,255,0.35)',
+  accent: '#7B2074',
+  effet: '#DDD8DF',
+  effetBord: '#A89EAC',
+  illustration: ['#C39BD8', '#7B3A9E', '#3B1450'],
+  initiales: 'rgba(255,255,255,0.55)',
   pleineIllustration: false,
+  voile: null,
   holo: null,
+  opaciteHolo: 0,
+  decor: 'formes',
+  lueur: '0px 5px 12px rgba(51,8,46,0.4)',
   brillance: false,
   or: false,
   symbole: '●',
 };
 
+const fullArt: StyleRarete = {
+  ...commune,
+  titre: '#FFFFFF',
+  texte: '#F6EEF5',
+  citation: '#DCCBD9',
+  pied: '#E8DDE6',
+  accent: '#B784B1',
+  effet: 'transparent',
+  effetBord: 'transparent',
+  initiales: 'rgba(255,255,255,0.6)',
+  pleineIllustration: true,
+  voile: '#2E0A2A',
+  holo: IRISATION,
+  opaciteHolo: 0.45,
+  decor: null,
+  brillance: true,
+  symbole: '★',
+};
+
 const alternative: StyleRarete = {
-  cadre: orMetal,
-  corps: ['#2E1624', '#140810'],
-  titre: couleurs.orClair,
-  texte: '#F1E6D2',
-  badge: ['#FBE7A1', '#D8A93B', '#9C7420'],
-  badgeTexte: '#2A1405',
-  accent: couleurs.or,
-  effet: 'rgba(40,18,30,0.92)',
+  cadre: OR_METAL,
+  corps: ['#4A1245', '#260A23', '#140512'],
+  contourCorps: ['#F6D774', '#B7841F', '#F6D774'],
+  titre: '#F5D98A',
+  texte: '#F3E9D6',
+  citation: '#CDB894',
+  pied: '#F6E3A8',
+  badge: ['#3A0F35', '#2E0A2A', '#22071F'],
+  badgeTexte: '#F0C75A',
+  badgeContour: '#E3B347',
+  coeur: ['#FFF3C2', '#F0C75A', '#B88322'],
+  coeurTexte: '#2E0A2A',
+  coeurContour: '#6E4A0E',
+  accent: '#E3B347',
+  effet: 'rgba(36,10,33,0.92)',
+  effetBord: '#E3B347',
+  illustration: ['#4A2340', '#1A0A16'],
+  initiales: 'rgba(245,217,138,0.6)',
   pleineIllustration: false,
+  voile: null,
   holo: null,
+  opaciteHolo: 0,
+  decor: 'formesOr',
+  lueur: '0px 6px 14px rgba(40,20,0,0.45)',
   brillance: true,
   or: true,
   symbole: '★★',
 };
 
+const secrete: StyleRarete = {
+  ...alternative,
+  cadre: ['#FBE7A1', '#F7A8D8', '#A8C8F7', '#A8F7D0', '#F5D98A', '#D8A93B', '#FBE7A1'],
+  corps: ['#2A0B3A', '#0B0412', '#1A0820'],
+  contourCorps: ['#FBE7A1', '#D8A93B', '#FBE7A1'],
+  effet: 'transparent',
+  effetBord: 'transparent',
+  pleineIllustration: true,
+  voile: '#0B0412',
+  holo: IRISATION,
+  opaciteHolo: 0.22,
+  decor: 'etoiles',
+  lueur: '0px 0px 16px rgba(245,217,138,0.75)',
+  symbole: '♛',
+};
+
 export const STYLES_RARETE: Record<string, StyleRarete> = {
   Commune: commune,
-  Holographique: { ...commune, holo: degrades.holo, brillance: true, symbole: '◆' },
-  'Full Art': {
-    ...commune,
-    cadre: ['#7A3A93', '#3B1450', '#241030'],
-    titre: '#FFFFFF',
-    texte: couleurs.lavandeClaire,
-    effet: 'rgba(28,10,38,0.82)',
-    pleineIllustration: true,
-    brillance: true,
-    symbole: '★',
-  },
+  Holographique: { ...commune, holo: IRISATION, opaciteHolo: 0.5, brillance: true, symbole: '◆' },
+  'Full Art': fullArt,
   Alternative: alternative,
-  'Alternative Full Art': { ...alternative, effet: 'rgba(20,8,16,0.82)', pleineIllustration: true, symbole: '★★★' },
-  Secrète: {
+  'Alternative Full Art': {
     ...alternative,
-    corps: ['#1A0A16', '#07030A'],
-    effet: 'rgba(12,4,10,0.85)',
+    corps: ['#4A2340', '#1A0A16'],
+    effet: 'transparent',
+    effetBord: 'transparent',
     pleineIllustration: true,
-    holo: degrades.holoOr,
-    symbole: '♛',
+    voile: '#1A0617',
+    holo: IRISATION,
+    opaciteHolo: 0.28,
+    decor: null,
+    symbole: '★★★',
   },
-  // Plus rare que Secrète : les quatre créateurs.
+  Secrète: secrete,
+  // Plus rare que Secrète : les quatre créateurs. Style prismatique.
   'Légendaire': {
-    ...alternative,
-    cadre: ['#FFF4C8', '#E2B64A', '#8A5E12', '#E2B64A'],
-    corps: ['#22091C', '#050106'],
-    effet: 'rgba(12,4,10,0.88)',
-    pleineIllustration: true,
-    holo: degrades.holoOr,
+    ...secrete,
+    cadre: PRISME,
+    corps: ['#1B0B4A', '#3A0A4F', '#07020F'],
+    contourCorps: PRISME,
+    titre: '#FFF4C8',
+    badge: ['#FF8FE0', '#FFE38F', '#8FFFC8', '#8FD4FF', '#C88FFF'],
+    badgeTexte: '#1A0626',
+    badgeContour: '#FBE7A1',
+    coeur: ['#FF8FE0', '#FFE38F', '#8FFFC8', '#8FD4FF', '#C88FFF'],
+    coeurTexte: '#1A0626',
+    coeurContour: '#FBE7A1',
+    initiales: 'rgba(255,241,179,0.75)',
+    voile: '#07020F',
+    decor: 'etoilesLegendaire',
+    lueur: '-6px 0px 16px rgba(255,111,216,0.7), 6px 0px 16px rgba(111,200,255,0.7)',
     symbole: '♛+',
   },
 };

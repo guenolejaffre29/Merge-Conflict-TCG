@@ -185,7 +185,7 @@ export default function Boosters() {
                 accessibilityLabel="Ouvrir le booster"
                 style={disponibles === 0 && charge ? styles.eteint : null}
               >
-                <Paquet largeur={largeurPaquet} vedette={infosCarte('general-kamp')} dechirure={dechirure} />
+                <Paquet largeur={largeurPaquet} dechirure={dechirure} />
               </Pressable>
             </Animated.View>
           </View>

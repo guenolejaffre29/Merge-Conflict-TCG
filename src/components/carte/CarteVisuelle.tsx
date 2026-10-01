@@ -3,6 +3,7 @@ import { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
+import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
 import { illustrationDe } from './illustrations';
@@ -19,25 +20,28 @@ type Props = {
 
 export const FORMAT_CARTE = G.format;
 
-// Une carte dessinée dans le style des cartes d'exemple (voir docs/graphisme.md).
-// Les cotes viennent de gabarit.ts ; tant qu'une carte n'a pas d'illustration (illustrations.ts),
-// sa place est réservée par une silhouette et les initiales.
+const OR_PASTILLE = ['#FFF3C2', '#F0C75A', '#B88322'] as const;
+
+// Une carte dessinée d'après les modèles du fichier Figma (une apparence par rareté, voir theme.ts
+// et decor.tsx). Les cotes viennent de gabarit.ts ; tant qu'une carte n'a pas d'illustration
+// (illustrations.ts), sa place est réservée par une silhouette et les initiales.
 export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = false }: Props) {
   const style = styleRarete(rarete);
   const f = largeur / G.largeur;
   // En petit, les textes et badges gardent une taille lisible.
   const t = (taille: number, minimum: number) => Math.max(minimum, taille * f);
   const hauteur = largeur * G.format;
-  const bord = Math.max(3, G.cadre * f);
+  const bord = Math.max(2.5, G.cadre * f);
   const rayon = G.rayon * f;
   const plein = style.pleineIllustration;
   const sort = carte.genre === 'sort';
   const numero = `${String(carte.numero).padStart(3, '0')}/${carte.total}`;
-  const couleurPied = plein ? couleurs.lavandeClaire : style.texte;
   const fb = Math.max(f, miniature ? 0.42 : 0.6);
   const typeSort = carte.typeSort ? STYLES_TYPE_SORT[carte.typeSort] : null;
   const nom = tailleNom(carte.nom);
   const petit = largeur < 80;
+  const legendaire = style.decor === 'etoilesLegendaire';
+  const ombreTexte = plein || style.or;
 
   const entete = (
     <View style={[styles.ligne, { height: G.entete.hauteur * fb, gap: 5 * f }]}>
@@ -45,7 +49,7 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
         {sort ? (
           <IconeCategorie categorie={carte.categorie ?? 'autres'} taille={17 * fb} couleur={style.badgeTexte} />
         ) : (
-          <Text style={[styles.badgeTexte, { fontSize: 15 * fb, color: style.badgeTexte }]}>{carte.attaque ?? '?'}</Text>
+          <Text style={[styles.badgeTexte, { fontSize: 16 * fb, color: style.badgeTexte }]}>{carte.attaque ?? '?'}</Text>
         )}
       </BadgeCarre>
       <Text
@@ -56,7 +60,8 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
             lineHeight: t(nom.taille, miniature ? 6 : 8) * 1.08,
             color: style.titre,
           },
-          (plein || style.or) && styles.ombre,
+          ombreTexte && styles.ombre,
+          legendaire && styles.ombreLegendaire,
         ]}
         numberOfLines={miniature ? 1 : nom.lignes}
       >
@@ -83,7 +88,7 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
 
   const texteEffet = carte.texte ?? '';
   const long = texteEffet.length > 100;
-  const couleurTexte = plein ? couleurs.lavandeClaire : style.texte;
+  const separateur = style.or ? avecOpacite('#E3B347', 0.45) : plein ? 'rgba(255,255,255,0.35)' : style.effetBord;
   const effet =
     !miniature && (carte.texte || carte.description) ? (
       <View
@@ -95,29 +100,40 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
             borderRadius: G.effet.rayon * f,
             padding: G.effet.marge * f,
             gap: 4 * f,
-            borderColor: style.or ? couleurs.or : 'rgba(110,47,142,0.45)',
+            borderColor: style.effetBord,
             backgroundColor: style.effet,
           },
         ]}
       >
         {/* Filigrane de l'emblème, comme sur les cartes imprimées. */}
-        <View pointerEvents="none" style={[styles.filigrane, { right: 4 * f, bottom: 2 * f }]}>
-          <IconeMerge taille={64 * f} couleur={style.or || plein ? couleurs.orClair : couleurs.violet} />
-        </View>
+        {!plein ? (
+          <View pointerEvents="none" style={[styles.filigrane, { right: 4 * f, bottom: 2 * f }]}>
+            <IconeMerge taille={64 * f} couleur={style.or ? couleurs.orClair : style.accent} />
+          </View>
+        ) : null}
         {carte.texte ? (
           <>
             <View style={[styles.ligne, { gap: 6 * f }]}>
               <LinearGradient
-                colors={style.badge}
+                colors={style.or ? OR_PASTILLE : [style.accent, style.accent]}
                 style={[styles.pastille, { borderRadius: 4 * f, paddingHorizontal: 5 * f, paddingVertical: 1.5 * f }]}
               >
-                <Text style={[styles.pastilleTexte, { fontSize: t(G.effet.pastille, 5.5), color: style.badgeTexte }]}>
+                <Text
+                  style={[
+                    styles.pastilleTexte,
+                    { fontSize: t(G.effet.pastille, 5.5), color: style.or ? '#2E0A2A' : '#FFFFFF' },
+                  ]}
+                >
                   {sort ? 'SORT' : 'EFFET'}
                 </Text>
               </LinearGradient>
               {carte.etiquette ? (
                 <Text
-                  style={[styles.effetNom, { fontSize: G.effet.titre * f, color: plein ? '#FFFFFF' : style.titre }]}
+                  style={[
+                    styles.effetNom,
+                    { fontSize: G.effet.titre * f, color: style.or ? couleurs.orClair : style.titre },
+                    ombreTexte && styles.ombre,
+                  ]}
                   numberOfLines={1}
                 >
                   {carte.etiquette}
@@ -125,11 +141,14 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
               ) : null}
             </View>
             <Text
-              style={{
-                fontSize: (long ? G.effet.texte - 1 : G.effet.texte) * f,
-                lineHeight: (long ? G.effet.interligne - 1.5 : G.effet.interligne) * f,
-                color: couleurTexte,
-              }}
+              style={[
+                {
+                  fontSize: (long ? G.effet.texte - 1 : G.effet.texte) * f,
+                  lineHeight: (long ? G.effet.interligne - 1.5 : G.effet.interligne) * f,
+                  color: style.texte,
+                },
+                plein && styles.ombre,
+              ]}
               numberOfLines={long ? 6 : 5}
             >
               {texteEffet}
@@ -137,17 +156,18 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
           </>
         ) : null}
         {carte.description ? (
-          <View style={[styles.citationBloc, !plein && carte.texte ? styles.enBas : null, { gap: 4 * f }]}>
-            {carte.texte ? <View style={[styles.separateur, { backgroundColor: style.accent }]} /> : null}
+          <View style={[!plein && carte.texte ? styles.enBas : null, { gap: 4 * f }]}>
+            {carte.texte ? <View style={[styles.separateur, { backgroundColor: separateur }]} /> : null}
             <Text
               style={[
                 styles.citation,
                 {
                   fontSize: G.effet.citation * (carte.texte ? 1 : 1.25) * f,
                   lineHeight: G.effet.citation * (carte.texte ? 1.3 : 1.6) * f,
-                  color: couleurTexte,
+                  color: style.citation,
                 },
                 !carte.texte && styles.citationSeule,
+                plein && styles.ombre,
               ]}
               numberOfLines={carte.texte ? 2 : 4}
             >
@@ -160,12 +180,12 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
 
   const pied = !miniature ? (
     <View style={[styles.pied, { height: G.pied.hauteur * f }]}>
-      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: couleurPied }]}>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>
         <Text style={{ color: style.or ? couleurs.orClair : style.accent }}>{style.symbole} </Text>
         {rarete.toUpperCase()}
       </Text>
-      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: couleurPied }]}>{numero}</Text>
-      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: couleurPied }]}>MERGE CONFLICT TCG</Text>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>{numero}</Text>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>MERGE CONFLICT TCG</Text>
     </View>
   ) : null;
 
@@ -174,18 +194,21 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
       colors={style.cadre}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={[styles.carte, { width: largeur, height: hauteur, borderRadius: rayon + bord, padding: bord }]}
+      style={[
+        styles.carte,
+        {
+          width: largeur,
+          height: hauteur,
+          borderRadius: G.rayonCarte * f,
+          padding: bord,
+          boxShadow: style.lueur,
+        },
+      ]}
       accessibilityLabel={`${carte.nom}, ${rarete}`}
     >
-      <LinearGradient colors={style.corps} style={[styles.interieur, { borderRadius: rayon }]}>
-        {plein ? <Illustration carte={carte} style={style} f={f} plein /> : null}
-        {plein ? (
-          <LinearGradient
-            colors={['rgba(0,0,0,0.5)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(10,3,14,0.85)']}
-            locations={[0, 0.2, 0.42, 1]}
-            style={StyleSheet.absoluteFill}
-          />
-        ) : null}
+      <LinearGradient colors={style.corps} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.interieur, { borderRadius: rayon }]}>
+        {plein ? <Illustration carte={carte} style={style} f={f} plein /> : <FondDecor style={style} />}
+        {plein && style.voile ? <Voiles couleur={style.voile} /> : null}
         <View style={[styles.contenu, { padding: (petit ? 4 : G.marge) * f, gap: G.espace * f }]}>
           {!petit ? entete : null}
           {plein ? (
@@ -197,7 +220,7 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
                 miniature ? styles.remplissage : { height: G.illustration.hauteur * f },
                 {
                   borderRadius: G.illustration.rayon * f,
-                  borderWidth: Math.max(1.5, G.illustration.bordure * f),
+                  borderWidth: Math.max(1.2, G.illustration.bordure * (style.or ? 1.3 : 1) * f),
                   borderColor: style.accent,
                 },
               ]}
@@ -208,34 +231,44 @@ export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = 
           {effet}
           {pied}
         </View>
-        {/* Liseré clair à l'intérieur du cadre, comme sur une carte imprimée. */}
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            {
-              borderRadius: rayon,
-              borderWidth: 1,
-              borderColor: style.or ? 'rgba(251,231,161,0.55)' : 'rgba(255,255,255,0.45)',
-            },
-          ]}
-        />
+        <ContourCorps style={style} epaisseur={style.decor === 'etoiles' || legendaire ? 4 : 2} />
+        <Eclats style={style} />
       </LinearGradient>
       {style.brillance ? (
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
+          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.2)', 'rgba(255,255,255,0)']}
           locations={[0.3, 0.45, 0.6]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: rayon + bord }]}
+          style={[StyleSheet.absoluteFill, { borderRadius: G.rayonCarte * f }]}
         />
       ) : null}
     </LinearGradient>
   );
 }
 
+// Voiles sombres des cartes à illustration pleine : juste ce qu'il faut pour lire le nom et l'effet.
+function Voiles({ couleur }: { couleur: string }) {
+  return (
+    <>
+      <LinearGradient
+        pointerEvents="none"
+        colors={[avecOpacite(couleur, 0.5), avecOpacite(couleur, 0)]}
+        style={[styles.voile, { top: 0, height: '18%' }]}
+      />
+      <LinearGradient
+        pointerEvents="none"
+        colors={[avecOpacite(couleur, 0), avecOpacite(couleur, 0.62), avecOpacite(couleur, 0.82)]}
+        locations={[0, 0.3, 1]}
+        style={[styles.voile, { bottom: 0, height: '36%' }]}
+      />
+    </>
+  );
+}
+
 // Illustration de la carte, ou sa place réservée : silhouette de prof (ou étincelle de sort) et initiales.
+// Les raretés brillantes ont un reflet arc-en-ciel et une bande de lumière par-dessus.
 function Illustration({
   carte,
   style,
@@ -251,26 +284,24 @@ function Illustration({
   const image = illustrationDe(carte.id);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';
   const taille = (plein ? 190 : 150) * f;
+  const etoile = style.decor === 'etoiles' || style.decor === 'etoilesLegendaire';
+  const fond = sort ? degradeIllustration(true, style.or) : etoile ? style.corps : style.illustration;
   return (
     <View style={StyleSheet.absoluteFill}>
-      <LinearGradient
-        colors={degradeIllustration(sort, style.or)}
-        start={{ x: 0.2, y: 0 }}
-        end={{ x: 0.8, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
+      <LinearGradient colors={fond} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
+      {plein ? <FondDecor style={style} /> : null}
       {image ? (
         <Image source={image} resizeMode="cover" style={StyleSheet.absoluteFill} />
       ) : (
         <>
-          <Points couleur={encre} ecart={Math.max(6, 11 * f)} opacite={0.18} />
+          {!etoile ? <Points couleur={encre} ecart={Math.max(6, 11 * f)} opacite={0.14} /> : null}
           <View
             style={[StyleSheet.absoluteFill, sort ? styles.centre : styles.basCentre, plein && { bottom: '38%' }]}
           >
             {sort ? (
               <Etincelle taille={taille * 0.85} couleur={encre} opacite={0.55} />
             ) : (
-              <Silhouette taille={taille * 0.95} couleur={encre} opacite={0.22} />
+              <Silhouette taille={taille * 0.95} couleur={encre} opacite={0.2} />
             )}
           </View>
           {!sort ? (
@@ -285,8 +316,8 @@ function Illustration({
               <Text
                 style={[
                   styles.initiales,
-                  { fontSize: (plein ? 44 : 30) * f, color: encre, letterSpacing: 3 * f },
-                  styles.ombre,
+                  { fontSize: (plein ? 46 : 36) * f, color: style.initiales, letterSpacing: 3 * f },
+                  etoile ? (style.decor === 'etoilesLegendaire' ? styles.ombreLegendaire : styles.ombreOr) : null,
                 ]}
               >
                 {initiales(carte.nom)}
@@ -296,12 +327,23 @@ function Illustration({
         </>
       )}
       {style.holo ? (
-        <LinearGradient
-          colors={style.holo}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[StyleSheet.absoluteFill, { opacity: image ? 0.3 : 0.42 }]}
-        />
+        <>
+          <LinearGradient
+            pointerEvents="none"
+            colors={style.holo}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[StyleSheet.absoluteFill, { opacity: style.opaciteHolo, mixBlendMode: 'overlay' }]}
+          />
+          <LinearGradient
+            pointerEvents="none"
+            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
+            locations={[0.38, 0.5, 0.62]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[StyleSheet.absoluteFill, { mixBlendMode: 'soft-light' }]}
+          />
+        </>
       ) : null}
     </View>
   );
@@ -312,14 +354,16 @@ function BadgeCarre({ f, style, children }: { f: number; style: StyleRarete; chi
   return (
     <LinearGradient
       colors={style.badge}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
       style={[
         styles.centre,
         {
           width: taille,
           height: taille,
-          borderRadius: 6 * f,
-          borderWidth: 1,
-          borderColor: style.or ? '#FBE7A1' : 'rgba(255,255,255,0.35)',
+          borderRadius: 7 * f,
+          borderWidth: style.badgeContour ? Math.max(1, 1.3 * f) : 0,
+          borderColor: style.badgeContour ?? 'transparent',
         },
       ]}
     >
@@ -335,12 +379,12 @@ function BadgeCoeur({ f, style, children }: { f: number; style: StyleRarete; chi
       <View style={StyleSheet.absoluteFill}>
         <Coeur
           taille={taille}
-          haut={style.badge[0]}
-          bas={style.badge[style.badge.length - 1]}
-          contour={style.or ? '#FBE7A1' : 'rgba(255,255,255,0.5)'}
+          haut={style.coeur[0]}
+          bas={style.coeur[style.coeur.length - 1]}
+          contour={style.coeurContour}
         />
       </View>
-      <Text style={[styles.badgeTexte, { fontSize: 13 * f, color: style.badgeTexte, marginTop: -2 * f }]}>
+      <Text style={[styles.badgeTexte, { fontSize: 14 * f, color: style.coeurTexte, marginTop: -2 * f }]}>
         {children}
       </Text>
     </View>
@@ -422,9 +466,24 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
   ombre: {
-    textShadowColor: 'rgba(0,0,0,0.7)',
+    textShadowColor: 'rgba(0,0,0,0.55)',
     textShadowRadius: 4,
     textShadowOffset: { width: 0, height: 1 },
+  },
+  ombreOr: {
+    textShadowColor: 'rgba(245,217,138,0.8)',
+    textShadowRadius: 10,
+    textShadowOffset: { width: 0, height: 0 },
+  },
+  ombreLegendaire: {
+    textShadowColor: 'rgba(255,111,216,0.85)',
+    textShadowRadius: 10,
+    textShadowOffset: { width: 0, height: 0 },
+  },
+  voile: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
   },
   badgeTexte: {
     fontWeight: '900',
@@ -464,7 +523,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: '800',
   },
-  citationBloc: {},
   enBas: {
     marginTop: 'auto',
   },

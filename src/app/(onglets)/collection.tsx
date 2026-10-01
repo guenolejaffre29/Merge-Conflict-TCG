@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 
 import { lignesParRarete, nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
+import { CarteInclinable } from '../../components/carte/CarteInclinable';
 import { CarteVisuelle, DosDeCarte } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { BarreProgression, Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
@@ -29,6 +30,7 @@ export default function Collection() {
   const largeurUtile = Math.min(width, 900) - 32;
   const parLigne = largeurUtile > 700 ? 5 : 3;
   const largeurMini = (largeurUtile - (parLigne - 1) * 10) / parLigne;
+  const largeurZoom = Math.min(340, width - 48, (height - 160) / 1.4);
   const infosOuverte = ouverte ? infosCarte(ouverte.idCarte) : null;
 
   return (
@@ -101,7 +103,9 @@ export default function Collection() {
               if (!infos) return null;
               return (
                 <Pressable key={`${ligne.idCarte}/${ligne.rarete}`} onPress={() => setOuverte(ligne)}>
-                  <CarteVisuelle carte={infos} rarete={ligne.rarete} largeur={largeurMini} miniature />
+                  <CarteInclinable rarete={ligne.rarete} largeur={largeurMini}>
+                    <CarteVisuelle carte={infos} rarete={ligne.rarete} largeur={largeurMini} miniature />
+                  </CarteInclinable>
                   {ligne.exemplaires > 1 ? (
                     <View style={styles.exemplaires}>
                       <Text style={styles.exemplairesTexte}>×{ligne.exemplaires}</Text>
@@ -118,11 +122,12 @@ export default function Collection() {
         <Pressable style={styles.voile} onPress={() => setOuverte(null)} accessibilityLabel="Fermer">
           {ouverte && infosOuverte ? (
             <View style={styles.zoom}>
-              <CarteVisuelle
-                carte={infosOuverte}
-                rarete={ouverte.rarete}
-                largeur={Math.min(340, width - 48, (height - 160) / 1.4)}
-              />
+              {/* La carte garde le toucher pour elle : la toucher l'incline sans fermer le zoom. */}
+              <View onStartShouldSetResponder={() => true}>
+                <CarteInclinable rarete={ouverte.rarete} largeur={largeurZoom} angle={18}>
+                  <CarteVisuelle carte={infosOuverte} rarete={ouverte.rarete} largeur={largeurZoom} />
+                </CarteInclinable>
+              </View>
               <Texte>
                 {ouverte.rarete} · {ouverte.exemplaires} exemplaire
                 {ouverte.exemplaires > 1 ? 's' : ''}

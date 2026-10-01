@@ -1,21 +1,23 @@
 // Gabarit des cartes, comme une maquette : toutes les cotes sont en pixels pour une carte
 // de 260 × 364 (format 1,4). CarteVisuelle les met à l'échelle de la largeur demandée.
-// Pour ajuster la mise en page (par exemple d'après une maquette Figma), on change ces valeurs ici.
+// Les cotes suivent les modèles Figma (carte de 630 × 880, réduite à 260 de large) ; les textes
+// sont un peu plus grands que dans Figma pour rester lisibles sur un téléphone.
 
 export const GABARIT = {
   largeur: 260,
   format: 1.4,
   // Cadre extérieur (dégradé de la rareté) et arrondis.
-  cadre: 8,
-  rayon: 12,
+  cadre: 7.5,
+  rayonCarte: 12.5,
+  rayon: 8.3,
   // Marge intérieure et espace entre les zones.
-  marge: 8,
-  espace: 6,
+  marge: 9,
+  espace: 7,
   // Zone du haut : badge d'attaque, nom, cœur de vie.
   entete: {
-    hauteur: 34,
-    badge: 30,
-    coeur: 34,
+    hauteur: 35,
+    badge: 33,
+    coeur: 37,
     // Taille du nom : pleine jusqu'à `nomCourt` lettres, puis sur deux lignes, plus petit.
     nom: 18,
     nomDeuxLignes: 13,
@@ -24,12 +26,12 @@ export const GABARIT = {
   // Place réservée à l'illustration (hors Full Art, où l'illustration couvre la carte).
   illustration: {
     hauteur: 150,
-    rayon: 7,
-    bordure: 2.5,
+    rayon: 6.6,
+    bordure: 1.7,
   },
   // Bloc effet : il prend toute la hauteur restante.
   effet: {
-    rayon: 9,
+    rayon: 7.4,
     marge: 9,
     titre: 12,
     texte: 10.5,
