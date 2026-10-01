@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { ajouterCartes, COLLECTION_VIDE } from '../../collection/collection';
 import { Personnage, Regles, Sort } from '../../donnees';
-import { ajouterCarte, Deck, erreursDeck, lireDecks, retirerCarte, tailleDeck } from '../decks';
+import { ajouterCarte, chercherCartes, Deck, exemplairesPermis, erreursDeck, lireDecks, retirerCarte, tailleDeck } from '../decks';
 import { chargerDecks, CLE_DECKS, sauvegarderDecks } from '../stockage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -51,6 +51,29 @@ describe('composition', () => {
     deck = retirerCarte(retirerCarte(deck, 'kamp'), 'kamp');
     expect(deck.cartes).toEqual({});
     expect(vide.cartes).toEqual({});
+  });
+});
+
+describe('limites', () => {
+  it('permet autant d’exemplaires que possédés, dans la limite des règles', () => {
+    expect(exemplairesPermis(collection, regles, 'kamp')).toBe(2);
+    expect(exemplairesPermis(collection, regles, 'staddon')).toBe(1);
+    expect(exemplairesPermis(collection, regles, 'inconnue')).toBe(0);
+  });
+
+  it('n’ajoute pas au-delà du maximum', () => {
+    const un = ajouterCarte(vide, 'staddon', 1);
+    expect(ajouterCarte(un, 'staddon', 1)).toBe(un);
+    expect(ajouterCarte(vide, 'inconnue', 0)).toBe(vide);
+  });
+});
+
+describe('chercherCartes', () => {
+  it('cherche dans les noms sans tenir compte des accents ni des majuscules', () => {
+    const cartes = [{ nom: 'Général Kamp' }, { nom: 'Staddon' }];
+    expect(chercherCartes(cartes, 'general')).toEqual([{ nom: 'Général Kamp' }]);
+    expect(chercherCartes(cartes, ' KAMP ')).toEqual([{ nom: 'Général Kamp' }]);
+    expect(chercherCartes(cartes, '')).toEqual(cartes);
   });
 });
 

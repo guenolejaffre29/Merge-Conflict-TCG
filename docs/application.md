@@ -4,9 +4,13 @@
 
 Boosters de 5 cartes tirées complètement au hasard. Les probabilités de chaque rareté sont dans [data/boosters.json](../data/boosters.json) ; la dernière carte du booster a de meilleures chances de tomber sur une carte rare. Une garantie de rareté existe (réglage `garantie` du même fichier) mais elle est désactivée pour l'instant.
 
+C'est la page principale : un bandeau rassemble les statistiques du joueur (boosters, collection, quêtes, succès, combats). On ouvre un booster en touchant le sachet.
+
 ## Collection
 
-Affichage de toutes les cartes obtenues, avec un tri par rareté.
+Catalogue de toutes les cartes, par rareté : celles qu'on possède sont en couleur avec leur nombre d'exemplaires, les autres en retrait. Les decks s'ouvrent depuis cette page (bouton + pour en créer un, recherche des cartes par leur nom). Un deck ne contient que des cartes possédées, autant d'exemplaires qu'on en a, deux au plus.
+
+Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvrir, nouvelles cartes, défi du jour, quêtes à récupérer, amis, échanges et succès.
 
 ## Combat
 
@@ -21,6 +25,7 @@ Affichage de toutes les cartes obtenues, avec un tri par rareté.
 
 - Journalières, hebdomadaires, mensuelles et d'événement.
 - Sur les ouvertures de boosters, sur les combats, sur le remplissage de la collection.
+- Bouton « Tout récupérer » pour prendre d'un coup toutes les récompenses.
 
 ## Compte
 

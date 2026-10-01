@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 // Couleurs et styles de l'appli, tirés des cartes d'exemple de Mity (voir docs/graphisme.md) :
 // violet et lavande pour les cartes communes, noir et or pour les raretés hautes.
 
@@ -19,10 +21,19 @@ export const couleurs = {
   orFonce: '#8E6618',
   rouge: '#D0445C',
   vert: '#4DB37A',
+  // Bords fins des panneaux et des tuiles, à la manière d'Hémicycle.
+  bord: 'rgba(230,220,238,0.14)',
+  bordOr: 'rgba(216,169,59,0.55)',
 } as const;
+
+// Titres en police à empattements, comme sur Hémicycle (police du système, rien à télécharger).
+export const polices = {
+  titre: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' }),
+};
 
 export const degrades = {
   fond: [couleurs.nuitClaire, couleurs.nuit] as const,
+  panneau: ['rgba(58,27,77,0.85)', 'rgba(36,16,48,0.85)'] as const,
   or: [couleurs.orClair, couleurs.or, couleurs.orFonce] as const,
   violet: [couleurs.violetVif, couleurs.violet, couleurs.violetFonce] as const,
   holo: ['#F7A8D8', '#A8C8F7', '#A8F7D0', '#F7EFA8', '#F7A8D8'] as const,

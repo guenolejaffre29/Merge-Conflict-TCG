@@ -101,6 +101,24 @@ export function reclamer(
   };
 }
 
+// Récupère d'un coup les récompenses de toutes les quêtes terminées.
+export function reclamerTout(suivi: Suivi, quetes: Quete[], date: Date): { suivi: Suivi; boosters: number } {
+  return quetes.reduce(
+    (acc, quete) => {
+      const resultat = reclamer(acc.suivi, quete, date);
+      return resultat ? { suivi: resultat.suivi, boosters: acc.boosters + resultat.boosters } : acc;
+    },
+    { suivi, boosters: 0 },
+  );
+}
+
+// Quêtes terminées dont la récompense attend d'être récupérée.
+export function recompensesEnAttente(suivi: Suivi, quetes: Quete[], date: Date): Quete[] {
+  return quetes.filter(
+    (q) => estActive(q, date) && estTerminee(suivi, q, date) && !suiviActuel(suivi, q, date).recompenseRecue,
+  );
+}
+
 // Relit un suivi sauvegardé ; ce qui n'a pas la bonne forme est ignoré.
 export function lireSuivi(brut: unknown): Suivi {
   if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return SUIVI_VIDE;

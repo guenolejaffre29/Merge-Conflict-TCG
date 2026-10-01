@@ -7,6 +7,8 @@ import {
   estTerminee,
   lireSuivi,
   reclamer,
+  reclamerTout,
+  recompensesEnAttente,
   semaineIso,
   signaler,
   suiviActuel,
@@ -107,6 +109,19 @@ describe('récompenses', () => {
     // Le lendemain, la quête est à refaire.
     const lendemain = signaler(premiere!.suivi, quetes, { type: 'ouvrir_boosters', quantite: 2 }, jeudi);
     expect(reclamer(lendemain, jour, jeudi)?.boosters).toBe(1);
+  });
+});
+
+describe('tout récupérer', () => {
+  it('récupère toutes les quêtes terminées et additionne les boosters', () => {
+    const autre: Quete = { ...jour, id: 'autre', recompense: { boosters: 2 } };
+    const liste = [jour, autre, semaine];
+    const suivi = signaler(SUIVI_VIDE, liste, { type: 'ouvrir_boosters', quantite: 2 }, mercredi);
+    expect(recompensesEnAttente(suivi, liste, mercredi).map((q) => q.id)).toEqual(['presence', 'autre']);
+    const resultat = reclamerTout(suivi, liste, mercredi);
+    expect(resultat.boosters).toBe(3);
+    expect(recompensesEnAttente(resultat.suivi, liste, mercredi)).toEqual([]);
+    expect(reclamerTout(resultat.suivi, liste, mercredi).boosters).toBe(0);
   });
 });
 

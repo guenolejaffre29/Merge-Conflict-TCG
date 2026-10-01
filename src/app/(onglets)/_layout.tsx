@@ -1,15 +1,17 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { ColorValue, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AmisProvider, useAmis } from '../../amis/AmisProvider';
+import { AmisProvider } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { SuccesAutomatiques } from '../../components/Succes';
 import { DecksProvider } from '../../decks/DecksProvider';
 import { DefiProvider } from '../../defi/DefiProvider';
 import { HistoriqueProvider } from '../../historique/HistoriqueProvider';
-import { EchangesProvider, useEchanges } from '../../echanges/EchangesProvider';
+import { EchangesProvider } from '../../echanges/EchangesProvider';
 import { CompteProvider } from '../../enLigne/CompteProvider';
+import { NotificationsProvider, useNotifications } from '../../notifications/NotificationsProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
 import { ReglagesProvider } from '../../sons/ReglagesProvider';
@@ -37,7 +39,9 @@ export default function OngletsLayout() {
                       <ProfilProvider>
                         <AmisProvider>
                           <EchangesProvider>
-                            <Onglets />
+                            <NotificationsProvider>
+                              <Onglets />
+                            </NotificationsProvider>
                           </EchangesProvider>
                         </AmisProvider>
                       </ProfilProvider>
@@ -53,42 +57,41 @@ export default function OngletsLayout() {
   );
 }
 
-// Onglets de l'application, et bannière des succès débloqués par-dessus. Le badge du Compte
-// compte les demandes d'amis et les échanges reçus.
+// Onglets de l'application, et bannière des succès débloqués par-dessus. La barre flotte en bas,
+// comme sur Hémicycle ; chaque onglet porte une pastille quand quelque chose l'attend
+// (boosters à ouvrir, nouvelles cartes, défi du jour, quêtes à récupérer, amis et succès).
 function Onglets() {
-  const { demandes } = useAmis();
-  const { recus } = useEchanges();
-  const aTraiter = demandes.length + recus.length;
+  const { pastilles } = useNotifications();
+  const { bottom } = useSafeAreaInsets();
   return (
     <View style={styles.ecran}>
       <Tabs
         screenOptions={{
           headerShown: false,
           sceneStyle: { backgroundColor: couleurs.nuit },
-          tabBarStyle: {
-            backgroundColor: couleurs.nuit,
-            borderTopColor: couleurs.violet,
-          },
+          tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }],
+          tabBarItemStyle: styles.onglet,
+          tabBarActiveBackgroundColor: 'rgba(216,169,59,0.16)',
           tabBarActiveTintColor: couleurs.orClair,
           tabBarInactiveTintColor: couleurs.texteDoux,
-          tabBarLabelStyle: { fontWeight: '700' },
+          tabBarLabelStyle: { fontWeight: '700', fontSize: 10 },
+          tabBarBadgeStyle: styles.pastille,
+          tabBarLabelPosition: 'below-icon',
         }}
       >
-        <Tabs.Screen name="index" options={{ title: 'Boosters', tabBarIcon: icone('✦') }} />
-        <Tabs.Screen name="collection" options={{ title: 'Collection', tabBarIcon: icone('▦') }} />
-        <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔') }} />
-        <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★') }} />
         <Tabs.Screen
-          name="compte"
-          options={{
-            title: 'Compte',
-            tabBarIcon: icone('☺'),
-            tabBarBadge: aTraiter > 0 ? aTraiter : undefined,
-          }}
+          name="index"
+          options={{ title: 'Boosters', tabBarIcon: icone('✦'), tabBarBadge: pastilles.boosters }}
         />
-        {/* Écrans ouverts depuis la Collection, sans bouton dans la barre d'onglets. */}
+        <Tabs.Screen
+          name="collection"
+          options={{ title: 'Collection', tabBarIcon: icone('▦'), tabBarBadge: pastilles.collection }}
+        />
+        <Tabs.Screen name="combat" options={{ title: 'Combat', tabBarIcon: icone('⚔'), tabBarBadge: pastilles.combat }} />
+        <Tabs.Screen name="quetes" options={{ title: 'Quêtes', tabBarIcon: icone('★'), tabBarBadge: pastilles.quetes }} />
+        <Tabs.Screen name="compte" options={{ title: 'Compte', tabBarIcon: icone('☺'), tabBarBadge: pastilles.compte }} />
+        {/* Écran ouvert depuis la Collection, sans bouton dans la barre d'onglets. */}
         <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
-        <Tabs.Screen name="cartes" options={{ title: 'Cartes', href: null }} />
         {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
         <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
       </Tabs>
@@ -100,5 +103,33 @@ function Onglets() {
 const styles = StyleSheet.create({
   ecran: {
     flex: 1,
+    backgroundColor: couleurs.nuit,
+  },
+  barre: {
+    alignSelf: 'center',
+    width: '95%',
+    maxWidth: 520,
+    paddingHorizontal: 6,
+    paddingTop: 6,
+    paddingBottom: 6,
+    height: 64,
+    backgroundColor: couleurs.nuitClaire,
+    borderTopWidth: 1,
+    borderWidth: 1,
+    borderTopColor: couleurs.bord,
+    borderColor: couleurs.bord,
+    borderRadius: 22,
+    boxShadow: '0px 8px 24px rgba(0,0,0,0.45)',
+  },
+  onglet: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    paddingHorizontal: 0,
+  },
+  pastille: {
+    backgroundColor: couleurs.or,
+    color: couleurs.encre,
+    fontWeight: '900',
+    fontSize: 11,
   },
 });

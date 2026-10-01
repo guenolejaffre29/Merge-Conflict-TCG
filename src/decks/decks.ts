@@ -22,8 +22,29 @@ export function tailleDeck(deck: Deck): number {
   return Object.values(deck.cartes).reduce((somme, n) => somme + n, 0);
 }
 
-export function ajouterCarte(deck: Deck, idCarte: string): Deck {
-  return { ...deck, cartes: { ...deck.cartes, [idCarte]: (deck.cartes[idCarte] ?? 0) + 1 } };
+// Exemplaires d'une carte qu'on peut mettre dans un deck : ceux qu'on possède,
+// dans la limite de `exemplaires_max_par_carte` (data/regles.json).
+export function exemplairesPermis(collection: Collection, regles: Regles, idCarte: string): number {
+  return Math.min(regles.exemplaires_max_par_carte, nombreExemplaires(collection, idCarte));
+}
+
+// Ajoute un exemplaire ; le deck reste tel quel s'il en a déjà `max`.
+export function ajouterCarte(deck: Deck, idCarte: string, max = Number.POSITIVE_INFINITY): Deck {
+  const actuel = deck.cartes[idCarte] ?? 0;
+  if (actuel >= max) return deck;
+  return { ...deck, cartes: { ...deck.cartes, [idCarte]: actuel + 1 } };
+}
+
+// Sans majuscules ni accents, pour chercher une carte par son nom.
+function simplifier(texte: string): string {
+  return texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+// Cartes dont le nom contient la recherche (toutes si la recherche est vide).
+export function chercherCartes<T extends { nom: string }>(cartes: T[], recherche: string): T[] {
+  const cherche = simplifier(recherche);
+  if (cherche === '') return cartes;
+  return cartes.filter((c) => simplifier(c.nom).includes(cherche));
 }
 
 export function retirerCarte(deck: Deck, idCarte: string): Deck {

@@ -41,7 +41,7 @@ const OBJECTIFS: Record<Quete['objectif']['type'], string> = {
 
 export default function Quetes() {
   const { quetes } = donnees();
-  const { suivi, charge, reclamer } = useQuetes();
+  const { suivi, charge, reclamer, reclamerTout } = useQuetes();
   const maintenant = new Date();
 
   const sections = (Object.keys(TITRES) as PeriodeQuete[])
@@ -61,10 +61,13 @@ export default function Quetes() {
       <Titre>Quêtes</Titre>
       {aRecuperer > 0 ? (
         <Panneau or style={styles.annonce}>
-          <Text style={styles.annonceIcone}>🎁</Text>
-          <Texte style={styles.annonceTexte}>
-            {aRecuperer} récompense{aRecuperer > 1 ? 's' : ''} à récupérer
-          </Texte>
+          <View style={styles.annonceLigne}>
+            <Text style={styles.annonceIcone}>🎁</Text>
+            <Texte style={styles.annonceTexte}>
+              {aRecuperer} récompense{aRecuperer > 1 ? 's' : ''} à récupérer
+            </Texte>
+          </View>
+          <Bouton titre="Tout récupérer" onPress={reclamerTout} desactive={!charge} />
         </Panneau>
       ) : null}
       {sections.map((section) => (
@@ -129,7 +132,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: couleurs.violet,
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+    backgroundColor: couleurs.nuitClaire,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -144,6 +149,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   annonce: {
+    gap: 10,
+  },
+  annonceLigne: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,

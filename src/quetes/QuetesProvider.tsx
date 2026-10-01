@@ -6,7 +6,15 @@ import { useCollection } from '../collection/CollectionProvider';
 import { donnees } from '../donnees';
 import { chargerSuivi, sauvegarderSuivi } from './stockage';
 import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
-import { Evenement, lireSuivi, reclamer as reclamerQuete, signaler as signalerQuetes, Suivi, SUIVI_VIDE } from './progression';
+import {
+  Evenement,
+  lireSuivi,
+  reclamer as reclamerQuete,
+  reclamerTout as reclamerToutes,
+  signaler as signalerQuetes,
+  Suivi,
+  SUIVI_VIDE,
+} from './progression';
 
 type ContexteQuetes = {
   suivi: Suivi;
@@ -16,6 +24,8 @@ type ContexteQuetes = {
   signaler: (evenement: Evenement) => void;
   // Donne la récompense d'une quête terminée (une fois par période).
   reclamer: (idQuete: string) => void;
+  // Donne d'un coup les récompenses de toutes les quêtes terminées.
+  reclamerTout: () => void;
 };
 
 const Contexte = createContext<ContexteQuetes | null>(null);
@@ -59,7 +69,18 @@ export function QuetesProvider({ children }: { children: ReactNode }) {
     gagnerBonus(resultat.boosters);
   };
 
-  return <Contexte.Provider value={{ suivi: suiviComplet, charge, signaler, reclamer }}>{children}</Contexte.Provider>;
+  const reclamerTout = () => {
+    const resultat = reclamerToutes(suiviComplet, quetes, new Date());
+    if (resultat.boosters === 0) return;
+    setSuivi(resultat.suivi);
+    gagnerBonus(resultat.boosters);
+  };
+
+  return (
+    <Contexte.Provider value={{ suivi: suiviComplet, charge, signaler, reclamer, reclamerTout }}>
+      {children}
+    </Contexte.Provider>
+  );
 }
 
 export function useQuetes(): ContexteQuetes {

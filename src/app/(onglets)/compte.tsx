@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
@@ -28,6 +28,7 @@ import {
 } from '../../profil/profil';
 import { useProfil } from '../../profil/ProfilProvider';
 import { useReglages } from '../../sons/ReglagesProvider';
+import { useNotifications } from '../../notifications/NotificationsProvider';
 import { useSucces } from '../../succes/SuccesProvider';
 import { useStatistiquesSucces } from '../../succes/useStatistiquesSucces';
 import { couleurs, estRareteOr } from '../../theme/theme';
@@ -40,6 +41,9 @@ export default function Compte() {
   const { utilisateur, pret, connexionPossible, erreur, connecter, deconnecter } = useCompte();
   const [edition, setEdition] = useState(false);
   const [choixAvatar, setChoixAvatar] = useState(false);
+  // Ouvrir le Compte vaut lecture des succès débloqués : leur pastille disparaît.
+  const { marquerSuccesVus } = useNotifications();
+  useFocusEffect(marquerSuccesVus);
 
   const ids = [...personnages, ...sorts].map((c) => c.id);
   const raretes = boosters.raretes.map((r) => r.nom);

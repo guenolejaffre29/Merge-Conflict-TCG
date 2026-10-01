@@ -1,122 +1,148 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { lignesParRarete, nombreExemplaires } from '../../collection/collection';
+import { nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { CarteInclinable } from '../../components/carte/CarteInclinable';
-import { CarteVisuelle, DosDeCarte } from '../../components/carte/CarteVisuelle';
+import { CarteVisuelle, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
 import { infosCarte } from '../../components/carte/infosCarte';
-import { BarreProgression, Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
-import { donnees } from '../../donnees';
-import { couleurs, estRareteOr, styleRarete } from '../../theme/theme';
+import { BarreProgression, Bouton, EcranDefilant, Panneau, Texte, Titre } from '../../components/ui';
+import { donnees, estSecrete, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
+import { useNotifications } from '../../notifications/NotificationsProvider';
+import { couleurs, estRareteOr } from '../../theme/theme';
 
-type Ouverte = { idCarte: string; rarete: string; exemplaires: number };
+type Filtre = 'tout' | 'profs' | 'sorts' | 'secretes';
 
+const FILTRES: { id: Filtre; titre: string }[] = [
+  { id: 'tout', titre: 'Tout' },
+  { id: 'profs', titre: 'Profs' },
+  { id: 'sorts', titre: 'Sorts' },
+  { id: 'secretes', titre: 'Secrètes' },
+];
+
+// Page principale de la Collection : le catalogue de toutes les cartes du jeu, dans la rareté
+// choisie. Les cartes possédées dans cette rareté sont en couleur avec leur nombre d'exemplaires,
+// les autres en retrait. Les decks s'ouvrent d'ici.
 export default function Collection() {
   const { personnages, sorts, boosters } = donnees();
-  const { collection, chargee } = useCollection();
-  const [ouverte, setOuverte] = useState<Ouverte | null>(null);
+  const { collection } = useCollection();
   const { width, height } = useWindowDimensions();
+  const [filtre, setFiltre] = useState<Filtre>('tout');
+  const [rarete, setRarete] = useState('Commune');
+  const [ouverte, setOuverte] = useState<string | null>(null);
+  const { cartesNouvelles, marquerCartesVues } = useNotifications();
 
-  const ids = [...personnages, ...sorts].map((c) => c.id);
-  const possedees = ids.filter((id) => nombreExemplaires(collection, id) > 0).length;
-  const sections = lignesParRarete(
-    collection,
-    boosters.raretes.map((r) => r.nom),
-    ids,
+  // En ouvrant l'onglet, les nouvelles cartes comptent comme vues (la pastille disparaît),
+  // mais restent marquées « Nouvelle » pendant la visite.
+  const [marquees, setMarquees] = useState<string[]>([]);
+  const nouvelles = useRef(cartesNouvelles);
+  useEffect(() => {
+    nouvelles.current = cartesNouvelles;
+  }, [cartesNouvelles]);
+  useFocusEffect(
+    useCallback(() => {
+      const aMarquer = nouvelles.current;
+      if (aMarquer.length > 0) setMarquees((actuelles) => [...new Set([...actuelles, ...aMarquer])]);
+      marquerCartesVues();
+    }, [marquerCartesVues]),
   );
 
+  // Chaque carte n'existe que dans certaines raretés : on montre celles de la rareté choisie.
+  // Le filtre « Secrètes » montre les cartes secrètes, chacune dans sa rareté.
+  const raretes = boosters.raretes.map((r) => r.nom).filter((r) => !RARETES_SECRETES.includes(r));
+  // Une carte secrète n'apparaît qu'une fois obtenue.
+  const visible = (p: (typeof personnages)[number]) => !estSecrete(p) || nombreExemplaires(collection, p.id) > 0;
+  const ids = [
+    ...(filtre === 'sorts'
+      ? []
+      : personnages.filter(visible).filter((p) => (filtre === 'secretes' ? estSecrete(p) : true))),
+    ...(filtre === 'profs' || filtre === 'secretes' ? [] : sorts),
+  ]
+    .map((c) => c.id)
+    .filter((id) => filtre === 'secretes' || raretesDeCarte(id).includes(rarete));
+
+  const exemplairesDans = (id: string, r: string) => collection[id]?.[r] ?? 0;
+  const tousLesIds = [...personnages, ...sorts].map((c) => c.id);
+  const possedees = tousLesIds.filter((id) => nombreExemplaires(collection, id) > 0).length;
+  const rareteDe = (id: string) => (filtre === 'secretes' ? (raretesDeCarte(id).at(-1) ?? rarete) : rarete);
+
   const largeurUtile = Math.min(width, 900) - 32;
-  const parLigne = largeurUtile > 700 ? 5 : 3;
-  const largeurMini = (largeurUtile - (parLigne - 1) * 10) / parLigne;
-  const largeurZoom = Math.min(340, width - 48, (height - 160) / 1.4);
-  const infosOuverte = ouverte ? infosCarte(ouverte.idCarte) : null;
+  const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 520 ? 3 : 2;
+  const largeurCarte = (largeurUtile - (parLigne - 1) * 12) / parLigne;
+  const largeurZoom = Math.min(360, width - 48, (height - 140) / FORMAT_CARTE);
+  const infosOuverte = ouverte ? infosCarte(ouverte) : null;
 
   return (
     <EcranDefilant>
-      <Titre>Collection</Titre>
-      <Panneau style={styles.entete}>
-        <View style={styles.ligneEntete}>
-          <View style={styles.texteEntete}>
-            <Text style={styles.compteur}>
-              {possedees}
-              <Text style={styles.compteurTotal}> / {ids.length}</Text>
-            </Text>
-            <Texte doux>{chargee ? 'cartes différentes' : 'Chargement de la collection…'}</Texte>
-          </View>
-          <Text style={styles.pourcentage}>{Math.round((possedees / Math.max(1, ids.length)) * 100)} %</Text>
+      <View style={styles.entete}>
+        <Titre>Collection</Titre>
+        <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} />
+      </View>
+      <Panneau style={styles.progression}>
+        <View style={styles.ligneProgression}>
+          <Text style={styles.compteur}>
+            {possedees}
+            <Text style={styles.compteurTotal}> / {tousLesIds.length} cartes</Text>
+          </Text>
+          <Text style={styles.pourcentage}>{Math.round((possedees / Math.max(1, tousLesIds.length)) * 100)} %</Text>
         </View>
-        <BarreProgression valeur={possedees} max={ids.length} />
-        <View style={styles.boutons}>
-          <Bouton titre="Mes decks" variante="violet" onPress={() => router.push('/decks')} style={styles.bouton} />
-          <Bouton
-            titre="Catalogue"
-            variante="violet"
-            onPress={() => router.push('/cartes')}
-            style={styles.bouton}
-          />
-        </View>
-        {sections.length > 0 ? (
-          <View style={styles.resume}>
-            {sections.map(({ rarete, lignes }) => (
-              <View key={rarete} style={[styles.puce, estRareteOr(rarete) && styles.puceOr]}>
-                <Text style={[styles.puceSymbole, estRareteOr(rarete) && { color: couleurs.or }]}>
-                  {styleRarete(rarete).symbole}
-                </Text>
-                <Text style={styles.puceTexte}>{lignes.length}</Text>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        <BarreProgression valeur={possedees} max={tousLesIds.length} />
+        <Texte doux style={styles.aide}>
+          Chaque prof n’existe que dans certaines raretés. Les cartes que tu n’as pas sont en retrait, les
+          secrètes n’apparaissent qu’une fois obtenues.
+        </Texte>
       </Panneau>
 
-      {chargee && sections.length === 0 ? (
-        <View style={styles.vide}>
-          <View style={styles.pile}>
-            <View style={{ transform: [{ rotate: '-10deg' }, { translateX: -18 }] }}>
-              <DosDeCarte largeur={96} />
-            </View>
-            <View style={[styles.pileDessus, { transform: [{ rotate: '6deg' }, { translateX: 18 }] }]}>
-              <DosDeCarte largeur={96} />
-            </View>
-          </View>
-          <Texte doux style={styles.centreTexte}>
-            Aucune carte pour l’instant : ouvre un booster pour commencer ta collection !
-          </Texte>
-          <Bouton titre="Ouvrir un booster" onPress={() => router.push('/')} />
+      <View style={styles.puces}>
+        {FILTRES.map((f) => (
+          <Puce key={f.id} titre={f.titre} active={filtre === f.id} onPress={() => setFiltre(f.id)} />
+        ))}
+      </View>
+      {filtre !== 'secretes' ? (
+        <View style={styles.puces}>
+          {raretes.map((r) => (
+            <Puce key={r} titre={r} or={estRareteOr(r)} active={rarete === r} onPress={() => setRarete(r)} />
+          ))}
         </View>
       ) : null}
 
-      {sections.map(({ rarete, lignes }) => (
-        <View key={rarete} style={styles.section}>
-          <View style={styles.titreSection}>
-            <SousTitre style={estRareteOr(rarete) && { color: couleurs.orClair }}>
-              {styleRarete(rarete).symbole} {rarete}
-            </SousTitre>
-            <View style={[styles.trait, estRareteOr(rarete) && { backgroundColor: couleurs.orFonce }]} />
-            <Text style={styles.nombre}>{lignes.length}</Text>
-          </View>
-          <View style={styles.grille}>
-            {lignes.map((ligne) => {
-              const infos = infosCarte(ligne.idCarte);
-              if (!infos) return null;
-              return (
-                <Pressable key={`${ligne.idCarte}/${ligne.rarete}`} onPress={() => setOuverte(ligne)}>
-                  <CarteInclinable rarete={ligne.rarete} largeur={largeurMini}>
-                    <CarteVisuelle carte={infos} rarete={ligne.rarete} largeur={largeurMini} />
-                  </CarteInclinable>
-                  {ligne.exemplaires > 1 ? (
-                    <View style={styles.exemplaires}>
-                      <Text style={styles.exemplairesTexte}>×{ligne.exemplaires}</Text>
-                    </View>
-                  ) : null}
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      ))}
+      {ids.length === 0 ? (
+        <Texte doux>
+          {filtre === 'secretes' ? 'Aucune carte secrète obtenue pour l’instant.' : 'Aucune carte dans cette rareté.'}
+        </Texte>
+      ) : null}
+      <View style={styles.grille}>
+        {ids.map((id) => {
+          const infos = infosCarte(id);
+          if (!infos) return null;
+          const r = rareteDe(id);
+          const exemplaires = exemplairesDans(id, r);
+          const nouvelle = marquees.includes(`${id}/${r}`);
+          return (
+            <Pressable
+              key={id}
+              onPress={() => setOuverte(id)}
+              accessibilityLabel={`Agrandir ${infos.nom}`}
+              style={exemplaires === 0 && styles.absente}
+            >
+              <CarteInclinable rarete={r} largeur={largeurCarte}>
+                <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} />
+              </CarteInclinable>
+              {exemplaires > 0 ? (
+                <View style={styles.exemplaires}>
+                  <Text style={styles.exemplairesTexte}>×{exemplaires}</Text>
+                </View>
+              ) : null}
+              {nouvelle ? (
+                <View style={styles.nouvelle}>
+                  <Text style={styles.nouvelleTexte}>Nouvelle</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        })}
+      </View>
 
       <Modal visible={ouverte !== null} transparent animationType="fade" onRequestClose={() => setOuverte(null)}>
         <Pressable style={styles.voile} onPress={() => setOuverte(null)} accessibilityLabel="Fermer">
@@ -124,13 +150,13 @@ export default function Collection() {
             <View style={styles.zoom}>
               {/* La carte garde le toucher pour elle : la toucher l'incline sans fermer le zoom. */}
               <View onStartShouldSetResponder={() => true}>
-                <CarteInclinable rarete={ouverte.rarete} largeur={largeurZoom} angle={18}>
-                  <CarteVisuelle carte={infosOuverte} rarete={ouverte.rarete} largeur={largeurZoom} />
+                <CarteInclinable rarete={rareteDe(ouverte)} largeur={largeurZoom} angle={18}>
+                  <CarteVisuelle carte={infosOuverte} rarete={rareteDe(ouverte)} largeur={largeurZoom} />
                 </CarteInclinable>
               </View>
               <Texte>
-                {ouverte.rarete} · {ouverte.exemplaires} exemplaire
-                {ouverte.exemplaires > 1 ? 's' : ''}
+                {rareteDe(ouverte)} · {exemplairesDans(ouverte, rareteDe(ouverte)) || 'aucun'} exemplaire
+                {exemplairesDans(ouverte, rareteDe(ouverte)) > 1 ? 's' : ''}
               </Texte>
               <Bouton titre="Fermer" variante="discret" onPress={() => setOuverte(null)} />
             </View>
@@ -141,107 +167,77 @@ export default function Collection() {
   );
 }
 
+function Puce({
+  titre,
+  active,
+  or = false,
+  onPress,
+}: {
+  titre: string;
+  active: boolean;
+  or?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[styles.puce, or && styles.puceOr, active && (or ? styles.puceActiveOr : styles.puceActive)]}
+    >
+      <Text style={[styles.puceTexte, or && styles.puceTexteOr, active && styles.puceTexteActive]}>{titre}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   entete: {
-    gap: 10,
-  },
-  ligneEntete: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     justifyContent: 'space-between',
   },
-  pourcentage: {
-    color: couleurs.texteDoux,
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  boutons: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  bouton: {
-    flex: 1,
-    paddingHorizontal: 10,
-  },
-  texteEntete: {
-    flexShrink: 1,
-  },
-  compteur: {
-    color: couleurs.orClair,
-    fontSize: 30,
-    fontWeight: '900',
-  },
-  compteurTotal: {
-    color: couleurs.texteDoux,
-    fontSize: 18,
-  },
-  section: {
-    gap: 10,
-  },
-  vide: {
-    alignItems: 'center',
-    gap: 16,
-    paddingVertical: 20,
-  },
-  pile: {
-    height: 150,
-    width: 180,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pileDessus: {
-    position: 'absolute',
-  },
-  centreTexte: {
-    textAlign: 'center',
-  },
-  titreSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  trait: {
-    flex: 1,
-    height: 1,
-    backgroundColor: couleurs.violet,
-  },
-  nombre: {
-    color: couleurs.texteDoux,
-    fontWeight: '900',
-    fontSize: 15,
-  },
-  resume: {
+  puces: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: 8,
   },
   puce: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: couleurs.violet,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
+    borderColor: couleurs.bord,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: couleurs.panneau,
   },
   puceOr: {
-    borderColor: couleurs.orFonce,
+    borderColor: couleurs.bordOr,
   },
-  puceSymbole: {
-    color: couleurs.violetVif,
-    fontSize: 11,
-    fontWeight: '900',
+  puceActive: {
+    backgroundColor: couleurs.violetVif,
+    borderColor: couleurs.violetVif,
+  },
+  puceActiveOr: {
+    backgroundColor: couleurs.or,
+    borderColor: couleurs.or,
   },
   puceTexte: {
-    color: couleurs.texte,
-    fontSize: 13,
+    color: couleurs.texteDoux,
     fontWeight: '800',
+    fontSize: 13,
+  },
+  puceTexteOr: {
+    color: couleurs.orClair,
+  },
+  puceTexteActive: {
+    color: '#FFFFFF',
   },
   grille: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 12,
+  },
+  absente: {
+    opacity: 0.32,
   },
   exemplaires: {
     position: 'absolute',
@@ -259,9 +255,50 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     fontSize: 12,
   },
+  nouvelle: {
+    position: 'absolute',
+    left: -4,
+    top: -4,
+    backgroundColor: couleurs.rouge,
+    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderWidth: 2,
+    borderColor: couleurs.nuit,
+  },
+  nouvelleTexte: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    fontSize: 11,
+  },
+  progression: {
+    gap: 8,
+  },
+  ligneProgression: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+  },
+  compteur: {
+    color: couleurs.orClair,
+    fontSize: 26,
+    fontWeight: '900',
+  },
+  compteurTotal: {
+    color: couleurs.texteDoux,
+    fontSize: 15,
+  },
+  pourcentage: {
+    color: couleurs.texteDoux,
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  aide: {
+    fontSize: 13,
+  },
   voile: {
     flex: 1,
-    backgroundColor: 'rgba(10,4,14,0.85)',
+    backgroundColor: 'rgba(10,4,14,0.88)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,

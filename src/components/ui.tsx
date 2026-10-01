@@ -5,7 +5,7 @@ import { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { couleurs, degrades } from '../theme/theme';
+import { couleurs, degrades, polices } from '../theme/theme';
 
 // Fond dégradé nuit, sous tout l'écran.
 export function Fond({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
@@ -18,6 +18,11 @@ export function Fond({ children, style }: { children?: ReactNode; style?: StyleP
 
 export function Titre({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   return <Text style={[styles.titre, style]}>{children}</Text>;
+}
+
+// Petite ligne en capitales au-dessus d'un titre (« LE JEU DE CARTES DE L'IUT »).
+export function Surtitre({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+  return <Text style={[styles.surtitre, style]}>{children}</Text>;
 }
 
 export function SousTitre({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
@@ -46,7 +51,36 @@ export function Panneau({
   style?: StyleProp<ViewStyle>;
   or?: boolean;
 }) {
-  return <View style={[styles.panneau, or && styles.panneauOr, style]}>{children}</View>;
+  return (
+    <View style={[styles.panneau, or && styles.panneauOr, style]}>
+      <LinearGradient colors={degrades.panneau} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      {children}
+    </View>
+  );
+}
+
+// Chiffre encadré, comme les compteurs d'en-tête d'Hémicycle.
+export function TuileStat({
+  valeur,
+  titre,
+  or = false,
+  style,
+}: {
+  valeur: string | number;
+  titre: string;
+  or?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.tuile, or && styles.tuileOr, style]}>
+      <Text style={[styles.tuileValeur, or && { color: couleurs.orClair }]} numberOfLines={1} adjustsFontSizeToFit>
+        {valeur}
+      </Text>
+      <Text style={styles.tuileTitre} numberOfLines={2}>
+        {titre}
+      </Text>
+    </View>
+  );
 }
 
 type VarianteBouton = 'or' | 'violet' | 'danger' | 'discret';
@@ -121,18 +155,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   titre: {
-    color: couleurs.orClair,
+    color: couleurs.texte,
+    fontFamily: polices.titre,
     fontSize: 28,
-    fontWeight: '900',
-    letterSpacing: 1,
+    fontWeight: '700',
+  },
+  surtitre: {
+    color: couleurs.texteDoux,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 1.6,
     textTransform: 'uppercase',
   },
   sousTitre: {
     color: couleurs.texte,
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    fontFamily: polices.titre,
+    fontSize: 19,
+    fontWeight: '700',
   },
   texte: {
     color: couleurs.texte,
@@ -142,29 +181,59 @@ const styles = StyleSheet.create({
     color: couleurs.texteDoux,
   },
   panneau: {
-    backgroundColor: couleurs.panneau,
-    borderColor: couleurs.violet,
-    borderWidth: 1.5,
-    borderRadius: 14,
-    padding: 14,
+    backgroundColor: couleurs.nuitClaire,
+    borderColor: couleurs.bord,
+    borderWidth: 1,
+    borderRadius: 18,
+    overflow: 'hidden',
+    padding: 16,
     gap: 8,
   },
   panneauOr: {
-    borderColor: couleurs.or,
+    borderColor: couleurs.bordOr,
+  },
+  tuile: {
+    minWidth: 86,
+    flexGrow: 1,
+    flexBasis: 86,
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 7,
+    paddingHorizontal: 3,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+    backgroundColor: 'rgba(22,9,32,0.55)',
+  },
+  tuileOr: {
+    borderColor: couleurs.bordOr,
+  },
+  tuileValeur: {
+    color: couleurs.texte,
+    fontFamily: polices.titre,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  tuileTitre: {
+    color: couleurs.texteDoux,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0,
+    textTransform: 'uppercase',
+    textAlign: 'center',
   },
   bouton: {
     minHeight: 46,
     paddingHorizontal: 20,
-    borderRadius: 12,
+    borderRadius: 14,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
   boutonTexte: {
     fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
   boutonDiscret: {
     textDecorationLine: 'underline',

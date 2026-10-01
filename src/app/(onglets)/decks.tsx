@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
@@ -16,10 +17,18 @@ import {
   Texte,
   Titre,
 } from '../../components/ui';
-import { ajouterCarte, Deck, erreursDeck, retirerCarte, tailleDeck } from '../../decks/decks';
+import {
+  ajouterCarte,
+  chercherCartes,
+  Deck,
+  erreursDeck,
+  exemplairesPermis,
+  retirerCarte,
+  tailleDeck,
+} from '../../decks/decks';
 import { useDecks } from '../../decks/DecksProvider';
 import { donnees, estJouable } from '../../donnees';
-import { couleurs } from '../../theme/theme';
+import { couleurs, polices } from '../../theme/theme';
 
 export default function Decks() {
   const { regles, personnages, sorts, boosters } = donnees();
@@ -28,6 +37,7 @@ export default function Decks() {
   const { collection } = useCollection();
   const { decks, choisi, charge, enregistrer, supprimer, choisir } = useDecks();
   const [ouvert, setOuvert] = useState<string | null>(null);
+  const [recherche, setRecherche] = useState('');
 
   // Les personnages sans vie ni attaque jouent avec les valeurs d'essai de data/regles.json.
   const contexte = { regles, personnages: catalogueDePartie({ personnages, sorts }, regles).personnages, sorts, collection };
@@ -40,6 +50,7 @@ export default function Decks() {
       cartes: {},
     };
     enregistrer(cree);
+    setRecherche('');
     setOuvert(cree.id);
   };
 
@@ -54,12 +65,22 @@ export default function Decks() {
   if (deck === null) {
     return (
       <EcranDefilant>
-        <Titre>Mes decks</Titre>
+        <Bouton titre="‹ Collection" variante="discret" onPress={() => router.push('/collection')} style={styles.retour} />
+        <View style={styles.enteteListe}>
+          <Titre>Mes decks</Titre>
+          <Pressable
+            onPress={nouveau}
+            accessibilityRole="button"
+            accessibilityLabel="Créer un deck"
+            style={({ pressed }) => [styles.plus, pressed && styles.plusAppuye]}
+          >
+            <Text style={styles.plusTexte}>+</Text>
+          </Pressable>
+        </View>
         <Texte doux>
-          Un deck contient {regles.taille_deck} cartes, {regles.exemplaires_max_par_carte} exemplaires au maximum par
-          carte, choisies dans ta collection.
+          Un deck contient {regles.taille_deck} cartes de ta collection : autant d’exemplaires d’une carte que tu en
+          possèdes, {regles.exemplaires_max_par_carte} au maximum.
         </Texte>
-        <Bouton titre="Nouveau deck" onPress={nouveau} />
         {decks.length === 0 ? (
           <View style={styles.vide}>
             <View style={styles.eventail}>
@@ -73,7 +94,7 @@ export default function Decks() {
               ))}
             </View>
             <Texte doux style={styles.centreTexte}>
-              Aucun deck pour l’instant : crée ton premier deck pour partir en partiel.
+              Aucun deck pour l’instant : touche + pour créer ton premier deck et partir en partiel.
             </Texte>
           </View>
         ) : null}
@@ -84,7 +105,13 @@ export default function Decks() {
             .filter((id) => (item.cartes[id] ?? 0) > 0)
             .slice(0, 3);
           return (
-            <Pressable key={item.id} onPress={() => setOuvert(item.id)}>
+            <Pressable
+              key={item.id}
+              onPress={() => {
+                setRecherche('');
+                setOuvert(item.id);
+              }}
+            >
               <Panneau or={choisi === item.id} style={styles.deck}>
                 <View style={styles.apercu}>
                   {apercu.length === 0 ? (
@@ -130,7 +157,9 @@ export default function Decks() {
   }
 
   const erreurs = erreursDeck(deck, contexte);
+  // Seules les cartes possédées peuvent entrer dans le deck ; on les cherche par leur nom.
   const possedees = [...personnages, ...sorts].filter((c) => nombreExemplaires(collection, c.id) > 0);
+  const trouvees = chercherCartes(possedees, recherche);
   const largeurUtile = Math.min(width, 900) - 32;
   const parLigne = largeurUtile > 700 ? 6 : largeurUtile > 480 ? 4 : 3;
   const largeurTuile = (largeurUtile - (parLigne - 1) * 10) / parLigne;
@@ -177,20 +206,33 @@ export default function Decks() {
         />
       </View>
       <SousTitre>Cartes de ta collection</SousTitre>
+      <TextInput
+        style={styles.recherche}
+        value={recherche}
+        onChangeText={setRecherche}
+        placeholder="Chercher une carte par son nom"
+        placeholderTextColor={couleurs.texteDoux}
+        accessibilityLabel="Chercher une carte"
+        autoCorrect={false}
+      />
       <Texte doux style={styles.aide}>
         Touche une carte pour l’ajouter ; les cartes grisées ne sont pas dans le deck.
       </Texte>
       {possedees.length === 0 ? <Texte doux>Ouvre des boosters pour avoir des cartes !</Texte> : null}
+      {possedees.length > 0 && trouvees.length === 0 ? (
+        <Texte doux>Aucune carte de ta collection ne s’appelle comme ça.</Texte>
+      ) : null}
       <View style={styles.grille}>
-        {possedees.map((carte) => {
+        {trouvees.map((carte) => {
           const dansLeDeck = deck.cartes[carte.id] ?? 0;
           const sansStats = 'vie' in carte && !estJouable(carte);
           const infos = infosCarte(carte.id);
-          const possede = nombreExemplaires(collection, carte.id);
+          const permis = exemplairesPermis(collection, regles, carte.id);
+          const ajouter = () => enregistrer(ajouterCarte(deck, carte.id, permis));
           return (
             <View key={carte.id} style={[styles.tuile, { width: largeurTuile }]}>
               <Pressable
-                onPress={() => enregistrer(ajouterCarte(deck, carte.id))}
+                onPress={ajouter}
                 accessibilityLabel={`Ajouter ${carte.nom}`}
                 style={dansLeDeck === 0 && styles.horsDeck}
               >
@@ -223,13 +265,10 @@ export default function Decks() {
                   desactive={dansLeDeck === 0}
                   style={styles.petit}
                 />
-                <Text style={styles.possede}>{possede} ex.</Text>
-                <Bouton
-                  titre="+"
-                  variante="violet"
-                  onPress={() => enregistrer(ajouterCarte(deck, carte.id))}
-                  style={styles.petit}
-                />
+                <Text style={styles.possede}>
+                  {dansLeDeck}/{permis}
+                </Text>
+                <Bouton titre="+" variante="violet" onPress={ajouter} desactive={dansLeDeck >= permis} style={styles.petit} />
               </View>
             </View>
           );
@@ -256,12 +295,47 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingHorizontal: 0,
   },
+  enteteListe: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  plus: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: couleurs.or,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0px 4px 14px rgba(216,169,59,0.35)',
+  },
+  plusAppuye: {
+    opacity: 0.8,
+    transform: [{ scale: 0.95 }],
+  },
+  plusTexte: {
+    color: couleurs.encre,
+    fontSize: 30,
+    lineHeight: 32,
+    fontWeight: '700',
+  },
+  recherche: {
+    color: couleurs.texte,
+    fontSize: 15,
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+    backgroundColor: couleurs.nuitClaire,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
   champ: {
-    color: couleurs.orClair,
+    color: couleurs.texte,
+    fontFamily: polices.titre,
     fontSize: 26,
-    fontWeight: '900',
-    borderBottomWidth: 2,
-    borderBottomColor: couleurs.violet,
+    fontWeight: '700',
+    borderBottomWidth: 1,
+    borderBottomColor: couleurs.bord,
     paddingVertical: 4,
   },
   ok: {

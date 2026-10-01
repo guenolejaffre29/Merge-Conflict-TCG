@@ -1,0 +1,33 @@
+// Pastilles des onglets, en logique pure : ce que le joueur a obtenu depuis sa dernière visite.
+
+import { Collection } from '../collection/collection';
+
+// Ce que le joueur a déjà vu ; null tant que rien n'est sauvegardé (première ouverture).
+export type Vus = { cartes: string[] | null; succes: string[] | null };
+
+export const RIEN_DE_VU: Vus = { cartes: null, succes: null };
+
+// Une clé par carte possédée dans une rareté : « id/rareté ».
+export function clesPossedees(collection: Collection): string[] {
+  return Object.entries(collection).flatMap(([id, exemplaires]) =>
+    Object.entries(exemplaires)
+      .filter(([, n]) => n > 0)
+      .map(([rarete]) => `${id}/${rarete}`),
+  );
+}
+
+// Ce qui n'a pas encore été vu. Sans rien de sauvegardé, tout est considéré comme vu :
+// un joueur qui reçoit cette version ne voit pas toute sa collection marquée nouvelle.
+export function nonVus(cles: string[], vus: string[] | null): string[] {
+  if (vus === null) return [];
+  const deja = new Set(vus);
+  return cles.filter((c) => !deja.has(c));
+}
+
+// Relit ce qui a été sauvegardé ; ce qui n'a pas la bonne forme est oublié.
+export function lireVus(brut: unknown): Vus {
+  if (typeof brut !== 'object' || brut === null) return RIEN_DE_VU;
+  const { cartes, succes } = brut as Record<string, unknown>;
+  const liste = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : null);
+  return { cartes: liste(cartes), succes: liste(succes) };
+}
