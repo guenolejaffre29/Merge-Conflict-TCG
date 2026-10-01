@@ -38,6 +38,9 @@ export type Disposition = {
   // Camp du joueur devant l'écran et camp de son adversaire.
   soi: Camp;
   adverse: Camp;
+  // Journal des actions, à gauche du plateau entre les deux en-têtes (sur PC seulement : sur
+  // téléphone, la place manque et la dernière ligne reste dans la barre du tour).
+  journal: Rect | null;
   main: Rect;
   largeurMain: number;
   largeurDos: number;
@@ -116,7 +119,17 @@ export function disposer(largeur: number, hauteur: number, placesClasse: number,
     largeurMain,
     largeurDos,
   };
-  if (largeur > hauteur) return { ...commun, sens: 'face', ...faceAFace(plateau, placesClasse, placesProfs) };
+  if (largeur > hauteur) {
+    const camps = faceAFace(plateau, placesClasse, placesProfs);
+    const haut = camps.adverse.entete.y + camps.adverse.entete.hauteur + ECART_SALLES;
+    const journal: Rect = {
+      x: camps.soi.entete.x,
+      y: haut,
+      largeur: camps.soi.entete.largeur,
+      hauteur: Math.max(0, camps.soi.entete.y - ECART_SALLES - haut),
+    };
+    return { ...commun, sens: 'face', ...camps, journal };
+  }
 
   const hautColonnes = Math.max(0, plateau.hauteur - HAUTEUR_ENTETE - 2 * ECART);
   const largeurUtile = largeur - 2 * MARGE - 2 * ECART_SALLES - ECART_MILIEU;
@@ -156,7 +169,7 @@ export function disposer(largeur: number, hauteur: number, placesClasse: number,
   };
   const gauche = camp(gauche0, xClasseGauche, milieu - ECART_MILIEU / 2 - enteteLargeur);
   const droite = camp(xProfsDroite, xClasseDroite, milieu + ECART_MILIEU / 2);
-  return { ...commun, sens: 'cote', soi: gauche, adverse: droite };
+  return { ...commun, sens: 'cote', soi: gauche, adverse: droite, journal: null };
 }
 
 // Écran en largeur : l'adversaire en haut (salle des profs puis salle de classe), soi en bas

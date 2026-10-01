@@ -43,6 +43,7 @@ import {
 import { FORMAT_CARTE_JEU } from '../../components/combat/formats';
 import { actionsDuGeste, Geste, gestesPossibles, LIBELLES_GESTES } from '../../components/combat/gestes';
 import { MenuCarte, OptionMenu } from '../../components/combat/MenuCarte';
+import { Journal } from '../../components/combat/Journal';
 import { PoseAnimee } from '../../components/combat/PoseAnimee';
 import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
 import { DosDeCarte } from '../../components/carte/CarteVisuelle';
@@ -61,15 +62,16 @@ import { couleurs, degrades } from '../../theme/theme';
 
 type Mode = 'ordinateur' | 'deux';
 
-// Délai avant que l'ordinateur joue, pour laisser voir le plateau.
-const DELAI_ORDINATEUR = 700;
+// Délai avant que l'ordinateur joue, pour laisser voir le plateau (ralenti à la demande de GornSoup).
+const DELAI_ORDINATEUR = 1400;
 // L'ordinateur joue ses actions une à une : un peu plus d'attente après un coup, pour le voir.
-const DELAI_ACTION = 450;
-const DELAI_APRES_COUP = 850;
+const DELAI_ACTION = 1200;
+const DELAI_APRES_COUP = 1700;
 
 // Scène de la dernière action, avec la place qu'avaient les cartes de la salle des profs
 // (une carte licenciée s'efface là où elle était).
-type SceneAffichee = SceneJouee & { places: Record<string, number> };
+// `journalAvant` : nombre de messages du journal avant l'action, pour faire apparaître les nouveaux.
+type SceneAffichee = SceneJouee & { places: Record<string, number>; journalAvant: number };
 
 // Carte en train d'être posée : elle sort de la main (indice `index` sur `nombre` cartes).
 type Pose = {
@@ -137,6 +139,8 @@ export default function Combat() {
   // Actions du tour de l'ordinateur qui restent à montrer.
   const [fileOrdinateur, setFileOrdinateur] = useState<Action[]>([]);
   const numeroScene = useRef(0);
+  // Change à chaque partie lancée, pour repartir d'un journal vide.
+  const [numeroPartie, setNumeroPartie] = useState(0);
   const signalee = useRef(false);
 
   // Deck du joueur 1 : le deck choisi s'il est valide (les cartes sans stats jouent avec les valeurs d'essai).
@@ -152,6 +156,7 @@ export default function Combat() {
 
   const lancer = (nouvelle: Partie) => {
     signalee.current = false;
+    setNumeroPartie((n) => n + 1);
     setSelection(null);
     setGeste(null);
     setEmplacements({});
@@ -201,6 +206,7 @@ export default function Combat() {
         ...evenements,
         id: numeroScene.current,
         places: emplacements,
+        journalAvant: avant.journal.length,
       });
       setPartie(resultat.partie);
       return true;
@@ -887,9 +893,12 @@ export default function Combat() {
               </Text>
               {consigne ? `  ${consigne}` : ''}
             </Text>
-            <Text style={styles.journal} numberOfLines={1}>
-              {partie.journal[partie.journal.length - 1] ?? ''}
-            </Text>
+            {/* Sur PC, le journal complet est à gauche du plateau. */}
+            {d.journal ? null : (
+              <Text style={styles.journal} numberOfLines={1}>
+                {partie.journal[partie.journal.length - 1] ?? ''}
+              </Text>
+            )}
           </View>
           {d.sens === 'face' ? <View style={styles.flex} /> : null}
           {peutChoisir ? (
@@ -957,6 +966,14 @@ export default function Combat() {
         ])}
         {entete(moi)}
         {entete(autre)}
+        {d.journal ? (
+          <Journal
+            key={`journal-${numeroPartie}`}
+            zone={d.journal}
+            lignes={partie.journal}
+            premiereNouvelle={scene?.journalAvant ?? partie.journal.length}
+          />
+        ) : null}
         {salles}
 
         {/* Pioches (piles face cachée) et défausses (cartes licenciées, face visible). */}

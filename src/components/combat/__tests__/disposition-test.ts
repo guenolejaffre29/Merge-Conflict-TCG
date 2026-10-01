@@ -65,6 +65,16 @@ describe('disposer', () => {
     for (const camp of [pc.soi, pc.adverse]) expect(new Set(camp.profs.map((p) => p.y)).size).toBe(1);
   });
 
+  it('sur PC, garde à gauche du plateau une zone pour le journal, sans rien couvrir', () => {
+    const d = disposer(1280, 620, 3, 5);
+    expect(d.journal).not.toBeNull();
+    const journal = d.journal!;
+    expect(journal.hauteur).toBeGreaterThan(100);
+    const autres = [d.soi, d.adverse].flatMap((c) => [...c.classe, ...c.profs, c.pioche, c.defausse, c.entete]);
+    for (const r of autres) expect(chevauche(journal, r)).toBe(false);
+    expect(disposer(390, 690, 3, 5).journal).toBeNull();
+  });
+
   it('sur PC, met l’adversaire en haut et soi en bas', () => {
     const d = disposer(1100, 560, 3, 5);
     expect(d.adverse.profs[0].y).toBeLessThan(d.adverse.classe[0].y);
