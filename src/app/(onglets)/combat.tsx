@@ -636,6 +636,18 @@ export default function Combat() {
                 <ChiffreFlottant key={scene.id} valeur={variation} style={styles.chiffreMoyenne} />
               ) : null}
             </View>
+            {/* Actions restantes du joueur dont c'est le tour, au-dessus de sa barre de moyenne. */}
+            <View
+              style={[styles.pointsAction, (partie.actif !== indice || fin) && styles.cache]}
+              accessibilityLabel={`${partie.actionsRestantes} actions restantes`}
+            >
+              {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
+                <View key={i} style={styles.pointAction} />
+              ))}
+              <Text style={styles.pointsTexte}>
+                {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
+              </Text>
+            </View>
             <View style={styles.barreMoyenne}>
               <BarreAnimee
                 part={Math.max(0, Math.min(1, joueur.moyenne / regles.moyenne_depart))}
@@ -797,7 +809,6 @@ export default function Combat() {
               <DosDeCarte largeur={d.largeurDos} />
             </View>
           ))}
-          <Text style={[styles.piocheAdverse, { left: zoneAdverse.x + zoneAdverse.largeur + 8 }]}>Pioche {partie.joueurs[autre].pioche.length}</Text>
         </View>
 
         {/* Barre du tour. */}
@@ -815,16 +826,6 @@ export default function Combat() {
             </Text>
           </View>
           {d.sens === 'face' ? <View style={styles.flex} /> : null}
-          {!fin ? (
-            <View style={styles.pointsAction} accessibilityLabel={`${partie.actionsRestantes} actions restantes`}>
-              {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
-                <View key={i} style={styles.pointAction} />
-              ))}
-              <Text style={styles.pointsTexte}>
-                {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
-              </Text>
-            </View>
-          ) : null}
           {peutChoisir ? (
             <Pressable
               onPress={() => faire({ type: 'finir_tour' })}
@@ -892,21 +893,44 @@ export default function Combat() {
         {entete(autre)}
         {salles}
 
-        {/* Sa pioche : on la touche pour piocher. */}
-        <Pressable
-          onPress={peutPiocher ? () => faire({ type: 'piocher' }) : undefined}
-          disabled={!peutPiocher}
-          accessibilityLabel="Piocher une carte"
-          style={[
-            styles.place,
-            styles.pioche,
-            { left: d.pioche.x, top: d.pioche.y },
-            peutPiocher && styles.piocheActive,
-          ]}
-        >
-          <DosDeCarte largeur={d.pioche.largeur} />
-          <Text style={styles.piocheNombre}>{partie.joueurs[moi].pioche.length}</Text>
-        </Pressable>
+        {/* Pioches, en symétrie des en-têtes : on touche la sienne pour piocher. */}
+        {([moi, autre] as const).map((indice) => {
+          const r = camp(indice).pioche;
+          const active = indice === moi && peutPiocher;
+          const largeurDosPioche = Math.round(r.hauteur / FORMAT_CARTE_JEU);
+          const nombre = partie.joueurs[indice].pioche.length;
+          // Sur PC, la pioche est à droite : le dos de carte va vers le bord, comme l'en-tête à gauche.
+          const versDroite = d.sens === 'face';
+          return (
+            <Pressable
+              key={`pioche-${indice}`}
+              onPress={active ? () => faire({ type: 'piocher' }) : undefined}
+              disabled={!active}
+              accessibilityLabel={indice === moi ? 'Piocher une carte' : undefined}
+              style={[
+                styles.place,
+                styles.pioche,
+                { left: r.x, top: r.y, width: r.largeur, height: r.hauteur },
+                versDroite && styles.piocheInversee,
+                active && styles.piocheActive,
+              ]}
+            >
+              <DosDeCarte largeur={largeurDosPioche} />
+              <View style={[styles.piocheTexte, versDroite && styles.piocheTexteDroite]}>
+                {/* Sur téléphone, la place manque : le nombre seul. */}
+                {r.largeur >= 140 ? (
+                  <Text style={styles.piocheTitre} numberOfLines={1}>
+                    Pioche
+                  </Text>
+                ) : null}
+                <Text style={[styles.piocheNombre, r.largeur < 140 && styles.piocheNombreSeul]} numberOfLines={1}>
+                  {nombre}
+                  {r.largeur >= 140 ? ` carte${nombre > 1 ? 's' : ''}` : ''}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        })}
 
         {/* Sa main, en éventail en bas de l'écran. */}
         {mainMoi.map((c, i) => {
@@ -1105,13 +1129,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     pointerEvents: 'none',
   },
-  piocheAdverse: {
-    position: 'absolute',
-    top: 4,
-    color: couleurs.texteDoux,
-    fontSize: 10,
-    fontWeight: '700',
-  },
   barreTour: {
     position: 'absolute',
     left: 8,
@@ -1207,7 +1224,7 @@ const styles = StyleSheet.create({
   },
   entete: {
     flex: 1,
-    gap: 4,
+    gap: 3,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 10,
@@ -1260,24 +1277,45 @@ const styles = StyleSheet.create({
   },
   pioche: {
     zIndex: 5,
-    borderRadius: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: 'rgba(58,27,77,0.6)',
+    borderWidth: 1,
+    borderColor: couleurs.bord,
+  },
+  piocheInversee: {
+    flexDirection: 'row-reverse',
   },
   piocheActive: {
-    boxShadow: `0px 0px 0px 2px ${couleurs.orClair}, 0px 0px 14px ${couleurs.or}`,
+    borderColor: couleurs.orClair,
+    boxShadow: `0px 0px 14px ${couleurs.or}`,
   },
-  piocheNombre: {
-    position: 'absolute',
-    bottom: 4,
-    right: 4,
-    minWidth: 20,
-    paddingHorizontal: 4,
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: couleurs.or,
-    color: couleurs.encre,
+  piocheTexte: {
+    flexShrink: 1,
+  },
+  piocheTexteDroite: {
+    alignItems: 'flex-end',
+  },
+  piocheTitre: {
+    color: couleurs.texte,
     fontSize: 11,
     fontWeight: '900',
-    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  piocheNombre: {
+    color: couleurs.orClair,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  piocheNombreSeul: {
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  cache: {
+    opacity: 0,
   },
   // Fonds des salles : la salle de classe, où l'on se bat, en doré ; la salle des profs en violet.
   cadre: {

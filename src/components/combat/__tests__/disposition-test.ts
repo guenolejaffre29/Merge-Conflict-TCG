@@ -25,8 +25,31 @@ describe('disposer', () => {
         expect(p.largeur).toBeGreaterThan(40);
       }
       places.forEach((a, i) => places.slice(i + 1).forEach((b) => expect(chevauche(a, b)).toBe(false)));
+      // En-têtes et pioches restent sur le plateau, sans couvrir de place.
+      const bords = [d.soi, d.adverse].flatMap((c) => [c.entete, c.pioche]);
+      for (const r of bords) {
+        expect(r.y).toBeGreaterThanOrEqual(d.plateau.y);
+        expect(r.y + r.hauteur).toBeLessThanOrEqual(d.plateau.y + d.plateau.hauteur + 0.5);
+        for (const p of places) expect(chevauche(r, p)).toBe(false);
+      }
+      bords.forEach((a, i) => bords.slice(i + 1).forEach((b) => expect(chevauche(a, b)).toBe(false)));
     });
   }
+
+  it('met la pioche en symétrie de l’en-tête', () => {
+    const pc = disposer(1100, 560, 3, 5);
+    for (const camp of [pc.soi, pc.adverse]) {
+      expect(camp.pioche.y).toBe(camp.entete.y);
+      expect(camp.pioche.x + camp.pioche.largeur).toBeCloseTo(1100 - camp.entete.x);
+    }
+    const tel = disposer(390, 690, 3, 5);
+    for (const camp of [tel.soi, tel.adverse]) {
+      expect(camp.pioche.x).toBe(camp.classe[0].x);
+      expect(camp.pioche.y + camp.pioche.hauteur - tel.plateau.y - tel.plateau.hauteur).toBeCloseTo(
+        tel.plateau.y - camp.entete.y,
+      );
+    }
+  });
 
   it('aligne la salle des profs : en colonne sur téléphone, sur une ligne sur PC', () => {
     const tel = disposer(390, 690, 3, 5);
