@@ -60,6 +60,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Étape 19 : retours des joueurs | `src/retours/` (nouveau), `src/components/BandeauJeu.tsx` (bouton à droite), `src/app/(onglets)/retours.tsx` (nouveau), `(onglets)/_layout.tsx` (onglet caché), `compte.tsx` (lien pour les admins), `firestore.rules` |
 
 ## Journal des sessions
 
