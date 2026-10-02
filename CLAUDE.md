@@ -71,6 +71,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-02 · `claude/ouverture-boosters-j4lsdb` · sachet en relief
+- Demande de Mity : le sachet faisait « image à plat ». `Paquet.tsx` : volume dessiné dans le SVG (dégradé de gauche à droite, ombres sous les soudures, soudures brossées, plis, liserés) et inclinaison 3D (`perspective`, `rotateX` / `rotateY`) qui se balance seule et suit la souris ou le doigt sans prendre les gestes du parent ; ombre du côté qui fuit et tache de lumière. Les lumières s'éteignent quand la bande s'arrache.
+- Appris : `mixBlendMode` ne donne rien de propre ici sur le web (un arc-en-ciel en `overlay` délavait tout le sachet) ; rester sur des calques en opacité simple.
+- Figma : le connecteur de cette session est le compte de Mity (place « View »), sans droit sur le fichier de GornSoup.
+
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · succès et victoires en ligne sans combat
 - Une partie en ligne gagnée par abandon, temps écoulé ou coup refusé compte comme une victoire (série comprise), mais plus pour « victoires parfaites » ni « victoire la plus rapide » (`surLePlateau` d'`enregistrerPartie()`, faux quand la partie rejouée n'a pas le vainqueur du document). Avant, abandonner au tour 2 débloquait « Major de promo » et « Partiel éclair » chez l'autre.
 
