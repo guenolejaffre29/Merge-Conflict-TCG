@@ -167,7 +167,7 @@ describe('Barème révisé', () => {
   it('+1 action ce tour-ci, ou -1 action à l’adversaire', () => {
     const partie = plateau({ main: ['bareme-revise'] });
     const uid = carte(partie, 0, 'bareme-revise').uid;
-    expect(reussir(partie, { type: 'sort', carte: uid, option: 0 }).actionsRestantes).toBe(regles.actions_par_tour);
+    expect(reussir(partie, { type: 'sort', carte: uid, option: 0 }).actionsRestantes).toBe(regles.actions_par_tour + 1);
     expect(reussir(partie, { type: 'sort', carte: uid, option: 1 }).joueurs[1].actionsProchainTour).toBe(-1);
   });
 

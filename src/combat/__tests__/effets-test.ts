@@ -451,8 +451,9 @@ describe('sorts', () => {
     expect([partie.joueurs[0].moyenne, partie.joueurs[1].moyenne]).toEqual([soi, adverse]);
   });
 
+  // Ces sorts ne coûtent pas d'action : on en a une de plus qu'au début du tour.
   it.each(['multiprise', 'token-claude', 'twix-au-distrib'])('%s donne +1 action tout de suite', (id) => {
-    expect(effet(plateau({ main: [id] }), id).actionsRestantes).toBe(3);
+    expect(effet(plateau({ main: [id] }), id).actionsRestantes).toBe(4);
   });
 
   it.each(['panne-de-claude', 'fin-des-cours-a-19h', 'revision-le-matin-meme', '3-sae-a-rendre-dans-la-semaine'])(

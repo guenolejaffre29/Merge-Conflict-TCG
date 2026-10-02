@@ -593,7 +593,7 @@
     "id": "fleurquin",
     "nom": "Fleurquin",
     "vie": 3,
-    "attaque": 2,
+    "attaque": 1,
     "effet": {
       "nom": "Non de Non",
       "texte": "(activable n’importe quand) Annule un effet adverse quel qu’il soit (counterspell)",

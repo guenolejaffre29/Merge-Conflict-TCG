@@ -7,7 +7,7 @@ Une carte sans `regle` a un effet **pas encore programmé** : il ne peut pas êt
 ## Comment un effet se joue
 
 - **Effet de personnage** : la carte doit être posée (salle des profs ou salle de classe). Il coûte 1 action et ne sert qu'une fois par partie, sauf avec `"chaque_tour": true` (une fois par tour). Un effet **permanent** ne se joue pas : il agit tout seul tant que la carte est posée.
-- **Sort** : il se joue depuis la main, coûte 1 action (ou la valeur de `cout`), puis part au licenciement.
+- **Sort** : il se joue depuis la main, coûte la valeur de `cout` (1 action si absent ; tous les sorts ont `"cout": 0` depuis le 2026-10-02, sauf « Moins de budget pour l'éducation » et Kiosque), puis part au licenciement.
 - Quand l'effet vise une carte, le joueur la choisit parmi les cartes permises.
 - Les effets qui durent (endormir, immuniser, bloquer…) comptent en tours du joueur visé et s'arrêtent si la carte qui les a lancés part au licenciement.
 - Une carte immunisée ne peut être visée ni par les attaques ni par les effets adverses.

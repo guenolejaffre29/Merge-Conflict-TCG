@@ -49,6 +49,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (GornSoup) : les écrans suivent les pages Figma « Accueil » et « … (écran) » : ciel étoilé en image derrière tout (`FondEtoile`), titres en Playfair Display, bandeau, barre d'onglets flottante (`BarreOnglets`), panneaux, tuiles, puces et boutons de `ui.tsx` refaits ; plus d'hémicycle sur l'accueil (scène du sachet et panneau des chances). Détails dans `docs/graphisme.md`.
 - 2026-10-02 (GornSoup) : un clic droit sur une carte, partout dans le jeu, l'affiche en grand (appui long en combat sur téléphone), sans action de jeu : `CarteEnGrandProvider` à la racine, `useCarteEnGrand()`. Une carte face cachée passe `agrandissable={false}` à `CarteVisuelle`.
 - 2026-10-02 (Mity) : vie et attaque des personnages fixées par l'outil d'équilibrage (`npm run equilibrage -- --regler`), qu'on peut relancer après chaque changement de cartes ; les valeurs du document qui s'en écartent sont listées dans `docs/questions-ouvertes.md`.
+- 2026-10-02 (Mity) : les sorts ne coûtent pas d'action (`"cout": 0` dans leur `regle`), sauf « Moins de budget pour l'éducation » (1) et Kiosque (2). Un nouveau sort doit avoir `"cout": 0`, sinon il coûte 1 action par défaut.
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 
 ## Conventions
@@ -71,6 +72,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/equilibrage-simulation-ig1cux` · sorts gratuits
+- Choix de Mity : `"cout": 0` sur 31 sorts de `data/cartes/sorts.json` (pas « Moins de budget pour l'éducation » ni Kiosque) ; tests du moteur et `docs/regles.md`, `docs/effets.md` alignés. Réglage relancé : seul Fleurquin change (3 / 1, il annule les sorts, devenus plus nombreux).
+- Rapport : premier joueur à 50,2 % (34,5 % avant), profs entre 48 et 53,5 %. Les sorts d'actions (+1 / −1 action) sont un peu forts (52 à 54 %), les sorts de moyenne à ±1 ou ±2 faibles (44 à 46 %) : proposition à Mity dans `docs/questions-ouvertes.md`.
 
 ### 2026-10-02 · `claude/equilibrage-simulation-ig1cux` · étape 16 (outil d'équilibrage) et vie / attaque de tous les personnages
 - Demande de Mity : `npm run equilibrage` (`outils/equilibrage.ts`, compilé par `tsc` dans `.equilibrage/`, parties réparties sur les cœurs) écrit `docs/rapport-equilibrage.md` ; `--regler` mesure chaque personnage contre un deck jumeau sans lui et règle vie et attaque dans `personnages.json` (`src/equilibrage/reglage.ts`). Ordinateur de test dans `src/equilibrage/joueur.ts` : celui du jeu, plus un coup d'avance pour les effets (il bat celui du jeu 84 % du temps) ; `score` de `src/ordinateur/` exporté.
