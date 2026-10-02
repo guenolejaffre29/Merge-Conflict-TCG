@@ -431,7 +431,9 @@ export default function Combat() {
         } catch {
           // On garde l'état affiché.
         }
-        enregistrer({ ...finale, vainqueur: doc.vainqueur }, 'en_ligne', moiDoc);
+        // Gagnée sur le plateau seulement si la partie rejouée a le même vainqueur (pas un abandon,
+        // un temps écoulé ou un coup refusé) : sinon, pas de victoire parfaite ni de record de vitesse.
+        enregistrer({ ...finale, vainqueur: doc.vainqueur }, 'en_ligne', moiDoc, finale.vainqueur === doc.vainqueur);
         setTimeout(() => {
           jouerSon(gagne ? 'victoire' : 'defaite');
           vibrer(gagne ? 'succes' : 'forte');

@@ -102,6 +102,12 @@ describe('historique des combats', () => {
     expect(historique.victoireLaPlusRapide).toBe(6);
   });
 
+  it('une victoire en ligne par abandon ou temps écoulé n’est ni parfaite ni la plus rapide', () => {
+    const intacte = { ...gagnee(partie), tour: 2, joueurs: [{ ...partie.joueurs[0], moyenne: regles.moyenne_depart }, partie.joueurs[1]] };
+    const historique = enregistrerPartie(HISTORIQUE_VIDE, intacte as Partie, 'en_ligne', fin, 0, false);
+    expect(historique).toMatchObject({ victoires: 1, serie: 1, victoiresParfaites: 0, victoireLaPlusRapide: null });
+  });
+
   it('trouve la carte la plus jouée', () => {
     const historique = { ...HISTORIQUE_VIDE, cartesJouees: { kamp: 2, staddon: 5, 'le-sommer': 5 } };
     expect(carteLaPlusJouee(historique, ['kamp', 'le-sommer', 'staddon'])).toEqual({ idCarte: 'le-sommer', parties: 5 });

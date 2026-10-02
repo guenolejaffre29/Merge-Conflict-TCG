@@ -57,13 +57,16 @@ export function cartesJoueesDans(partie: Partie, indice: 0 | 1): string[] {
 }
 
 // Enregistre une partie finie ; l'historique ne change pas si elle n'a pas de vainqueur.
-// `moi` : indice du joueur dans la partie (toujours 0 sauf en ligne).
+// `moi` : indice du joueur dans la partie (toujours 0 sauf en ligne). `surLePlateau` : faux pour une
+// partie en ligne gagnée par abandon, temps écoulé ou coup refusé ; elle compte comme une victoire,
+// mais pas comme une victoire parfaite ni pour la victoire la plus rapide.
 export function enregistrerPartie(
   historique: Historique,
   partie: Partie,
   mode: ModePartie,
   fin: Date,
   moi: 0 | 1 = 0,
+  surLePlateau = true,
 ): Historique {
   if (partie.vainqueur === null) return historique;
   const contreOrdinateur = mode !== 'deux';
@@ -87,6 +90,7 @@ export function enregistrerPartie(
   if (!contreOrdinateur) return { ...historique, dernieres, aDeux: historique.aDeux + 1 };
 
   const serie = gagne ? historique.serie + 1 : 0;
+  const gagneSurLePlateau = gagne && surLePlateau;
   const cartesJouees = { ...historique.cartesJouees };
   for (const idCarte of cartesJoueesDans(partie, moi)) cartesJouees[idCarte] = (cartesJouees[idCarte] ?? 0) + 1;
   return {
@@ -97,8 +101,9 @@ export function enregistrerPartie(
     serie,
     meilleureSerie: Math.max(historique.meilleureSerie, serie),
     victoiresParfaites:
-      historique.victoiresParfaites + (gagne && partie.joueurs[moi].moyenne >= partie.regles.moyenne_depart ? 1 : 0),
-    victoireLaPlusRapide: gagne
+      historique.victoiresParfaites +
+      (gagneSurLePlateau && partie.joueurs[moi].moyenne >= partie.regles.moyenne_depart ? 1 : 0),
+    victoireLaPlusRapide: gagneSurLePlateau
       ? Math.min(historique.victoireLaPlusRapide ?? partie.tour, partie.tour)
       : historique.victoireLaPlusRapide,
     cartesJouees,
