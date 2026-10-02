@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -15,10 +15,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  actionDePile,
   arriveCachee,
   avancerDecoupe,
+  cranDeDecoupe,
   Decoupe,
   decoupeFinie,
+  dureeDeLancer,
   ordreDeRevelation,
 } from '../../boosters/ouverture';
 import { retourDeCarte } from '../../sons/retours';
@@ -45,9 +48,10 @@ type Props = {
 
 // Déroulé, en plein écran :
 // 1. « dechirer » : le sachet flotte au centre, on le découpe en glissant le doigt le long de la ligne du haut
-//    (la bande se soulève à mesure) ;
+//    (la bande se soulève à mesure), en le touchant ou avec le bouton « Ouvrir le booster » ;
 // 2. « sortie » : la bande s'arrache, la pile de cartes glisse hors du sachet pendant qu'il tombe ;
-// 3. « pile » : on lance les cartes une à une d'un glissement (elles gardent l'élan du doigt), ou d'un toucher ;
+// 3. « pile » : on lance les cartes une à une d'un glissement (elles gardent l'élan du doigt), d'un toucher
+//    ou avec le bouton du bas ;
 //    la suivante est déjà visible dessous et remonte en place. À partir de Full Art, la carte arrive face cachée
 //    et se retourne en 3D avec un éclat ;
 // 4. « resume » : les cartes obtenues, 3 en haut et 2 en bas, avec « Nouvelle » sur les nouvelles.
@@ -67,8 +71,18 @@ const apres = (delai: number, animation: Animated.CompositeAnimation) =>
 const couleurDe = (rarete: string) => (styleRarete(rarete).or ? couleurs.orClair : '#D9A8F5');
 
 // Chaque carte de la pile a ses propres valeurs animées : celle qu'on lance garde les siennes
-// jusqu'à sortir de l'écran pendant que la suivante prend la place.
-type Animations = { glisse: Animated.ValueXY; face: Animated.Value; profondeur: Animated.Value };
+// (position, carte soulevée, lueur) jusqu'à sortir de l'écran pendant que la suivante prend la place.
+type Animations = {
+  glisse: Animated.ValueXY;
+  face: Animated.Value;
+  profondeur: Animated.Value;
+  prise: Animated.Value;
+  lueur: Animated.Value;
+};
+
+// Web : le navigateur ne doit ni faire défiler la page ni lancer un geste à lui (retour, rafraîchir)
+// pendant qu'on glisse sur le sachet ou une carte, sinon il interrompt le geste en cours.
+const SANS_GESTE_NAVIGATEUR = Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null;
 
 // Nombre de cartes dessinées sous celle du dessus (les autres sont cachées dessous).
 const DESSOUS = 2;
@@ -87,8 +101,9 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const [retournees, setRetournees] = useState<number[]>([]);
   const [apparitions, setApparitions] = useState<Animated.Value[]>([]);
 
-  const largeurPaquet = Math.min(280, W * 0.7, (H - 260) / FORMAT_PAQUET);
-  const largeurCarte = Math.min(300, W * 0.76, (H - 230) / FORMAT_CARTE);
+  // Place laissée en bas pour la consigne et le bouton.
+  const largeurPaquet = Math.min(280, W * 0.7, (H - 320) / FORMAT_PAQUET);
+  const largeurCarte = Math.min(300, W * 0.76, (H - 300) / FORMAT_CARTE);
   const largeurResume = Math.min(130, (Math.min(W, 520) - 32 - 2 * 10) / 3);
   const gauchePaquet = (W - largeurPaquet) / 2;
 
@@ -102,15 +117,30 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const [chute] = useState(() => new Animated.Value(0));
   // 2 : pile dans le sachet, 1 : sortie par le haut, 0 : au centre.
   const [montee] = useState(() => new Animated.Value(2));
-  // Carte du dessus soulevée par le doigt, éclat des cartes rares, aura des cartes cachées, rayons.
-  const [prise] = useState(() => new Animated.Value(0));
+  // Éclat des cartes brillantes (rayons, nom de la rareté), aura des cartes cachées, rayons, gerbe d'étincelles.
   const [eclat] = useState(() => new Animated.Value(0));
+  const [gerbe] = useState(() => new Animated.Value(0));
+  const [couleurGerbe, setCouleurGerbe] = useState<string>(couleurs.orClair);
   const [aura] = useState(() => new Animated.Value(0));
   const [tour] = useState(() => new Animated.Value(0));
   // Lus par les gestes, changés sans redessiner l'écran : découpe en cours, animation en cours, doigt.
   const decoupe = useRef<Decoupe | null>(null);
   const occupe = useRef(false);
+  // Le sachet est découpé (le booster est tiré une seule fois) ; le récapitulatif est affiché.
+  const coupe = useRef(false);
+  const resumeMontre = useRef(false);
+  const cran = useRef(0);
   const doigt = useRef({ x0: 0, y0: 0, x: 0, y: 0, t: 0, vx: 0, vy: 0 });
+  // Minuteurs en attente, arrêtés si on ferme ou si on recommence.
+  const minuteurs = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const plusTard = (f: () => void, delai: number) => {
+    minuteurs.current.push(setTimeout(f, delai));
+  };
+  const arreterMinuteurs = () => {
+    minuteurs.current.forEach(clearTimeout);
+    minuteurs.current = [];
+  };
+  useEffect(() => () => arreterMinuteurs(), []);
 
   // Remise à zéro à chaque nouveau sachet.
   const preparer = () => {
@@ -122,7 +152,11 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     setRetournees([]);
     decoupe.current = null;
     occupe.current = false;
-    [debut, fin, flash, dechirure, chute, eclat, prise].forEach((v) => v.setValue(0));
+    coupe.current = false;
+    resumeMontre.current = false;
+    cran.current = 0;
+    arreterMinuteurs();
+    [debut, fin, flash, dechirure, chute, eclat, gerbe].forEach((v) => v.setValue(0));
     montee.setValue(2);
   };
 
@@ -157,16 +191,26 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     vibrer(vibration);
   };
 
-  // Une carte du dessus face visible et brillante allume l'éclat derrière elle.
-  const allumer = (carte: CarteOuverte | undefined) => {
+  // Une carte du dessus face visible et brillante allume l'éclat derrière elle et sa propre lueur ;
+  // une carte rare (retournée) lance en plus une gerbe d'étincelles.
+  const allumer = (carte: CarteOuverte | undefined, anim: Animations | undefined) => {
     eclat.stopAnimation();
     eclat.setValue(0);
-    if (carte && carte.rarete !== raretes[0]) anime(eclat, 1, 600).start();
+    if (!carte || carte.rarete === raretes[0]) return;
+    anime(eclat, 1, 600).start();
+    if (anim) anime(anim.lueur, 1, 500).start();
+    if (arriveCachee(carte.rarete, raretes)) {
+      setCouleurGerbe(couleurDe(carte.rarete));
+      gerbe.stopAnimation();
+      gerbe.setValue(0);
+      anime(gerbe, 1, 900, Easing.out(Easing.cubic)).start();
+    }
   };
 
   // La découpe est faite : on ouvre vraiment le booster, puis le sachet laisse sortir les cartes.
   const couper = () => {
-    if (occupe.current) return;
+    if (coupe.current) return;
+    coupe.current = true;
     occupe.current = true;
     const cartes = tirer();
     if (!cartes) {
@@ -175,14 +219,15 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       return;
     }
     const ordre = ordreDeRevelation(cartes, raretes);
+    const anims = ordre.map((c, i) => ({
+      glisse: new Animated.ValueXY({ x: 0, y: 0 }),
+      face: new Animated.Value(arriveCachee(c.rarete, raretes) ? 0 : 1),
+      profondeur: new Animated.Value(i),
+      prise: new Animated.Value(0),
+      lueur: new Animated.Value(0),
+    }));
     setPile(ordre);
-    setAnimations(
-      ordre.map((c, i) => ({
-        glisse: new Animated.ValueXY({ x: 0, y: 0 }),
-        face: new Animated.Value(arriveCachee(c.rarete, raretes) ? 0 : 1),
-        profondeur: new Animated.Value(i),
-      })),
-    );
+    setAnimations(anims);
     setIndice(0);
     setPhase('sortie');
     jouerSon('dechirure');
@@ -200,27 +245,32 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       apres(380, anime(chute, 1, 440, Easing.in(Easing.quad))),
       // La pile ne grandit qu'une fois le sachet parti, pour ne pas déborder sur ses côtés.
       apres(680, ressort(montee, 0, 55, 8)),
-    ]).start(() => {
+    ]).start();
+    // On peut prendre la première carte dès que le sachet est parti, sans attendre la fin du rebond.
+    plusTard(() => {
       occupe.current = false;
       setPhase('pile');
-    });
+    }, 840);
     // Le premier son de carte part quand la pile se pose.
-    setTimeout(() => {
+    plusTard(() => {
       if (!arriveCachee(ordre[0]?.rarete ?? '', raretes)) {
         annoncer(ordre[0]);
-        allumer(ordre[0]);
+        allumer(ordre[0], anims[0]);
       }
     }, 800);
   };
 
-  // Un simple toucher sur le sachet le découpe tout seul, d'un bord à l'autre.
+  // Un simple toucher sur le sachet, ou le bouton, le découpe tout seul d'un bord à l'autre.
   const decoupeAutomatique = () => {
-    if (occupe.current) return;
+    if (occupe.current || coupe.current) return;
+    occupe.current = true;
+    decoupe.current = null;
     debut.setValue(0);
     fin.setValue(0);
+    vibrer('legere');
     Animated.parallel([
-      Animated.timing(fin, { toValue: 1, duration: 360, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
-      anime(dechirure, 0.08, 360),
+      Animated.timing(fin, { toValue: 1, duration: 420, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+      anime(dechirure, 0.08, 420),
     ]).start(couper);
   };
 
@@ -252,8 +302,31 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     decoupe.current = avancerDecoupe(decoupe.current, x - gauchePaquet, largeurPaquet);
     debut.setValue(decoupe.current.debut);
     fin.setValue(decoupe.current.fin);
-    // La bande se soulève un peu à mesure qu'on découpe.
+    // La bande se soulève un peu à mesure qu'on découpe, et le téléphone cliquette à chaque cran.
     dechirure.setValue((decoupe.current.fin - decoupe.current.debut) * 0.08);
+    const c = cranDeDecoupe(decoupe.current);
+    if (c > cran.current) vibrer('selection');
+    cran.current = c;
+  };
+
+  // Doigt levé (ou geste repris par le système) sans découpe finie.
+  const lacherSachet = () => {
+    if (occupe.current) return;
+    const { dx, dy } = ecart();
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) {
+      decoupeAutomatique();
+      return;
+    }
+    // Pas assez loin : le trait se referme, on recommence.
+    const d = decoupe.current;
+    const milieu = d ? (d.debut + d.fin) / 2 : 0;
+    decoupe.current = null;
+    cran.current = 0;
+    Animated.parallel([
+      Animated.timing(debut, { toValue: milieu, duration: 220, useNativeDriver: false }),
+      Animated.timing(fin, { toValue: milieu, duration: 220, useNativeDriver: false }),
+      ressort(dechirure, 0),
+    ]).start();
   };
 
   const gesteSachet = {
@@ -261,6 +334,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     onResponderGrant: (e: GestureResponderEvent) => {
       poser(e);
       decoupe.current = null;
+      cran.current = 0;
       suivreDecoupe(e.nativeEvent.pageX);
     },
     onResponderMove: (e: GestureResponderEvent) => {
@@ -269,23 +343,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       suivreDecoupe(e.nativeEvent.pageX);
       if (decoupeFinie(decoupe.current)) couper();
     },
-    onResponderRelease: () => {
-      if (occupe.current) return;
-      const { dx, dy } = ecart();
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) {
-        decoupeAutomatique();
-        return;
-      }
-      // Pas assez loin : le trait se referme, on recommence.
-      const d = decoupe.current;
-      const milieu = d ? (d.debut + d.fin) / 2 : 0;
-      decoupe.current = null;
-      Animated.parallel([
-        Animated.timing(debut, { toValue: milieu, duration: 220, useNativeDriver: false }),
-        Animated.timing(fin, { toValue: milieu, duration: 220, useNativeDriver: false }),
-        ressort(dechirure, 0),
-      ]).start();
-    },
+    onResponderRelease: lacherSachet,
+    onResponderTerminate: lacherSachet,
   };
 
   const dessus = pile[indice];
@@ -297,9 +356,11 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     if (!animDessus || occupe.current) return;
     occupe.current = true;
     const i = indice;
-    setTimeout(() => {
+    const anim = animDessus;
+    vibrer('legere');
+    plusTard(() => {
       annoncer(pile[i]);
-      allumer(pile[i]);
+      allumer(pile[i], anim);
     }, 220);
     ressort(animDessus.face, 1, 45, 8).start(() => {
       occupe.current = false;
@@ -311,7 +372,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const lancer = (dx: number, dy: number, vx: number, vy: number) => {
     if (!animDessus) return;
     const vitesse = Math.hypot(vx, vy);
-    // Direction : l'élan s'il y en a, sinon le déplacement, sinon vers la gauche (toucher).
+    // Direction : l'élan s'il y en a, sinon le déplacement, sinon vers la gauche en remontant un peu
+    // (toucher ou bouton).
     let ux = dx;
     let uy = dy;
     if (vitesse > 0.25) {
@@ -319,22 +381,30 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       uy = vy;
     } else if (Math.hypot(dx, dy) < 6) {
       ux = -1;
-      uy = -0.2;
+      uy = -0.25;
     }
     const n = Math.hypot(ux, uy) || 1;
-    const distance = Math.max(W, H) * 1.1;
-    const duree = Math.min(380, Math.max(200, distance / Math.max(vitesse, 2.6)));
+    // Juste assez loin pour sortir de l'écran : la carte reste visible pendant tout son vol.
+    const distance = Math.hypot(W, H) * 0.55 + largeurCarte * FORMAT_CARTE * 0.6;
+    const duree = dureeDeLancer(distance, vitesse);
+    const anim = animDessus;
     const i = indice;
     const suivante = i + 1;
     setEnvol((e) => [...e, i]);
     setIndice(suivante);
-    ressort(prise, 0).start();
-    Animated.timing(animDessus.glisse, {
-      toValue: { x: dx + (ux / n) * distance, y: dy + (uy / n) * distance },
-      duration: duree,
-      easing: Easing.out(Easing.quad),
-      useNativeDriver: NATIF,
-    }).start(() => {
+    vibrer('legere');
+    ressort(anim.prise, 0).start();
+    Animated.parallel([
+      Animated.timing(anim.glisse, {
+        toValue: { x: dx + (ux / n) * distance, y: dy + (uy / n) * distance },
+        duration: duree,
+        // Lancée du doigt : part avec son élan puis ralentit à peine (pas d'arrêt net au bord de l'écran).
+        // Toucher ou bouton : la carte démarre en douceur et glisse hors de l'écran.
+        easing: vitesse > 0.25 ? Easing.out(Easing.sin) : Easing.bezier(0.4, 0, 0.7, 1),
+        useNativeDriver: NATIF,
+      }),
+      apres(duree * 0.4, anime(anim.lueur, 0, duree * 0.6)),
+    ]).start(() => {
       setEnvol((e) => e.filter((j) => j !== i));
       if (suivante >= pile.length) montrerResume();
     });
@@ -346,12 +416,16 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
         anime(eclat, 0, 200).start();
       } else {
         annoncer(pile[suivante]);
-        allumer(pile[suivante]);
+        allumer(pile[suivante], animations[suivante]);
       }
     }
   };
 
   const montrerResume = () => {
+    if (resumeMontre.current) return;
+    resumeMontre.current = true;
+    arreterMinuteurs();
+    occupe.current = false;
     const valeurs = pile.map(() => new Animated.Value(0));
     setApparitions(valeurs);
     setPhase('resume');
@@ -361,11 +435,44 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     ).start();
   };
 
+  // Doigt levé sur la carte du dessus (ou geste repris par le système).
+  const lacherCarte = () => {
+    if (!animDessus) return;
+    const { dx, dy } = ecart();
+    const { vx, vy } = elan();
+    const loin = Math.hypot(dx, dy) > 90 || Math.hypot(vx, vy) > 0.6;
+    const toucher = Math.abs(dx) < 6 && Math.abs(dy) < 6;
+    const revenir = () => {
+      Animated.spring(animDessus.glisse, {
+        toValue: { x: 0, y: 0 },
+        tension: 80,
+        friction: 7,
+        useNativeDriver: NATIF,
+      }).start();
+      ressort(animDessus.prise, 0).start();
+    };
+    if (cachee) {
+      revenir();
+      if (loin || toucher) retourner();
+      return;
+    }
+    if (toucher || loin) lancer(dx, dy, vx, vy);
+    else revenir();
+  };
+
+  // Bouton du bas : même effet qu'un toucher sur la carte.
+  const action = dessus ? actionDePile(indice, pile.length, cachee) : null;
+  const appuyer = () => {
+    if (!dessus || occupe.current) return;
+    if (cachee) retourner();
+    else lancer(0, 0, 0, 0);
+  };
+
   const gesteCarte = {
     ...reponse,
     onResponderGrant: (e: GestureResponderEvent) => {
       poser(e);
-      ressort(prise, 1, 120, 8).start();
+      if (animDessus) ressort(animDessus.prise, 1, 120, 8).start();
     },
     onResponderMove: (e: GestureResponderEvent) => {
       if (!animDessus) return;
@@ -374,29 +481,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       const f = cachee ? 0.22 : 1;
       animDessus.glisse.setValue({ x: dx * f, y: dy * f });
     },
-    onResponderRelease: () => {
-      if (!animDessus) return;
-      const { dx, dy } = ecart();
-      const { vx, vy } = elan();
-      const loin = Math.hypot(dx, dy) > 90 || Math.hypot(vx, vy) > 0.6;
-      const toucher = Math.abs(dx) < 6 && Math.abs(dy) < 6;
-      const revenir = () => {
-        Animated.spring(animDessus.glisse, {
-          toValue: { x: 0, y: 0 },
-          tension: 80,
-          friction: 7,
-          useNativeDriver: NATIF,
-        }).start();
-        ressort(prise, 0).start();
-      };
-      if (cachee) {
-        revenir();
-        if (loin || toucher) retourner();
-        return;
-      }
-      if (toucher || loin) lancer(dx, dy, vx, vy);
-      else revenir();
-    },
+    onResponderRelease: lacherCarte,
+    onResponderTerminate: lacherCarte,
   };
 
   const couleur = dessus ? couleurDe(dessus.rarete) : couleurs.violetVif;
@@ -479,6 +565,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                   const c = pile[i];
                   if (!a || !c) return null;
                   const estDessus = i === indice;
+                  const enVol = i < indice;
+                  const cacheeIci = arriveCachee(c.rarete, raretes) && !retournees.includes(i);
                   return (
                     <CarteDePile
                       key={i}
@@ -486,11 +574,11 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                       anim={a}
                       largeur={largeurCarte}
                       couleur={couleurDe(c.rarete)}
-                      cachee={arriveCachee(c.rarete, raretes) && !retournees.includes(i)}
-                      brille={estDessus && brille}
-                      prise={estDessus ? prise : null}
-                      aura={aura}
-                      eclat={eclat}
+                      cachee={cacheeIci}
+                      // L'aura ne pulse que sur la carte du dessus, pas sous la pile.
+                      aura={estDessus && cacheeIci ? aura : null}
+                      brille={c.rarete !== raretes[0] && !cacheeIci}
+                      enVol={enVol}
                       W={W}
                       geste={estDessus && phase === 'pile' ? gesteCarte : undefined}
                     />
@@ -499,6 +587,9 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
               </View>
             </Animated.View>
           ) : null}
+
+          {/* Étincelles qui jaillissent quand une carte rare se retourne */}
+          {phase === 'pile' ? <Gerbe valeur={gerbe} couleur={couleurGerbe} rayon={largeurCarte * 0.95} /> : null}
 
           {/* Le sachet, par-dessus la pile tant qu'il n'est pas tombé */}
           {phase === 'dechirer' || phase === 'sortie' ? (
@@ -516,7 +607,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                 },
               ]}
             >
-              <View {...gesteSachet} style={styles.sansSelection}>
+              <View {...gesteSachet} style={[styles.sansSelection, SANS_GESTE_NAVIGATEUR]}>
                 <Paquet largeur={largeurPaquet} dechirure={dechirure} />
                 {/* Trait de découpe qui suit le doigt (le fil JavaScript le dessine, son calque s'efface avec la bande) */}
                 <Animated.View
@@ -597,7 +688,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
           ) : null}
           <Text style={styles.consigne}>
             {phase === 'dechirer'
-              ? 'Glisse le doigt le long de la ligne pour ouvrir le sachet'
+              ? 'Glisse le doigt le long de la ligne, ou touche le bouton'
               : phase === 'pile' && dessus
                 ? cachee
                   ? 'Touche la carte pour la retourner'
@@ -609,6 +700,18 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
               {indice + 1} / {pile.length}
             </Text>
           ) : null}
+          {/* Bouton pour tout faire sans glisser : ouvrir le sachet, retourner, passer à la suivante */}
+          <View style={styles.boutonBas}>
+            {phase === 'dechirer' ? (
+              <Bouton titre="Ouvrir le booster" onPress={decoupeAutomatique} />
+            ) : phase === 'pile' && action ? (
+              <Bouton
+                titre={action === 'retourner' ? 'Retourner la carte' : action === 'voir' ? 'Voir mes cartes' : 'Carte suivante'}
+                variante={action === 'retourner' ? 'or' : 'violet'}
+                onPress={appuyer}
+              />
+            ) : null}
+          </View>
         </View>
       ) : null}
     </View>
@@ -621,16 +724,17 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   );
 }
 
-function CarteDePile({
+// Mémorisée : quand la carte du dessus change, les autres cartes (lourdes à dessiner) ne sont pas redessinées
+// en plein vol, ce qui évitait des à-coups.
+const CarteDePile = memo(function CarteDePile({
   carte,
   anim,
   largeur,
   couleur,
   cachee,
-  brille,
-  prise,
   aura,
-  eclat,
+  brille,
+  enVol,
   W,
   geste,
 }: {
@@ -639,16 +743,18 @@ function CarteDePile({
   largeur: number;
   couleur: string;
   cachee: boolean;
+  // Aura qui pulse (carte rare encore cachée, sur le dessus de la pile) ; null sinon.
+  aura: Animated.Value | null;
+  // Carte brillante face visible : sa lueur (anim.lueur) s'allume quand elle arrive sur le dessus.
   brille: boolean;
-  prise: Animated.Value | null;
-  aura: Animated.Value;
-  eclat: Animated.Value;
+  // Carte lancée : elle ne prend plus les touchers, la suivante dessous les reçoit.
+  enVol: boolean;
   W: number;
   geste?: object;
 }) {
   const infos = infosCarte(carte.carte.id);
   const hauteur = largeur * FORMAT_CARTE;
-  const { glisse, face, profondeur } = anim;
+  const { glisse, face, profondeur, prise, lueur } = anim;
   const rayon = largeur * 0.08;
   return (
     <Animated.View
@@ -656,21 +762,44 @@ function CarteDePile({
       style={[
         styles.absoluCoin,
         styles.sansSelection,
+        SANS_GESTE_NAVIGATEUR,
+        enVol && styles.sansToucher,
         {
           transform: [
             { translateX: glisse.x },
             { translateY: glisse.y },
-            // Plus bas dans la pile, la carte est un peu plus petite et dépasse en dessous.
-            { translateY: profondeur.interpolate({ inputRange: [0, 3], outputRange: [0, 24] }) },
-            { scale: profondeur.interpolate({ inputRange: [0, 3], outputRange: [1, 0.9] }) },
-            { scale: prise ? prise.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) : 1 },
+            // Plus bas dans la pile, la carte est un peu plus petite, dépasse en dessous et penche
+            // d'un côté puis de l'autre, comme une vraie pile.
+            { translateY: profondeur.interpolate({ inputRange: [0, 1, 2, 3], outputRange: [0, 20, 34, 44] }) },
+            { scale: profondeur.interpolate({ inputRange: [0, 1, 2, 3], outputRange: [1, 0.96, 0.92, 0.9] }) },
+            {
+              rotate: profondeur.interpolate({
+                inputRange: [0, 1, 2, 3],
+                outputRange: ['0deg', '-2.5deg', '3deg', '0deg'],
+              }),
+            },
+            { scale: prise.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) },
             { rotate: glisse.x.interpolate({ inputRange: [-W, 0, W], outputRange: ['-22deg', '0deg', '22deg'] }) },
           ],
         },
       ]}
     >
+      {/* Ombre sous la carte, plus marquée quand on la soulève */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.aura,
+          styles.ombre,
+          {
+            width: largeur,
+            height: hauteur,
+            borderRadius: rayon,
+            opacity: prise.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.9] }),
+          },
+        ]}
+      />
       {/* Aura qui pulse autour d'une carte rare encore cachée */}
-      {cachee ? (
+      {aura ? (
         <Animated.View
           pointerEvents="none"
           style={[
@@ -697,7 +826,7 @@ function CarteDePile({
               borderRadius: rayon,
               backgroundColor: couleur,
               boxShadow: `0px 0px 50px 18px ${couleur}`,
-              opacity: eclat.interpolate({ inputRange: [0, 1], outputRange: [0, 0.6] }),
+              opacity: lueur.interpolate({ inputRange: [0, 1], outputRange: [0, 0.6] }),
             },
           ]}
         />
@@ -736,9 +865,58 @@ function CarteDePile({
           ]}
         >
           {infos ? <CarteVisuelle carte={infos} rarete={carte.rarete} largeur={largeur} /> : <DosDeCarte largeur={largeur} />}
+          {/* Éclair blanc au moment où la face d'une carte cachée apparaît */}
+          {/* (une carte arrivée face visible est déjà à 1 : l'éclair reste éteint) */}
+          {infos ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  borderRadius: rayon,
+                  backgroundColor: '#FFFFFF',
+                  opacity: face.interpolate({ inputRange: [0, 0.5, 0.56, 1], outputRange: [0, 0, 0.9, 0], extrapolate: 'clamp' }),
+                },
+              ]}
+            />
+          ) : null}
         </Animated.View>
       </Animated.View>
     </Animated.View>
+  );
+});
+
+// Gerbe d'étincelles qui part du centre de la carte (une seule valeur animée pour toutes).
+const ETINCELLES = Array.from({ length: 16 }, (_, i) => {
+  const angle = (i / 16) * 2 * Math.PI + (i % 2) * 0.2;
+  return { dx: Math.cos(angle), dy: Math.sin(angle), loin: i % 3 === 0 ? 1 : i % 3 === 1 ? 0.75 : 0.55, taille: 6 + (i % 4) * 2 };
+});
+
+function Gerbe({ valeur, couleur, rayon }: { valeur: Animated.Value; couleur: string; rayon: number }) {
+  return (
+    <View pointerEvents="none" style={styles.absolu}>
+      {ETINCELLES.map((e, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            styles.etincelle,
+            {
+              width: e.taille,
+              height: e.taille,
+              borderRadius: e.taille / 2,
+              backgroundColor: couleur,
+              boxShadow: `0px 0px 8px 2px ${couleur}`,
+              opacity: valeur.interpolate({ inputRange: [0, 0.05, 0.6, 1], outputRange: [0, 1, 0.8, 0] }),
+              transform: [
+                { translateX: valeur.interpolate({ inputRange: [0, 1], outputRange: [0, e.dx * rayon * e.loin] }) },
+                { translateY: valeur.interpolate({ inputRange: [0, 1], outputRange: [0, e.dy * rayon * e.loin] }) },
+                { scale: valeur.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.4, 1.2, 0.3] }) },
+              ],
+            },
+          ]}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -895,11 +1073,30 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
   },
+  ombre: {
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    boxShadow: '0px 18px 30px 4px rgba(0,0,0,0.55)',
+  },
+  sansToucher: {
+    pointerEvents: 'none',
+  },
+  etincelle: {
+    position: 'absolute',
+  },
+  boutonBas: {
+    alignSelf: 'stretch',
+    maxWidth: 320,
+    width: '100%',
+    marginHorizontal: 'auto',
+    minHeight: 48,
+    marginTop: 6,
+    justifyContent: 'center',
+  },
   bas: {
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 24,
-    minHeight: 76,
+    minHeight: 130,
     justifyContent: 'flex-end',
   },
   rarete: {

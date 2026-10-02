@@ -71,6 +71,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-02 · `claude/ouverture-boosters-j4lsdb` · ouverture des boosters plus fluide, boutons
+- Demande de Mity : ouverture moins buggée et plus satisfaisante, et un bouton pour ne pas devoir glisser. Dans `OuvertureBooster.tsx` : bouton « Ouvrir le booster » sous le sachet, puis « Retourner la carte » / « Carte suivante » / « Voir mes cartes » sous la pile (`actionDePile()`). La page principale reste sans bouton (on touche le sachet).
+- Bugs corrigés : geste repris par le navigateur ou le système (`onResponderTerminate` et `touch-action: none` sur le web) qui laissait la carte en plan ; carte lancée qui rétrécissait et perdait sa lueur d'un coup (soulèvement et lueur propres à chaque carte) ; carte qui sortait de l'écran en un éclair (`dureeDeLancer()`, 320 à 480 ms) ; carte en vol qui bloquait les touchers ; récapitulatif affiché deux fois avec « Passer » ; double découpe. Les cartes de la pile sont mémorisées (`memo`) pour ne pas tout redessiner à chaque carte.
+- Plus satisfaisant : cartes du dessous qui dépassent et penchent, ombre qui grandit quand on soulève, éclair blanc et gerbe d'étincelles au retournement d'une rare, petites vibrations à la découpe et à chaque carte. Logique testée dans `ouverture.ts`. Reste : essai sur téléphone.
+
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · textes des cartes d'après le document
 - Demande de Mity : effets et descriptions ajoutés au document de conception reportés dans `data/cartes/` (textes de Kamp, Général Kamp, Staddon, Edward Torvalds, Le Sommer, Le Sommier, Baudont, Roirand, Godeux, Tuffigo en arrêt, Raut, Lalande DE, Lemonnier, Quilan ; descriptions de Tibermacine et Lelain ; effets de Semestre à l'étranger et d'Eduroam). Vie et attaque pas touchées (fil d'équilibrage).
 - Six effets n'ont qu'un nom dans le document (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain) : la carte affiche « Effet pas encore écrit. ». « Il est encore plus costaud » était lu comme la description de Papa Nours : c'est le nom de son effet, il n'a pas de description.

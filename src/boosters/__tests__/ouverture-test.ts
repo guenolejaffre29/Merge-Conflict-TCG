@@ -1,4 +1,15 @@
-import { arriveCachee, avancerDecoupe, cartesNouvelles, decoupeFinie, ordreDeRevelation } from '../ouverture';
+import {
+  actionDePile,
+  arriveCachee,
+  avancerDecoupe,
+  cartesNouvelles,
+  cranDeDecoupe,
+  decoupeFinie,
+  dureeDeLancer,
+  LANCER_MAX,
+  LANCER_MIN,
+  ordreDeRevelation,
+} from '../ouverture';
 
 const RARETES = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Légendaire'];
 const t = (id: string, rarete: string) => ({ carte: { id }, rarete });
@@ -52,5 +63,32 @@ describe('découpe du sachet', () => {
 
   it('n’est pas finie sans geste', () => {
     expect(decoupeFinie(null)).toBe(false);
+  });
+});
+
+describe('cranDeDecoupe', () => {
+  it('compte les crans franchis par le doigt', () => {
+    expect(cranDeDecoupe(null)).toBe(0);
+    expect(cranDeDecoupe({ debut: 0.1, fin: 0.25 })).toBe(0);
+    expect(cranDeDecoupe({ debut: 0.1, fin: 0.3 })).toBe(1);
+    expect(cranDeDecoupe({ debut: 0, fin: 1 })).toBe(5);
+  });
+});
+
+describe('dureeDeLancer', () => {
+  it('reste entre les bornes, plus courte quand le doigt va vite', () => {
+    expect(dureeDeLancer(900, 0)).toBe(LANCER_MAX);
+    expect(dureeDeLancer(900, 10)).toBe(LANCER_MIN);
+    const lent = dureeDeLancer(700, 1.9);
+    const vif = dureeDeLancer(700, 2.1);
+    expect(vif).toBeLessThan(lent);
+  });
+});
+
+describe('actionDePile', () => {
+  it('retourne une carte cachée, sinon passe à la suivante ou au récapitulatif', () => {
+    expect(actionDePile(4, 5, true)).toBe('retourner');
+    expect(actionDePile(0, 5, false)).toBe('suivante');
+    expect(actionDePile(4, 5, false)).toBe('voir');
   });
 });

@@ -50,3 +50,29 @@ export const DECOUPE_SUFFISANTE = 0.8;
 export function decoupeFinie(decoupe: Decoupe | null): boolean {
   return decoupe !== null && decoupe.fin - decoupe.debut >= DECOUPE_SUFFISANTE;
 }
+
+// Nombre de crans franchis par la découpe (un petit retour au doigt à chaque cran).
+export const CRANS_DE_DECOUPE = 5;
+
+export function cranDeDecoupe(decoupe: Decoupe | null): number {
+  if (decoupe === null) return 0;
+  return Math.floor((decoupe.fin - decoupe.debut) * CRANS_DE_DECOUPE + 1e-9);
+}
+
+// Durée du vol d'une carte lancée, en ms : plus le doigt va vite, plus elle part vite,
+// mais jamais au point de disparaître d'un coup, ni de traîner.
+export const LANCER_MIN = 320;
+export const LANCER_MAX = 480;
+
+export function dureeDeLancer(distance: number, vitesse: number): number {
+  return Math.round(Math.min(LANCER_MAX, Math.max(LANCER_MIN, distance / Math.max(vitesse, 1.8))));
+}
+
+// Ce que fait le bouton sous la pile : retourner la carte cachée, passer à la suivante,
+// ou, sur la dernière, aller au récapitulatif.
+export type ActionDePile = 'retourner' | 'suivante' | 'voir';
+
+export function actionDePile(indice: number, total: number, cachee: boolean): ActionDePile {
+  if (cachee) return 'retourner';
+  return indice >= total - 1 ? 'voir' : 'suivante';
+}
