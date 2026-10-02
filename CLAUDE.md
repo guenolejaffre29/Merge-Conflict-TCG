@@ -71,6 +71,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-02 · `claude/project-thread-sz7ff1` · illustrations remplaçables dans Figma
+- Demande de GornSoup : chaque carte du Figma a un calque « Illustration – image » (rectangle transparent, au-dessus des initiales ou de l'étoile, sous les reflets et les voiles) : dans les 7 modèles de personnages (donc les 163 cartes) et dans les 99 cartes sort (copies, calque ajouté une par une). On le sélectionne, on clique sa couleur et on choisit Image, ou on y glisse le fichier.
+- Les photos de Kamp (Commune, Holographique, Full Art) et de Général Kamp (Secrète) ont été recopiées dans ce calque. Dépôt pas touché hormis ce fichier.
+
 ### 2026-10-02 · `claude/ouverture-boosters-j4lsdb` · sachet en relief
 - Demande de Mity : le sachet faisait « image à plat ». `Paquet.tsx` : volume dessiné dans le SVG (dégradé de gauche à droite, ombres sous les soudures, soudures brossées, plis, liserés) et inclinaison 3D (`perspective`, `rotateX` / `rotateY`) qui se balance seule et suit la souris ou le doigt sans prendre les gestes du parent ; ombre du côté qui fuit et tache de lumière. Les lumières s'éteignent quand la bande s'arrache.
 - Appris : `mixBlendMode` ne donne rien de propre ici sur le web (un arc-en-ciel en `overlay` délavait tout le sachet) ; rester sur des calques en opacité simple.
