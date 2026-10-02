@@ -65,6 +65,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | étape 17 (première partie guidée) | `data/tutoriel.json`, `src/tutoriel/`, `src/donnees/` (validation), `src/app/(onglets)/combat.tsx` |
 
 ## Journal des sessions
 
