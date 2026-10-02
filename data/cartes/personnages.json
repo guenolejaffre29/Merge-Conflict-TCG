@@ -6,7 +6,7 @@
     "attaque": null,
     "effet": {
       "nom": "Tu parles trop !",
-      "texte": "Déplace une carte adverse (inversion de 2 cartes)",
+      "texte": "Déplace une carte adverse de la salle de classe à la salle des profs (peut inverser 2 cartes)",
       "regle": {
         "type": "echanger",
         "cible": "carte_adverse_classe"
@@ -26,7 +26,7 @@
     "attaque": null,
     "effet": {
       "nom": "Au front !",
-      "texte": "Si la salle de classe subit un sort, le prochain tour si le lanceur est attaqué il meurt instantanément.",
+      "texte": "Si la salle de classe subit un sort (sur n’importe quelle carte du banc), au prochain tour, si le lanceur est attaqué (le lanceur d’un sort, c’est le joueur), il meurt instantanément.",
       "regle": {
         "type": "condamner_lanceur",
         "tours": 1
@@ -44,7 +44,7 @@
     "attaque": null,
     "effet": {
       "nom": "sudo rm -rf /",
-      "texte": "Tue une carte adverse instantanément",
+      "texte": "Licencie une carte prof adverse instantanément",
       "regle": {
         "type": "tuer",
         "cible": "carte_adverse"
@@ -64,7 +64,7 @@
     "attaque": null,
     "effet": {
       "nom": "Kernel Panic !",
-      "texte": "-3 de moyenne",
+      "texte": "-3 de moyenne adverse",
       "regle": {
         "type": "moyenne",
         "valeur": -3,
@@ -83,7 +83,7 @@
     "attaque": null,
     "effet": {
       "nom": "Début d’amphi",
-      "texte": "Attaque +2 sur une carte isolée",
+      "texte": "Attaque augmentée de 2 sur les cartes isolées",
       "regle": {
         "type": "stats",
         "vie": 0,
@@ -105,7 +105,7 @@
     "attaque": null,
     "effet": {
       "nom": "3 h de TD ou 1h30 d’amphi",
-      "texte": "Endort une carte pour 2 tours",
+      "texte": "Endort une carte pour 2 tours (elle ne peut pas attaquer, mais se réveille si on l’attaque)",
       "regle": {
         "type": "bloquer_attaque",
         "tours": 2,
@@ -125,7 +125,7 @@
     "attaque": null,
     "effet": {
       "nom": "Management",
-      "texte": "Déplace une carte adverse (inversion de 2 cartes)",
+      "texte": "Déplace une de nos cartes (inversion de 2 cartes), dans n’importe quelle salle",
       "regle": {
         "type": "echanger",
         "cible": "carte_adverse_classe"
@@ -318,7 +318,7 @@
     "attaque": null,
     "effet": {
       "nom": "Paf Paf Paf",
-      "texte": "Duplique une carte",
+      "texte": "Duplique une carte de notre banc (impossible s’il n’y a pas de place)",
       "regle": {
         "type": "copier",
         "cible": "carte_alliee"
@@ -368,7 +368,7 @@
     "attaque": null,
     "effet": {
       "nom": "Wooclap secret",
-      "texte": "(utilisable à chaque tour) Lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
+      "texte": "(utilisable à chaque tour) L’attaque de base de cette carte : lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
       "regle": {
         "type": "degats_de",
         "faces": 4,
@@ -488,7 +488,7 @@
     "attaque": 0,
     "effet": {
       "nom": "BurnOut",
-      "texte": "Attaque n’importe quelle carte du plateau et meurt instantanément",
+      "texte": "Tue n’importe quelle carte du plateau et meurt instantanément",
       "regle": {
         "type": "tuer",
         "cible": "carte_adverse",
@@ -507,7 +507,7 @@
     "attaque": null,
     "effet": {
       "nom": "Pas plus de 15 !",
-      "texte": "Rapproche la moyenne de l’adversaire ou de nous même à 15",
+      "texte": "Choisis un joueur (toi ou l’adversaire) : sa moyenne se rapproche de 15, il gagne ou perd la moitié de l’écart entre sa moyenne et 15, arrondie à l’inférieur",
       "regle": {
         "type": "fixer_moyenne",
         "valeur": 15,
@@ -545,13 +545,16 @@
     "nom": "Tibermacine",
     "vie": null,
     "attaque": null,
-    "effet": null,
+    "effet": {
+      "nom": "Choco Petit Beurre",
+      "texte": null
+    },
     "raretes": [
       "Commune",
       "Holographique",
       "Full Art"
     ],
-    "description": null
+    "description": "Je le vois plus que ma daronne."
   },
   {
     "id": "evenas",
@@ -637,7 +640,7 @@
     "attaque": null,
     "effet": {
       "nom": "Questionnaire buggé",
-      "texte": "-1 action à l’adversaire",
+      "texte": "-1 action à l’adversaire pour le prochain tour",
       "regle": {
         "type": "actions",
         "valeur": -1,
@@ -658,7 +661,7 @@
     "attaque": null,
     "effet": {
       "nom": "Désordonné",
-      "texte": "Ramène 1 ou 2 cartes de la salle des profs dans la main",
+      "texte": "Ramène 1 ou 2 cartes de votre salle des profs dans la main",
       "regle": {
         "type": "retour_main",
         "cible": "carte_alliee_profs"
@@ -747,7 +750,10 @@
     "nom": "Munoz",
     "vie": null,
     "attaque": null,
-    "effet": null,
+    "effet": {
+      "nom": "Coup de Pouce",
+      "texte": null
+    },
     "raretes": [
       "Commune",
       "Holographique",
@@ -760,7 +766,10 @@
     "nom": "Ndreveloarisoa",
     "vie": null,
     "attaque": null,
-    "effet": null,
+    "effet": {
+      "nom": "Bienveillance",
+      "texte": null
+    },
     "raretes": [
       "Commune",
       "Holographique",
@@ -773,7 +782,10 @@
     "nom": "Merciol",
     "vie": null,
     "attaque": null,
-    "effet": null,
+    "effet": {
+      "nom": "Il est juste costaud",
+      "texte": null
+    },
     "raretes": [
       "Commune",
       "Holographique",
@@ -786,25 +798,31 @@
     "nom": "Papa Nours",
     "vie": null,
     "attaque": null,
-    "effet": null,
+    "effet": {
+      "nom": "Il est encore plus costaud",
+      "texte": null
+    },
     "raretes": [
       "Alternative",
       "Alternative Full Art"
     ],
-    "description": "Il est encore plus costaud."
+    "description": null
   },
   {
     "id": "lelain",
     "nom": "Lelain",
     "vie": null,
     "attaque": null,
-    "effet": null,
+    "effet": {
+      "nom": "Paresse",
+      "texte": null
+    },
     "raretes": [
       "Commune",
       "Holographique",
       "Full Art"
     ],
-    "description": null
+    "description": "GOAT absolu, parfois imité mais jamais égalé."
   },
   {
     "id": "quilan",
@@ -813,7 +831,7 @@
     "attaque": null,
     "effet": {
       "nom": "Aveugle",
-      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe (s’il échange des cartes entre les salles, celle-ci pourra attaquer)",
+      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe pendant 1 tour (s’il échange des cartes entre les salles, celle-ci pourra attaquer)",
       "regle": {
         "type": "bloquer_attaque",
         "tours": 1,

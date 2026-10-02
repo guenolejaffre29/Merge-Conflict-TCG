@@ -26,7 +26,7 @@ Ouvre `data/cartes/personnages.json`, cherche la carte par son nom et remplace l
   "attaque": 3,
   "effet": {
     "nom": "Tu parles trop !",
-    "texte": "Déplace une carte adverse (inversion de 2 cartes)"
+    "texte": "Déplace une carte adverse de la salle de classe à la salle des profs (peut inverser 2 cartes)"
   },
   "raretes": ["Commune", "Holographique", "Full Art"],
   "description": "Vieille école mais très bon prof."

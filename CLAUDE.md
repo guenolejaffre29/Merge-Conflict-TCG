@@ -65,10 +65,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | effets du document du 2 octobre à programmer | `data/cartes/` (effet, regle, description), `src/donnees/effets.ts`, `src/combat/`, `docs/effets.md` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-nwnj7d` · textes des cartes d'après le document
+- Demande de Mity : effets et descriptions ajoutés au document de conception reportés dans `data/cartes/` (textes de Kamp, Général Kamp, Staddon, Edward Torvalds, Le Sommer, Le Sommier, Baudont, Roirand, Godeux, Tuffigo en arrêt, Raut, Lalande DE, Lemonnier, Quilan ; descriptions de Tibermacine et Lelain ; effets de Semestre à l'étranger et d'Eduroam). Vie et attaque pas touchées (fil d'équilibrage).
+- Six effets n'ont qu'un nom dans le document (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain) : la carte affiche « Effet pas encore écrit. ». « Il est encore plus costaud » était lu comme la description de Papa Nours : c'est le nom de son effet, il n'a pas de description.
+- Appris : `docs.google.com` est bloqué pour `curl` ; WebFetch passe, sur `…/export?format=txt` ou `…/mobilebasic` (tableaux gardés), mais résume : demander des citations courtes, cellule par cellule, et recouper.
 
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · onglets qui se voyaient les uns à travers les autres
 - Signalé par Mity (capture) : depuis le fond transparent du style Figma, les onglets déjà ouverts se voyaient derrière l'onglet choisi sur le web. Sur le web, `react-native-screens` est désactivé : les onglets non choisis restent dans la page, juste derrière (`zIndex: -1`).

@@ -18,14 +18,13 @@ Points que le document de départ ne tranche pas encore.
 ## Cartes
 
 - Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0). En attendant, les autres jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque).
-- Personnages sans effet : Tibermacine, Munoz, Ndreveloarisoa, Lelain ; Merciol et Papa Nours sont « juste costauds » (6 et 8 de vie dans le document, pas encore reportées). C'est trivial « peut-être une carte sort » : laissée telle quelle.
-- Stats du document du 1er octobre pas encore reportées (on attend les tests d'équilibre) : Merciol 6 de vie, Papa Nours 8 de vie, Roirand « 0 » (vie ou attaque ?).
+- Effets dont le document ne donne que le nom, sans texte (rien à jouer pour l'instant) : Tibermacine (Choco Petit Beurre), Munoz (Coup de Pouce), Ndreveloarisoa (Bienveillance), Merciol (Il est juste costaud), Papa Nours (Il est encore plus costaud), Lelain (Paresse). C'est trivial « peut-être une carte sort (à ignorer pour le moment) » : laissée telle quelle.
+- Stats du document du 1er octobre pas encore reportées (on attend les tests d'équilibre) : Merciol 6 de vie, Papa Nours 8 de vie, Roirand 0 d'attaque (son attaque de base est un dé à 4 faces).
 - Samuel : « dans quelles circonstances ? » reste ouvert.
 - Roussas : le document dit « Alternative FullArt » ; lu comme les deux raretés alternatives (Alternative et Alternative Full Art), comme les autres versions alternatives.
 - Chances de Full Art, Alternative et Alternative Full Art divisées par deux le 2026-10-02 (GornSoup), le reste reporté sur Commune : à revoir si Commune devient trop fréquente.
 - Légendaire : pas de chance propre dans le document ; 0,1 % (0,2 % en dernière carte) pris sur Secrète pour l'instant.
 - Interprétations provisoires des effets programmés, et liste des effets pas encore programmés : voir [effets.md](effets.md).
-- Effet de Semestre à l'étranger et d'Eduroam.
 
 ## Boosters
 
