@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { aEtat, CarteEnJeu, Partie } from '../../combat/partie';
+import { aEtat, attaqueAuDe, CarteEnJeu, Partie } from '../../combat/partie';
 import { CarteInclinable } from '../carte/CarteInclinable';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
 import { GABARIT } from '../carte/gabarit';
@@ -33,6 +33,8 @@ export function etatsDeCarte(partie: Partie, carte: CarteEnJeu): string[] {
     aEtat(partie, carte, 'immunisee') && 'immunisée',
     aEtat(partie, carte, 'sans_effet') && 'effet bloqué',
     aEtat(partie, carte, 'condamnee') && 'condamnée',
+    aEtat(partie, carte, 'vol_de_vie') && 'vole de la vie',
+    attaqueAuDe(carte) !== null && `attaque au dé (1 à ${attaqueAuDe(carte)})`,
     carte.aAttaque && 'a attaqué',
     carte.genre === 'personnage' && carte.effetUtilise && 'effet utilisé',
   ].filter((e): e is string => typeof e === 'string');
@@ -61,6 +63,8 @@ export function CarteJeu({
     aEtat(partie, carte, 'immunisee') && '🛡',
     aEtat(partie, carte, 'sans_effet') && '⊘',
     aEtat(partie, carte, 'condamnee') && '⚖',
+    aEtat(partie, carte, 'vol_de_vie') && '🩸',
+    attaqueAuDe(carte) !== null && '🎲',
     carte.aAttaque && '✓',
   ].filter(Boolean);
 

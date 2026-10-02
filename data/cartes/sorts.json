@@ -325,7 +325,11 @@
     "nom": "Semestre à l’étranger",
     "categorie": "ses_bancs",
     "effet": "Pose l’effet vol de vie sur une carte de son plateau : quand elle attaque, on gagne de la moyenne égale à la moitié des dégâts infligés, arrondie à l’inférieur",
-    "type": "bonus"
+    "type": "bonus",
+    "regle": {
+      "type": "vol_de_vie",
+      "cible": "carte_alliee"
+    }
   },
   {
     "id": "intervenant-de-com",
@@ -355,7 +359,11 @@
     "nom": "Eduroam",
     "categorie": "autres",
     "effet": "La prochaine attaque de l’adversaire coûte 2 actions",
-    "type": "malus"
+    "type": "malus",
+    "regle": {
+      "type": "attaque_couteuse",
+      "actions": 2
+    }
   },
   {
     "id": "kiosque-pour-florence-henry",

@@ -21,6 +21,8 @@ export const ZONES = [
   'salle_des_profs_alliee',
   'voisines',
   'toutes_les_salles',
+  // Ses cartes de la salle de classe sans voisine à gauche ni à droite.
+  'isolees_alliees',
   // Une carte du plateau adverse tirée au hasard.
   'carte_adverse_au_hasard',
 ] as const;
@@ -44,6 +46,7 @@ export type RegleEffet = Commun &
   (
     | { type: 'moyenne'; valeur: number; joueur: Camp }
     | { type: 'fixer_moyenne'; valeur: number; joueur: Camp }
+    | { type: 'rapprocher_moyenne'; valeur: number; joueur: Camp }
     | { type: 'actions'; valeur: number; joueur: Camp; quand: 'maintenant' | 'prochain_tour' }
     | { type: 'degats'; valeur: number; cible: Cible }
     | { type: 'degats_de'; faces: number; cible: Cible }
@@ -53,6 +56,7 @@ export type RegleEffet = Commun &
     | { type: 'piocher'; nombre: number }
     | { type: 'defausser_main'; nombre: number }
     | { type: 'bloquer_attaque'; tours: number; cible: Cible }
+    | { type: 'endormir'; tours: number; cible: Cible }
     | { type: 'immuniser'; tours: number; cible: Cible }
     | { type: 'sans_effet'; tours: number; cible: Cible }
     | { type: 'retirer_malus'; cible: CibleCarte }
@@ -66,6 +70,10 @@ export type RegleEffet = Commun &
     | { type: 'geler_moyenne'; tours: number }
     | { type: 'bloquer_effets_profs'; tours: number }
     | { type: 'effet_du_deck' }
+    | { type: 'vol_de_vie'; cible: Cible }
+    | { type: 'attaque_couteuse'; actions: number }
+    | { type: 'voir_main' }
+    | { type: 'seule_attaquante'; tours: number; cible: CibleCarte }
     | { type: 'hasard'; options: RegleEffet[] }
     | { type: 'plusieurs'; effets: RegleEffet[] }
     | { type: 'choix'; options: RegleEffet[] }
@@ -73,6 +81,8 @@ export type RegleEffet = Commun &
     | { type: 'annuler_effet' }
     | { type: 'attenuer'; moyenne: number; actions: number; cartes: number }
     | { type: 'condamner_lanceur'; tours: number }
+    // Effets permanents : ils agissent tout seuls tant que la carte est posée, sans se jouer.
+    | { type: 'attaque_de'; faces: number }
   );
 
 export type TypeEffet = RegleEffet['type'];
@@ -85,12 +95,20 @@ export function estReaction(regle: RegleEffet): regle is RegleReaction {
   return (TYPES_REACTION as readonly string[]).includes(regle.type);
 }
 
+// Effets permanents d'un personnage : ils ne se jouent pas, ils agissent tant que la carte est posée.
+export const TYPES_PERMANENTS = ['attaque_de'] as const;
+
+export function estPermanent(regle: RegleEffet): boolean {
+  return (TYPES_PERMANENTS as readonly string[]).includes(regle.type);
+}
+
 // Pour chaque type : ses champs propres et la forme de chacun.
 export type Forme = 'entier_non_nul' | 'entier_positif' | 'entier' | 'camp' | 'quand' | 'cible' | 'cible_carte' | 'liste';
 
 export const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   moyenne: { valeur: 'entier_non_nul', joueur: 'camp' },
   fixer_moyenne: { valeur: 'entier_positif', joueur: 'camp' },
+  rapprocher_moyenne: { valeur: 'entier_positif', joueur: 'camp' },
   actions: { valeur: 'entier_non_nul', joueur: 'camp', quand: 'quand' },
   degats: { valeur: 'entier_positif', cible: 'cible' },
   degats_de: { faces: 'entier_positif', cible: 'cible' },
@@ -100,6 +118,7 @@ export const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   piocher: { nombre: 'entier_positif' },
   defausser_main: { nombre: 'entier_positif' },
   bloquer_attaque: { tours: 'entier_positif', cible: 'cible' },
+  endormir: { tours: 'entier_positif', cible: 'cible' },
   immuniser: { tours: 'entier_positif', cible: 'cible' },
   sans_effet: { tours: 'entier_positif', cible: 'cible' },
   retirer_malus: { cible: 'cible_carte' },
@@ -113,12 +132,17 @@ export const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   geler_moyenne: { tours: 'entier_positif' },
   bloquer_effets_profs: { tours: 'entier_positif' },
   effet_du_deck: {},
+  vol_de_vie: { cible: 'cible' },
+  attaque_couteuse: { actions: 'entier_positif' },
+  voir_main: {},
+  seule_attaquante: { tours: 'entier_positif', cible: 'cible_carte' },
   hasard: { options: 'liste' },
   plusieurs: { effets: 'liste' },
   choix: { options: 'liste' },
   annuler_effet: {},
   attenuer: { moyenne: 'entier_positif', actions: 'entier_positif', cartes: 'entier_positif' },
   condamner_lanceur: { tours: 'entier_positif' },
+  attaque_de: { faces: 'entier_positif' },
 };
 
 const CHAMPS_COMMUNS = ['type', 'cout', 'puis_meurt', 'condition', 'chaque_tour'];
@@ -212,6 +236,9 @@ export function validerRegle(regle: unknown, prefixe: string, erreurs: string[])
     if (erreurs.length > avant) return;
     if ((sous as RegleEffet[]).some(estReaction)) {
       erreurs.push(`${prefixe} : une réaction (${liste(TYPES_REACTION)}) ne peut pas être dans un "${type}".`);
+    }
+    if ((sous as RegleEffet[]).some(estPermanent)) {
+      erreurs.push(`${prefixe} : un effet permanent (${liste(TYPES_PERMANENTS)}) ne peut pas être dans un "${type}".`);
     }
     const aCible = (sous as RegleEffet[]).filter((effet) => cibleAChoisir(effet) !== null).length;
     if ((type === 'hasard' || type === 'choix') && aCible > 0) {

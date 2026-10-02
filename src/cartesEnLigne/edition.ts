@@ -193,6 +193,10 @@ export const TYPES_EFFET = Object.keys(FORMES) as TypeEffet[];
 export const LIBELLES_EFFETS: Record<TypeEffet, { nom: string; aide: string }> = {
   moyenne: { nom: 'Moyenne', aide: 'Ajoute ou retire des points de moyenne' },
   fixer_moyenne: { nom: 'Fixer la moyenne', aide: 'Met la moyenne à une valeur' },
+  rapprocher_moyenne: {
+    nom: 'Rapprocher la moyenne',
+    aide: 'La moyenne se rapproche de la valeur de la moitié de l’écart, arrondie à l’inférieur',
+  },
   actions: { nom: 'Actions', aide: 'Actions en plus ou en moins' },
   degats: { nom: 'Dégâts', aide: 'Enlève des points de vie' },
   degats_de: { nom: 'Dégâts au dé', aide: 'Lance un dé et enlève autant de points de vie' },
@@ -202,11 +206,12 @@ export const LIBELLES_EFFETS: Record<TypeEffet, { nom: string; aide: string }> =
   piocher: { nom: 'Piocher', aide: 'Pioche des cartes' },
   defausser_main: { nom: 'Défausser la main', aide: 'L’adversaire défausse des cartes de sa main, au hasard' },
   bloquer_attaque: { nom: 'Bloquer l’attaque', aide: 'Les cartes visées ne peuvent pas attaquer' },
+  endormir: { nom: 'Endormir', aide: 'Les cartes visées ne peuvent pas attaquer, mais se réveillent si on les attaque' },
   immuniser: { nom: 'Immuniser', aide: 'Les cartes visées sont immunisées' },
   sans_effet: { nom: 'Sans effet', aide: 'Les cartes visées ne peuvent pas utiliser leur effet' },
   retirer_malus: { nom: 'Retirer les malus', aide: 'Retire les états négatifs de la carte' },
   retour_main: { nom: 'Retour en main', aide: 'Renvoie la carte dans la main, remise à neuf' },
-  echanger: { nom: 'Échanger', aide: 'La carte adverse retourne en salle des profs, la suivante prend sa place' },
+  echanger: { nom: 'Changer de salle', aide: 'La carte passe dans l’autre salle, en échangeant sa place si besoin' },
   copier: { nom: 'Copier', aide: 'Une copie de la carte arrive dans sa salle des profs' },
   retirer_doublons: { nom: 'Retirer les doublons', aide: 'Les cartes en double du plateau adverse sont licenciées' },
   chercher: { nom: 'Chercher', aide: 'Prend le premier personnage de sa pioche' },
@@ -218,12 +223,17 @@ export const LIBELLES_EFFETS: Record<TypeEffet, { nom: string; aide: string }> =
     aide: 'L’adversaire ne peut pas utiliser les effets de sa salle des profs',
   },
   effet_du_deck: { nom: 'Effet du deck', aide: 'Joue l’effet d’un personnage de son deck tiré au hasard' },
+  vol_de_vie: { nom: 'Vol de vie', aide: 'Quand la carte attaque, on gagne la moitié des dégâts en moyenne' },
+  attaque_couteuse: { nom: 'Attaque coûteuse', aide: 'La prochaine attaque adverse coûte plus d’actions' },
+  voir_main: { nom: 'Voir la main', aide: 'Montre la main adverse pendant ce tour' },
+  seule_attaquante: { nom: 'Seule attaquante', aide: 'L’adversaire ne peut attaquer qu’avec la carte visée' },
   hasard: { nom: 'Au hasard', aide: 'Un effet tiré au hasard dans la liste' },
   plusieurs: { nom: 'Plusieurs', aide: 'Tous les effets de la liste, dans l’ordre' },
   choix: { nom: 'Au choix', aide: 'Le joueur choisit un effet de la liste' },
   annuler_effet: { nom: 'Annuler (réaction)', aide: 'Annule l’effet ou le sort adverse' },
   attenuer: { nom: 'Atténuer (réaction)', aide: 'Réduit les pertes causées par l’effet adverse' },
   condamner_lanceur: { nom: 'Condamner (réaction)', aide: 'Le lanceur meurt dès qu’il est attaqué' },
+  attaque_de: { nom: 'Attaque au dé (permanent)', aide: 'Chaque attaque de la carte fait un dé de dégâts, plus ses bonus' },
 };
 
 export const LIBELLES_CIBLES: Record<Cible, string> = {
@@ -239,6 +249,7 @@ export const LIBELLES_CIBLES: Record<Cible, string> = {
   salle_des_profs_alliee: 'Toute sa salle des profs',
   voisines: 'Ses voisines',
   toutes_les_salles: 'Toutes les cartes posées',
+  isolees_alliees: 'Ses cartes isolées en classe',
   carte_adverse_au_hasard: 'Une carte adverse au hasard',
 };
 

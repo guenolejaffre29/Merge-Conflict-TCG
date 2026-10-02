@@ -88,7 +88,7 @@
         "type": "stats",
         "vie": 0,
         "attaque": 2,
-        "cible": "carte_alliee"
+        "cible": "isolees_alliees"
       }
     },
     "raretes": [
@@ -107,7 +107,7 @@
       "nom": "3 h de TD ou 1h30 d’amphi",
       "texte": "Endort une carte pour 2 tours (elle ne peut pas attaquer, mais se réveille si on l’attaque)",
       "regle": {
-        "type": "bloquer_attaque",
+        "type": "endormir",
         "tours": 2,
         "cible": "carte_adverse"
       }
@@ -128,7 +128,7 @@
       "texte": "Déplace une de nos cartes (inversion de 2 cartes), dans n’importe quelle salle",
       "regle": {
         "type": "echanger",
-        "cible": "carte_adverse_classe"
+        "cible": "carte_alliee"
       }
     },
     "raretes": [
@@ -201,7 +201,10 @@
     "attaque": null,
     "effet": {
       "nom": "Sapin",
-      "texte": "Regardez la main de votre adversaire"
+      "texte": "Regardez la main de votre adversaire",
+      "regle": {
+        "type": "voir_main"
+      }
     },
     "raretes": [
       "Secrète"
@@ -370,10 +373,8 @@
       "nom": "Wooclap secret",
       "texte": "(utilisable à chaque tour) L’attaque de base de cette carte : lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
       "regle": {
-        "type": "degats_de",
-        "faces": 4,
-        "cible": "carte_adverse",
-        "chaque_tour": true
+        "type": "attaque_de",
+        "faces": 4
       }
     },
     "raretes": [
@@ -509,9 +510,19 @@
       "nom": "Pas plus de 15 !",
       "texte": "Choisis un joueur (toi ou l’adversaire) : sa moyenne se rapproche de 15, il gagne ou perd la moitié de l’écart entre sa moyenne et 15, arrondie à l’inférieur",
       "regle": {
-        "type": "fixer_moyenne",
-        "valeur": 15,
-        "joueur": "adverse"
+        "type": "choix",
+        "options": [
+          {
+            "type": "rapprocher_moyenne",
+            "valeur": 15,
+            "joueur": "adverse"
+          },
+          {
+            "type": "rapprocher_moyenne",
+            "valeur": 15,
+            "joueur": "soi"
+          }
+        ]
       }
     },
     "raretes": [
@@ -956,7 +967,12 @@
     "attaque": null,
     "effet": {
       "nom": "Tunnel",
-      "texte": "L’adversaire ne peut attaquer qu’avec une carte désignée pendant 2 tours"
+      "texte": "L’adversaire ne peut attaquer qu’avec une carte désignée pendant 2 tours",
+      "regle": {
+        "type": "seule_attaquante",
+        "tours": 2,
+        "cible": "carte_adverse"
+      }
     },
     "raretes": [
       "Légendaire"

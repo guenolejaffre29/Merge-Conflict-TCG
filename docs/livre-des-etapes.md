@@ -59,11 +59,11 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 | Qui commence | Étape 3 | Tirage au sort |
 | Pioche automatique en début de tour, en plus de l'action « piocher » | Étape 3 | 1 carte |
 | Règles du combat : attaque directe de la moyenne seulement quand la salle de classe adverse est vide ; une attaque par carte et par tour ; pas de riposte ; le remplaçant d'une carte morte est la première carte arrivée en salle des profs ; le premier joueur ne pioche pas à son premier tour ; rien ne se passe quand la pioche est vide | Étape 5 | Appliquées telles quelles dans `src/combat/partie.ts` |
-| Effets manquants (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, C'est trivial) ; effets écrits mais pas programmés (Roussas, Reda, Mathis, Etanyahou, Gaynolé) | Étape 4 | Carte sans effet |
+| Effets sans texte (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain, C'est trivial) ; effets écrits mais pas programmés (Roussas, Mathis, Etanyahou) | Étape 4 | Carte sans effet |
 | Effets marqués « ? » (Maire de ScrumCity, Roirand, T-shirt de Roirand, Samuel, Moins de budget pour l'éducation) | Étape 4 | Interprétation la plus simple du texte, signalée dans le journal de `CLAUDE.md` |
 | Nom de l'effet de Général Kamp | Étape 4 | « Au front ! » (document du 1er octobre) |
 | Durée de l'effet du Sommier | Étape 4 | 2 tours (document du 1er octobre) |
-| Effets de Semestre à l'étranger et d'Eduroam | Étape 4 | Carte sans effet |
+| Effets de Semestre à l'étranger et d'Eduroam | Étape 4 | Écrits dans le document le 2026-10-02, programmés (voir [effets.md](effets.md)) |
 | Taille du deck, nombre maximum d'exemplaires d'une même carte | Étape 9 | 20 cartes, 2 exemplaires maximum |
 | Hébergement et base de données (comptes Google, collection, classement) | Étape 10 | Firebase (Authentication + Firestore) |
 | Règles de gain de boosters (combien, comment on en obtient) | Étape 7 | 1 booster gratuit par jour |

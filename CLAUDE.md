@@ -65,7 +65,6 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | effets du document du 2 octobre à programmer | `data/cartes/` (effet, regle, description), `src/donnees/effets.ts`, `src/combat/`, `docs/effets.md` |
 
 ## Journal des sessions
 
@@ -79,7 +78,9 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · textes des cartes d'après le document
 - Demande de Mity : effets et descriptions ajoutés au document de conception reportés dans `data/cartes/` (textes de Kamp, Général Kamp, Staddon, Edward Torvalds, Le Sommer, Le Sommier, Baudont, Roirand, Godeux, Tuffigo en arrêt, Raut, Lalande DE, Lemonnier, Quilan ; descriptions de Tibermacine et Lelain ; effets de Semestre à l'étranger et d'Eduroam). Vie et attaque pas touchées (fil d'équilibrage).
 - Six effets n'ont qu'un nom dans le document (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain) : la carte affiche « Effet pas encore écrit. ». « Il est encore plus costaud » était lu comme la description de Papa Nours : c'est le nom de son effet, il n'a pas de description.
-- Appris : `docs.google.com` est bloqué pour `curl` ; WebFetch passe, sur `…/export?format=txt` ou `…/mobilebasic` (tableaux gardés), mais résume : demander des citations courtes, cellule par cellule, et recouper.
+- Effets programmés d'après ces textes (`docs/effets.md`) : Raut au choix (`rapprocher_moyenne`), Baudont sur ses propres cartes et Kamp même salle des profs vide (`echanger` généralisé), Le Sommer sur ses cartes isolées (zone `isolees_alliees`), Le Sommier réveillé si attaqué (`endormir`), Godeux pas jouable salle des profs pleine, Reda (`voir_main` : main adverse face visible et en grand pendant le tour), Gaynolé (`seule_attaquante`), Semestre à l'étranger (`vol_de_vie`), Eduroam (`attaque_couteuse`). Roirand : premier effet permanent (`attaque_de`, `TYPES_PERMANENTS`, `estPermanent()`), son attaque est un dé à 4 faces plus ses bonus, il peut attaquer avec 0 d'attaque.
+- Appris : `docs.google.com` est bloqué pour `curl` ; WebFetch passe, sur `…/export?format=txt` ou `…/mobilebasic` (tableaux gardés), mais résume : demander des citations courtes, cellule par cellule, et recouper. Le document a deux onglets (le second : règles à discuter et corrections, pas de cartes).
+- Reste : Roussas (vie et attaque de chaque face), Mathis (quels profs sont des femmes), Etanyahou (texte à préciser), les six effets qui n'ont qu'un nom.
 
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · onglets qui se voyaient les uns à travers les autres
 - Signalé par Mity (capture) : depuis le fond transparent du style Figma, les onglets déjà ouverts se voyaient derrière l'onglet choisi sur le web. Sur le web, `react-native-screens` est désactivé : les onglets non choisis restent dans la page, juste derrière (`zIndex: -1`).

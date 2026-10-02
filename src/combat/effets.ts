@@ -1,7 +1,7 @@
 // Application des effets programmés (champ "regle" des cartes, voir src/donnees/effets.ts).
 // Un effet se joue toujours pendant le tour de son propriétaire : « soi » est le joueur actif.
 
-import { cibleAChoisir, estReaction, type Cible, type RegleEffet, type RegleReaction } from '../donnees/effets';
+import { cibleAChoisir, estPermanent, estReaction, type Cible, type RegleEffet, type RegleReaction } from '../donnees/effets';
 import {
   adversaire,
   aEtat,
@@ -12,6 +12,7 @@ import {
   licencier,
   Partie,
   piocher,
+  POUR_TOUJOURS,
   ReactionEnAttente,
   tirerHasard,
 } from './partie';
@@ -69,6 +70,8 @@ function candidates(partie: Partie, cible: Cible, source: CarteEnJeu): CarteEnJe
       if (place < 0) return [];
       return sansNull([soi.salleDeClasse[place - 1] ?? null, soi.salleDeClasse[place + 1] ?? null]);
     }
+    case 'isolees_alliees':
+      return sansNull(soi.salleDeClasse.map((c, place) => (soi.salleDeClasse[place - 1] || soi.salleDeClasse[place + 1] ? null : c)));
     case 'toutes_les_salles':
       return [...adverses(cartesDuPlateau(autre)), ...cartesDuPlateau(soi)];
     case 'carte_adverse_au_hasard': {
@@ -84,11 +87,11 @@ export function ciblesPossibles(partie: Partie, regle: RegleEffet, source: Carte
   if (!cible) return null;
   let liste = candidates(partie, cible, source);
   const effetCible = regle.type === 'plusieurs' ? regle.effets.find((e) => cibleAChoisir(e)) : regle;
-  // Un échange demande une carte en salle des profs adverse pour prendre la place de la cible.
-  if (effetCible?.type === 'echanger') {
-    liste = partie.joueurs[adversaire(partie)].salleDesProfs.length > 0 ? liste : [];
-  }
   if (effetCible?.type === 'retour_main') liste = liste.filter((c) => c.uid !== source.uid);
+  // Une copie arrive dans sa salle des profs : impossible si elle est pleine.
+  if (effetCible?.type === 'copier' && partie.joueurs[partie.actif].salleDesProfs.length >= partie.regles.places_salle_des_profs) {
+    liste = [];
+  }
   return liste;
 }
 
@@ -113,10 +116,54 @@ function touchees(partie: Partie, cible: Cible, source: CarteEnJeu, choix: strin
   return candidates(partie, cible, source);
 }
 
-function poserEtat(partie: Partie, cartes: CarteEnJeu[], genre: EtatCarte['genre'], tours: number, source: CarteEnJeu) {
+// `tours` : nombre de tours du joueur visé (null : tant que la carte reste posée).
+function poserEtat(
+  partie: Partie,
+  cartes: CarteEnJeu[],
+  genre: EtatCarte['genre'],
+  tours: number | null,
+  source: CarteEnJeu,
+  reveil?: boolean,
+) {
   for (const carte of cartes) {
-    carte.etats.push({ genre, jusquAuTour: partie.tour + 2 * tours, source: source.genre === 'sort' ? null : source.uid });
+    carte.etats.push({
+      genre,
+      jusquAuTour: tours === null ? POUR_TOUJOURS : partie.tour + 2 * tours,
+      source: source.genre === 'sort' ? null : source.uid,
+      ...(reveil ? { reveil } : {}),
+    });
   }
+}
+
+// La carte change de salle. De la salle de classe, elle va en salle des profs et la première carte
+// de la salle des profs prend sa place (s'il y en a une). De la salle des profs, elle va à la première
+// place libre de la salle de classe ou, s'il n'y en a pas, échange sa place avec la première carte.
+function changerDeSalle(partie: Partie, indice: 0 | 1, carte: CarteEnJeu) {
+  const joueur = partie.joueurs[indice];
+  const place = joueur.salleDeClasse.findIndex((c) => c?.uid === carte.uid);
+  if (place >= 0) {
+    const remplacante = joueur.salleDesProfs.shift() ?? null;
+    joueur.salleDeClasse[place] = remplacante;
+    joueur.salleDesProfs.push(carte);
+    partie.journal.push(
+      remplacante
+        ? `${carte.nom} retourne en salle des profs, ${remplacante.nom} prend sa place.`
+        : `${carte.nom} retourne en salle des profs.`,
+    );
+    return;
+  }
+  const index = joueur.salleDesProfs.findIndex((c) => c.uid === carte.uid);
+  if (index < 0) return;
+  const libre = joueur.salleDeClasse.findIndex((c) => c === null);
+  const arrivee = libre >= 0 ? libre : 0;
+  const remplacee = joueur.salleDeClasse[arrivee];
+  joueur.salleDesProfs.splice(index, 1, ...(remplacee ? [remplacee] : []));
+  joueur.salleDeClasse[arrivee] = carte;
+  partie.journal.push(
+    remplacee
+      ? `${carte.nom} passe en salle de classe, ${remplacee.nom} retourne en salle des profs.`
+      : `${carte.nom} passe en salle de classe.`,
+  );
 }
 
 // Retire une carte du plateau sans la licencier (pas de remplacement) et la renvoie.
@@ -166,6 +213,13 @@ export function appliquerEffet(
     case 'fixer_moyenne': {
       const indice = camp(regle.joueur);
       moyenne(indice, regle.valeur - partie.joueurs[indice].moyenne);
+      break;
+    }
+    case 'rapprocher_moyenne': {
+      // La moitié de l'écart, arrondie vers 0 (un écart de 1 ne change rien).
+      const indice = camp(regle.joueur);
+      const ecart = regle.valeur - partie.joueurs[indice].moyenne;
+      moyenne(indice, Math.sign(ecart) * Math.floor(Math.abs(ecart) / 2));
       break;
     }
     case 'actions': {
@@ -222,6 +276,50 @@ export function appliquerEffet(
     case 'bloquer_attaque':
       poserEtat(partie, touchees(partie, regle.cible, source, choix), 'endormie', regle.tours, source);
       break;
+    case 'endormir':
+      poserEtat(partie, touchees(partie, regle.cible, source, choix), 'endormie', regle.tours, source, true);
+      break;
+    case 'vol_de_vie':
+      for (const carte of touchees(partie, regle.cible, source, choix)) {
+        poserEtat(partie, [carte], 'vol_de_vie', null, source);
+        partie.journal.push(`${carte.nom} vole de la vie : ses attaques font gagner de la moyenne.`);
+      }
+      break;
+    case 'attaque_couteuse': {
+      const enPlus = Math.max(0, regle.actions - 1 - protege(indiceAutre, 'actions'));
+      if (enPlus === 0) {
+        partie.journal.push(`La prochaine attaque du joueur ${indiceAutre + 1} coûte toujours 1 action.`);
+        break;
+      }
+      autre.etats = autre.etats.filter((etat) => etat.genre !== 'attaque_couteuse');
+      autre.etats.push({
+        genre: 'attaque_couteuse',
+        jusquAuTour: POUR_TOUJOURS,
+        source: source.genre === 'sort' ? null : source.uid,
+        valeur: 1 + enPlus,
+      });
+      partie.journal.push(`La prochaine attaque du joueur ${indiceAutre + 1} coûtera ${1 + enPlus} actions.`);
+      break;
+    }
+    case 'voir_main':
+      soi.etats.push({ genre: 'main_adverse_visible', jusquAuTour: partie.tour + 1, source: source.genre === 'sort' ? null : source.uid });
+      partie.journal.push(
+        autre.main.length > 0
+          ? `Main du joueur ${indiceAutre + 1} : ${autre.main.map((c) => c.nom).join(', ')}.`
+          : `La main du joueur ${indiceAutre + 1} est vide.`,
+      );
+      break;
+    case 'seule_attaquante':
+      for (const carte of touchees(partie, regle.cible, source, choix)) {
+        autre.etats.push({
+          genre: 'attaquante_designee',
+          jusquAuTour: partie.tour + 2 * regle.tours,
+          source: source.genre === 'sort' ? null : source.uid,
+          carte: carte.uid,
+        });
+        partie.journal.push(`Le joueur ${indiceAutre + 1} ne peut plus attaquer qu'avec ${carte.nom}.`);
+      }
+      break;
     case 'immuniser':
       poserEtat(partie, touchees(partie, regle.cible, source, choix), 'immunisee', regle.tours, source);
       break;
@@ -245,12 +343,8 @@ export function appliquerEffet(
       break;
     case 'echanger':
       for (const carte of touchees(partie, regle.cible, source, choix)) {
-        const place = autre.salleDeClasse.findIndex((c) => c?.uid === carte.uid);
-        const remplacante = autre.salleDesProfs.shift();
-        if (place < 0 || !remplacante) continue;
-        autre.salleDeClasse[place] = remplacante;
-        autre.salleDesProfs.push(carte);
-        partie.journal.push(`${carte.nom} retourne en salle des profs, ${remplacante.nom} prend sa place.`);
+        const indice = proprietaire(carte);
+        if (indice !== undefined) changerDeSalle(partie, indice, carte);
       }
       break;
     case 'copier':
@@ -326,6 +420,9 @@ export function appliquerEffet(
     case 'condamner_lanceur':
       // Réactions : appliquées par resoudreReaction, jamais comme effet direct.
       break;
+    case 'attaque_de':
+      // Effet permanent : appliqué par le moteur à chaque attaque de la carte.
+      break;
   }
 }
 
@@ -335,7 +432,14 @@ function effetDuDeck(partie: Partie, source: CarteEnJeu, attenuation: Attenuatio
   const soi = partie.joueurs[partie.actif];
   const cartes = [...soi.pioche, ...soi.main, ...cartesDuPlateau(soi), ...soi.licenciement];
   const effets = cartes
-    .filter((c) => c.genre === 'personnage' && c.regle && !estReaction(c.regle) && c.regle.type !== 'effet_du_deck')
+    .filter(
+      (c) =>
+        c.genre === 'personnage' &&
+        c.regle &&
+        !estReaction(c.regle) &&
+        !estPermanent(c.regle) &&
+        c.regle.type !== 'effet_du_deck',
+    )
     .map((c) => ({ carte: c, regle: c.regle! }));
   if (effets.length === 0) {
     partie.journal.push("Aucun effet à copier dans le deck : il ne se passe rien.");
@@ -379,7 +483,10 @@ function faitPerdre(partie: Partie, regle: RegleEffet, indiceReagit: 0 | 1): boo
       case 'moyenne':
         return effet.joueur === 'adverse' && effet.valeur < 0;
       case 'fixer_moyenne':
+      case 'rapprocher_moyenne':
         return effet.joueur === 'adverse' && effet.valeur < partie.joueurs[indiceReagit].moyenne;
+      case 'attaque_couteuse':
+        return effet.actions > 1;
       case 'actions':
         return effet.joueur === 'adverse' && effet.valeur < 0;
       case 'degats':

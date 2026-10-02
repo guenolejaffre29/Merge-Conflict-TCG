@@ -2,7 +2,8 @@
 // pour tous les personnages, puisque la plupart n'ont pas encore leurs valeurs).
 import { aleatoireAvecGraine } from '../../boosters/tirage';
 import { donnees } from '../../donnees';
-import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, Partie } from '../partie';
+import { carteParUid } from '../libelles';
+import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, joueurAEtat, Partie } from '../partie';
 import { construirePlateau, CotePlateau } from '../plateauDeTest';
 
 const { personnages, sorts, regles } = donnees();
@@ -88,18 +89,46 @@ describe('règles générales des effets', () => {
 });
 
 describe('effets des personnages', () => {
-  it('Kamp et Baudont renvoient une carte adverse en salle des profs', () => {
-    for (const id of ['kamp', 'baudont']) {
-      let partie = plateau({ classe: [id] }, { classe: ['tonin'], profs: ['godin'] });
-      partie = effet(partie, id, carte(partie, 1, 'tonin'));
-      expect(partie.joueurs[1].salleDeClasse[0]?.idCarte).toBe('godin');
-      expect(partie.joueurs[1].salleDesProfs.map((c) => c.idCarte)).toEqual(['tonin']);
-    }
+  it('Kamp renvoie une carte adverse en salle des profs, la première carte de la salle des profs prend sa place', () => {
+    let partie = plateau({ classe: ['kamp'] }, { classe: ['tonin'], profs: ['godin'] });
+    partie = effet(partie, 'kamp', carte(partie, 1, 'tonin'));
+    expect(partie.joueurs[1].salleDeClasse[0]?.idCarte).toBe('godin');
+    expect(partie.joueurs[1].salleDesProfs.map((c) => c.idCarte)).toEqual(['tonin']);
   });
 
-  it('Kamp ne peut rien échanger si la salle des profs adverse est vide', () => {
-    const partie = plateau({ classe: ['kamp'] }, { classe: ['tonin'] });
+  it('Kamp vide la place si la salle des profs adverse est vide', () => {
+    let partie = plateau({ classe: ['kamp'] }, { classe: ['tonin'] });
+    partie = effet(partie, 'kamp', carte(partie, 1, 'tonin'));
+    expect(partie.joueurs[1].salleDeClasse[0]).toBeNull();
+    expect(partie.joueurs[1].salleDesProfs.map((c) => c.idCarte)).toEqual(['tonin']);
+  });
+
+  it('Kamp ne vise que la salle de classe adverse', () => {
+    const partie = plateau({ classe: ['kamp'] }, { profs: ['tonin'] });
     expect(actionsPossibles(partie).some((a) => a.type === 'effet')).toBe(false);
+  });
+
+  it('Baudont fait changer de salle une de ses propres cartes', () => {
+    // De la salle de classe : échange avec la première carte de la salle des profs.
+    let partie = plateau({ classe: ['baudont', 'tonin'], profs: ['godin'] });
+    partie = effet(partie, 'baudont', carte(partie, 0, 'tonin'));
+    expect(partie.joueurs[0].salleDeClasse.map((c) => c?.idCarte ?? null)).toEqual(['baudont', 'godin', null]);
+    expect(partie.joueurs[0].salleDesProfs.map((c) => c.idCarte)).toEqual(['tonin']);
+    // De la salle des profs : première place libre de la salle de classe.
+    partie = plateau({ classe: ['baudont'], profs: ['godin'] });
+    partie = effet(partie, 'baudont', carte(partie, 0, 'godin'));
+    expect(partie.joueurs[0].salleDeClasse.map((c) => c?.idCarte ?? null)).toEqual(['baudont', 'godin', null]);
+    // Salle de classe pleine : échange avec la première carte.
+    partie = plateau({ classe: ['baudont', 'tonin', 'kamp'], profs: ['godin'] });
+    partie = effet(partie, 'baudont', carte(partie, 0, 'godin'));
+    expect(partie.joueurs[0].salleDeClasse.map((c) => c?.idCarte ?? null)).toEqual(['godin', 'tonin', 'kamp']);
+    expect(partie.joueurs[0].salleDesProfs.map((c) => c.idCarte)).toEqual(['baudont']);
+  });
+
+  it('Baudont ne vise pas les cartes adverses', () => {
+    const partie = plateau({ profs: ['baudont'] }, { classe: ['tonin'], profs: ['godin'] });
+    const cibles = actionsPossibles(partie).flatMap((a) => (a.type === 'effet' && a.cible ? [a.cible] : []));
+    expect(cibles).toEqual([carte(partie, 0, 'baudont').uid]);
   });
 
   it('Staddon tue une carte adverse', () => {
@@ -112,10 +141,12 @@ describe('effets des personnages', () => {
     expect(effet(plateau({ classe: ['edward-torvalds'] }), 'edward-torvalds').joueurs[1].moyenne).toBe(17);
   });
 
-  it('Le Sommer : +2 d’attaque à une carte alliée', () => {
-    let partie = plateau({ classe: ['le-sommer', 'tonin'] });
-    partie = effet(partie, 'le-sommer', carte(partie, 0, 'tonin'));
-    expect(carte(partie, 0, 'tonin').attaque).toBe(4);
+  it('Le Sommer : +2 d’attaque à ses cartes isolées de la salle de classe', () => {
+    let partie = plateau({ classe: ['le-sommer', null, 'tonin'], profs: ['kamp'] });
+    partie = effet(partie, 'le-sommer');
+    expect([carte(partie, 0, 'le-sommer').attaque, carte(partie, 0, 'tonin').attaque, carte(partie, 0, 'kamp').attaque]).toEqual([4, 4, 2]);
+    partie = effet(plateau({ classe: ['le-sommer', 'tonin', null] }), 'le-sommer');
+    expect([carte(partie, 0, 'le-sommer').attaque, carte(partie, 0, 'tonin').attaque]).toEqual([2, 2]);
   });
 
   it('Le Sommier endort une carte adverse pendant 2 de ses tours', () => {
@@ -128,6 +159,16 @@ describe('effets des personnages', () => {
     expect(attaque(partie)).toMatchObject({ ok: false });
     partie = finirTour(finirTour(partie));
     expect(attaque(partie)).toMatchObject({ ok: true });
+  });
+
+  it('Le Sommier : la carte endormie se réveille si on l’attaque', () => {
+    let partie = plateau({ classe: ['le-sommier', 'staddon'] }, { classe: ['tonin'] });
+    partie = effet(partie, 'le-sommier', carte(partie, 1, 'tonin'));
+    partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'staddon').uid, cible: carte(partie, 1, 'tonin').uid });
+    partie = finirTour(partie);
+    expect(jouer(partie, { type: 'attaquer', carte: carte(partie, 1, 'tonin').uid, cible: carte(partie, 0, 'staddon').uid })).toMatchObject({
+      ok: true,
+    });
   });
 
   it('Maire de ScrumCity retire les malus d’une carte alliée', () => {
@@ -186,31 +227,49 @@ describe('effets des personnages', () => {
     expect(partie.joueurs[0].salleDesProfs.map((c) => c.idCarte)).toEqual(['kamp']);
   });
 
+  it('Godeux ne se joue pas quand sa salle des profs est pleine', () => {
+    const partie = plateau({ classe: ['paf-godin'], profs: ['kamp', 'tonin', 'godin', 'naert', 'pham'] });
+    const godeux = carte(partie, 0, 'paf-godin').uid;
+    expect(actionsPossibles(partie).some((a) => a.type === 'effet' && a.carte === godeux)).toBe(false);
+  });
+
   it('Naert : +1 de moyenne ou -1 à l’adversaire, au hasard', () => {
     const partie = effet(plateau({ classe: ['naert'] }), 'naert');
     expect(partie.joueurs[0].moyenne + (20 - partie.joueurs[1].moyenne)).toBe(21);
   });
 
-  it('Roirand : 1 à 4 dégâts (dé 4) à une carte adverse, à chaque tour', () => {
+  it('Roirand attaque avec un dé à 4 faces, plus ses bonus, même sans attaque de base', () => {
+    const attaquer = (partie: Partie) =>
+      reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'roirand').uid, cible: carte(partie, 1, 'kamp').uid });
     const vies = new Set<number>();
     for (let graine = 1; graine <= 40; graine++) {
-      let partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
+      const partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
       partie.hasard = graine;
       partie.joueurs[1].salleDeClasse[0]!.vie = 10;
-      partie = effet(partie, 'roirand', carte(partie, 1, 'kamp'));
-      vies.add(carte(partie, 1, 'kamp').vie);
+      vies.add(carte(attaquer(partie), 1, 'kamp').vie);
     }
     expect([...vies].sort()).toEqual([6, 7, 8, 9]);
 
-    let partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
-    partie.joueurs[1].salleDeClasse[0]!.vie = 20;
-    partie = effet(partie, 'roirand', carte(partie, 1, 'kamp'));
-    expect(jouer(partie, { type: 'effet', carte: carte(partie, 0, 'roirand').uid, cible: carte(partie, 1, 'kamp').uid })).toMatchObject({
-      ok: false,
+    // Sans attaque de base et avec +1 d'attaque gagné : 2 à 5 dégâts.
+    const partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
+    const roirand = carte(partie, 0, 'roirand');
+    roirand.attaqueBase = 0;
+    roirand.attaque = 1;
+    partie.joueurs[1].salleDeClasse[0]!.vie = 10;
+    expect(carte(attaquer(partie), 1, 'kamp').vie).toBeGreaterThanOrEqual(5);
+    expect(carte(attaquer(partie), 1, 'kamp').vie).toBeLessThanOrEqual(8);
+    roirand.attaque = 0;
+    expect(jouer(partie, { type: 'attaquer', carte: roirand.uid, cible: 'moyenne' })).toMatchObject({
+      erreur: "Il faut d'abord vider la salle de classe adverse.",
     });
-    partie = finirTour(finirTour(partie));
-    partie = effet(partie, 'roirand', carte(partie, 1, 'kamp'));
-    expect(carte(partie, 1, 'kamp').vie).toBeLessThanOrEqual(18);
+  });
+
+  it('l’effet de Roirand ne se joue pas : il agit à chaque attaque', () => {
+    const partie = plateau({ classe: ['roirand'] }, { classe: ['kamp'] });
+    expect(actionsPossibles(partie).some((a) => a.type === 'effet')).toBe(false);
+    expect(jouer(partie, { type: 'effet', carte: carte(partie, 0, 'roirand').uid })).toMatchObject({
+      erreur: "L'effet de Roirand agit tout seul : il ne se joue pas.",
+    });
   });
 
   it('T-shirt de Roirand joue l’effet d’un personnage de son deck, au hasard', () => {
@@ -249,8 +308,17 @@ describe('effets des personnages', () => {
     expect(partie.joueurs[0].licenciement.map((c) => c.idCarte)).toEqual(['tuffigo-en-arret']);
   });
 
-  it('Raut ramène la moyenne adverse à 15', () => {
-    expect(effet(plateau({ classe: ['raut'] }), 'raut').joueurs[1].moyenne).toBe(15);
+  it('Raut rapproche de 15 la moyenne du joueur choisi, de la moitié de l’écart arrondie à l’inférieur', () => {
+    const raut = (soi: number, adverse: number, option: number) => {
+      const partie = plateau({ classe: ['raut'], moyenne: soi }, { moyenne: adverse });
+      const apres = reussir(partie, { type: 'effet', carte: carte(partie, 0, 'raut').uid, option });
+      return [apres.joueurs[0].moyenne, apres.joueurs[1].moyenne];
+    };
+    // Option 0 : l'adversaire ; option 1 : soi.
+    expect(raut(20, 20, 0)).toEqual([20, 18]);
+    expect(raut(20, 8, 0)).toEqual([20, 11]);
+    expect(raut(9, 20, 1)).toEqual([12, 20]);
+    expect(raut(16, 20, 1)).toEqual([16, 20]);
   });
 
   it('Evenas : +1 d’attaque à la salle des profs', () => {
@@ -311,6 +379,38 @@ describe('effets des personnages', () => {
   it('Lalande DE : -1 action à l’adversaire à son prochain tour', () => {
     const partie = finirTour(effet(plateau({ classe: ['lalande-de'] }), 'lalande-de'));
     expect(partie.actionsRestantes).toBe(regles.actions_par_tour - 1);
+  });
+
+  it('Reda montre la main adverse pendant ce tour', () => {
+    let partie = plateau({ classe: ['reda'] }, { main: ['kamp', 'alternance'] });
+    partie = effet(partie, 'reda');
+    expect(partie.journal).toContain('Main du joueur 2 : Kamp, Alternance.');
+    expect(joueurAEtat(partie, partie.joueurs[0], 'main_adverse_visible')).toBe(true);
+    partie = finirTour(partie);
+    expect(joueurAEtat(partie, partie.joueurs[0], 'main_adverse_visible')).toBe(false);
+  });
+
+  it('Gaynolé : l’adversaire ne peut attaquer qu’avec la carte désignée pendant 2 tours', () => {
+    let partie = plateau({ classe: ['heteroouieau'] }, { classe: ['kamp', 'tonin'] });
+    partie = finirTour(effet(partie, 'heteroouieau', carte(partie, 1, 'kamp')));
+    const attaques = (p: Partie) =>
+      actionsPossibles(p).flatMap((a) => (a.type === 'attaquer' ? [carteParUid(p, a.carte)!.idCarte] : []));
+    expect(new Set(attaques(partie))).toEqual(new Set(['kamp']));
+    expect(jouer(partie, { type: 'attaquer', carte: carte(partie, 1, 'tonin').uid, cible: carte(partie, 0, 'heteroouieau').uid })).toMatchObject({
+      erreur: "Seule Kamp peut attaquer pour l'instant.",
+    });
+    partie = finirTour(finirTour(partie));
+    expect(new Set(attaques(partie))).toEqual(new Set(['kamp']));
+    partie = finirTour(finirTour(partie));
+    expect(new Set(attaques(partie))).toEqual(new Set(['kamp', 'tonin']));
+  });
+
+  it('Gaynolé : si la carte désignée part, les autres peuvent attaquer', () => {
+    let partie = plateau({ classe: ['heteroouieau', 'staddon'] }, { classe: ['kamp', 'tonin'] });
+    partie = effet(partie, 'heteroouieau', carte(partie, 1, 'kamp'));
+    partie = effet(partie, 'staddon', carte(partie, 1, 'kamp'));
+    partie = finirTour(partie);
+    expect(actionsPossibles(partie).some((a) => a.type === 'attaquer' && a.carte === carte(partie, 1, 'tonin').uid)).toBe(true);
   });
 
   it('Sixteven : une carte alliée passe à 6 d’attaque et 7 de vie', () => {
@@ -420,6 +520,28 @@ describe('sorts', () => {
   it('Rattrapage reprend une carte du licenciement', () => {
     const partie = effet(plateau({ main: ['rattrapage'], licenciement: ['kamp'] }), 'rattrapage');
     expect(partie.joueurs[0].main.map((c) => c.idCarte)).toEqual(['kamp']);
+  });
+
+  it('Semestre à l’étranger : les attaques de la carte font gagner la moitié des dégâts en moyenne', () => {
+    let partie = plateau({ main: ['semestre-a-letranger'], classe: ['kamp'], moyenne: 10 }, { classe: ['tonin'] });
+    partie = effet(partie, 'semestre-a-letranger', carte(partie, 0, 'kamp'));
+    carte(partie, 0, 'kamp').attaque = 5;
+    partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'kamp').uid, cible: carte(partie, 1, 'tonin').uid });
+    expect(partie.joueurs[0].moyenne).toBe(12);
+    partie = finirTour(finirTour(partie));
+    partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'kamp').uid, cible: 'moyenne' });
+    expect([partie.joueurs[0].moyenne, partie.joueurs[1].moyenne]).toEqual([14, 15]);
+  });
+
+  it('Eduroam : la prochaine attaque adverse coûte 2 actions, une seule fois', () => {
+    let partie = plateau({ main: ['eduroam'], classe: ['kamp'] }, { classe: ['tonin', 'godin'] });
+    partie = finirTour(effet(partie, 'eduroam'));
+    const kamp = carte(partie, 0, 'kamp').uid;
+    expect(partie.actionsRestantes).toBe(3);
+    partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 1, 'tonin').uid, cible: kamp });
+    expect(partie.actionsRestantes).toBe(1);
+    partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 1, 'godin').uid, cible: kamp });
+    expect(partie.actionsRestantes).toBe(0);
   });
 
   it('Queue du RU empêche une carte adverse d’utiliser son effet pendant 3 tours', () => {

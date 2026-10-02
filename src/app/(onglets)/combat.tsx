@@ -13,6 +13,7 @@ import {
   cartesDuPlateau,
   creerPartie,
   jouer,
+  joueurAEtat,
   joueurQuiJoue,
   Partie,
   raisonInterdite,
@@ -177,6 +178,8 @@ export default function Combat() {
   // Partie en ligne qui n'a pas pu commencer, ou réclamation refusée.
   const [messageEnLigne, setMessageEnLigne] = useState<string | null>(null);
   const [confirmerAbandon, setConfirmerAbandon] = useState(false);
+  // Reda : tour où le joueur a refermé la main adverse (elle s'ouvre seule une fois par tour).
+  const [mainAdverseFermee, setMainAdverseFermee] = useState<number | null>(null);
   // Heure, pour voir depuis quand l'adversaire ne joue plus.
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const moiEnLigne = docEnLigne && utilisateur ? indiceDe(docEnLigne, utilisateur.uid) : null;
@@ -609,6 +612,8 @@ export default function Combat() {
   const actionsCarte = selection && peutChoisir ? actions.filter((a) => carteDeLAction(a) === selection) : [];
   const mainMoi = partie.joueurs[moi].main;
   const mainAutre = partie.joueurs[autre].main;
+  // Reda : la main adverse se voit pendant le tour où son effet a été joué.
+  const mainAdverseVisible = joueurAEtat(partie, partie.joueurs[moi], 'main_adverse_visible');
   const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
   const dansMain = mainMoi.some((c) => c.uid === selection);
   const aMoiCarte = dansMain || cartesDuPlateau(partie.joueurs[moi]).some((c) => c.uid === selection);
@@ -1138,8 +1143,14 @@ export default function Combat() {
         {/* Toucher le fond referme le menu. */}
         <Pressable style={StyleSheet.absoluteFill} onPress={() => choisir(null)} accessible={false} />
 
-        {/* Main adverse, de dos, en haut de l'écran. */}
-        <View style={[styles.mainAdverse, { height: d.mainAdverse.hauteur }]}>
+        {/* Main adverse, de dos, en haut de l'écran (face visible pendant le tour de Reda : la toucher
+            l'affiche en grand). */}
+        <Pressable
+          style={[styles.mainAdverse, { height: d.mainAdverse.hauteur }, mainAdverseVisible && styles.mainAdverseVisible]}
+          disabled={!mainAdverseVisible}
+          onPress={() => setMainAdverseFermee(null)}
+          accessibilityLabel={mainAdverseVisible ? 'Voir la main adverse' : undefined}
+        >
           {eventail(mainAutre.length, zoneAdverse, d.largeurDos).map((p, i) => (
             <View
               key={mainAutre[i].uid}
@@ -1148,15 +1159,24 @@ export default function Combat() {
                 {
                   left: p.x,
                   top: d.mainAdverse.hauteur - hauteurDos - (p.y - 10),
-                  transform: [{ rotate: `${180 - p.angle}deg` }],
+                  transform: [{ rotate: `${mainAdverseVisible ? -p.angle : 180 - p.angle}deg` }],
                 },
                 piochees.has(mainAutre[i].uid) && styles.cache,
               ]}
             >
-              <DosDeCarte largeur={d.largeurDos} />
+              {mainAdverseVisible ? (
+                <CarteJeu
+                  partie={partie}
+                  carte={mainAutre[i]}
+                  rarete={rareteDe(mainAutre[i].idCarte, autre)}
+                  largeur={d.largeurDos}
+                />
+              ) : (
+                <DosDeCarte largeur={d.largeurDos} />
+              )}
             </View>
           ))}
-        </View>
+        </Pressable>
 
         {/* Barre du tour. */}
         <View style={[styles.barreTour, { top: d.barre.y, height: d.barre.hauteur }]}>
@@ -1431,6 +1451,32 @@ export default function Combat() {
           </View>
         ) : null}
 
+        {mainAdverseVisible && mainAdverseFermee !== partie.tour && !fin ? (
+          <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
+            <Panneau or style={styles.fenetre}>
+              <SousTitre style={styles.centreTexte}>Main adverse</SousTitre>
+              {mainAutre.length === 0 ? (
+                <Texte doux style={styles.centreTexte}>
+                  Elle est vide.
+                </Texte>
+              ) : (
+                <View style={styles.mainVue}>
+                  {mainAutre.map((c) => (
+                    <CarteJeu
+                      key={c.uid}
+                      partie={partie}
+                      carte={c}
+                      rarete={rareteDe(c.idCarte, autre)}
+                      largeur={Math.min(90, (d.largeur - 80) / Math.min(mainAutre.length, 4) - 8)}
+                    />
+                  ))}
+                </View>
+              )}
+              <Bouton titre="Fermer" variante="violet" onPress={() => setMainAdverseFermee(partie.tour)} />
+            </Panneau>
+          </View>
+        ) : null}
+
         {confirmerAbandon && !fin ? (
           <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
             <Panneau or style={styles.fenetre}>
@@ -1546,6 +1592,12 @@ const styles = StyleSheet.create({
     paddingTop: 80,
   },
   // Trois choix : sur une ligne quand il y a la place, sinon deux puis un.
+  mainVue: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+  },
   choixRangee: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1595,6 +1647,9 @@ const styles = StyleSheet.create({
     right: 0,
     overflow: 'hidden',
     pointerEvents: 'none',
+  },
+  mainAdverseVisible: {
+    pointerEvents: 'auto',
   },
   barreTour: {
     position: 'absolute',

@@ -1,7 +1,7 @@
 // Validation des fichiers de data/ : chaque erreur est décrite en français, avec le fichier,
 // la carte et le champ concernés, pour que les données puissent être corrigées sans lire le code.
 
-import { validerRegle } from './effets';
+import { estPermanent, type RegleEffet, validerRegle } from './effets';
 import {
   Boosters,
   CATEGORIES_SORT,
@@ -168,7 +168,11 @@ export function validerSorts(donnees: unknown, fichier = 'data/cartes/sorts.json
       controle.parmi('type', TYPES_SORT, true);
       if (carte.regle !== undefined) {
         const nom = estTexte(carte.nom) ? `"${carte.nom}"` : 'sans nom';
+        const avant = erreurs.length;
         validerRegle(carte.regle, `${fichier}, carte ${nom}`, erreurs);
+        if (erreurs.length === avant && estPermanent(carte.regle as RegleEffet)) {
+          erreurs.push(`${fichier}, carte ${nom} : un sort ne peut pas avoir d'effet permanent ("${(carte.regle as RegleEffet).type}").`);
+        }
       }
     },
     CHAMPS_SORT,

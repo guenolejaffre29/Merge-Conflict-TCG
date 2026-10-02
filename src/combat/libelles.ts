@@ -17,6 +17,8 @@ export function decrireEffet(regle: RegleEffet): string {
       }
       return `${signe(regle.valeur)} action${pluriel} à l'adversaire au prochain tour`;
     }
+    case 'rapprocher_moyenne':
+      return `Rapprocher de ${regle.valeur} ${regle.joueur === 'adverse' ? 'la moyenne adverse' : 'ta moyenne'}`;
     case 'piocher':
       return `Piocher ${regle.nombre} carte${regle.nombre > 1 ? 's' : ''}`;
     default:

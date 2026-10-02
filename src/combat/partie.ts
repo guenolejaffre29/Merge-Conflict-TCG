@@ -2,25 +2,36 @@
 // tours, actions, attaques, effets des personnages et sorts, victoire.
 // Règles : docs/regles.md ; réglages : data/regles.json ; effets : champ "regle" de data/cartes/.
 
-import { estReaction, type Personnage, type RegleEffet, type Regles, type Sort } from '../donnees';
+import { estPermanent, estReaction, type Personnage, type RegleEffet, type Regles, type Sort } from '../donnees';
 import { appliquerEffet, ciblesPossibles, conditionRemplie, estImmunisee, reactionUtile, resoudreReaction } from './effets';
 
 export type Aleatoire = () => number;
 
+// Tour de fin d'un état qui dure tant que la carte reste posée.
+export const POUR_TOUJOURS = 1_000_000_000;
+
 // État temporaire posé sur une carte par un effet, actif tant que partie.tour < jusquAuTour.
 export type EtatCarte = {
-  // condamnee : la carte meurt dès qu'elle est attaquée (Général Kamp).
-  genre: 'endormie' | 'immunisee' | 'sans_effet' | 'condamnee';
+  // condamnee : la carte meurt dès qu'elle est attaquée (Général Kamp) ;
+  // vol_de_vie : quand elle attaque, son joueur gagne la moitié des dégâts en moyenne.
+  genre: 'endormie' | 'immunisee' | 'sans_effet' | 'condamnee' | 'vol_de_vie';
   jusquAuTour: number;
   // Carte à l'origine de l'état (null pour un sort) : l'état s'arrête si elle part au licenciement.
   source: string | null;
+  // Endormie : la carte se réveille si elle est attaquée (Le Sommier).
+  reveil?: boolean;
 };
 
 // État temporaire posé sur un joueur par un effet.
 export type EtatJoueur = {
-  genre: 'moyenne_gelee' | 'effets_profs_bloques';
+  // attaque_couteuse : sa prochaine attaque coûte `valeur` actions (Eduroam) ;
+  // main_adverse_visible : il voit la main adverse (Reda) ;
+  // attaquante_designee : seule la carte `carte` peut attaquer (Gaynolé).
+  genre: 'moyenne_gelee' | 'effets_profs_bloques' | 'attaque_couteuse' | 'main_adverse_visible' | 'attaquante_designee';
   jusquAuTour: number;
   source: string | null;
+  valeur?: number;
+  carte?: string;
 };
 
 // Un exemplaire de carte pendant une partie. `uid` distingue deux exemplaires de la même carte.
@@ -216,7 +227,24 @@ export function aEtat(partie: Partie, carte: CarteEnJeu, genre: EtatCarte['genre
 }
 
 export function joueurAEtat(partie: Partie, joueur: Joueur, genre: EtatJoueur['genre']): boolean {
-  return joueur.etats.some((etat) => etat.genre === genre && partie.tour < etat.jusquAuTour);
+  return etatDuJoueur(partie, joueur, genre) !== undefined;
+}
+
+export function etatDuJoueur(partie: Partie, joueur: Joueur, genre: EtatJoueur['genre']): EtatJoueur | undefined {
+  return joueur.etats.find((etat) => etat.genre === genre && partie.tour < etat.jusquAuTour);
+}
+
+// Dégâts d'une attaque de la carte : son attaque, ou un dé (Roirand) plus ce qu'elle a gagné ou perdu.
+function degatsDAttaque(partie: Partie, carte: CarteEnJeu): number {
+  if (carte.regle?.type !== 'attaque_de') return carte.attaque;
+  const de = 1 + Math.floor(tirerHasard(partie) * carte.regle.faces);
+  partie.journal.push(`Le dé à ${carte.regle.faces} faces de ${carte.nom} donne ${de}.`);
+  return Math.max(0, de + carte.attaque - carte.attaqueBase);
+}
+
+// Carte qui attaque avec un dé : elle peut attaquer même sans attaque de base.
+export function attaqueAuDe(carte: CarteEnJeu): number | null {
+  return carte.regle?.type === 'attaque_de' ? carte.regle.faces : null;
 }
 
 function coute(partie: Partie, action: Action): number {
@@ -225,6 +253,7 @@ function coute(partie: Partie, action: Action): number {
   if (action.type === 'poser' && joueur.premierePoseGratuite) return 0;
   if (action.type === 'sort') return trouver(joueur.main, action.carte)?.regle?.cout ?? 1;
   if (action.type === 'effet') return trouver(cartesDuPlateau(joueur), action.carte)?.regle?.cout ?? 1;
+  if (action.type === 'attaquer') return etatDuJoueur(partie, joueur, 'attaque_couteuse')?.valeur ?? 1;
   return 1;
 }
 
@@ -303,9 +332,12 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
     case 'attaquer': {
       const attaquant = trouver(joueur.salleDeClasse, action.carte);
       if (!attaquant) return 'Seule une carte de la salle de classe peut attaquer.';
-      if (attaquant.attaque <= 0) return `${attaquant.nom} n'a pas d'attaque.`;
+      if (attaquant.attaque <= 0 && attaqueAuDe(attaquant) === null) return `${attaquant.nom} n'a pas d'attaque.`;
       if (attaquant.aAttaque) return `${attaquant.nom} a déjà attaqué ce tour-ci.`;
       if (aEtat(partie, attaquant, 'endormie')) return `${attaquant.nom} ne peut pas attaquer ce tour-ci.`;
+      const designee = etatDuJoueur(partie, joueur, 'attaquante_designee')?.carte;
+      const seule = designee ? trouver(cartesDuPlateau(joueur), designee) : undefined;
+      if (seule && seule.uid !== attaquant.uid) return `Seule ${seule.nom} peut attaquer pour l'instant.`;
       const defense = partie.joueurs[adversaire(partie)].salleDeClasse;
       if (action.cible === 'moyenne') {
         return defense.some(Boolean) ? "Il faut d'abord vider la salle de classe adverse." : null;
@@ -319,6 +351,7 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
       if (!carte) return "Seule une carte posée sur ton plateau peut utiliser son effet.";
       if (carte.effetUtilise) return `L'effet de ${carte.nom} a déjà servi pendant cette partie.`;
       if (!carte.regle) return `L'effet de ${carte.nom} n'est pas encore programmé.`;
+      if (estPermanent(carte.regle)) return `L'effet de ${carte.nom} agit tout seul : il ne se joue pas.`;
       if (aEtat(partie, carte, 'sans_effet')) return `${carte.nom} ne peut pas utiliser son effet pour l'instant.`;
       if (joueurAEtat(partie, joueur, 'effets_profs_bloques') && trouver(joueur.salleDesProfs, carte.uid)) {
         return "Les effets de la salle des profs sont bloqués ce tour-ci.";
@@ -336,7 +369,7 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
 
 // Actions candidates pour un effet : une par cible possible (ou par option d'un « choix »), ou une seule.
 function actionsEffet(partie: Partie, type: 'effet' | 'sort', carte: CarteEnJeu): Action[] {
-  if (!carte.regle || estReaction(carte.regle)) return [];
+  if (!carte.regle || estReaction(carte.regle) || estPermanent(carte.regle)) return [];
   if (carte.regle.type === 'choix') return carte.regle.options.map((_, option) => ({ type, carte: carte.uid, option }));
   const possibles = ciblesPossibles(partie, carte.regle, carte);
   if (possibles === null) return [{ type, carte: carte.uid }];
@@ -511,20 +544,29 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
     case 'attaquer': {
       const attaquant = trouver(joueur.salleDeClasse, action.carte)!;
       attaquant.aAttaque = true;
+      // Une attaque rendue plus chère (Eduroam) ne l'est qu'une fois.
+      joueur.etats = joueur.etats.filter((etat) => etat.genre !== 'attaque_couteuse');
       const indiceAdverse = adversaire(partie);
+      const degats = degatsDAttaque(partie, attaquant);
       if (action.cible === 'moyenne') {
         partie.journal.push(`${attaquant.nom} attaque la moyenne du joueur ${indiceAdverse + 1}.`);
-        changerMoyenne(partie, indiceAdverse, -attaquant.attaque);
+        changerMoyenne(partie, indiceAdverse, -degats);
       } else {
         const cible = trouver(partie.joueurs[indiceAdverse].salleDeClasse, action.cible)!;
         if (aEtat(partie, cible, 'condamnee')) {
           cible.vie = 0;
           partie.journal.push(`${attaquant.nom} attaque ${cible.nom}, condamnée : elle meurt sur le coup.`);
         } else {
-          cible.vie -= attaquant.attaque;
+          cible.vie -= degats;
           partie.journal.push(`${attaquant.nom} attaque ${cible.nom} (${Math.max(cible.vie, 0)} de vie restante).`);
         }
+        if (cible.etats.some((etat) => etat.genre === 'endormie' && etat.reveil)) {
+          cible.etats = cible.etats.filter((etat) => !(etat.genre === 'endormie' && etat.reveil));
+          partie.journal.push(`${cible.nom} se réveille.`);
+        }
       }
+      const vol = aEtat(partie, attaquant, 'vol_de_vie') ? Math.floor(degats / 2) : 0;
+      if (vol > 0) changerMoyenne(partie, indice, vol);
       break;
     }
     case 'effet': {
