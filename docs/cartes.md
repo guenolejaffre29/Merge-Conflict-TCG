@@ -44,7 +44,7 @@ Vocabulaire : la salle de classe est le premier banc (les attaquants), la salle 
 
 Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète, Légendaire. Probabilités dans [data/boosters.json](../data/boosters.json).
 
-Un booster tire d'abord la rareté de chaque carte, puis une carte au hasard parmi celles qui existent dans cette rareté. Les sorts existent dans les raretés de `raretes_des_sorts` (de Commune à Alternative Full Art pour l'instant).
+Un booster tire d'abord la rareté de chaque carte, puis une carte au hasard parmi celles qui existent dans cette rareté. Les sorts existent dans les raretés de `raretes_des_sorts` (Commune, Holographique et Full Art seulement, demande de GornSoup du 2 octobre).
 
 Dans l'onglet Boosters, Légendaire n'est pas affichée : ses chances sont comptées avec Secrète (0,5 % et 1 %). Dans le catalogue, une carte secrète n'apparaît qu'une fois obtenue.
 

@@ -30,7 +30,7 @@ export default function Collection() {
   const { collection } = useCollection();
   const { width, height } = useWindowDimensions();
   const [filtre, setFiltre] = useState<Filtre>('tout');
-  const [rarete, setRarete] = useState('Commune');
+  const [rareteChoisie, setRarete] = useState('Commune');
   const [ouverte, setOuverte] = useState<string | null>(null);
   const { cartesNouvelles, marquerCartesVues } = useNotifications();
 
@@ -51,7 +51,13 @@ export default function Collection() {
 
   // Chaque carte n'existe que dans certaines raretés : on montre celles de la rareté choisie.
   // Le filtre « Secrètes » montre les cartes secrètes, chacune dans sa rareté.
-  const raretes = boosters.raretes.map((r) => r.nom).filter((r) => !RARETES_SECRETES.includes(r));
+  // Les sorts n'existent qu'en Commune, Holographique et Full Art (`raretes_des_sorts`) : le filtre
+  // « Sorts » ne propose que ces raretés.
+  const raretes = boosters.raretes
+    .map((r) => r.nom)
+    .filter((r) => !RARETES_SECRETES.includes(r))
+    .filter((r) => filtre !== 'sorts' || (boosters.raretes_des_sorts ?? [r]).includes(r));
+  const rarete = raretes.includes(rareteChoisie) ? rareteChoisie : (raretes[0] ?? rareteChoisie);
   // Une carte secrète n'apparaît qu'une fois obtenue.
   const visible = (p: (typeof personnages)[number]) => !estSecrete(p) || nombreExemplaires(collection, p.id) > 0;
   const ids = [

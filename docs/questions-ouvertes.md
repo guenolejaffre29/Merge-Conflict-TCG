@@ -29,7 +29,7 @@ Points que le document de départ ne tranche pas encore.
 
 ## Boosters
 
-- Les sorts sont-ils dans les boosters ? Pour l'instant oui, dans les raretés de Commune à Alternative Full Art (`raretes_des_sorts` de `data/boosters.json`).
+- Les sorts sont-ils dans les boosters ? Pour l'instant oui, en Commune, Holographique et Full Art seulement (`raretes_des_sorts` de `data/boosters.json`).
 
 ## Quêtes
 
