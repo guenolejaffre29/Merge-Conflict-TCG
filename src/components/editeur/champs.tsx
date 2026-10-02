@@ -53,7 +53,7 @@ export function ChampTexte({
 }
 
 // Puces : une seule choisie (`choisies` d'un élément) ou plusieurs.
-export function Puces<T extends string | null>({
+export function Puces<T extends string | number | null>({
   titre,
   aide,
   options,

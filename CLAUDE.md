@@ -63,11 +63,15 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Illustrations des cartes depuis l'éditeur (demande de Mity) | `src/components/carte/CarteVisuelle.tsx` (fonction `Illustration`), `src/components/carte/illustrations.ts`, `src/cartesEnLigne/`, `src/components/editeur/`, `src/app/_layout.tsx`, `firestore.rules`, `package.json`, `app.json` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-nwnj7d` · illustrations depuis l'éditeur de cartes
+- Demande de Mity : « Choisir une image » sous l'aperçu de l'éditeur (`src/components/editeur/ChoixIllustration.tsx`) change seulement la place de l'illustration. `expo-image-picker` (plugin dans `app.json`, sans caméra), `expo-image-manipulator` (réduite pour couvrir 540 × 756, JPEG 0,7) et `expo-image` (`contentPosition` pour le cadrage) installés avec `EXPO_OFFLINE=1`.
+- Images dans Firestore (`illustrations/{id}`, texte « data:image/jpeg;base64,… », pas de Storage sur le forfait gratuit), suivies en direct par `IllustrationsProvider` (racine, après les cartes) ; `useIllustrationEnLigne(id)` dans `Illustration` de `CarteVisuelle.tsx` passe avant `illustrations.ts`. `ApercuIllustration` montre l'image pas encore enregistrée.
+- Règles : `illustrations` lisible par tous, écrite par les admins (11 cas de plus testés à l'émulateur). Vérifié dans le navigateur : image choisie, cadrage, Full Art, enregistrement, image visible dans la Collection d'un autre joueur. Reste : essai sur téléphone (choix de photo), pas de copie des images sur l'appareil.
 
 ### 2026-10-02 · `claude/project-thread-sk0kl2` · chances des raretés
 - Demande de GornSoup : `data/boosters.json` seulement. Full Art 10 → 5 %, Alternative 10 → 5 %, Alternative Full Art 4,5 → 2 % (dernière carte 16 → 8, 15 → 7, 8 → 4) ; Commune 50 → 62,5 % (dernière carte 40 → 60) pour garder 100 %.

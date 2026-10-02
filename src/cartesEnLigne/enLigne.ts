@@ -15,6 +15,7 @@ import {
 
 import type { ModifCarte } from '../donnees';
 import { base } from '../enLigne/firebase';
+import { IllustrationEnLigne, lireIllustration } from './illustrations';
 import { documentDeModif, lireModif } from './modifs';
 
 const cartes = () => collection(base(), 'cartes');
@@ -38,4 +39,32 @@ export function enregistrerModifEnLigne(modif: ModifCarte, uid: string): Promise
 
 export function supprimerModifEnLigne(id: string): Promise<void> {
   return deleteDoc(doc(base(), 'cartes', id));
+}
+
+// Illustrations : documents illustrations/{id}, mêmes droits que les cartes.
+export function ecouterIllustrations(
+  recu: (illustrations: Map<string, IllustrationEnLigne>) => void,
+  erreur: () => void,
+): Unsubscribe {
+  return onSnapshot(
+    collection(base(), 'illustrations'),
+    (instantane) =>
+      recu(
+        new Map(
+          instantane.docs.flatMap((d) => {
+            const illustration = lireIllustration(d.data());
+            return illustration ? [[d.id, illustration] as const] : [];
+          }),
+        ),
+      ),
+    erreur,
+  );
+}
+
+export function enregistrerIllustration(id: string, illustration: IllustrationEnLigne, uid: string): Promise<void> {
+  return setDoc(doc(base(), 'illustrations', id), { ...illustration, modifie: serverTimestamp(), par: uid });
+}
+
+export function supprimerIllustration(id: string): Promise<void> {
+  return deleteDoc(doc(base(), 'illustrations', id));
 }

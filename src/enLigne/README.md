@@ -10,6 +10,7 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 - Échanges : voir `src/echanges/` (documents `echanges/{id}`) ; les amis d'un joueur peuvent lire sa collection pour choisir quoi lui demander.
 - Retours des joueurs : voir `src/retours/` (documents `retours/{id}`). Tout le monde peut en envoyer, même sans compte ; seuls les admins les lisent.
 - Cartes modifiées par les admins : voir `src/cartesEnLigne/` (documents `cartes/{id}`, la carte en JSON dans `contenu`). Tout le monde les lit au lancement ; seuls les admins les écrivent.
+- Illustrations envoyées par les admins : documents `illustrations/{id}` (même identifiant que la carte), l'image en JPEG encodé en texte dans `image` (800 000 caractères au plus) et le cadrage dans `haut` (0 à 100). Pas de Firebase Storage : il demande le forfait Blaze.
 
 ## Devenir admin (lire les retours des joueurs, modifier les cartes)
 

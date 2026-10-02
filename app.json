@@ -34,6 +34,15 @@
           "resizeMode": "contain",
           "backgroundColor": "#160920"
         }
+      ],
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Merge Conflict ouvre tes photos pour choisir l’illustration d’une carte (éditeur de cartes des admins).",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ]
   }

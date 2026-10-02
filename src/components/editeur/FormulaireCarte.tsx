@@ -12,7 +12,14 @@ import {
   LIBELLES_TYPES_SORT,
   messageErreur,
 } from '../../cartesEnLigne/edition';
-import { enregistrerModifEnLigne, supprimerModifEnLigne } from '../../cartesEnLigne/enLigne';
+import {
+  enregistrerIllustration,
+  enregistrerModifEnLigne,
+  supprimerIllustration,
+  supprimerModifEnLigne,
+} from '../../cartesEnLigne/enLigne';
+import { CADRAGE_PAR_DEFAUT, IllustrationEnLigne } from '../../cartesEnLigne/illustrations';
+import { ApercuIllustration, useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { avecModifs, CATEGORIES_SORT, Donnees, ModifCarte, raretesDeCarte, TYPES_SORT } from '../../donnees';
 import type { Personnage, Sort } from '../../donnees/types';
 import { couleurs } from '../../theme/theme';
@@ -20,9 +27,21 @@ import { CarteVisuelle } from '../carte/CarteVisuelle';
 import { infosCarte, LIBELLES_CATEGORIE } from '../carte/infosCarte';
 import { Bouton, Panneau, SousTitre, Texte } from '../ui';
 import { ChampTexte, Interrupteur, Puces } from './champs';
+import { ChoixIllustration } from './ChoixIllustration';
 import { EditeurRegle } from './EditeurRegle';
 
-type Envoi = { genre: 'aucun' } | { genre: 'envoi' } | { genre: 'enregistre' } | { genre: 'erreur'; message: string };
+type Envoi =
+  | { genre: 'aucun' }
+  | { genre: 'envoi' }
+  // carte : la carte a changé (le jeu la prendra au prochain lancement), pas seulement l'image.
+  | { genre: 'enregistre'; carte: boolean }
+  | { genre: 'erreur'; message: string };
+
+// Illustration choisie dans le formulaire, par rapport à celle en ligne.
+type ChoixImage =
+  | { genre: 'inchangee' }
+  | { genre: 'nouvelle'; illustration: IllustrationEnLigne }
+  | { genre: 'retiree' };
 
 export function FormulaireCarte({
   depart,
@@ -44,6 +63,7 @@ export function FormulaireCarte({
   const [rareteApercu, setRareteApercu] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState<Envoi>({ genre: 'aucun' });
   const [confirmer, setConfirmer] = useState(false);
+  const [choixImage, setChoixImage] = useState<ChoixImage>({ genre: 'inchangee' });
   const { width } = useWindowDimensions();
   const large = width >= 760;
 
@@ -59,6 +79,15 @@ export function FormulaireCarte({
   const change = !actuelle || JSON.stringify(actuelle) !== JSON.stringify(carte);
   const bilan = avecModifs([...modifs.filter((m) => m.id !== b.id), { id: b.id, genre: b.genre, carte }]);
   const erreurs = bilan?.rejetees.find((r) => r.id === b.id)?.erreurs ?? [];
+
+  const imageEnLigne = useIllustrationEnLigne(b.id);
+  const image =
+    choixImage.genre === 'inchangee' ? imageEnLigne : choixImage.genre === 'nouvelle' ? choixImage.illustration : null;
+  const imageChangee = choixImage.genre !== 'inchangee';
+  const changerImage = (choix: ChoixImage) => {
+    setEnvoi({ genre: 'aucun' });
+    setChoixImage(choix);
+  };
 
   // Aperçu : les données du jeu avec la carte telle qu'elle est dans le formulaire.
   const affichable = carteAffichable(b, ordre);
@@ -81,8 +110,15 @@ export function FormulaireCarte({
 
   const enregistrer = () => {
     setEnvoi({ genre: 'envoi' });
-    enregistrerModifEnLigne({ id: b.id, genre: b.genre, carte }, uid).then(
-      () => setEnvoi({ genre: 'enregistre' }),
+    const envois: Promise<void>[] = [];
+    if (change) envois.push(enregistrerModifEnLigne({ id: b.id, genre: b.genre, carte }, uid));
+    if (choixImage.genre === 'nouvelle') envois.push(enregistrerIllustration(b.id, choixImage.illustration, uid));
+    if (choixImage.genre === 'retiree') envois.push(supprimerIllustration(b.id));
+    Promise.all(envois).then(
+      () => {
+        setEnvoi({ genre: 'enregistre', carte: change });
+        setChoixImage({ genre: 'inchangee' });
+      },
       (e: { code?: string }) =>
         setEnvoi({ genre: 'erreur', message: `Enregistrement impossible (${e.code ?? 'erreur inconnue'}).` }),
     );
@@ -90,7 +126,11 @@ export function FormulaireCarte({
 
   const supprimer = () => {
     setConfirmer(false);
-    supprimerModifEnLigne(b.id).then(onFermer, (e: { code?: string }) =>
+    // Une carte ajoutée part avec son illustration ; une carte du jeu garde la sienne.
+    const suppression = dansLeJeu
+      ? supprimerModifEnLigne(b.id)
+      : Promise.all([supprimerModifEnLigne(b.id), supprimerIllustration(b.id)]);
+    suppression.then(onFermer, (e: { code?: string }) =>
       setEnvoi({ genre: 'erreur', message: `Suppression impossible (${e.code ?? 'erreur inconnue'}).` }),
     );
   };
@@ -100,10 +140,26 @@ export function FormulaireCarte({
   return (
     <View style={[styles.disposition, large && styles.dispositionLarge]}>
       <View style={[styles.apercu, large && { width: largeurCarte }]}>
-        {infos ? <CarteVisuelle carte={infos} rarete={rarete} largeur={largeurCarte} /> : null}
+        {infos ? (
+          <ApercuIllustration idCarte={b.id} illustration={image}>
+            <CarteVisuelle carte={infos} rarete={rarete} largeur={largeurCarte} />
+          </ApercuIllustration>
+        ) : null}
         {raretes.length > 1 ? (
           <Puces options={raretes.map((r) => [r, r] as const)} choisies={[rarete]} onChoisir={setRareteApercu} />
         ) : null}
+        <ChoixIllustration
+          image={image}
+          changee={imageChangee}
+          onChoisir={(nouvelle) =>
+            changerImage({
+              genre: 'nouvelle',
+              illustration: { image: nouvelle, haut: image?.haut ?? CADRAGE_PAR_DEFAUT },
+            })
+          }
+          onCadrage={(haut) => image && changerImage({ genre: 'nouvelle', illustration: { ...image, haut } })}
+          onRetirer={() => changerImage({ genre: 'retiree' })}
+        />
       </View>
 
       <View style={styles.formulaire}>
@@ -213,7 +269,9 @@ export function FormulaireCarte({
         {envoi.genre === 'erreur' ? <Text style={styles.erreur}>{envoi.message}</Text> : null}
         {envoi.genre === 'enregistre' ? (
           <Text style={styles.succes}>
-            Enregistrée pour tous les joueurs. Le jeu la prendra à son prochain lancement.
+            {envoi.carte
+              ? 'Enregistrée pour tous les joueurs. Le jeu prendra la carte à son prochain lancement.'
+              : 'Image enregistrée : elle apparaît tout de suite chez les joueurs.'}
           </Text>
         ) : null}
 
@@ -222,7 +280,7 @@ export function FormulaireCarte({
           <Bouton
             titre={envoi.genre === 'envoi' ? 'Enregistrement…' : 'Enregistrer pour tous'}
             onPress={enregistrer}
-            desactive={erreurs.length > 0 || !change || envoi.genre === 'envoi'}
+            desactive={erreurs.length > 0 || (!change && !imageChangee) || envoi.genre === 'envoi'}
             style={styles.flex}
           />
         </View>

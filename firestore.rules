@@ -158,5 +158,23 @@ service cloud.firestore {
         && request.resource.data.par == request.auth.uid;
       allow delete: if estAdmin();
     }
+
+    // Illustrations envoyées par les admins depuis l'éditeur de cartes : l'image en JPEG encodé
+    // en texte (pas de stockage de fichiers dans le forfait gratuit) et son cadrage (0 à 100).
+    match /illustrations/{id} {
+      allow read: if true;
+      allow create, update: if estAdmin()
+        && id.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && request.resource.data.keys().hasOnly(['image', 'haut', 'modifie', 'par'])
+        && request.resource.data.keys().hasAll(['image', 'haut', 'modifie', 'par'])
+        && request.resource.data.image is string
+        && request.resource.data.image.size() <= 800000
+        && request.resource.data.haut is int
+        && request.resource.data.haut >= 0
+        && request.resource.data.haut <= 100
+        && request.resource.data.modifie == request.time
+        && request.resource.data.par == request.auth.uid;
+      allow delete: if estAdmin();
+    }
   }
 }

@@ -1,7 +1,9 @@
+import { Image as ImageEnLigne } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
@@ -315,6 +317,8 @@ function Illustration({
 }) {
   const sort = carte.genre === 'sort';
   const image = illustrationDe(carte.id);
+  // Image envoyée par un admin depuis l'éditeur de cartes : elle passe avant celle d'assets/.
+  const enLigne = useIllustrationEnLigne(carte.id);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';
   const taille = (plein ? 190 : 150) * f;
   const etoile = style.decor === 'etoiles' || style.decor === 'etoilesLegendaire';
@@ -323,7 +327,14 @@ function Illustration({
     <View style={StyleSheet.absoluteFill}>
       <LinearGradient colors={fond} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
       {plein ? <FondDecor style={style} /> : null}
-      {image ? (
+      {enLigne ? (
+        <ImageEnLigne
+          source={{ uri: enLigne.image }}
+          contentFit="cover"
+          contentPosition={{ top: `${enLigne.haut}%`, left: '50%' }}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : image ? (
         <Image source={image} resizeMode="cover" style={StyleSheet.absoluteFill} />
       ) : (
         <>
