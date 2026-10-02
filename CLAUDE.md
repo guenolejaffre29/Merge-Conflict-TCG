@@ -63,11 +63,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-sz7ff1` | Style Figma des pages dans le jeu (accueil, Collection, Quêtes, Compte, Combat) | `src/theme/theme.ts`, `src/components/ui.tsx`, `src/components/accueil/`, `src/app/(onglets)/index.tsx`, `collection.tsx`, `quetes.tsx`, `compte.tsx`, barre d'onglets de `(onglets)/_layout.tsx` ; dans `combat.tsx`, seulement l'écran de départ |
 | `claude/project-thread-nwnj7d` | Étape 11 : parties en ligne et classement | `src/partiesEnLigne/`, `src/app/(onglets)/combat.tsx`, `src/app/(onglets)/_layout.tsx`, `src/app/(onglets)/ami.tsx`, `src/historique/`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-sz7ff1` · autres pages dans Figma
+- Demande de GornSoup : Collection, Combat (écran de départ et plateau), Quêtes et Compte dessinés dans Figma dans le style de la page « Accueil » (nuit étoilée, panneaux à liseré doré, tuiles, barre d'onglets), PC et téléphone, une page Figma « … (écran) » chacune. Contenu et disposition de l'appli gardés, rien d'ajouté.
+- Accueil : le bouton « Ouvrir le booster » et le panneau « Ta réserve » proposés par la session du PC ont été retirés du Figma (GornSoup avait refusé le bouton le 1er octobre).
 
 ### 2026-10-02 · `claude/project-thread-sz7ff1` · sorts limités à Full Art
 - Demande de GornSoup : `raretes_des_sorts` de `data/boosters.json` passe à Commune, Holographique, Full Art (Alternative et Alternative Full Art retirées) ; les boosters ne tirent donc plus de sort dans ces raretés. Dans la Collection, le filtre « Sorts » ne propose plus que ces trois raretés (`collection.tsx`). Docs `cartes.md` et `questions-ouvertes.md` alignées.
