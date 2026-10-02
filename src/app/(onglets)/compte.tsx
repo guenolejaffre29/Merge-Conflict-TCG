@@ -1,6 +1,7 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { nomJoueur } from '../../amis/amis';
 import { useAmis } from '../../amis/AmisProvider';
@@ -11,7 +12,7 @@ import { StatsDuJoueur } from '../../components/BandeauStats';
 import { EchangesEnCours } from '../../components/Echanges';
 import { ListeSucces } from '../../components/Succes';
 import { infosCarte } from '../../components/carte/infosCarte';
-import { Bouton, EcranDefilant, Panneau, SousTitre, Texte, Titre } from '../../components/ui';
+import { Bouton, EcranDefilant, Gemme, Panneau, PastilleIcone, Surtitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
 import { useDefi } from '../../defi/DefiProvider';
 import { donnees } from '../../donnees';
@@ -45,6 +46,7 @@ export default function Compte() {
   // Ouvrir le Compte vaut lecture des succès débloqués : leur pastille disparaît.
   const { marquerSuccesVus } = useNotifications();
   useFocusEffect(marquerSuccesVus);
+  const large = useWindowDimensions().width >= 640;
 
   const ids = [...personnages, ...sorts].map((c) => c.id);
   const raretes = boosters.raretes.map((r) => r.nom);
@@ -65,7 +67,7 @@ export default function Compte() {
   return (
     <EcranDefilant>
       <Titre>Compte</Titre>
-      <Panneau style={styles.profil}>
+      <Panneau or style={styles.profil}>
         <Pressable
           onPress={() => setChoixAvatar(!choixAvatar)}
           accessibilityRole="button"
@@ -73,33 +75,49 @@ export default function Compte() {
         >
           <Avatar avatar={avatar} pseudo={profil.pseudo} photo={utilisateur?.photo ?? null} />
         </Pressable>
-        <TextInput
-          style={styles.champ}
-          value={profil.pseudo}
-          onChangeText={renommer}
-          placeholder="Ton pseudo"
-          placeholderTextColor={couleurs.texteDoux}
-          maxLength={LONGUEUR_MAX_PSEUDO}
-          accessibilityLabel="Pseudo"
-        />
+        <View style={styles.pseudo}>
+          <TextInput
+            style={[styles.champ, !large && styles.champPetit]}
+            value={profil.pseudo}
+            onChangeText={renommer}
+            placeholder="Ton pseudo"
+            placeholderTextColor="rgba(185,166,200,0.55)"
+            maxLength={LONGUEUR_MAX_PSEUDO}
+            accessibilityLabel="Pseudo"
+          />
+          <LinearGradient
+            colors={['rgba(216,169,59,0.6)', 'rgba(216,169,59,0)']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.trait}
+          />
+        </View>
       </Panneau>
       <Panneau style={styles.enLigne}>
         {!pret ? (
           <Texte doux>Connexion…</Texte>
         ) : utilisateur ? (
           <>
-            <Texte>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
-            <Texte doux>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
+            <View style={styles.connecte}>
+              <View style={styles.voyant} />
+              <Texte style={styles.flexible}>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
+            </View>
+            <Texte doux style={styles.petitTexte}>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
             {admin ? (
-              <>
+              <View style={[styles.boutonsAdmin, large && styles.boutonsAdminLigne]}>
                 <Bouton
                   titre="Lire les retours des joueurs"
                   variante="violet"
-                  petit
                   onPress={() => router.push('/retours')}
+                  style={large && styles.flexible}
                 />
-                <Bouton titre="Modifier les cartes" variante="violet" petit onPress={() => router.push('/editeur')} />
-              </>
+                <Bouton
+                  titre="Modifier les cartes"
+                  variante="violet"
+                  onPress={() => router.push('/editeur')}
+                  style={large && styles.flexible}
+                />
+              </View>
             ) : null}
             <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />
           </>
@@ -148,14 +166,15 @@ export default function Compte() {
         </Panneau>
       ) : null}
 
-      <SousTitre>Statistiques</SousTitre>
+      <Surtitre>Statistiques</Surtitre>
       <StatsDuJoueur />
       {stats.parRarete.length > 0 ? (
-        <Panneau>
-          {stats.parRarete.map(({ rarete, exemplaires }) => (
-            <View key={rarete} style={styles.ligne}>
-              <Texte style={estRareteOr(rarete) && { color: couleurs.orClair }}>{rarete}</Texte>
-              <Texte>{exemplaires}</Texte>
+        <Panneau style={styles.raretes}>
+          {stats.parRarete.map(({ rarete, exemplaires }, i) => (
+            <View key={rarete} style={[styles.rarete, i > 0 && styles.separation]}>
+              <Gemme rarete={rarete} />
+              <Text style={[styles.rareteNom, estRareteOr(rarete) && styles.or]}>{rarete}</Text>
+              <Text style={[styles.rareteNombre, estRareteOr(rarete) && styles.or]}>{exemplaires}</Text>
             </View>
           ))}
         </Panneau>
@@ -163,9 +182,9 @@ export default function Compte() {
       <Combats ids={ids} />
       <SuccesDuJoueur />
 
-      <SousTitre>
+      <Surtitre>
         Vitrine ({vitrine.length}/{TAILLE_VITRINE})
-      </SousTitre>
+      </Surtitre>
       <Vitrine cartes={vitrine} />
       <Bouton
         titre={edition ? 'Terminer' : 'Modifier la vitrine'}
@@ -198,7 +217,7 @@ export default function Compte() {
 
       <Reglages />
 
-      <SousTitre>Amis</SousTitre>
+      <Surtitre>Amis</Surtitre>
       {utilisateur ? <Amis /> : <Texte doux>Connecte-toi pour ajouter des amis, voir leur vitrine et échanger des cartes.</Texte>}
     </EcranDefilant>
   );
@@ -295,15 +314,20 @@ function Combats({ ids }: { ids: string[] }) {
   if (victoires + defaites + aDeux === 0) {
     return (
       <>
-        <SousTitre>Combats</SousTitre>
-        <Texte doux>Pas encore de partie finie. Lance-toi dans l’onglet Combat !</Texte>
+        <Surtitre>Combats</Surtitre>
+        <Panneau style={styles.aucunCombat}>
+          <PastilleIcone icone="⚔" or taille={40} />
+          <Texte doux style={styles.flexible}>
+            Pas encore de partie finie. Lance-toi dans l’onglet Combat !
+          </Texte>
+        </Panneau>
       </>
     );
   }
 
   return (
     <>
-      <SousTitre>Combats</SousTitre>
+      <Surtitre>Combats</Surtitre>
       <View style={styles.tuiles}>
         <Tuile valeur={String(victoires)} libelle="Victoires" />
         <Tuile valeur={String(defaites)} libelle="Défaites" />
@@ -367,7 +391,7 @@ function Reglages() {
   const { reglages, changer } = useReglages();
   return (
     <>
-      <SousTitre>Réglages</SousTitre>
+      <Surtitre>Réglages</Surtitre>
       <Panneau>
         <View style={styles.ligne}>
           <Texte>Sons</Texte>
@@ -401,9 +425,9 @@ function SuccesDuJoueur() {
   const [tous, setTous] = useState(false);
   return (
     <>
-      <SousTitre>
+      <Surtitre>
         Succès ({etat.debloques.length}/{succes.length})
-      </SousTitre>
+      </Surtitre>
       <ListeSucces etat={etat} stats={stats} limite={tous ? undefined : 4} />
       <Bouton titre={tous ? 'Voir moins' : 'Voir tous les succès'} variante="discret" onPress={() => setTous(!tous)} />
     </>
@@ -423,12 +447,74 @@ function Tuile({ valeur, libelle }: { valeur: string; libelle: string }) {
 
 const styles = StyleSheet.create({
   enLigne: {
-    gap: 8,
+    gap: 12,
   },
   petitTexte: {
-    fontSize: 14,
+    fontSize: 13,
   },
   profil: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  pseudo: {
+    flex: 1,
+    minWidth: 0,
+    gap: 6,
+  },
+  trait: {
+    height: 1,
+  },
+  connecte: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  voyant: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: couleurs.vert,
+    boxShadow: '0px 0px 8px rgba(77,179,122,0.8)',
+  },
+  flexible: {
+    flex: 1,
+  },
+  boutonsAdmin: {
+    gap: 10,
+  },
+  boutonsAdminLigne: {
+    flexDirection: 'row',
+  },
+  raretes: {
+    gap: 0,
+  },
+  rarete: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 9,
+  },
+  separation: {
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.06)',
+  },
+  rareteNom: {
+    flex: 1,
+    color: couleurs.texte,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  rareteNombre: {
+    color: couleurs.texte,
+    fontSize: 16,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  or: {
+    color: couleurs.orClair,
+  },
+  aucunCombat: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
@@ -469,11 +555,11 @@ const styles = StyleSheet.create({
     minWidth: 0,
     color: couleurs.texte,
     fontFamily: polices.titre,
+    fontSize: 26,
+    paddingVertical: 2,
+  },
+  champPetit: {
     fontSize: 22,
-    fontWeight: '700',
-    borderBottomWidth: 1,
-    borderBottomColor: couleurs.bord,
-    paddingVertical: 4,
   },
   tuiles: {
     flexDirection: 'row',

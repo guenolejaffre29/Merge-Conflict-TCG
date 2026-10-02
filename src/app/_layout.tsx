@@ -1,3 +1,4 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StyleSheet, View } from 'react-native';
@@ -7,7 +8,7 @@ import { IllustrationsProvider } from '../cartesEnLigne/IllustrationsProvider';
 import { EcranAccueil } from '../components/EcranAccueil';
 import { ErreursDonnees } from '../components/ErreursDonnees';
 import { chargement } from '../donnees';
-import { couleurs } from '../theme/theme';
+import { couleurs, POLICES_A_CHARGER } from '../theme/theme';
 
 // L'écran de démarrage (app.json) reste affiché jusqu'au premier affichage de l'appli,
 // où l'écran d'accueil prend le relais avec le même logo.
@@ -19,6 +20,9 @@ const cacherDemarrage = () => {
 };
 
 export default function RootLayout() {
+  // Les titres (Playfair Display) sont dans l'appli : leur chargement est presque immédiat.
+  const [policesChargees, erreurPolices] = useFonts(POLICES_A_CHARGER);
+  if (!policesChargees && !erreurPolices) return <View style={styles.racine} />;
   if (!chargement.ok) {
     return (
       <View style={styles.racine} onLayout={cacherDemarrage}>

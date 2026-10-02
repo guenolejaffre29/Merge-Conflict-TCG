@@ -36,6 +36,7 @@ export function StatsPrincipales() {
   const maintenant = new Date();
   const actives = quetes.filter((q) => estActive(q, maintenant));
   const terminees = actives.filter((q) => estTerminee(suivi, q, maintenant)).length;
+  const telephone = useWindowDimensions().width < 640;
 
   return (
     <Tuiles
@@ -44,7 +45,7 @@ export function StatsPrincipales() {
         { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes', icone: '▦' },
         { valeur: exemplaires, titre: 'Exemplaires', icone: '❏' },
         { valeur: cartesNouvelles.length, titre: 'Nouvelles', icone: '✷', or: cartesNouvelles.length > 0 },
-        { valeur: `${terminees}/${actives.length}`, titre: 'Quêtes faites', icone: '★' },
+        { valeur: `${terminees}/${actives.length}`, titre: telephone ? 'Quêtes' : 'Quêtes faites', icone: '★' },
         { valeur: `${succes.debloques.length}/${listeSucces.length}`, titre: 'Succès', icone: '♛' },
       ]}
     />
@@ -60,25 +61,27 @@ export function StatsDuJoueur() {
   return (
     <Tuiles
       tuiles={[
-        { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes' },
-        { valeur: exemplaires, titre: 'Exemplaires' },
-        { valeur: historique.victoires + historique.defaites + historique.aDeux, titre: 'Parties' },
-        { valeur: historique.victoires, titre: 'Victoires', or: true },
-        { valeur: historique.meilleureSerie, titre: 'Record de série' },
-        { valeur: defisGagnes, titre: 'Défis gagnés' },
-        { valeur: serieDefi, titre: 'Série du défi' },
-        { valeur: decks.length, titre: 'Decks' },
+        { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes', icone: '▦' },
+        { valeur: exemplaires, titre: 'Exemplaires', icone: '❏' },
+        { valeur: historique.victoires + historique.defaites + historique.aDeux, titre: 'Parties', icone: '⚔' },
+        { valeur: historique.victoires, titre: 'Victoires', icone: '♛', or: true },
+        { valeur: historique.meilleureSerie, titre: 'Record de série', icone: '↗' },
+        { valeur: defisGagnes, titre: 'Défis gagnés', icone: '✦' },
+        { valeur: serieDefi, titre: 'Série du défi', icone: '☀' },
+        { valeur: decks.length, titre: 'Decks', icone: '☰' },
       ]}
     />
   );
 }
 
-// 6 tuiles : 3 par ligne sur téléphone, 6 sur grand écran ; 8 tuiles : 4 par ligne.
+// Comme dans Figma : 6 tuiles sur une ligne sur grand écran, 3 par ligne sur téléphone ;
+// 8 tuiles : 4 par ligne sur grand écran, 2 par ligne sur téléphone.
 function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
   const { width } = useWindowDimensions();
-  const parLigne = width > 640 ? Math.min(tuiles.length, 8) : tuiles.length % 4 === 0 ? 4 : 3;
+  const telephone = width < 640;
+  const parLigne = tuiles.length % 4 === 0 ? (telephone ? 2 : 4) : telephone ? 3 : tuiles.length;
   return (
-    <View style={styles.tuiles}>
+    <View style={[styles.tuiles, tuiles.length === 6 && width >= 1100 && styles.tuilesLarges]}>
       {tuiles.map((t) => (
         <TuileStat
           key={t.titre}
@@ -86,7 +89,8 @@ function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
           titre={t.titre}
           icone={t.icone}
           or={t.or}
-          style={[styles.tuile, { flexBasis: `${Math.floor(100 / parLigne) - 3}%` }]}
+          compact={telephone && parLigne === 3}
+          style={[styles.tuile, { flexBasis: `${Math.floor(100 / parLigne) - 4}%` }]}
         />
       ))}
     </View>
@@ -97,7 +101,12 @@ const styles = StyleSheet.create({
   tuiles: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    columnGap: 12,
+    rowGap: 12,
+  },
+  // Sur un grand écran, les 6 chiffres de la page principale débordent un peu de la colonne (Figma).
+  tuilesLarges: {
+    marginHorizontal: -80,
   },
   tuile: {
     minWidth: 0,

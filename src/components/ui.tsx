@@ -2,27 +2,56 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import {
+  ImageBackground,
+  Pressable,
+  ScrollView,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  useWindowDimensions,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { couleurs, degrades, polices } from '../theme/theme';
+import { couleurs, degrades, gemme, polices } from '../theme/theme';
+import { HAUTEUR_BARRE_ONGLETS } from './BarreOnglets';
+import { usePleinEcran } from './PleinEcran';
 
-// Fond dégradé nuit, sous tout l'écran.
+// Fond des écrans : transparent, le ciel étoilé est peint une fois pour toute l'appli, derrière
+// le bandeau, les écrans et la barre d'onglets (`FondEtoile`, dans `(onglets)/_layout.tsx`).
 export function Fond({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.fond, style]}>{children}</View>;
+}
+
+// Ciel de nuit du fichier Figma (nébuleuses, poussière, étoiles, reflets en diagonale), en image.
+export function FondEtoile({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <LinearGradient colors={degrades.fond} style={[styles.fond, style]}>
+    <ImageBackground
+      source={require('../../assets/fond-nuit.jpg')}
+      resizeMode="cover"
+      style={[styles.fond, styles.fondEtoile, style]}
+    >
       {children}
-    </LinearGradient>
+    </ImageBackground>
   );
 }
 
 export function Titre({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[styles.titre, style]}>{children}</Text>;
+  const { width } = useWindowDimensions();
+  return <Text style={[styles.titre, width >= 640 && styles.titreGrand, style]}>{children}</Text>;
 }
 
-// Petite ligne en capitales au-dessus d'un titre (« LE JEU DE CARTES DE L'IUT »).
+// Petite ligne dorée en capitales, précédée d'un losange (« ◆ STATISTIQUES »).
 export function Surtitre({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[styles.surtitre, style]}>{children}</Text>;
+  return (
+    <View style={styles.surtitreLigne}>
+      <Text style={styles.losange}>◆</Text>
+      <Text style={[styles.surtitre, style]}>{children}</Text>
+    </View>
+  );
 }
 
 export function SousTitre({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
@@ -41,7 +70,8 @@ export function Texte({
   return <Text style={[styles.texte, doux && styles.doux, style]}>{children}</Text>;
 }
 
-// Bloc encadré, comme le bloc « Effet » des cartes.
+// Panneau des écrans Figma : fond sombre qui tourne au violet vers le bas, liseré doré en bas.
+// `or` : panneau mis en valeur, brun doré avec un cadre d'or et un halo.
 export function Panneau({
   children,
   style,
@@ -53,44 +83,91 @@ export function Panneau({
 }) {
   return (
     <View style={[styles.panneau, or && styles.panneauOr, style]}>
-      <LinearGradient colors={degrades.panneau} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <LinearGradient
+        colors={or ? degrades.panneauOr : degrades.panneau}
+        style={[StyleSheet.absoluteFill, styles.arrondi]}
+        pointerEvents="none"
+      />
       {children}
     </View>
   );
 }
 
-// Chiffre encadré, comme les compteurs d'en-tête d'Hémicycle : intitulé en petites capitales,
-// chiffre à empattements, filet en haut (doré pour les tuiles mises en valeur).
+// Pastille carrée d'icône (tuiles, quêtes, panneaux), violette ou dorée.
+export function PastilleIcone({
+  icone,
+  or = false,
+  taille = 34,
+  style,
+}: {
+  icone: string;
+  or?: boolean;
+  taille?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <LinearGradient
+      colors={or ? degrades.or : degrades.pastille}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
+      style={[
+        styles.pastilleIcone,
+        { width: taille, height: taille, borderRadius: Math.round(taille * 0.3) },
+        style,
+      ]}
+    >
+      <Text style={[styles.pastilleIconeTexte, { fontSize: Math.round(taille * 0.46) }, or && { color: couleurs.violetFonce }]}>
+        {icone}
+      </Text>
+    </LinearGradient>
+  );
+}
+
+// Chiffre encadré (Figma « Accueil / Tuile stat ») : pastille d'icône, chiffre en gras,
+// intitulé en petites capitales. `compact` : version téléphone, plus basse.
 export function TuileStat({
   valeur,
   titre,
   icone,
   or = false,
+  compact = false,
   style,
 }: {
   valeur: string | number;
   titre: string;
   icone?: string;
   or?: boolean;
+  compact?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={[styles.tuile, or && styles.tuileOr, style]}>
-      <View style={styles.tuileLigne}>
-        {icone ? <Text style={[styles.tuileIcone, or && { color: couleurs.or }]}>{icone}</Text> : null}
-        <Text style={[styles.tuileTitre, or && { color: couleurs.orClair }]} numberOfLines={1}>
+    <View style={[styles.tuile, compact && styles.tuileCompacte, or && styles.tuileOr, style]}>
+      <LinearGradient
+        colors={or ? degrades.tuileOr : degrades.tuile}
+        style={[StyleSheet.absoluteFill, { borderRadius: compact ? 9 : 11 }]}
+        pointerEvents="none"
+      />
+      {icone ? <PastilleIcone icone={icone} or={or} taille={34} /> : null}
+      <View style={styles.tuileTextes}>
+        <Text
+          style={[styles.tuileValeur, compact && styles.tuileValeurCompacte, or && styles.tuileValeurOr]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
+          {valeur}
+        </Text>
+        <Text style={[styles.tuileTitre, compact && styles.tuileTitreCompact, or && styles.tuileTitreOr]} numberOfLines={1}>
           {titre}
         </Text>
       </View>
-      <Text style={[styles.tuileValeur, or && styles.tuileValeurOr]} numberOfLines={1} adjustsFontSizeToFit>
-        {valeur}
-      </Text>
     </View>
   );
 }
 
 type VarianteBouton = 'or' | 'violet' | 'danger' | 'discret';
 
+// Boutons des écrans Figma : doré en pilule et en capitales pour l'action principale,
+// violet aux angles arrondis pour les autres.
 export function Bouton({
   titre,
   onPress,
@@ -109,13 +186,14 @@ export function Bouton({
 }) {
   const fond =
     variante === 'or'
-      ? degrades.or
+      ? degrades.orBouton
       : variante === 'violet'
         ? degrades.violet
         : variante === 'danger'
           ? (['#E0607A', couleurs.rouge] as const)
           : null;
-  const couleurTexte = variante === 'or' ? couleurs.encre : variante === 'discret' ? couleurs.orClair : '#FFFFFF';
+  const couleurTexte = variante === 'or' ? couleurs.violetFonce : variante === 'discret' ? couleurs.orClair : couleurs.texte;
+  const majuscules = variante === 'or' && !petit;
   return (
     <Pressable
       onPress={onPress}
@@ -124,30 +202,29 @@ export function Bouton({
       accessibilityState={{ disabled: desactive }}
       style={({ pressed }) => [
         styles.bouton,
+        variante === 'or' && styles.boutonPilule,
         !desactive && variante === 'or' && styles.boutonOr,
         !desactive && variante === 'violet' && styles.boutonViolet,
+        !desactive && variante === 'danger' && styles.boutonViolet,
         petit && styles.boutonPetit,
         desactive && styles.desactive,
         pressed && styles.appuye,
         style,
       ]}
     >
-      {fond && !desactive ? <LinearGradient colors={fond} style={StyleSheet.absoluteFill} /> : null}
-      {/* Reflet en haut du bouton, comme un bouton en relief. */}
       {fond && !desactive ? (
-        <LinearGradient
-          colors={['rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']}
-          style={styles.boutonReflet}
-          pointerEvents="none"
-        />
+        <LinearGradient colors={fond} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
       ) : null}
-      <Text style={[
+      <Text
+        style={[
           styles.boutonTexte,
           { color: desactive ? couleurs.texteDoux : couleurTexte },
+          majuscules && styles.boutonMajuscules,
           variante === 'discret' && styles.boutonDiscret,
           petit && styles.boutonTextePetit,
-        ]}>
-        {titre}
+        ]}
+      >
+        {majuscules ? `✦  ${titre}` : titre}
       </Text>
     </Pressable>
   );
@@ -158,10 +235,10 @@ export function BarreProgression({ valeur, max }: { valeur: number; max: number 
   return (
     <View style={styles.barre}>
       <LinearGradient
-        colors={degrades.or}
+        colors={[couleurs.orFonce, couleurs.or, couleurs.orClair]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
-        style={{ width: `${part * 100}%`, height: '100%' }}
+        style={[styles.barreRemplie, { width: `${part * 100}%` }]}
       />
     </View>
   );
@@ -181,6 +258,70 @@ export function RangeeDefilante({ children }: { children: ReactNode }) {
   );
 }
 
+// Puce en pilule (filtres, types de quêtes) : dorée quand elle est choisie.
+// `or` : texte et bord dorés (raretés noir et or).
+export function Puce({
+  titre,
+  icone,
+  choisie,
+  or = false,
+  pastille,
+  onPress,
+  accessibilityLabel,
+}: {
+  titre: string;
+  icone?: string;
+  choisie: boolean;
+  or?: boolean;
+  // Petit chiffre doré à droite (choses qui attendent).
+  pastille?: number;
+  onPress: () => void;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: choisie }}
+      style={({ pressed }) => [styles.puce, or && styles.puceOr, choisie && styles.puceChoisie, pressed && styles.appuye]}
+    >
+      {choisie ? (
+        <LinearGradient colors={degrades.choisi} style={[StyleSheet.absoluteFill, styles.puceFond]} pointerEvents="none" />
+      ) : null}
+      {icone ? <Text style={[styles.puceTexte, (choisie || or) && styles.puceTexteOr]}>{icone}</Text> : null}
+      <Text style={[styles.puceTexte, (choisie || or) && styles.puceTexteOr]}>{titre}</Text>
+      {pastille ? (
+        <View style={styles.pucePastille}>
+          <Text style={styles.pucePastilleTexte}>{pastille}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+// Losange de couleur d'une rareté, qui brille un peu.
+export function Gemme({ rarete, taille = 12 }: { rarete: string; taille?: number }) {
+  const { couleurs: teintes, lueur } = gemme(rarete);
+  const cote = Math.round(taille * 0.72);
+  return (
+    <View style={{ width: taille, height: taille + 2, alignItems: 'center', justifyContent: 'center' }}>
+      <LinearGradient
+        colors={teintes}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          width: cote,
+          height: cote,
+          borderRadius: 1.5,
+          transform: [{ rotate: '45deg' }, { scaleY: 1.12 }],
+          boxShadow: `0px 0px 6px ${lueur}B3`,
+        }}
+      />
+    </View>
+  );
+}
+
 // Petite étiquette, comme « EFFET » sur les cartes.
 export function Pastille({ children, or = false }: { children: ReactNode; or?: boolean }) {
   return (
@@ -194,135 +335,201 @@ const styles = StyleSheet.create({
   fond: {
     flex: 1,
   },
+  fondEtoile: {
+    backgroundColor: couleurs.nuit,
+  },
+  arrondi: {
+    borderRadius: 15,
+  },
+  // Marges en haut et en bas pour que le halo de la puce choisie ne soit pas coupé.
   rangee: {
     marginHorizontal: -16,
+    marginVertical: -10,
     flexGrow: 0,
   },
   rangeeContenu: {
     paddingHorizontal: 16,
+    paddingVertical: 10,
     gap: 8,
   },
   titre: {
     color: couleurs.texte,
     fontFamily: polices.titre,
-    fontSize: 24,
+    fontSize: 30,
+    lineHeight: 40,
+    textShadowColor: 'rgba(0,0,0,0.5)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 12,
+  },
+  titreGrand: {
+    fontSize: 38,
+    lineHeight: 51,
+  },
+  surtitreLigne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  losange: {
+    color: couleurs.or,
+    fontSize: 7,
     fontWeight: '700',
   },
   surtitre: {
-    color: couleurs.texteDoux,
-    fontSize: 11,
+    color: couleurs.orClair,
+    fontSize: 10,
     fontWeight: '800',
-    letterSpacing: 1.6,
+    letterSpacing: 1.8,
     textTransform: 'uppercase',
   },
   sousTitre: {
     color: couleurs.texte,
     fontFamily: polices.titre,
-    fontSize: 19,
-    fontWeight: '700',
+    fontSize: 22,
+    lineHeight: 29,
   },
   texte: {
     color: couleurs.texte,
-    fontSize: 15,
+    fontSize: 14,
+    fontWeight: '600',
   },
   doux: {
     color: couleurs.texteDoux,
+    fontWeight: '500',
   },
   panneau: {
-    backgroundColor: couleurs.nuitClaire,
-    borderColor: couleurs.bord,
+    borderRadius: 16,
     borderWidth: 1,
-    borderRadius: 18,
-    overflow: 'hidden',
-    padding: 16,
-    gap: 8,
+    borderTopColor: 'rgba(255,255,255,0.05)',
+    borderLeftColor: 'rgba(255,255,255,0.10)',
+    borderRightColor: 'rgba(255,255,255,0.10)',
+    borderBottomColor: 'rgba(216,169,59,0.70)',
+    paddingVertical: 18,
+    paddingHorizontal: 18,
+    gap: 10,
+    boxShadow: '0px 16px 40px rgba(0,0,0,0.55)',
   },
   panneauOr: {
-    borderColor: couleurs.bordOr,
+    borderTopColor: couleurs.orClair,
+    borderLeftColor: couleurs.or,
+    borderRightColor: couleurs.or,
+    borderBottomColor: couleurs.orFonce,
+    boxShadow: '0px 16px 40px rgba(0,0,0,0.55), 0px 0px 18px rgba(216,169,59,0.30)',
+  },
+  pastilleIcone: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+  pastilleIconeTexte: {
+    color: couleurs.texte,
+    fontWeight: '700',
+    textAlign: 'center',
   },
   tuile: {
-    minWidth: 86,
+    minWidth: 0,
     flexGrow: 1,
-    flexBasis: 86,
-    alignItems: 'center',
-    gap: 2,
-    paddingTop: 7,
-    paddingBottom: 6,
-    paddingHorizontal: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderTopWidth: 2,
-    borderColor: couleurs.bord,
-    borderTopColor: 'rgba(230,220,238,0.28)',
-    backgroundColor: 'rgba(22,9,32,0.72)',
-    boxShadow: '0px 4px 10px rgba(0,0,0,0.3)',
-  },
-  tuileOr: {
-    borderTopColor: couleurs.or,
-    backgroundColor: 'rgba(58,32,22,0.35)',
-  },
-  tuileLigne: {
+    flexBasis: 140,
+    height: 68,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 12,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.04)',
+    borderLeftColor: 'rgba(255,255,255,0.12)',
+    borderRightColor: 'rgba(255,255,255,0.12)',
+    borderBottomColor: 'rgba(255,255,255,0.22)',
+    boxShadow: '0px 8px 20px rgba(0,0,0,0.45)',
   },
-  tuileIcone: {
-    color: couleurs.texteDoux,
-    fontSize: 9,
-    lineHeight: 12,
+  tuileCompacte: {
+    height: 52,
+    gap: 8,
+    paddingLeft: 8,
+    paddingRight: 6,
+    borderRadius: 10,
+  },
+  tuileOr: {
+    borderTopColor: couleurs.orClair,
+    borderLeftColor: couleurs.or,
+    borderRightColor: couleurs.or,
+    borderBottomColor: couleurs.orFonce,
+    boxShadow: '0px 8px 20px rgba(0,0,0,0.45), 0px 0px 18px rgba(216,169,59,0.35)',
+  },
+  tuileTextes: {
+    flex: 1,
+    minWidth: 0,
+  },
+  tuileValeur: {
+    color: couleurs.texte,
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  tuileValeurCompacte: {
+    fontSize: 15,
+    lineHeight: 18,
   },
   tuileValeurOr: {
     color: couleurs.orClair,
   },
-  tuileValeur: {
-    color: couleurs.texte,
-    fontFamily: polices.titre,
-    fontSize: 21,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-  },
   tuileTitre: {
     color: couleurs.texteDoux,
-    fontSize: 8.5,
-    fontWeight: '800',
+    fontSize: 9,
+    fontWeight: '600',
     letterSpacing: 1,
     textTransform: 'uppercase',
-    textAlign: 'center',
+  },
+  tuileTitreCompact: {
+    fontSize: 7,
+    letterSpacing: 0.6,
+  },
+  tuileTitreOr: {
+    color: 'rgba(245,217,138,0.8)',
   },
   bouton: {
-    minHeight: 46,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+    minHeight: 44,
+    paddingHorizontal: 22,
+    borderRadius: 12,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  boutonPilule: {
+    minHeight: 46,
+    borderRadius: 999,
+    paddingHorizontal: 28,
+  },
   boutonTexte: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  boutonMajuscules: {
     fontSize: 14,
     fontWeight: '800',
-    letterSpacing: 0.4,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
   },
   boutonOr: {
     borderWidth: 1,
-    borderColor: 'rgba(255,241,181,0.8)',
-    boxShadow: '0px 3px 8px rgba(0,0,0,0.4)',
+    borderColor: 'rgba(255,247,217,0.8)',
+    boxShadow: '0px 8px 18px rgba(0,0,0,0.45), 0px 0px 24px rgba(216,169,59,0.45)',
   },
   boutonViolet: {
     borderWidth: 1,
-    borderColor: 'rgba(214,160,240,0.55)',
-    boxShadow: '0px 3px 8px rgba(0,0,0,0.4)',
-  },
-  boutonReflet: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '45%',
+    borderTopColor: 'rgba(217,178,255,0.6)',
+    borderLeftColor: 'rgba(217,178,255,0.3)',
+    borderRightColor: 'rgba(217,178,255,0.3)',
+    borderBottomColor: 'rgba(255,255,255,0.08)',
+    boxShadow: '0px 6px 16px rgba(0,0,0,0.4)',
   },
   boutonPetit: {
     minHeight: 36,
-    paddingHorizontal: 14,
-    borderRadius: 6,
+    paddingHorizontal: 16,
+    borderRadius: 10,
   },
   boutonTextePetit: {
     fontSize: 13,
@@ -339,30 +546,85 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.98 }],
   },
   barre: {
-    height: 10,
-    borderRadius: 5,
-    overflow: 'hidden',
-    backgroundColor: couleurs.violetFonce,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(230,220,238,0.08)',
+  },
+  barreRemplie: {
+    height: '100%',
+    borderRadius: 4,
+    boxShadow: '0px 0px 8px rgba(216,169,59,0.5)',
+  },
+  puce: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(43,17,56,0.70)',
+  },
+  puceOr: {
+    borderColor: 'rgba(216,169,59,0.55)',
+  },
+  puceChoisie: {
+    backgroundColor: 'transparent',
+    borderColor: 'rgba(216,169,59,0.45)',
+    borderBottomColor: couleurs.orClair,
+    boxShadow: '0px 0px 16px rgba(216,169,59,0.40)',
+  },
+  puceFond: {
+    borderRadius: 999,
+  },
+  puceTexte: {
+    color: couleurs.texteDoux,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  puceTexteOr: {
+    color: couleurs.orClair,
+  },
+  pucePastille: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: couleurs.or,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pucePastilleTexte: {
+    color: '#2A0F38',
+    fontSize: 11,
+    fontWeight: '900',
   },
   pastille: {
     alignSelf: 'flex-start',
-    backgroundColor: couleurs.violet,
-    borderRadius: 5,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    backgroundColor: 'rgba(139,63,178,0.45)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
   },
   pastilleOr: {
-    backgroundColor: couleurs.or,
+    backgroundColor: couleurs.orClair,
+    borderColor: 'transparent',
+    borderRadius: 999,
+    paddingHorizontal: 10,
   },
   pastilleTexte: {
-    color: '#FFFFFF',
+    color: couleurs.texte,
     fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
   pastilleTexteOr: {
-    color: couleurs.encre,
+    color: couleurs.violetFonce,
+    fontSize: 10,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
   },
 });
 
@@ -378,11 +640,18 @@ export function EcranDefilant({
   gap?: number;
   remplir?: boolean;
 }) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+  // La barre d'onglets flotte au-dessus du bas de l'écran : le contenu s'arrête avant elle.
+  const pleinEcran = usePleinEcran();
+  const sousLaBarre = pleinEcran ? 16 : HAUTEUR_BARRE_ONGLETS + bottom + 20;
   return (
     <Fond>
       <ScrollView
-        contentContainerStyle={[stylesEcran.contenu, { paddingTop: top + 16, gap }, remplir && stylesEcran.remplir]}
+        contentContainerStyle={[
+          stylesEcran.contenu,
+          { paddingTop: top + 20, paddingBottom: sousLaBarre, gap },
+          remplir && stylesEcran.remplir,
+        ]}
       >
         {children}
       </ScrollView>
@@ -393,13 +662,11 @@ export function EcranDefilant({
 const stylesEcran = StyleSheet.create({
   remplir: {
     flexGrow: 1,
-    paddingBottom: 16,
   },
   contenu: {
-    padding: 16,
-    paddingBottom: 32,
+    paddingHorizontal: 16,
     width: '100%',
-    maxWidth: 900,
+    maxWidth: 892,
     alignSelf: 'center',
   },
 });

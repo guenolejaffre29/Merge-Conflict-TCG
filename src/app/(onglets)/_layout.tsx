@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { ColorValue, StyleSheet, Text, View } from 'react-native';
+import { ColorValue, StyleSheet, Text } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AmisProvider } from '../../amis/AmisProvider';
@@ -7,8 +7,10 @@ import { BoostersProvider } from '../../boosters/BoostersProvider';
 import { useCartesEnLigne } from '../../cartesEnLigne/CartesEnLigneProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { BandeauJeu } from '../../components/BandeauJeu';
-import { PleinEcranProvider, usePleinEcran } from '../../components/PleinEcran';
+import { BarreOnglets } from '../../components/BarreOnglets';
+import { PleinEcranProvider } from '../../components/PleinEcran';
 import { SuccesAutomatiques } from '../../components/Succes';
+import { FondEtoile } from '../../components/ui';
 import { DecksProvider } from '../../decks/DecksProvider';
 import { DefiProvider } from '../../defi/DefiProvider';
 import { HistoriqueProvider } from '../../historique/HistoriqueProvider';
@@ -19,13 +21,14 @@ import { ProfilProvider } from '../../profil/ProfilProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
 import { ReglagesProvider } from '../../sons/ReglagesProvider';
 import { SuccesProvider } from '../../succes/SuccesProvider';
-import { couleurs } from '../../theme/theme';
 
 // Icône d'onglet ; l'onglet actif a son icône dorée qui brille.
 function icone(symbole: string) {
   function Icone({ color, focused }: { color: ColorValue; focused: boolean }) {
     return (
-      <Text style={[{ color, fontSize: 20, lineHeight: 24 }, focused && styles.iconeActive]}>{symbole}</Text>
+      <Text style={[{ color, fontSize: 18, lineHeight: 22, fontWeight: '700' }, focused && styles.iconeActive]}>
+        {symbole}
+      </Text>
     );
   }
   return Icone;
@@ -68,32 +71,22 @@ export default function OngletsLayout() {
   );
 }
 
-// Onglets de l'application, et bannière des succès débloqués par-dessus. La barre flotte en bas,
-// comme sur Hémicycle ; chaque onglet porte une pastille quand quelque chose l'attend
+// Onglets de l'application, et bannière des succès débloqués par-dessus. Le ciel étoilé du
+// fichier Figma est derrière tout ; la barre (`BarreOnglets`) flotte en bas et chaque onglet porte une pastille quand quelque chose l'attend
 // (boosters à ouvrir, nouvelles cartes, défi du jour, quêtes à récupérer, amis et succès).
 function Onglets() {
   const { pastilles } = useNotifications();
   const insets = useSafeAreaInsets();
-  const { bottom } = insets;
-  // Pendant un combat, la barre se cache pour agrandir le plateau.
-  const pleinEcran = usePleinEcran();
   return (
-    <View style={styles.ecran}>
+    <FondEtoile>
       <BandeauJeu />
       {/* Le bandeau prend déjà la place de l'encoche : les écrans n'ont plus à la laisser. */}
       <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
         <Tabs
+          tabBar={(props) => <BarreOnglets {...props} />}
           screenOptions={{
             headerShown: false,
-            sceneStyle: { backgroundColor: couleurs.nuit },
-            tabBarStyle: [styles.barre, { marginBottom: 10 + bottom }, pleinEcran && { display: 'none' }],
-            tabBarItemStyle: styles.onglet,
-            tabBarActiveBackgroundColor: 'rgba(216,169,59,0.18)',
-            tabBarActiveTintColor: couleurs.orClair,
-            tabBarInactiveTintColor: couleurs.texteDoux,
-            tabBarLabelStyle: { fontWeight: '700', fontSize: 10 },
-            tabBarBadgeStyle: styles.pastille,
-            tabBarLabelPosition: 'below-icon',
+            sceneStyle: { backgroundColor: 'transparent' },
           }}
         >
           <Tabs.Screen
@@ -118,45 +111,13 @@ function Onglets() {
         </Tabs>
       </SafeAreaInsetsContext.Provider>
       <SuccesAutomatiques />
-    </View>
+    </FondEtoile>
   );
 }
 
 const styles = StyleSheet.create({
-  ecran: {
-    flex: 1,
-    backgroundColor: couleurs.nuit,
-  },
-  barre: {
-    alignSelf: 'center',
-    width: '95%',
-    maxWidth: 520,
-    paddingHorizontal: 6,
-    paddingTop: 6,
-    paddingBottom: 6,
-    height: 64,
-    backgroundColor: couleurs.nuitClaire,
-    borderTopWidth: 1,
-    borderWidth: 1,
-    borderTopColor: couleurs.bord,
-    borderColor: couleurs.bord,
-    borderRadius: 22,
-    boxShadow: '0px 8px 24px rgba(0,0,0,0.45)',
-  },
-  onglet: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    paddingHorizontal: 0,
-  },
   iconeActive: {
     textShadowColor: 'rgba(245,217,138,0.45)',
     textShadowRadius: 4,
-  },
-  pastille: {
-    boxShadow: '0px 1px 3px rgba(0,0,0,0.5)',
-    backgroundColor: couleurs.or,
-    color: couleurs.encre,
-    fontWeight: '900',
-    fontSize: 11,
   },
 });

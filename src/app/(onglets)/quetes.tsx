@@ -1,20 +1,22 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import {
-  BarreProgression,
   Bouton,
   EcranDefilant,
   Panneau,
-  Pastille,
+  PastilleIcone,
+  Puce,
   RangeeDefilante,
+  Surtitre,
   Texte,
   Titre,
 } from '../../components/ui';
 import { donnees, PeriodeQuete, Quete } from '../../donnees';
 import { estActive, estTerminee, suiviActuel } from '../../quetes/progression';
 import { useQuetes } from '../../quetes/QuetesProvider';
-import { couleurs } from '../../theme/theme';
+import { couleurs, polices } from '../../theme/theme';
 
 const TITRES: Record<PeriodeQuete, string> = {
   jour: 'Quêtes du jour',
@@ -28,7 +30,7 @@ const TITRES: Record<PeriodeQuete, string> = {
 const ENTETES: Record<PeriodeQuete, { icone: string; rythme: string }> = {
   jour: { icone: '☀', rythme: 'Renouvelées chaque jour' },
   semaine: { icone: '◷', rythme: 'Renouvelées chaque lundi' },
-  mois: { icone: '◐', rythme: 'Renouvelées chaque mois' },
+  mois: { icone: '☾', rythme: 'Renouvelées chaque mois' },
   evenement: { icone: '✦', rythme: 'Pour un temps limité' },
   unique: { icone: '♛', rythme: 'Une seule fois' },
 };
@@ -38,6 +40,14 @@ const OBJECTIFS: Record<Quete['objectif']['type'], string> = {
   jouer_combats: 'Jouer des combats',
   gagner_combats: 'Gagner des combats',
   cartes_differentes: 'Posséder des cartes différentes',
+};
+
+// Icône de chaque objectif, dans la pastille de la quête.
+const ICONES: Record<Quete['objectif']['type'], string> = {
+  ouvrir_boosters: '✦',
+  jouer_combats: '⚔',
+  gagner_combats: '♛',
+  cartes_differentes: '▦',
 };
 
 // Nom court de chaque type, sur les boutons du haut.
@@ -53,6 +63,7 @@ export default function Quetes() {
   const { quetes } = donnees();
   const { suivi, charge, reclamer, reclamerTout } = useQuetes();
   const maintenant = new Date();
+  const telephone = useWindowDimensions().width < 640;
 
   const sections = (Object.keys(TITRES) as PeriodeQuete[])
     .map((periode) => ({
@@ -74,11 +85,14 @@ export default function Quetes() {
   const active = affichees[0]?.periode;
 
   return (
-    <EcranDefilant>
-      <Titre>Quêtes</Titre>
+    <EcranDefilant gap={16}>
+      <View style={styles.entete}>
+        <Surtitre>Défis et récompenses</Surtitre>
+        <Titre>Quêtes</Titre>
+      </View>
       {aRecuperer > 0 ? (
         <Panneau or style={styles.annonce}>
-          <Text style={styles.annonceIcone}>🎁</Text>
+          <PastilleIcone icone="🎁" or taille={40} />
           <Texte style={styles.annonceTexte}>
             {aRecuperer} récompense{aRecuperer > 1 ? 's' : ''} à récupérer
           </Texte>
@@ -86,65 +100,74 @@ export default function Quetes() {
         </Panneau>
       ) : null}
       <RangeeDefilante>
-        {sections.map((section) => {
-          const attente = enAttente(section.quetes);
-          const selectionne = section.periode === active;
-          return (
-            <Pressable
-              key={section.periode}
-              onPress={() => setChoisie(section.periode)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: selectionne }}
-              style={[styles.bouton, selectionne && styles.boutonActif]}
-            >
-              <Text style={[styles.boutonIcone, selectionne && styles.boutonTexteActif]}>
-                {ENTETES[section.periode].icone}
-              </Text>
-              <Text style={[styles.boutonTexte, selectionne && styles.boutonTexteActif]}>
-                {BOUTONS[section.periode]}
-              </Text>
-              {attente > 0 ? (
-                <View style={styles.boutonPastille}>
-                  <Text style={styles.boutonPastilleTexte}>{attente}</Text>
-                </View>
-              ) : null}
-            </Pressable>
-          );
-        })}
+        {sections.map((section) => (
+          <Puce
+            key={section.periode}
+            titre={BOUTONS[section.periode]}
+            icone={ENTETES[section.periode].icone}
+            choisie={section.periode === active}
+            pastille={enAttente(section.quetes)}
+            onPress={() => setChoisie(section.periode)}
+          />
+        ))}
       </RangeeDefilante>
       {affichees.map((section) => (
         <View key={section.titre} style={styles.section}>
-          {/* Le bouton du haut dit déjà le type : ici, juste le rythme de renouvellement. */}
-          <Texte doux style={styles.rythme}>
-            {section.titre} · {ENTETES[section.periode].rythme.toLowerCase()}
-          </Texte>
+          {/* Le bouton du haut dit déjà le type : ici, le nom de la section et son rythme. */}
+          <View style={styles.sectionTete}>
+            <Text style={styles.sectionTitre}>{section.titre}</Text>
+            <Text style={styles.rythme}>· {ENTETES[section.periode].rythme.toLowerCase()}</Text>
+          </View>
           {section.quetes.map((quete) => {
             const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
             const terminee = estTerminee(suivi, quete, maintenant);
-            const recompense = `${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
+            const recompense = `+${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
+            const aRecevoir = terminee && !recompenseRecue;
+            const part = Math.min(1, progression / Math.max(1, quete.objectif.nombre));
             return (
-              <Panneau key={quete.id} or={terminee && !recompenseRecue} style={[styles.quete, recompenseRecue && styles.finie]}>
-                <View style={styles.ligne}>
-                  <Text style={styles.nom}>{quete.nom}</Text>
-                  <Pastille or>{`+ ${recompense}`}</Pastille>
-                </View>
-                <Texte doux>
-                  {OBJECTIFS[quete.objectif.type]}
-                  {quete.periode === 'evenement' ? ` · jusqu'au ${quete.fin}` : ''}
-                </Texte>
-                <View style={styles.ligne}>
-                  <View style={styles.barre}>
-                    <BarreProgression valeur={progression} max={quete.objectif.nombre} />
+              <Panneau key={quete.id} or={aRecevoir} style={[styles.quete, recompenseRecue && styles.recueBord]}>
+                <PastilleIcone
+                  icone={recompenseRecue ? '✓' : ICONES[quete.objectif.type]}
+                  or={aRecevoir}
+                  taille={telephone ? 38 : 44}
+                />
+                <View style={styles.contenu}>
+                  <View style={styles.ligne}>
+                    <Text style={[styles.nom, telephone && styles.nomPetit, recompenseRecue && styles.nomFini]}>
+                      {quete.nom}
+                    </Text>
+                    <LinearGradient
+                      colors={['#FFF1B5', '#F5D98A', '#D8A93B']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={[styles.recompense, recompenseRecue && styles.recompenseRecue]}
+                    >
+                      <Text style={styles.recompenseTexte}>✦ {recompense}</Text>
+                    </LinearGradient>
                   </View>
-                  <Text style={styles.compte}>
-                    {progression}/{quete.objectif.nombre}
-                  </Text>
+                  <Texte doux style={styles.objectif}>
+                    {OBJECTIFS[quete.objectif.type]}
+                    {quete.periode === 'evenement' ? ` · jusqu'au ${quete.fin}` : ''}
+                  </Texte>
+                  <View style={styles.ligne}>
+                    <View style={styles.jauge}>
+                      <LinearGradient
+                        colors={recompenseRecue ? ['#338059', couleurs.vert] : [couleurs.orFonce, couleurs.or, couleurs.orClair]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 0 }}
+                        style={[styles.jaugeRemplie, { width: `${part * 100}%` }]}
+                      />
+                    </View>
+                    <Text style={[styles.compte, recompenseRecue && styles.compteFini]}>
+                      {progression}/{quete.objectif.nombre}
+                    </Text>
+                  </View>
+                  {recompenseRecue ? (
+                    <Text style={styles.recue}>Récompense reçue ✓</Text>
+                  ) : terminee ? (
+                    <Bouton titre="Récupérer" petit onPress={() => reclamer(quete.id)} desactive={!charge} style={styles.recuperer} />
+                  ) : null}
                 </View>
-                {recompenseRecue ? (
-                  <Texte style={styles.recue}>Récompense reçue ✓</Texte>
-                ) : terminee ? (
-                  <Bouton titre="Récupérer" petit onPress={() => reclamer(quete.id)} desactive={!charge} />
-                ) : null}
               </Panneau>
             );
           })}
@@ -155,61 +178,35 @@ export default function Quetes() {
 }
 
 const styles = StyleSheet.create({
-  bouton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  entete: {
     gap: 6,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: couleurs.bord,
-    backgroundColor: couleurs.nuitClaire,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  boutonActif: {
-    backgroundColor: 'rgba(216,169,59,0.16)',
-    borderColor: couleurs.bordOr,
-  },
-  boutonIcone: {
-    color: couleurs.texteDoux,
-    fontSize: 14,
-  },
-  boutonTexte: {
-    color: couleurs.texteDoux,
-    fontWeight: '800',
-    fontSize: 13,
-  },
-  boutonTexteActif: {
-    color: couleurs.orClair,
-  },
-  boutonPastille: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    backgroundColor: couleurs.or,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  boutonPastilleTexte: {
-    color: couleurs.encre,
-    fontSize: 11,
-    fontWeight: '900',
   },
   section: {
+    gap: 12,
+  },
+  sectionTete: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
+    flexWrap: 'wrap',
+  },
+  sectionTitre: {
+    color: couleurs.orClair,
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 1.7,
+    textTransform: 'uppercase',
   },
   rythme: {
+    color: couleurs.texteDoux,
     fontSize: 12,
+    fontWeight: '500',
   },
   annonce: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 10,
-  },
-  annonceIcone: {
-    fontSize: 22,
+    gap: 14,
+    paddingVertical: 14,
   },
   annonceTexte: {
     flex: 1,
@@ -218,35 +215,82 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   quete: {
-    paddingVertical: 12,
-    gap: 6,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 16,
   },
-  finie: {
-    opacity: 0.6,
+  recueBord: {
+    borderBottomColor: 'rgba(77,179,122,0.60)',
+  },
+  contenu: {
+    flex: 1,
+    gap: 6,
   },
   ligne: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
+    gap: 12,
   },
   nom: {
     flex: 1,
     color: couleurs.texte,
-    fontSize: 16,
-    fontWeight: '800',
+    fontFamily: polices.titre,
+    fontSize: 20,
+    lineHeight: 27,
   },
-  barre: {
+  nomPetit: {
+    fontSize: 17,
+    lineHeight: 23,
+  },
+  nomFini: {
+    color: couleurs.texteDoux,
+  },
+  recompense: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    boxShadow: '0px 0px 12px rgba(216,169,59,0.40)',
+  },
+  recompenseRecue: {
+    opacity: 0.6,
+  },
+  recompenseTexte: {
+    color: couleurs.violetFonce,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  objectif: {
+    fontSize: 13,
+  },
+  jauge: {
     flex: 1,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(230,220,238,0.08)',
+  },
+  jaugeRemplie: {
+    height: '100%',
+    borderRadius: 3,
+    boxShadow: '0px 0px 8px rgba(216,169,59,0.5)',
   },
   compte: {
     color: couleurs.orClair,
+    fontSize: 14,
     fontWeight: '800',
-    minWidth: 44,
+    minWidth: 36,
     textAlign: 'right',
+  },
+  compteFini: {
+    color: couleurs.texteDoux,
   },
   recue: {
     color: couleurs.vert,
+    fontSize: 13,
     fontWeight: '700',
+  },
+  recuperer: {
+    alignSelf: 'flex-start',
   },
 });

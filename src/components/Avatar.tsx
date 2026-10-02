@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import type { Avatar as AvatarProfil } from '../profil/profil';
-import { couleurs, degrades } from '../theme/theme';
+import { couleurs, degrades, polices } from '../theme/theme';
 import { infosCarte, initiales } from './carte/infosCarte';
 
 export function Avatar({
@@ -28,7 +28,7 @@ export function Avatar({
   const texte = carte ? initiales(carte.nom) : (pseudo.trim()[0]?.toUpperCase() ?? '?');
   return (
     <View style={[styles.rond, rond]} accessibilityLabel={carte ? `Photo de profil : ${carte.nom}` : 'Photo de profil'}>
-      <LinearGradient colors={carte ? degrades.violet : [couleurs.violet, couleurs.violet]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={degrades.pastilleClaire} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
       <Text style={[styles.texte, { fontSize: taille * (texte.length > 1 ? 0.36 : 0.43) }]}>{texte}</Text>
     </View>
   );
@@ -37,13 +37,14 @@ export function Avatar({
 const styles = StyleSheet.create({
   rond: {
     overflow: 'hidden',
-    borderColor: couleurs.or,
+    borderColor: couleurs.orClair,
+    boxShadow: '0px 0px 14px rgba(216,169,59,0.45)',
     backgroundColor: couleurs.violet,
     alignItems: 'center',
     justifyContent: 'center',
   },
   texte: {
     color: couleurs.orClair,
-    fontWeight: '900',
+    fontFamily: polices.titreGras,
   },
 });

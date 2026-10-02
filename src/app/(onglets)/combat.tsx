@@ -48,7 +48,7 @@ import { PoseAnimee } from '../../components/combat/PoseAnimee';
 import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
 import { DosDeCarte } from '../../components/carte/CarteVisuelle';
 import { useDemanderPleinEcran } from '../../components/PleinEcran';
-import { Bouton, EcranDefilant, Fond, Panneau, Pastille, SousTitre, Texte, Titre } from '../../components/ui';
+import { Bouton, EcranDefilant, Fond, Panneau, Pastille, PastilleIcone, SousTitre, Texte, Titre } from '../../components/ui';
 import { erreursDeck } from '../../decks/decks';
 import { partieDuDefi } from '../../defi/defi';
 import { useDefi } from '../../defi/DefiProvider';
@@ -58,7 +58,7 @@ import { useHistorique } from '../../historique/HistoriqueProvider';
 import { jouerTourOrdinateur } from '../../ordinateur/ordinateur';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { jouerSon, vibrer } from '../../sons/sons';
-import { couleurs, degrades } from '../../theme/theme';
+import { couleurs, degrades, polices } from '../../theme/theme';
 
 type Mode = 'ordinateur' | 'deux';
 
@@ -317,22 +317,26 @@ export default function Combat() {
           />
         </Panneau>
         <SousTitre>Partie libre</SousTitre>
-        <Panneau>
-          <Texte>Fais tomber la moyenne adverse sous 1.</Texte>
-          <Texte doux>
-            Règles provisoires : {regles.actions_par_tour} actions par tour, main de départ de {regles.main_depart}{' '}
-            cartes.
-          </Texte>
+        <Panneau style={styles.partieLibre}>
+          <PastilleIcone icone="◎" taille={40} />
+          <View style={styles.flex}>
+            <Texte>Fais tomber la moyenne adverse sous 1.</Texte>
+            <Texte doux style={styles.petit}>
+              Règles provisoires : {regles.actions_par_tour} actions par tour, main de départ de {regles.main_depart}{' '}
+              cartes.
+            </Texte>
+          </View>
         </Panneau>
         <SousTitre>Adversaire</SousTitre>
         <View style={styles.choixRangee}>
           <Choix
             actif={mode === 'ordinateur'}
+            icone="◈"
             titre="Partir en partiel"
             detail="Contre l'ordinateur"
             onPress={() => setMode('ordinateur')}
           />
-          <Choix actif={mode === 'deux'} titre="À deux" detail="Sur cet appareil" onPress={() => setMode('deux')} />
+          <Choix actif={mode === 'deux'} icone="⚇" titre="À deux" detail="Sur cet appareil" onPress={() => setMode('deux')} />
         </View>
         <SousTitre>Deck</SousTitre>
         <Panneau>
@@ -916,9 +920,10 @@ export default function Combat() {
           ) : null}
         </View>
 
-        {/* Plateau : son camp à gauche, l'adversaire à droite, les salles de classe face à face. */}
+        {/* Plateau : son camp à gauche, l'adversaire à droite, les salles de classe face à face.
+            Voile léger : le ciel étoilé du jeu se voit à travers, comme dans Figma. */}
         <LinearGradient
-          colors={['#2A1238', '#1B0B26', '#2A1238']}
+          colors={['rgba(42,18,56,0.45)', 'rgba(22,9,32,0.2)', 'rgba(42,18,56,0.45)']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.plateau, { top: d.plateau.y, height: d.plateau.hauteur }]}
@@ -1149,25 +1154,29 @@ export default function Combat() {
   );
 }
 
+// Choix de l'adversaire, comme dans Figma : pastille d'icône, doré quand il est choisi.
 function Choix({
   actif,
+  icone,
   titre,
   detail,
   onPress,
 }: {
   actif: boolean;
+  icone: string;
   titre: string;
   detail: string;
   onPress: () => void;
 }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.choix, actif && styles.choixActif]}
-      accessibilityState={{ selected: actif }}
-    >
-      <Text style={[styles.choixTitre, actif && styles.choixTitreActif]}>{titre}</Text>
-      <Text style={styles.choixDetail}>{detail}</Text>
+    <Pressable onPress={onPress} style={styles.choix} accessibilityRole="button" accessibilityState={{ selected: actif }}>
+      <Panneau or={actif} style={styles.choixPanneau}>
+        <PastilleIcone icone={icone} or={actif} taille={38} />
+        <View style={styles.flex}>
+          <Text style={[styles.choixTitre, actif && styles.choixTitreActif]}>{titre}</Text>
+          <Text style={styles.choixDetail}>{detail}</Text>
+        </View>
+      </Panneau>
     </Pressable>
   );
 }
@@ -1187,10 +1196,14 @@ const styles = StyleSheet.create({
   },
   defiNom: {
     color: couleurs.orClair,
-    fontSize: 22,
-    fontWeight: '900',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    fontFamily: polices.titreGras,
+    fontSize: 30,
+    lineHeight: 40,
+  },
+  partieLibre: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
   },
   serie: {
     color: couleurs.orClair,
@@ -1216,22 +1229,19 @@ const styles = StyleSheet.create({
   },
   choix: {
     flex: 1,
-    padding: 14,
-    gap: 4,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: couleurs.violet,
-    backgroundColor: couleurs.panneau,
   },
-  choixActif: {
-    borderColor: couleurs.or,
-    backgroundColor: couleurs.panneauClair,
-    boxShadow: `0px 0px 12px rgba(216,169,59,0.45)`,
+  choixPanneau: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
   },
   choixTitre: {
     color: couleurs.texte,
-    fontSize: 15,
-    fontWeight: '900',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 0.6,
     textTransform: 'uppercase',
   },
   choixTitreActif: {
@@ -1239,7 +1249,8 @@ const styles = StyleSheet.create({
   },
   choixDetail: {
     color: couleurs.texteDoux,
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '500',
   },
   // Écran de jeu : tout y est placé à la main (voir disposition.ts), rien ne défile.
   table: {

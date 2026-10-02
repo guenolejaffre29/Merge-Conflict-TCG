@@ -46,6 +46,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (GornSoup) : les cartes sort ont leur propre design dans Figma (page « Sorts », 33 sorts × Commune, Holographique et Full Art) : cadre bleu nuit, nom dans un bandeau, hexagone + / − / ± (vert bonus, rouge malus, or au choix, gris sans type), illustration en arche, ruban « SORT · BONUS », effet centré. Pas d'attaque ni de cœur, pas de médaillon de catégorie en haut. Dans le jeu depuis le 2026-10-02 : `CarteSort` de `src/components/carte/CarteSort.tsx`, appelé par `CarteVisuelle` pour tout sort (Collection, boosters, combat, decks).
 - 2026-10-02 (Mity) : les admins ajoutent et modifient les cartes depuis l'appli (Compte > « Modifier les cartes »). Ces cartes sont dans Firestore (`cartes/{id}`) et, au lancement, remplacent ou complètent celles de `data/cartes/`, avec la même validation (`avecModifs()` / `utiliserModifs()` de `src/donnees/`). `donnees()` renvoie donc les cartes du jeu avec celles en ligne ; `donneesDuJeu()` donne `data/` seul.
 - 2026-10-02 (GornSoup) : chances de Full Art, Alternative et Alternative Full Art divisées par deux environ (5 / 5 / 2 %, dernière carte 8 / 7 / 4 %), le reste va à la Commune (62,5 %, dernière carte 60 %) ; Holographique, Secrète et Légendaire inchangées.
+- 2026-10-02 (GornSoup) : les écrans suivent les pages Figma « Accueil » et « … (écran) » : ciel étoilé en image derrière tout (`FondEtoile`), titres en Playfair Display, bandeau, barre d'onglets flottante (`BarreOnglets`), panneaux, tuiles, puces et boutons de `ui.tsx` refaits ; plus d'hémicycle sur l'accueil (scène du sachet et panneau des chances). Détails dans `docs/graphisme.md`.
 
 ## Conventions
 
@@ -63,12 +64,17 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-sz7ff1` | Style Figma des pages dans le jeu (accueil, Collection, Quêtes, Compte, Combat) | `src/theme/theme.ts`, `src/components/ui.tsx`, `src/components/accueil/`, `src/app/(onglets)/index.tsx`, `collection.tsx`, `quetes.tsx`, `compte.tsx`, barre d'onglets de `(onglets)/_layout.tsx` ; dans `combat.tsx`, seulement l'écran de départ |
 | `claude/project-thread-nwnj7d` | Étape 11 : parties en ligne et classement | `src/partiesEnLigne/`, `src/app/(onglets)/combat.tsx`, `src/app/(onglets)/_layout.tsx`, `src/app/(onglets)/ami.tsx`, `src/historique/`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-sz7ff1` · style Figma des pages dans le jeu
+- Demande de GornSoup : le style des pages Figma est dans le jeu, PC et téléphone. Fond `assets/fond-nuit.jpg` (le décor Figma exporté puis posé sur le dégradé du cadre), Playfair Display (`expo-font`, `@expo-google-fonts/playfair-display`), `BandeauJeu` et `DonnerAvis` refaits, nouvelle `BarreOnglets` (barre personnalisée de `Tabs`), `ui.tsx` refait (`Panneau`, `TuileStat`, `Puce`, `Gemme`, `PastilleIcone`, `Bouton`, `FondEtoile`), dégradés et gemmes dans `theme.ts`.
+- Accueil : `Hemicycle` supprimé, `SceneBooster` à sa place ; Collection, Quêtes et Compte restylés ; Combat : écran de départ (`Choix`, défi) et voile du plateau, rien d'autre (une autre session y travaille).
+- Appris : un dégradé Figma avec `gradientTransform` `[[0,-1,1],[1,0,0]]` va du bas (arrêt 0) vers le haut ; un `boxShadow` dans une `ScrollView` horizontale est coupé sans marge verticale (`RangeeDefilante` en a une) ; `figma.com` est bloqué par le proxy, les images Figma passent par `get_screenshot` en base64.
+- Reste : essai sur téléphone ; les autres écrans (decks, ami, retours, éditeur) prennent le style par les briques communes mais n'ont pas de maquette.
 
 ### 2026-10-02 · `claude/project-thread-sz7ff1` · autres pages dans Figma
 - Demande de GornSoup : Collection, Combat (écran de départ et plateau), Quêtes et Compte dessinés dans Figma dans le style de la page « Accueil » (nuit étoilée, panneaux à liseré doré, tuiles, barre d'onglets), PC et téléphone, une page Figma « … (écran) » chacune. Contenu et disposition de l'appli gardés, rien d'ajouté.

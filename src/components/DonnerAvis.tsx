@@ -49,10 +49,10 @@ export function BoutonAvis() {
         onPress={() => setOuverte(true)}
         accessibilityRole="button"
         accessibilityLabel="Donner mon avis"
-        style={({ pressed }) => [styles.bouton, pressed && styles.appuye]}
+        style={({ pressed }) => [styles.bouton, width < 640 && styles.boutonRond, pressed && styles.appuye]}
       >
-        <Text style={styles.boutonIcone}>💬</Text>
-        {width >= 420 ? <Text style={styles.boutonTexte}>Avis</Text> : null}
+        <Text style={styles.boutonIcone}>✎</Text>
+        {width >= 640 ? <Text style={styles.boutonTexte}>Donner mon avis</Text> : null}
       </Pressable>
       {ouverte ? <FenetreAvis onFermer={() => setOuverte(false)} /> : null}
     </>
@@ -175,27 +175,34 @@ const styles = StyleSheet.create({
     marginLeft: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minWidth: 40,
-    height: 40,
-    paddingHorizontal: 10,
-    borderRadius: 20,
+    gap: 8,
+    minWidth: 36,
+    height: 36,
+    paddingLeft: 14,
+    paddingRight: 16,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: couleurs.bordOr,
-    backgroundColor: 'rgba(58,27,77,0.7)',
+    borderColor: 'rgba(216,169,59,0.55)',
+    backgroundColor: 'rgba(58,27,77,0.6)',
     justifyContent: 'center',
+  },
+  boutonRond: {
+    width: 36,
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   appuye: {
     opacity: 0.7,
   },
   boutonIcone: {
-    fontSize: 17,
+    color: couleurs.orClair,
+    fontSize: 14,
+    fontWeight: '700',
   },
   boutonTexte: {
     color: couleurs.orClair,
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontWeight: '600',
   },
   voile: {
     flex: 1,

@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 // Couleurs et styles de l'appli, tirés des cartes d'exemple de Mity (voir docs/graphisme.md) :
 // violet et lavande pour les cartes communes, noir et or pour les raretés hautes.
 
@@ -26,19 +24,55 @@ export const couleurs = {
   bordOr: 'rgba(216,169,59,0.55)',
 } as const;
 
-// Titres en police à empattements, comme sur Hémicycle (police du système, rien à télécharger).
+// Titres en Playfair Display, comme dans le fichier Figma (chargée au lancement par `src/app/_layout.tsx`).
+// Une police par graisse : ne pas lui ajouter de `fontWeight`, le navigateur la grossirait encore.
+export const POLICES_A_CHARGER = {
+  'Playfair-SemiBold': require('@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf'),
+  'Playfair-Bold': require('@expo-google-fonts/playfair-display/700Bold/PlayfairDisplay_700Bold.ttf'),
+  'Playfair-BoldItalic': require('@expo-google-fonts/playfair-display/700Bold_Italic/PlayfairDisplay_700Bold_Italic.ttf'),
+};
+
 export const polices = {
-  titre: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, "Times New Roman", serif' }),
+  titre: 'Playfair-SemiBold',
+  titreGras: 'Playfair-Bold',
+  titreItalique: 'Playfair-BoldItalic',
 };
 
 export const degrades = {
   fond: [couleurs.nuitClaire, couleurs.nuit] as const,
-  panneau: ['rgba(58,27,77,0.85)', 'rgba(36,16,48,0.85)'] as const,
+  // Panneaux des écrans (Figma « Accueil ») : plus sombres en haut, violets en bas.
+  panneau: ['rgba(22,9,32,0.90)', 'rgba(58,27,77,0.82)'] as const,
+  // Panneau mis en valeur : brun doré en bas.
+  panneauOr: ['rgba(42,20,36,0.94)', 'rgba(74,42,26,0.92)'] as const,
+  tuile: ['rgba(36,16,48,0.90)', 'rgba(58,27,77,0.90)'] as const,
+  tuileOr: ['rgba(42,20,36,0.95)', 'rgba(74,42,26,0.95)'] as const,
+  // Pastille d'icône des tuiles (en diagonale).
+  pastille: ['#8B3FB2', '#3B1450'] as const,
+  pastilleClaire: ['#9E52C7', '#3B1450'] as const,
   or: [couleurs.orClair, couleurs.or, couleurs.orFonce] as const,
-  violet: [couleurs.violetVif, couleurs.violet, couleurs.violetFonce] as const,
+  // Gros boutons dorés (Lancer la partie, Relever le défi).
+  orBouton: ['#FFF1B5', '#F5D98A', '#D8A93B'] as const,
+  violet: ['#8B3FB2', '#541F73'] as const,
+  // Onglet ou puce choisie : brun doré en bas.
+  choisi: ['rgba(59,20,80,0.90)', 'rgba(90,58,26,0.90)'] as const,
   holo: ['#F7A8D8', '#A8C8F7', '#A8F7D0', '#F7EFA8', '#F7A8D8'] as const,
   holoOr: ['#F5D98A', '#F7A8D8', '#A8C8F7', '#F5D98A'] as const,
 };
+
+// Gemme de chaque rareté (listes de chances, cartes par rareté), d'après Figma.
+export const GEMMES: Record<string, { couleurs: readonly [string, string, string]; lueur: string }> = {
+  Commune: { couleurs: ['#FFFFFF', '#9C8AAE', '#5A4A6A'], lueur: '#9C8AAE' },
+  Holographique: { couleurs: ['#F7A8D8', '#A8C8F7', '#A8F7D0'], lueur: '#A35FCF' },
+  'Full Art': { couleurs: ['#C98BE8', '#6E2F8E', '#3B1450'], lueur: '#8B3FB2' },
+  Alternative: { couleurs: ['#FFF1B5', '#E3C27A', '#8E6618'], lueur: '#E3C27A' },
+  'Alternative Full Art': { couleurs: ['#FFF1B5', '#D8A93B', '#8E6618'], lueur: '#D8A93B' },
+  Secrète: { couleurs: ['#FFFFFF', '#FFF1B5', '#D8A93B'], lueur: '#FFF1B5' },
+  Légendaire: { couleurs: ['#FF8FE0', '#FFE38F', '#8FD4FF'], lueur: '#FFE38F' },
+};
+
+export function gemme(rarete: string) {
+  return GEMMES[rarete] ?? GEMMES.Commune;
+}
 
 type Degrade = readonly [string, string, ...string[]];
 

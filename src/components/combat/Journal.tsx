@@ -40,7 +40,7 @@ export function Journal({ zone, lignes, premiereNouvelle }: Props) {
         );
       })}
       {/* Les messages les plus anciens s'effacent en sortant par le haut. */}
-      <LinearGradient colors={['#2A1238', 'rgba(42,18,56,0)']} style={styles.fondu} />
+      <LinearGradient colors={['rgba(22,9,32,0.9)', 'rgba(22,9,32,0)']} style={styles.fondu} />
     </View>
   );
 }
