@@ -1,7 +1,7 @@
 // Ce qu'il faut pour dessiner une carte, à partir de son identifiant.
 
 import { donnees, estSecrete, raretesDeCarte } from '../../donnees';
-import type { CategorieSort, TypeSort } from '../../donnees/types';
+import type { CategorieSort, Donnees, TypeSort } from '../../donnees/types';
 
 export type InfosCarte = {
   id: string;
@@ -32,8 +32,9 @@ export const LIBELLES_CATEGORIE: Record<CategorieSort, string> = {
   autres: 'Sort spécial',
 };
 
-export function infosCarte(idCarte: string): InfosCarte | null {
-  const { personnages, sorts } = donnees();
+// `d` : d'autres données que celles du jeu, pour l'aperçu de l'éditeur de cartes.
+export function infosCarte(idCarte: string, d: Donnees = donnees()): InfosCarte | null {
+  const { personnages, sorts } = d;
   const total = personnages.length + sorts.length;
   const iPerso = personnages.findIndex((p) => p.id === idCarte);
   if (iPerso >= 0) {
@@ -50,7 +51,7 @@ export function infosCarte(idCarte: string): InfosCarte | null {
       categorie: null,
       typeSort: null,
       secrete: estSecrete(p),
-      raretes: raretesDeCarte(p.id),
+      raretes: raretesDeCarte(p.id, d),
       numero: iPerso + 1,
       total,
     };
@@ -70,7 +71,7 @@ export function infosCarte(idCarte: string): InfosCarte | null {
       categorie: s.categorie,
       typeSort: s.type,
       secrete: false,
-      raretes: raretesDeCarte(s.id),
+      raretes: raretesDeCarte(s.id, d),
       numero: personnages.length + iSort + 1,
       total,
     };

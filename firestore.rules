@@ -104,7 +104,7 @@ service cloud.firestore {
       allow delete: if connecte() && resource.data.de == request.auth.uid;
     }
 
-    // Admins : ceux qui lisent les retours des joueurs. Un document admins/{uid} (vide) se crée
+    // Admins : ceux qui lisent les retours des joueurs et modifient les cartes. Un document admins/{uid} (vide) se crée
     // à la main dans la console Firebase ; chacun peut seulement vérifier s'il en fait partie.
     function estAdmin() {
       return connecte() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
@@ -138,6 +138,25 @@ service cloud.firestore {
       allow update: if estAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lu'])
         && request.resource.data.lu is bool;
+    }
+
+    // Cartes ajoutées ou modifiées par les admins (éditeur de cartes) : tout le monde les lit au
+    // lancement du jeu, même sans compte ; seuls les admins les écrivent. Le jeu vérifie chaque
+    // carte comme les fichiers de data/ et laisse de côté celles qui ne passent pas.
+    match /cartes/{id} {
+      allow read: if true;
+      allow create, update: if estAdmin()
+        && id.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && request.resource.data.keys().hasOnly(['genre', 'nom', 'contenu', 'modifie', 'par'])
+        && request.resource.data.keys().hasAll(['genre', 'nom', 'contenu', 'modifie', 'par'])
+        && request.resource.data.genre in ['personnage', 'sort']
+        && request.resource.data.nom is string
+        && request.resource.data.nom.size() <= 100
+        && request.resource.data.contenu is string
+        && request.resource.data.contenu.size() <= 20000
+        && request.resource.data.modifie == request.time
+        && request.resource.data.par == request.auth.uid;
+      allow delete: if estAdmin();
     }
   }
 }

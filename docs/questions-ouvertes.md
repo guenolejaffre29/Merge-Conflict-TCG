@@ -48,6 +48,7 @@ Points que le document de départ ne tranche pas encore.
 - Succès (provisoire) : 14 succès d'exemple dans `data/succes.json`, sans récompense pour l'instant. Faut-il une récompense (boosters, photo de profil, dos de carte) ?
 - Statistiques de combat : une partie abandonnée ne compte pas (ni défaite, ni quête). Faut-il la compter comme une défaite ?
 - Retours des joueurs (étape 19, demandée par Mity le 30/09/2026) : on peut envoyer un retour sans compte, pour que les testeurs sur téléphone (où la connexion Google n'arrive qu'à l'étape 14) puissent le faire. Les règles limitent la taille des messages, mais rien n'empêche quelqu'un d'en envoyer beaucoup : si ça arrive, on pourra exiger un compte.
+- Éditeur de cartes (demandé par Mity le 02/10/2026) : les cartes modifiées dans l'appli sont en ligne seulement, pas dans `data/cartes/` ni dans Figma, alors que GornSoup voulait que la vie et l'attaque vivent dans `personnages.json`. Faut-il recopier régulièrement les cartes en ligne dans le dépôt ? Pas d'illustration pour les nouvelles cartes (l'envoi d'images demande le forfait Blaze de Firebase).
 - Recyclage (étape 18) : combien de points rapporte une carte selon sa rareté, combien coûte un booster, et peut-on recycler autre chose que les doubles ?
 
 ## Technique

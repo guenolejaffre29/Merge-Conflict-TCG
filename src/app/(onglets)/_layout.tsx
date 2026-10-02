@@ -4,6 +4,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area
 
 import { AmisProvider } from '../../amis/AmisProvider';
 import { BoostersProvider } from '../../boosters/BoostersProvider';
+import { useCartesEnLigne } from '../../cartesEnLigne/CartesEnLigneProvider';
 import { CollectionProvider } from '../../collection/CollectionProvider';
 import { BandeauJeu } from '../../components/BandeauJeu';
 import { PleinEcranProvider, usePleinEcran } from '../../components/PleinEcran';
@@ -31,6 +32,9 @@ function icone(symbole: string) {
 }
 
 export default function OngletsLayout() {
+  // Rien n'est affiché avant que les cartes du jeu soient choisies (écran d'accueil par-dessus).
+  const { pret } = useCartesEnLigne();
+  if (!pret) return null;
   return (
     <ReglagesProvider>
       <CompteProvider>
@@ -109,6 +113,8 @@ function Onglets() {
           <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
           {/* Retours des joueurs, pour les admins, ouvert depuis l'onglet Compte. */}
           <Tabs.Screen name="retours" options={{ title: 'Retours', href: null }} />
+          {/* Éditeur de cartes, pour les admins, ouvert depuis l'onglet Compte. */}
+          <Tabs.Screen name="editeur" options={{ title: 'Cartes', href: null }} />
         </Tabs>
       </SafeAreaInsetsContext.Provider>
       <SuccesAutomatiques />

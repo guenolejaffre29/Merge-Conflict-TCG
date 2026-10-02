@@ -91,12 +91,15 @@ export default function Compte() {
             <Texte>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
             <Texte doux>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
             {admin ? (
-              <Bouton
-                titre="Lire les retours des joueurs"
-                variante="violet"
-                petit
-                onPress={() => router.push('/retours')}
-              />
+              <>
+                <Bouton
+                  titre="Lire les retours des joueurs"
+                  variante="violet"
+                  petit
+                  onPress={() => router.push('/retours')}
+                />
+                <Bouton titre="Modifier les cartes" variante="violet" petit onPress={() => router.push('/editeur')} />
+              </>
             ) : null}
             <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />
           </>

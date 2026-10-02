@@ -2,6 +2,8 @@
 
 Toutes les valeurs du jeu sont dans des fichiers JSON du dossier [data/](../data/), jamais dans le code. On peut les changer sans toucher au TypeScript : l'appli les relit à chaque démarrage et les vérifie.
 
+Les admins peuvent aussi ajouter ou modifier des personnages et des sorts depuis l'appli (Compte > « Modifier les cartes », voir [application.md](application.md)). Ces cartes sont en ligne : au lancement, elles remplacent celle de `data/cartes/` qui a le même identifiant, ou s'ajoutent à la liste. Elles passent les mêmes vérifications ; une carte en ligne refusée est laissée de côté et signalée dans l'éditeur.
+
 | Fichier | Contenu |
 | --- | --- |
 | [data/cartes/personnages.json](../data/cartes/personnages.json) | Les personnages : vie, attaque, effet, description |

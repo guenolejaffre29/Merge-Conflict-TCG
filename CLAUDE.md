@@ -44,6 +44,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-01 (GornSoup) : en combat, plus de mention « essai » sur les cartes ; le nombre d'actions restantes (« 2 actions ») est au-dessus du cadre du joueur dont c'est le tour, hors du cadre. Chaque joueur a sur le plateau une pioche (pile de dos de cartes, compteur à côté) et une défausse (cartes licenciées empilées face visible) de la taille d'une carte, dans une même colonne : à droite en miroir de l'en-tête sur PC, sous la salle de classe sur téléphone. Une carte piochée vole de la pioche à la main, une carte licenciée ou un sort joué vole à la défausse ; la barre d'onglets est cachée pendant une partie (`useDemanderPleinEcran()` de `src/components/PleinEcran.tsx`) ; le nom des cartes est toujours écrit en entier, plus petit s'il le faut. Sur PC, le journal de la partie est à gauche du plateau, sans cadre, un message après l'autre ; l'ordinateur joue plus lentement.
 - 2026-10-01 (GornSoup) : l'ouverture des boosters suit le déroulé de Pokémon TCG Pocket (découpe au doigt, pile qu'on chasse, rares face cachée, récapitulatif), avec nos propres visuels et sons ; décrite dans `docs/graphisme.md`.
 - 2026-10-02 (GornSoup) : les cartes sort ont leur propre design dans Figma (page « Sorts », 33 sorts × Commune, Holographique et Full Art) : cadre bleu nuit, nom dans un bandeau, hexagone + / − / ± (vert bonus, rouge malus, or au choix, gris sans type), illustration en arche, ruban « SORT · BONUS », effet centré. Pas d'attaque ni de cœur, pas de médaillon de catégorie en haut. Pas encore dans le jeu.
+- 2026-10-02 (Mity) : les admins ajoutent et modifient les cartes depuis l'appli (Compte > « Modifier les cartes »). Ces cartes sont dans Firestore (`cartes/{id}`) et, au lancement, remplacent ou complètent celles de `data/cartes/`, avec la même validation (`avecModifs()` / `utiliserModifs()` de `src/donnees/`). `donnees()` renvoie donc les cartes du jeu avec celles en ligne ; `donneesDuJeu()` donne `data/` seul.
 
 ## Conventions
 
@@ -61,11 +62,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Éditeur de cartes pour les admins (demande de Mity) | `src/donnees/index.ts`, `src/cartesEnLigne/`, `src/app/(onglets)/editeur.tsx`, `src/app/_layout.tsx`, `src/components/EcranAccueil.tsx`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-nwnj7d` · éditeur de cartes pour les admins
+- Demande de Mity : page `src/app/(onglets)/editeur.tsx` (onglet caché, bouton « Modifier les cartes » dans le Compte pour les admins). Liste des personnages et des sorts, formulaire avec aperçu dans chaque rareté (`src/components/editeur/`), effet programmé choisi par type avec ses champs (`FORMES` de `effets.ts`, maintenant exporté ; listes d'effets en JSON).
+- Cartes en ligne : documents `cartes/{id}` (carte en JSON dans `contenu`), lus au lancement par `CartesEnLigneProvider` (racine, 2,5 s au plus pendant l'écran d'accueil, sinon copie de l'appareil) puis appliqués par `utiliserModifs()` ; `(onglets)/_layout.tsx` attend `pret`. Une modification pendant que le jeu est ouvert compte au lancement suivant (bouton « Relancer le jeu » dans l'éditeur).
+- `infosCarte(id, d)` et `raretesDeCarte(id, d)` acceptent d'autres données (aperçu). Logique pure testée : `avecModifs()` et `src/cartesEnLigne/edition.ts` (toutes les cartes du jeu font l'aller-retour formulaire → carte sans changer).
+- `firestore.rules` : `cartes` lisible par tous, écrite par les admins seulement (17 cas testés à l'émulateur). Vérifié dans le navigateur avec les émulateurs : Kamp modifié, valeur refusée, nouveau personnage avec effet, sort modifié, retour à la version du jeu, joueur sans compte qui reçoit la nouvelle carte. Reste : republier les règles ; les cartes en ligne ne vont ni dans `data/` ni dans Figma.
 
 ### 2026-10-02 · `claude/project-thread-sz7ff1` · cartes sort dans Figma
 - Demande de GornSoup : design des sorts proposé sur la page Figma « Sorts (proposition) » (3 exemples par version), retouché (médaillon de catégorie retiré), puis décliné sur la page « Sorts » : 33 sorts en Commune, Holographique et Full Art d'après `data/cartes/sorts.json` (numéros 051/83 à 083/83). Dépôt pas touché hormis ce fichier.

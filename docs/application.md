@@ -38,8 +38,14 @@ Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvr
 - Vitrine d'exposition.
 - Réglages de l'appareil : sons et vibrations.
 - Succès (décrits dans `data/succes.json`) : ils se débloquent tout seuls, avec une bannière, et se voient aussi sur la page d'un ami.
-- Pour les admins (Mity, GornSoup) : « Lire les retours des joueurs ».
+- Pour les admins (Mity, GornSoup) : « Lire les retours des joueurs » et « Modifier les cartes ».
 
 ## Donner mon avis
 
 Le bouton 💬 en haut à droite du bandeau, sur tous les onglets (même en combat), ouvre une fenêtre pour signaler un bug, proposer une idée ou écrire autre chose. Partent avec le message : l'onglet ouvert, la version de l'appli, l'appareil (système, modèle ou navigateur, taille de l'écran) et, si le joueur est connecté, son compte et son pseudo. On peut envoyer sans compte. Les admins lisent les retours dans le Compte (« Lire les retours des joueurs »), les marquent lus ou les effacent ; ils sont aussi dans la console Firebase (Firestore, collection `retours`).
+
+## Éditeur de cartes (admins)
+
+« Modifier les cartes » dans le Compte ouvre la liste des personnages et des sorts. On touche une carte pour la modifier, ou « + Nouveau personnage » / « + Nouveau sort » pour en ajouter une : nom, description, vie, attaque, raretés, effet (nom, texte et effet programmé avec ses valeurs et sa cible) pour un personnage ; catégorie, type, texte et effet programmé pour un sort. L'aperçu montre la carte dans chacune de ses raretés.
+
+La carte est vérifiée comme les fichiers de `data/` : tant qu'une valeur est refusée, l'erreur s'affiche et on ne peut pas enregistrer. « Enregistrer pour tous » l'envoie en ligne (Firestore, collection `cartes`) ; chaque joueur la reçoit au lancement suivant du jeu, et la garde sur son appareil pour jouer sans réseau. Une carte modifiée peut « Revenir à la version du jeu » ; une carte ajoutée peut être retirée (ceux qui l'ont gardent leurs exemplaires mais ne la voient plus). Les cartes en ligne ne vont ni dans `data/cartes/` ni dans Figma.

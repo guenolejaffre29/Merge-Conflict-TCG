@@ -69,7 +69,9 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
   const idsPersonnages = new Set(personnages.valeur.map((p) => p.id));
   const erreurs = sorts.valeur
     .filter((s) => idsPersonnages.has(s.id))
-    .map((s) => `data/cartes/sorts.json, carte "${s.nom}" : l'identifiant "${s.id}" est déjà utilisé par un personnage.`);
+    .map(
+      (s) => `data/cartes/sorts.json, carte "${s.nom}" : l'identifiant "${s.id}" est déjà utilisé par un personnage.`,
+    );
   if (erreurs.length > 0) return { ok: false, erreurs };
   return {
     ok: true,
@@ -88,13 +90,84 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
 // Résultat de la validation des fichiers de data/, calculé une fois au démarrage.
 export const chargement = validerDonnees(SOURCES);
 
+// Données du jeu en cours : celles de data/, plus les cartes modifiées en ligne par les admins
+// (voir utiliserModifs).
+let actives: Donnees | null = chargement.ok ? chargement.valeur : null;
+
 // Données validées. À n'utiliser qu'une fois l'appli démarrée : l'écran racine
 // affiche les erreurs à la place de l'appli quand chargement.ok est faux.
 export function donnees(): Donnees {
-  if (!chargement.ok) {
-    throw new Error(`Données invalides :\n${chargement.erreurs.join('\n')}`);
+  if (!chargement.ok || actives === null) {
+    throw new Error(`Données invalides :\n${chargement.ok ? '' : chargement.erreurs.join('\n')}`);
   }
+  return actives;
+}
+
+// Données de data/ seules, sans les modifications en ligne.
+export function donneesDuJeu(): Donnees {
+  if (!chargement.ok) throw new Error('Données invalides.');
   return chargement.valeur;
+}
+
+// Carte ajoutée ou modifiée en ligne par un admin (éditeur de cartes) : elle remplace la carte
+// de data/cartes/ qui a le même identifiant, ou s'ajoute à la fin de la liste.
+export type GenreCarte = 'personnage' | 'sort';
+export type ModifCarte = { id: string; genre: GenreCarte; carte: unknown };
+
+export type BilanModifs = {
+  donnees: Donnees;
+  // Identifiants des modifications gardées, et de celles laissées de côté avec leurs erreurs.
+  retenues: string[];
+  rejetees: { id: string; erreurs: string[] }[];
+};
+
+function avecCarte(liste: unknown, modif: ModifCarte): unknown[] {
+  const cartes = Array.isArray(liste) ? [...liste] : [];
+  const indice = cartes.findIndex(
+    (c) => typeof c === 'object' && c !== null && (c as { id?: unknown }).id === modif.id,
+  );
+  if (indice >= 0) cartes[indice] = modif.carte;
+  else cartes.push(modif.carte);
+  return cartes;
+}
+
+// Applique les modifications une à une par-dessus data/ : une modification qui rendrait les
+// données invalides (validées comme les fichiers de data/) est laissée de côté.
+// null si les fichiers de data/ sont eux-mêmes invalides.
+export function avecModifs(modifs: ModifCarte[]): BilanModifs | null {
+  if (!chargement.ok) return null;
+  let sources = SOURCES;
+  let resultat: Donnees = chargement.valeur;
+  const retenues: string[] = [];
+  const rejetees: BilanModifs['rejetees'] = [];
+  for (const modif of modifs) {
+    const carte = modif.carte as { id?: unknown } | null;
+    if (typeof carte !== 'object' || carte === null || carte.id !== modif.id) {
+      rejetees.push({ id: modif.id, erreurs: [`La carte "${modif.id}" n'a pas le bon identifiant.`] });
+      continue;
+    }
+    const essai: Sources =
+      modif.genre === 'personnage'
+        ? { ...sources, personnages: avecCarte(sources.personnages, modif) }
+        : { ...sources, sorts: avecCarte(sources.sorts, modif) };
+    const valide = validerDonnees(essai);
+    if (valide.ok) {
+      sources = essai;
+      resultat = valide.valeur;
+      retenues.push(modif.id);
+    } else {
+      rejetees.push({ id: modif.id, erreurs: valide.erreurs });
+    }
+  }
+  return { donnees: resultat, retenues, rejetees };
+}
+
+// Le jeu prend les cartes modifiées en ligne. Appelé au lancement, avant d'afficher les onglets :
+// les écrans lisent donnees() sans s'attendre à ce qu'elles changent pendant qu'ils sont affichés.
+export function utiliserModifs(modifs: ModifCarte[]): BilanModifs | null {
+  const bilan = avecModifs(modifs);
+  if (bilan) actives = bilan.donnees;
+  return bilan;
 }
 
 // Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
@@ -127,8 +200,8 @@ export function estSecrete(carte: { raretes: string[] }): boolean {
 }
 
 // Raretés dans lesquelles existe une carte (personnage ou sort), dans l'ordre de data/boosters.json.
-export function raretesDeCarte(idCarte: string): string[] {
-  const { personnages, boosters } = donnees();
+export function raretesDeCarte(idCarte: string, d: Donnees = donnees()): string[] {
+  const { personnages, boosters } = d;
   const toutes = boosters.raretes.map((r) => r.nom);
   const personnage = personnages.find((p) => p.id === idCarte);
   const siennes = personnage ? personnage.raretes : (boosters.raretes_des_sorts ?? toutes);

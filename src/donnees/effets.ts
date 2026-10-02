@@ -86,9 +86,9 @@ export function estReaction(regle: RegleEffet): regle is RegleReaction {
 }
 
 // Pour chaque type : ses champs propres et la forme de chacun.
-type Forme = 'entier_non_nul' | 'entier_positif' | 'entier' | 'camp' | 'quand' | 'cible' | 'cible_carte' | 'liste';
+export type Forme = 'entier_non_nul' | 'entier_positif' | 'entier' | 'camp' | 'quand' | 'cible' | 'cible_carte' | 'liste';
 
-const FORMES: Record<TypeEffet, Record<string, Forme>> = {
+export const FORMES: Record<TypeEffet, Record<string, Forme>> = {
   moyenne: { valeur: 'entier_non_nul', joueur: 'camp' },
   fixer_moyenne: { valeur: 'entier_positif', joueur: 'camp' },
   actions: { valeur: 'entier_non_nul', joueur: 'camp', quand: 'quand' },

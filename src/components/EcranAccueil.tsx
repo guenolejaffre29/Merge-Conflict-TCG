@@ -1,9 +1,11 @@
 // Écran d'accueil au lancement : le logo de l'écran de démarrage (app.json) reste à la même
-// place, s'illumine et grandit, puis tout s'efface sur l'appli. Un toucher le passe.
+// place, s'illumine et grandit, puis tout s'efface sur l'appli. Un toucher le passe (une fois
+// les cartes du jeu prêtes).
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 
+import { useCartesEnLigne } from '../cartesEnLigne/CartesEnLigneProvider';
 import { couleurs } from '../theme/theme';
 import { Rayons } from './carte/dessins';
 
@@ -22,6 +24,9 @@ export function EcranAccueil() {
   const [sortie] = useState(() => new Animated.Value(0));
   const [tour] = useState(() => new Animated.Value(0));
   const ferme = useRef(false);
+  // L'écran reste tant que les cartes du jeu ne sont pas choisies (cartes modifiées en ligne).
+  const { pret } = useCartesEnLigne();
+  const [animationFinie, setAnimationFinie] = useState(false);
 
   const fermer = useCallback(() => {
     if (ferme.current) return;
@@ -48,10 +53,14 @@ export function EcranAccueil() {
       }),
       Animated.delay(PAUSE),
     ]).start(({ finished }) => {
-      if (finished) fermer();
+      if (finished) setAnimationFinie(true);
     });
     return () => rotation.stop();
-  }, [entree, tour, fermer]);
+  }, [entree, tour]);
+
+  useEffect(() => {
+    if (animationFinie && pret) fermer();
+  }, [animationFinie, pret, fermer]);
 
   if (!visible) return null;
   const rayons = Math.max(width, height) * 1.2;
@@ -63,7 +72,11 @@ export function EcranAccueil() {
         { opacity: sortie.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) },
       ]}
     >
-      <Pressable onPress={fermer} accessibilityLabel="Passer l’écran d’accueil" style={styles.centre}>
+      <Pressable
+        onPress={() => setAnimationFinie(true)}
+        accessibilityLabel="Passer l’écran d’accueil"
+        style={styles.centre}
+      >
         <Animated.View
           style={[
             styles.rayons,

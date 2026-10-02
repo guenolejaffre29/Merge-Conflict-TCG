@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StyleSheet, View } from 'react-native';
 
+import { CartesEnLigneProvider } from '../cartesEnLigne/CartesEnLigneProvider';
 import { EcranAccueil } from '../components/EcranAccueil';
 import { ErreursDonnees } from '../components/ErreursDonnees';
 import { chargement } from '../donnees';
@@ -26,8 +27,11 @@ export default function RootLayout() {
   }
   return (
     <View style={styles.racine} onLayout={cacherDemarrage}>
-      <Stack screenOptions={{ headerShown: false }} />
-      <EcranAccueil />
+      {/* Les onglets attendent les cartes modifiées en ligne, pendant l'écran d'accueil. */}
+      <CartesEnLigneProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+        <EcranAccueil />
+      </CartesEnLigneProvider>
     </View>
   );
 }
