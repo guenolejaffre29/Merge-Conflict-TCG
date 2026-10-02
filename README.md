@@ -104,6 +104,7 @@ merge-conflict-tcg/
 │   ├── boosters/           Tirage des boosters
 │   ├── collection/         Collection du joueur
 │   ├── quetes/             Quêtes
+│   ├── retours/            Retours des joueurs (bug, idée) et page des admins
 │   └── compte/             Compte, amis, profil
 └── assets/                 Logo, icônes de l'appli, sons et illustrations des cartes
 ```

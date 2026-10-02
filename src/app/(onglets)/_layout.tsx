@@ -107,6 +107,8 @@ function Onglets() {
           <Tabs.Screen name="decks" options={{ title: 'Decks', href: null }} />
           {/* Profil d'un ami, ouvert depuis l'onglet Compte. */}
           <Tabs.Screen name="ami" options={{ title: 'Ami', href: null }} />
+          {/* Retours des joueurs, pour les admins, ouvert depuis l'onglet Compte. */}
+          <Tabs.Screen name="retours" options={{ title: 'Retours', href: null }} />
         </Tabs>
       </SafeAreaInsetsContext.Provider>
       <SuccesAutomatiques />

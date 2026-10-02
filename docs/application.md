@@ -38,3 +38,8 @@ Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvr
 - Vitrine d'exposition.
 - Réglages de l'appareil : sons et vibrations.
 - Succès (décrits dans `data/succes.json`) : ils se débloquent tout seuls, avec une bannière, et se voient aussi sur la page d'un ami.
+- Pour les admins (Mity, GornSoup) : « Lire les retours des joueurs ».
+
+## Donner mon avis
+
+Le bouton 💬 en haut à droite du bandeau, sur tous les onglets (même en combat), ouvre une fenêtre pour signaler un bug, proposer une idée ou écrire autre chose. Partent avec le message : l'onglet ouvert, la version de l'appli, l'appareil (système, modèle ou navigateur, taille de l'écran) et, si le joueur est connecté, son compte et son pseudo. On peut envoyer sans compte. Les admins lisent les retours dans le Compte (« Lire les retours des joueurs »), les marquent lus ou les effacent ; ils sont aussi dans la console Firebase (Firestore, collection `retours`).

@@ -8,6 +8,13 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 - `synchro.ts` : règles de synchronisation, en logique pure et testées.
 - Amis et profil public : voir `src/amis/` (documents `profils/{uid}`, `codes/{code}`, `joueurs/{uid}/demandes/{de}` et `joueurs/{uid}/amis/{ami}`).
 - Échanges : voir `src/echanges/` (documents `echanges/{id}`) ; les amis d'un joueur peuvent lire sa collection pour choisir quoi lui demander.
+- Retours des joueurs : voir `src/retours/` (documents `retours/{id}`). Tout le monde peut en envoyer, même sans compte ; seuls les admins les lisent.
+
+## Devenir admin (lire les retours des joueurs)
+
+1. Se connecter dans l'appli, puis ouvrir le Compte : la page « Retours des joueurs » (adresse `/retours`) affiche l'identifiant du compte. Il est aussi dans la console Firebase, Authentication > Utilisateurs, colonne « UID utilisateur ».
+2. Dans la console Firebase, Firestore Database > Données : créer la collection `admins` avec un document dont l'identifiant est cet UID, sans aucun champ.
+3. Le bouton « Lire les retours des joueurs » apparaît dans le Compte. Personne ne peut se nommer admin depuis l'appli.
 
 ## Règles de synchronisation
 

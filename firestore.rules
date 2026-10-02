@@ -103,5 +103,41 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut']);
       allow delete: if connecte() && resource.data.de == request.auth.uid;
     }
+
+    // Admins : ceux qui lisent les retours des joueurs. Un document admins/{uid} (vide) se crée
+    // à la main dans la console Firebase ; chacun peut seulement vérifier s'il en fait partie.
+    function estAdmin() {
+      return connecte() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if estMoi(uid);
+    }
+
+    // Retours des joueurs (bug, idée, autre) : tout le monde peut en envoyer, même sans compte,
+    // avec les mêmes limites que src/retours/retours.ts ; seuls les admins les lisent, les
+    // marquent lus ou les effacent.
+    match /retours/{id} {
+      function texteCourt(valeur, longueur) {
+        return valeur is string && valeur.size() <= longueur;
+      }
+
+      allow create: if request.resource.data.keys().hasOnly(['type', 'texte', 'onglet', 'version', 'appareil', 'uid', 'pseudo', 'cree', 'lu'])
+        && request.resource.data.keys().hasAll(['type', 'texte', 'onglet', 'version', 'appareil', 'uid', 'pseudo', 'cree', 'lu'])
+        && request.resource.data.type in ['bug', 'idee', 'autre']
+        && texteCourt(request.resource.data.texte, 2000)
+        && request.resource.data.texte.size() > 0
+        && texteCourt(request.resource.data.onglet, 200)
+        && texteCourt(request.resource.data.version, 40)
+        && texteCourt(request.resource.data.appareil, 200)
+        && (request.resource.data.uid == null || (connecte() && request.resource.data.uid == request.auth.uid))
+        && (request.resource.data.pseudo == null || texteCourt(request.resource.data.pseudo, 40))
+        && request.resource.data.cree == request.time
+        && request.resource.data.lu == false;
+      allow read, delete: if estAdmin();
+      allow update: if estAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lu'])
+        && request.resource.data.lu is bool;
+    }
   }
 }

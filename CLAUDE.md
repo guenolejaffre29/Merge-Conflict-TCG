@@ -60,11 +60,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étape 19 : retours des joueurs | `src/retours/` (nouveau), `src/components/BandeauJeu.tsx` (bouton à droite), `src/app/(onglets)/retours.tsx` (nouveau), `(onglets)/_layout.tsx` (onglet caché), `compte.tsx` (lien pour les admins), `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-nwnj7d` · étape 19 (retours des joueurs)
+- Bouton 💬 « Donner mon avis » à droite de `BandeauJeu` (donc sur tous les onglets, combat compris) : `src/components/DonnerAvis.tsx`, fenêtre bug / idée / autre. Partent avec : `usePathname()`, version (`expo-constants`), appareil (`decrireAppareil()`), uid et pseudo si connecté. Envoi possible sans compte (les téléphones ne peuvent pas encore se connecter).
+- `src/retours/` : logique pure testée (`retours.ts`), Firestore (`enLigne.ts`, documents `retours/{id}`), `useEstAdmin()`. Admins = documents `admins/{uid}` créés à la main dans la console ; page `src/app/(onglets)/retours.tsx` (onglet caché, bouton dans le Compte pour les admins) : non lus / tous, marquer lu, supprimer.
+- `firestore.rules` : `retours` et `admins`, 28 cas testés à l'émulateur (anciens tests toujours verts). Mity doit republier les règles et créer son document admin (marche à suivre dans `src/enLigne/README.md`).
+- Appris : `Platform.constants` est `undefined` sur le web. Vérifié dans le navigateur avec les émulateurs : envoi sans compte, envoi connecté, lecture et « marquer lu » par un admin.
 
 ### 2026-10-01 · `claude/project-thread-xblo4z` · journal à gauche du plateau, ordinateur plus lent
 - Demande de GornSoup : `Disposition.journal` (PC seulement, entre les deux en-têtes ; `null` sur téléphone, où la dernière ligne reste dans la barre du tour), composant `src/components/combat/Journal.tsx` (messages qui apparaissent l'un après l'autre à partir de `scene.journalAvant`, fondu en haut).

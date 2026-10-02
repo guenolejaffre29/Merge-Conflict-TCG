@@ -47,7 +47,7 @@ Points que le document de départ ne tranche pas encore.
 - Logo et icônes de l'appli (provisoires) : médaillon doré avec l'emblème « merge » et le nom du jeu, fabriqués par `outils/generer-logo.mjs`. Mity a-t-elle un vrai logo ?
 - Succès (provisoire) : 14 succès d'exemple dans `data/succes.json`, sans récompense pour l'instant. Faut-il une récompense (boosters, photo de profil, dos de carte) ?
 - Statistiques de combat : une partie abandonnée ne compte pas (ni défaite, ni quête). Faut-il la compter comme une défaite ?
-- Retours des joueurs : Mity veut un système pour que les joueurs signalent des bugs ou donnent leur avis (demandé le 30/09/2026) ; décrit à l'étape 19 du livre des étapes.
+- Retours des joueurs (étape 19, demandée par Mity le 30/09/2026) : on peut envoyer un retour sans compte, pour que les testeurs sur téléphone (où la connexion Google n'arrive qu'à l'étape 14) puissent le faire. Les règles limitent la taille des messages, mais rien n'empêche quelqu'un d'en envoyer beaucoup : si ça arrive, on pourra exiger un compte.
 - Recyclage (étape 18) : combien de points rapporte une carte selon sa rareté, combien coûte un booster, et peut-on recycler autre chose que les doubles ?
 
 ## Technique

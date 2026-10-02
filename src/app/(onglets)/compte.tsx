@@ -27,6 +27,7 @@ import {
   vitrineVisible,
 } from '../../profil/profil';
 import { useProfil } from '../../profil/ProfilProvider';
+import { useEstAdmin } from '../../retours/useEstAdmin';
 import { useReglages } from '../../sons/ReglagesProvider';
 import { useNotifications } from '../../notifications/NotificationsProvider';
 import { useSucces } from '../../succes/SuccesProvider';
@@ -40,6 +41,7 @@ export default function Compte() {
   const { utilisateur, pret, connexionPossible, erreur, connecter, deconnecter } = useCompte();
   const [edition, setEdition] = useState(false);
   const [choixAvatar, setChoixAvatar] = useState(false);
+  const admin = useEstAdmin();
   // Ouvrir le Compte vaut lecture des succès débloqués : leur pastille disparaît.
   const { marquerSuccesVus } = useNotifications();
   useFocusEffect(marquerSuccesVus);
@@ -88,6 +90,14 @@ export default function Compte() {
           <>
             <Texte>Connecté avec {utilisateur.email ?? utilisateur.nom ?? 'ton compte Google'}.</Texte>
             <Texte doux>Collection, decks, profil, quêtes et boosters sont sauvegardés en ligne.</Texte>
+            {admin ? (
+              <Bouton
+                titre="Lire les retours des joueurs"
+                variante="violet"
+                petit
+                onPress={() => router.push('/retours')}
+              />
+            ) : null}
             <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />
           </>
         ) : (

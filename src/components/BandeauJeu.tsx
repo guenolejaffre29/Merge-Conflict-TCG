@@ -3,8 +3,9 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { couleurs, polices } from '../theme/theme';
+import { BoutonAvis } from './DonnerAvis';
 
-// Bandeau en haut de tous les onglets : le logo et le titre du jeu.
+// Bandeau en haut de tous les onglets : le logo et le titre du jeu, et le bouton « Donner mon avis ».
 export function BandeauJeu() {
   const { top } = useSafeAreaInsets();
   return (
@@ -17,7 +18,11 @@ export function BandeauJeu() {
       />
       <View style={styles.contenu}>
         <View style={styles.logo}>
-          <Image source={require('../../assets/splash-icon.png')} style={styles.image} accessibilityIgnoresInvertColors />
+          <Image
+            source={require('../../assets/splash-icon.png')}
+            style={styles.image}
+            accessibilityIgnoresInvertColors
+          />
         </View>
         <View>
           <Text style={styles.titre}>
@@ -25,6 +30,8 @@ export function BandeauJeu() {
           </Text>
           <Text style={styles.sousTitre}>Le jeu de cartes de l’IUT info</Text>
         </View>
+        {/* Retours des joueurs, à portée de main sur tous les onglets. */}
+        <BoutonAvis />
       </View>
       {/* Filet doré en bas du bandeau. */}
       <LinearGradient

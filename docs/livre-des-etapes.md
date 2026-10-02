@@ -35,7 +35,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 16 | Outil d'équilibrage | À faire |
 | 17 | Première partie guidée | À faire |
 | 18 | Recyclage des cartes en boosters | À faire |
-| 19 | Retours des joueurs | À faire |
+| 19 | Retours des joueurs | Fait (bouton « Avis » dans le bandeau, page des retours pour les admins) ; à valider par Mity : republier `firestore.rules`, créer son document `admins/{uid}` et lire un retour envoyé depuis un téléphone |
 | 20 | Échanges entre amis | Fait, à valider par Mity avec deux vrais comptes (essayé avec deux comptes d'essai sur les émulateurs Firebase) |
 | 21 | Défi du jour | Fait, à valider par Mity (récompense et variantes provisoires dans `data/defi.json`) |
 | 22 | Historique et statistiques de combat | Fait, à valider par Mity |
