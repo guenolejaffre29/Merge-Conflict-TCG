@@ -63,6 +63,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Étape 11 : parties en ligne et classement | `src/partiesEnLigne/`, `src/app/(onglets)/combat.tsx`, `src/app/(onglets)/_layout.tsx`, `src/app/(onglets)/ami.tsx`, `src/historique/`, `firestore.rules` |
 
 ## Journal des sessions
 
