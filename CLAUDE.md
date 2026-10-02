@@ -47,6 +47,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (Mity) : les admins ajoutent et modifient les cartes depuis l'appli (Compte > « Modifier les cartes »). Ces cartes sont dans Firestore (`cartes/{id}`) et, au lancement, remplacent ou complètent celles de `data/cartes/`, avec la même validation (`avecModifs()` / `utiliserModifs()` de `src/donnees/`). `donnees()` renvoie donc les cartes du jeu avec celles en ligne ; `donneesDuJeu()` donne `data/` seul.
 - 2026-10-02 (GornSoup) : chances de Full Art, Alternative et Alternative Full Art divisées par deux environ (5 / 5 / 2 %, dernière carte 8 / 7 / 4 %), le reste va à la Commune (62,5 %, dernière carte 60 %) ; Holographique, Secrète et Légendaire inchangées.
 - 2026-10-02 (GornSoup) : les écrans suivent les pages Figma « Accueil » et « … (écran) » : ciel étoilé en image derrière tout (`FondEtoile`), titres en Playfair Display, bandeau, barre d'onglets flottante (`BarreOnglets`), panneaux, tuiles, puces et boutons de `ui.tsx` refaits ; plus d'hémicycle sur l'accueil (scène du sachet et panneau des chances). Détails dans `docs/graphisme.md`.
+- 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 
 ## Conventions
 
@@ -64,11 +65,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | Étape 11 : parties en ligne et classement | `src/partiesEnLigne/`, `src/app/(onglets)/combat.tsx`, `src/app/(onglets)/_layout.tsx`, `src/app/(onglets)/ami.tsx`, `src/historique/`, `firestore.rules` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-nwnj7d` · étape 11 (parties en ligne, classement, défis entre amis)
+- Choix de Mity. `src/partiesEnLigne/` : logique pure testée (`partieEnLigne.ts` : `rejouer`, `verifierCoup`, `aQuiApres`, `versionDuJeu`, `avecPseudos` ; `attente.ts` : jumelage, le plus récent prend le plus ancien), Firestore (`enLigne.ts` : `attente/{uid}`, `parties/{id}` avec `deck0`/`deck1`, `graine`, `coups`, `aQui`, `classement/{uid}`), `PartiesEnLigneProvider` (sous `EchangesProvider`). Écrans : choix « En ligne » et `PanneauEnLigne` dans `combat.tsx`, « Défier » dans `ami.tsx` ; l'historique a le mode `en_ligne`.
+- `firestore.rules` : tour, coups ajoutés un par un sans réécrire les anciens, fin par le perdant ou après 5 min sans jouer, classement +30 / −20 vérifié d'après la partie (71 cas à l'émulateur, anciens tests verts). Mity doit republier les règles.
+- Appris : Firestore refuse les tableaux de tableaux ; dans les règles, `liste[0:0]` lève une erreur ; l'émulateur d'authentification peut s'arrêter seul (relancer les émulateurs si « auth/network-request-failed »).
+- Vérifié dans le navigateur avec deux comptes d'essai : recherche, partie complète (moyenne de départ baissée le temps de l'essai), reprise après fermeture, coup interdit refusé, abandon, temps écoulé, défi d'ami, classement et historique. Reste : essai avec deux vrais comptes, et la triche possible sans serveur (voir `docs/questions-ouvertes.md`).
 
 ### 2026-10-02 · `claude/project-thread-sz7ff1` · style Figma des pages dans le jeu
 - Demande de GornSoup : le style des pages Figma est dans le jeu, PC et téléphone. Fond `assets/fond-nuit.jpg` (le décor Figma exporté puis posé sur le dégradé du cadre), Playfair Display (`expo-font`, `@expo-google-fonts/playfair-display`), `BandeauJeu` et `DonnerAvis` refaits, nouvelle `BarreOnglets` (barre personnalisée de `Tabs`), `ui.tsx` refait (`Panneau`, `TuileStat`, `Puce`, `Gemme`, `PastilleIcone`, `Bouton`, `FondEtoile`), dégradés et gemmes dans `theme.ts`.

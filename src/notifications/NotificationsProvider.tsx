@@ -7,6 +7,7 @@ import { useCollection } from '../collection/CollectionProvider';
 import { useDefi } from '../defi/DefiProvider';
 import { donnees } from '../donnees';
 import { useEchanges } from '../echanges/EchangesProvider';
+import { usePartiesEnLigne } from '../partiesEnLigne/PartiesEnLigneProvider';
 import { recompensesEnAttente } from '../quetes/progression';
 import { useQuetes } from '../quetes/QuetesProvider';
 import { useSucces } from '../succes/SuccesProvider';
@@ -39,6 +40,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { charge: defiCharge, gagneAujourdhui } = useDefi();
   const { demandes } = useAmis();
   const { recus } = useEchanges();
+  const { defis, partieEnCours } = usePartiesEnLigne();
   const [vus, setVus] = useState<Vus>(RIEN_DE_VU);
   const [vusCharges, setVusCharges] = useState(false);
 
@@ -77,7 +79,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const pastilles = {
     boosters: !boostersCharges ? undefined : illimite ? '∞' : nombre(disponibles),
     collection: nombre(cartesNouvelles.length),
-    combat: defiCharge && !gagneAujourdhui ? 1 : undefined,
+    // Défi du jour pas encore gagné, défis d'amis reçus et partie en ligne qui attend.
+    combat: nombre((defiCharge && !gagneAujourdhui ? 1 : 0) + defis.length + (partieEnCours ? 1 : 0)),
     quetes: nombre(quetesARecuperer),
     compte: nombre(aTraiter),
   };

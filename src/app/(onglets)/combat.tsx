@@ -47,6 +47,7 @@ import { Journal } from '../../components/combat/Journal';
 import { PoseAnimee } from '../../components/combat/PoseAnimee';
 import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
 import { DosDeCarte } from '../../components/carte/CarteVisuelle';
+import { EnLigneEnCours, PanneauEnLigne } from '../../components/combat/EnLigne';
 import { useDemanderPleinEcran } from '../../components/PleinEcran';
 import { Bouton, EcranDefilant, Fond, Panneau, Pastille, PastilleIcone, SousTitre, Texte, Titre } from '../../components/ui';
 import { erreursDeck } from '../../decks/decks';
@@ -54,19 +55,42 @@ import { partieDuDefi } from '../../defi/defi';
 import { useDefi } from '../../defi/DefiProvider';
 import { useDecks } from '../../decks/DecksProvider';
 import { donnees, raretesDeCarte } from '../../donnees';
+import { useCompte } from '../../enLigne/CompteProvider';
 import { useHistorique } from '../../historique/HistoriqueProvider';
 import { jouerTourOrdinateur } from '../../ordinateur/ordinateur';
+import { annuler, ecouterPartie, envoyerCoup, terminer } from '../../partiesEnLigne/enLigne';
+import {
+  aQuiApres,
+  aQuiIncorrect,
+  attenteDeLAutre,
+  coupAEnvoyer,
+  CoupLu,
+  erreurDeckRecu,
+  indiceDe,
+  MINUTES_SANS_JOUER,
+  PartieEnLigne,
+  peutReclamerLaVictoire,
+  POINTS_DEFAITE,
+  POINTS_VICTOIRE,
+  rejouer,
+  avecPseudos,
+  verifierCoup,
+  versionDuJeu,
+} from '../../partiesEnLigne/partieEnLigne';
+import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, degrades, polices } from '../../theme/theme';
 
-type Mode = 'ordinateur' | 'deux';
+type Mode = 'ordinateur' | 'deux' | 'en_ligne';
 
 // Délai avant que l'ordinateur joue, pour laisser voir le plateau (ralenti à la demande de GornSoup).
 const DELAI_ORDINATEUR = 1400;
 // L'ordinateur joue ses actions une à une : un peu plus d'attente après un coup, pour le voir.
 const DELAI_ACTION = 1200;
 const DELAI_APRES_COUP = 1700;
+// En ligne, l'adversaire a déjà pris son temps : ses coups s'enchaînent plus vite.
+const DELAI_COUP_EN_LIGNE = 500;
 
 // Scène de la dernière action, avec la place qu'avaient les cartes de la salle des profs
 // (une carte licenciée s'efface là où elle était).
@@ -89,6 +113,8 @@ export default function Combat() {
   const { signaler } = useQuetes();
   const { defi, gagneAujourdhui, serie, recompense, victoire } = useDefi();
   const { enregistrer } = useHistorique();
+  const enLigne = usePartiesEnLigne();
+  const { utilisateur } = useCompte();
 
   const catalogue = useMemo(() => catalogueDePartie({ personnages, sorts }, regles), [personnages, sorts, regles]);
   const enEssai = useMemo(
@@ -104,13 +130,8 @@ export default function Combat() {
     [personnages, sorts],
   );
 
-  // Rareté dans laquelle on dessine une carte : pour ses propres cartes, la plus haute qu'on possède
-  // (comme dans la Collection) ; pour l'adversaire, la rareté de base de la carte.
+  const version = useMemo(() => versionDuJeu(catalogue, regles), [catalogue, regles]);
   const ordreRaretes = useMemo(() => boosters.raretes.map((r) => r.nom), [boosters]);
-  const rareteDe = (idCarte: string, joueur: 0 | 1) =>
-    (joueur === 0 ? plusHauteRarete(collection, idCarte, ordreRaretes) : null) ??
-    raretesDeCarte(idCarte)[0] ??
-    'Commune';
 
   const [mode, setMode] = useState<Mode>('ordinateur');
   const [partie, setPartie] = useState<Partie | null>(null);
@@ -143,6 +164,31 @@ export default function Combat() {
   const [numeroPartie, setNumeroPartie] = useState(0);
   const signalee = useRef(false);
 
+  // Partie en ligne montrée (null : partie sur l'appareil) et son document.
+  const [idEnLigne, setIdEnLigne] = useState<string | null>(null);
+  const [docEnLigne, setDocEnLigne] = useState<PartieEnLigne | null>(null);
+  // Coups reçus de l'adversaire, qui restent à montrer un à un.
+  const [fileEnLigne, setFileEnLigne] = useState<CoupLu[]>([]);
+  // Nombre de coups montrés ou dans la file, et liste enregistrée à laquelle ajouter son prochain coup.
+  const coupsConnus = useRef(0);
+  const coupsBruts = useRef<unknown[]>([]);
+  // Coup refusé (en général un coup de l'adversaire) : la partie en ligne s'arrête.
+  const [refus, setRefus] = useState<{ par: 0 | 1; raison: string } | null>(null);
+  // Partie en ligne qui n'a pas pu commencer, ou réclamation refusée.
+  const [messageEnLigne, setMessageEnLigne] = useState<string | null>(null);
+  const [confirmerAbandon, setConfirmerAbandon] = useState(false);
+  // Heure, pour voir depuis quand l'adversaire ne joue plus.
+  const [maintenant, setMaintenant] = useState(() => Date.now());
+  const moiEnLigne = docEnLigne && utilisateur ? indiceDe(docEnLigne, utilisateur.uid) : null;
+
+  // Rareté dans laquelle on dessine une carte : pour ses propres cartes, la plus haute qu'on possède
+  // (comme dans la Collection) ; pour l'adversaire, la rareté de base de la carte.
+  const avecMaCollection = mode === 'en_ligne' ? moiEnLigne : 0;
+  const rareteDe = (idCarte: string, joueur: 0 | 1) =>
+    (joueur === avecMaCollection ? plusHauteRarete(collection, idCarte, ordreRaretes) : null) ??
+    raretesDeCarte(idCarte)[0] ??
+    'Commune';
+
   // Deck du joueur 1 : le deck choisi s'il est valide (les cartes sans stats jouent avec les valeurs d'essai).
   const deckChoisi = decks.find((d) => d.id === choisi) ?? null;
   const erreurs = deckChoisi
@@ -164,6 +210,7 @@ export default function Combat() {
     setScene(null);
     setFileOrdinateur([]);
     setDevant(nouvelle.actif);
+    setConfirmerAbandon(false);
     setPartie(nouvelle);
   };
 
@@ -171,16 +218,26 @@ export default function Combat() {
     setFileOrdinateur([]);
     setPose(null);
     setPartie(null);
+    setIdEnLigne(null);
+    setDocEnLigne(null);
+    setFileEnLigne([]);
+    setRefus(null);
+    setConfirmerAbandon(false);
   };
 
-  // Joue une action (du joueur ou de l'ordinateur) avec ses animations, son son et sa vibration.
+  // Joue une action (du joueur, de l'ordinateur ou de l'adversaire en ligne) avec ses animations,
+  // son son et sa vibration ; renvoie la partie après l'action (null si elle est refusée).
   // `placeProfs` : place de la salle des profs choisie pour une carte posée.
   const appliquer = useCallback(
-    (avant: Partie, action: Action, placeProfs?: number): boolean => {
+    (avant: Partie, action: Action, placeProfs?: number): Partie | null => {
       const resultat = jouer(avant, action);
-      if (!resultat.ok) return false;
+      if (!resultat.ok) return null;
       const evenements = evenementsVisuels(avant, resultat.partie, action);
-      const { son, vibration } = retourDAction(action, evenements, mode === 'ordinateur' ? 0 : null);
+      const { son, vibration } = retourDAction(
+        action,
+        evenements,
+        mode === 'ordinateur' ? 0 : mode === 'en_ligne' ? moiEnLigne : null,
+      );
       if (son) jouerSon(son);
       if (vibration) vibrer(vibration);
       numeroScene.current += 1;
@@ -209,20 +266,22 @@ export default function Combat() {
         journalAvant: avant.journal.length,
       });
       setPartie(resultat.partie);
-      return true;
+      return resultat.partie;
     },
-    [mode, emplacements],
+    [mode, emplacements, moiEnLigne],
   );
   const finPose = useCallback(() => setPose(null), []);
 
   // Le défi du jour se joue contre l'ordinateur, avec les decks du jour.
   const commencerDefi = () => {
+    enLigne.arreterRecherche();
     setMode('ordinateur');
     setDefiEnCours({ jour: defi.jour, dejaGagne: gagneAujourdhui });
     lancer(partieDuDefi(defi, catalogue, regles));
   };
 
   const commencer = () => {
+    enLigne.arreterRecherche();
     setDefiEnCours(null);
     const aleatoire = aleatoireAvecGraine(Date.now() % 4294967296);
     const deck1 =
@@ -273,7 +332,7 @@ export default function Combat() {
 
   // Fin de partie, une seule fois par partie : quêtes, défi du jour et historique.
   useEffect(() => {
-    if (!partie || partie.vainqueur === null || signalee.current) return;
+    if (!partie || mode === 'en_ligne' || partie.vainqueur === null || signalee.current) return;
     signalee.current = true;
     signaler({ type: 'jouer_combats' });
     if (mode === 'ordinateur' && partie.vainqueur === 0) signaler({ type: 'gagner_combats' });
@@ -287,10 +346,140 @@ export default function Combat() {
     }, 450);
   }, [partie, mode, signaler, defiEnCours, victoire, enregistrer]);
 
+  // --- Partie en ligne : chaque appareil rejoue les coups avec le moteur et refuse un coup interdit.
+
+  // Partie en ligne qu'on joue, ou qui vient de commencer (pas pendant une partie sur l'appareil).
+  const idSuivi = idEnLigne ?? (partie === null ? enLigne.partieEnCours : null);
+
+  const refuser = useCallback((doc: PartieEnLigne, par: 0 | 1, raison: string) => {
+    setRefus({ par, raison });
+    annuler(doc.id).catch(() => undefined);
+  }, []);
+
+  // Document reçu : première lecture (la partie est rejouée d'un coup), nouveaux coups de
+  // l'adversaire (mis dans la file), ou fin de partie.
+  const recevoir = useRef<(doc: PartieEnLigne | null) => void>(() => undefined);
+  useEffect(() => {
+    recevoir.current = (doc) => {
+      if (!doc || !utilisateur) return;
+      const moiDoc = indiceDe(doc, utilisateur.uid);
+      if (moiDoc === null) return;
+      if (idEnLigne !== doc.id) {
+        if (doc.statut !== 'en_cours') return;
+        const autreDoc = moiDoc === 0 ? 1 : 0;
+        let probleme =
+          doc.version !== version
+            ? 'ton adversaire n’a pas la même version du jeu (relancez le jeu tous les deux).'
+            : erreurDeckRecu(doc.decks[autreDoc], catalogue, regles);
+        let rejouee: ReturnType<typeof rejouer> | null = null;
+        if (!probleme) {
+          try {
+            rejouee = rejouer(doc, catalogue, regles);
+          } catch (e) {
+            probleme = (e as Error).message;
+          }
+        }
+        if (!rejouee) {
+          setMessageEnLigne(`Partie en ligne annulée : ${probleme}`);
+          annuler(doc.id).catch(() => undefined);
+          return;
+        }
+        enLigne.arreterRecherche();
+        setMode('en_ligne');
+        setDefiEnCours(null);
+        setIdEnLigne(doc.id);
+        setDocEnLigne(doc);
+        setFileEnLigne([]);
+        setRefus(null);
+        setMessageEnLigne(null);
+        coupsBruts.current = doc.coupsBruts;
+        coupsConnus.current = doc.coups.length;
+        lancer(rejouee.partie);
+        if (rejouee.refus) refuser(doc, doc.coups[rejouee.refus.coup]?.par ?? autreDoc, rejouee.refus.raison);
+        else if (rejouee.partie.vainqueur !== null && rejouee.partie.vainqueur !== moiDoc) {
+          terminer(doc, rejouee.partie.vainqueur, 'fin').catch(() => undefined);
+        }
+        return;
+      }
+      setDocEnLigne(doc);
+      if (doc.coupsBruts.length >= coupsBruts.current.length) coupsBruts.current = doc.coupsBruts;
+      if (doc.coups.length > coupsConnus.current) {
+        const nouveaux = doc.coups.slice(coupsConnus.current);
+        coupsConnus.current = doc.coups.length;
+        setFileEnLigne((file) => [...file, ...nouveaux]);
+      } else if (doc.coups.length < coupsConnus.current) {
+        // Un coup envoyé n'a pas été accepté (la partie venait de finir) : on repart du document.
+        const rejouee = rejouer(doc, catalogue, regles);
+        coupsBruts.current = doc.coupsBruts;
+        coupsConnus.current = doc.coups.length;
+        setFileEnLigne([]);
+        setPartie(rejouee.partie);
+      }
+      if (doc.statut === 'terminee' && doc.vainqueur !== null && partie && !signalee.current) {
+        // Fin de partie, une seule fois : quêtes, historique, son.
+        signalee.current = true;
+        const gagne = doc.vainqueur === moiDoc;
+        signaler({ type: 'jouer_combats' });
+        if (gagne) signaler({ type: 'gagner_combats' });
+        // Partie rejouée depuis le document : l'état affiché n'a pas toujours encore le dernier coup.
+        let finale = partie;
+        try {
+          finale = rejouer(doc, catalogue, regles).partie;
+        } catch {
+          // On garde l'état affiché.
+        }
+        enregistrer({ ...finale, vainqueur: doc.vainqueur }, 'en_ligne', moiDoc);
+        setTimeout(() => {
+          jouerSon(gagne ? 'victoire' : 'defaite');
+          vibrer(gagne ? 'succes' : 'forte');
+        }, 450);
+      }
+    };
+  });
+  useEffect(() => {
+    if (!idSuivi) return;
+    return ecouterPartie(idSuivi, (doc) => recevoir.current(doc));
+  }, [idSuivi]);
+
+  // Coups de l'adversaire : vérifiés, puis joués un à un pour qu'on les voie.
+  useEffect(() => {
+    if (!partie || mode !== 'en_ligne' || !docEnLigne || pose || refus || fileEnLigne.length === 0) return;
+    const minuteur = setTimeout(
+      () => {
+        const [coup, ...reste] = fileEnLigne;
+        setFileEnLigne(reste);
+        const verifie = verifierCoup(partie, coup);
+        const apres = verifie.ok && coup.action ? appliquer(partie, coup.action) : null;
+        if (!verifie.ok || !apres) {
+          refuser(docEnLigne, coup.par, verifie.ok ? 'coup illisible' : verifie.raison);
+          return;
+        }
+        if (reste.length > 0) return;
+        const faux = aQuiIncorrect(docEnLigne, apres);
+        if (faux) refuser(docEnLigne, coup.par, faux);
+        else if (apres.vainqueur !== null && apres.vainqueur !== moiEnLigne) {
+          terminer(docEnLigne, apres.vainqueur, 'fin').catch(() => undefined);
+        }
+      },
+      coupVisible ? DELAI_APRES_COUP : DELAI_COUP_EN_LIGNE,
+    );
+    return () => clearTimeout(minuteur);
+  }, [partie, mode, docEnLigne, pose, refus, fileEnLigne, appliquer, coupVisible, refuser, moiEnLigne]);
+
+  // L'heure avance pendant une partie en ligne, pour voir quand l'adversaire ne joue plus.
+  const enLigneEnCours = mode === 'en_ligne' && docEnLigne?.statut === 'en_cours';
+  useEffect(() => {
+    if (!enLigneEnCours) return;
+    const minuteur = setInterval(() => setMaintenant(Date.now()), 5000);
+    return () => clearInterval(minuteur);
+  }, [enLigneEnCours]);
+
   if (!partie) {
     return (
       <EcranDefilant>
         <Titre>Combat</Titre>
+        <EnLigneEnCours />
+        {messageEnLigne ? <Texte style={styles.messageErreur}>{messageEnLigne}</Texte> : null}
         <Panneau or style={styles.defi}>
           <View style={styles.defiEnTete}>
             <Pastille or>Défi du jour</Pastille>
@@ -337,19 +526,28 @@ export default function Combat() {
             onPress={() => setMode('ordinateur')}
           />
           <Choix actif={mode === 'deux'} icone="⚇" titre="À deux" detail="Sur cet appareil" onPress={() => setMode('deux')} />
+          <Choix
+            actif={mode === 'en_ligne'}
+            icone="◉"
+            titre="En ligne"
+            detail="Contre un joueur"
+            onPress={() => setMode('en_ligne')}
+          />
         </View>
         <SousTitre>Deck</SousTitre>
         <Panneau>
           {deckChoisi && erreurs.length === 0 ? (
-            <Texte>Joueur 1 : ton deck « {deckChoisi.nom} ».</Texte>
+            <Texte>{mode === 'en_ligne' ? 'Toi' : 'Joueur 1'} : ton deck « {deckChoisi.nom} ».</Texte>
           ) : (
             <Texte>
-              Joueur 1 : deck tiré au hasard (
+              {mode === 'en_ligne' ? 'Toi' : 'Joueur 1'} : deck tiré au hasard (
               {deckChoisi ? `« ${deckChoisi.nom} » n'est pas valide : ${erreurs[0]}` : erreurs[0]}
               ).
             </Texte>
           )}
-          <Texte>Joueur 2 : deck tiré au hasard.</Texte>
+          <Texte>
+            {mode === 'en_ligne' ? 'Ton adversaire : son propre deck.' : 'Joueur 2 : deck tiré au hasard.'}
+          </Texte>
           {enEssai.size > 0 ? (
             <Texte doux style={styles.petit}>
               {enEssai.size} personnages sur {personnages.length} n’ont pas encore de vie ni d’attaque : ils jouent avec{' '}
@@ -358,18 +556,29 @@ export default function Combat() {
             </Texte>
           ) : null}
         </Panneau>
-        <Bouton titre="Lancer la partie" onPress={commencer} />
+        {mode === 'en_ligne' ? <PanneauEnLigne /> : <Bouton titre="Lancer la partie" onPress={commencer} />}
       </EcranDefilant>
     );
   }
 
   // Joueur qui doit jouer : le joueur actif, ou celui qui peut réagir à un effet.
   const qui = joueurQuiJoue(partie);
-  // Joueur dont on montre la main (camp de gauche) : toi contre l'ordinateur, celui qui joue à deux.
-  const moi: 0 | 1 = mode === 'ordinateur' ? 0 : qui;
+  // Joueur dont on montre la main (camp de gauche) : toi contre l'ordinateur ou en ligne, celui qui joue à deux.
+  const moi: 0 | 1 = mode === 'ordinateur' ? 0 : mode === 'en_ligne' ? (moiEnLigne ?? 0) : qui;
   const autre: 0 | 1 = moi === 0 ? 1 : 0;
   const nomJoueur = (indice: 0 | 1) =>
-    mode === 'ordinateur' ? (indice === 0 ? 'Toi' : "L'ordinateur") : `Joueur ${indice + 1}`;
+    mode === 'ordinateur'
+      ? indice === 0
+        ? 'Toi'
+        : "L'ordinateur"
+      : mode === 'en_ligne'
+        ? indice === moi
+          ? 'Toi'
+          : (docEnLigne?.pseudos[indice] ?? 'Adversaire')
+        : `Joueur ${indice + 1}`;
+  const enLigneDoc = mode === 'en_ligne' ? docEnLigne : null;
+  // En ligne, le journal nomme les joueurs par leur pseudo.
+  const journal = enLigneDoc ? partie.journal.map((ligne) => avecPseudos(ligne, enLigneDoc.pseudos)) : partie.journal;
 
   if (mode === 'deux' && partie.vainqueur === null && devant !== qui) {
     return (
@@ -387,8 +596,12 @@ export default function Combat() {
     );
   }
 
-  const vainqueur = partie.vainqueur;
-  const aMoi = qui === moi && vainqueur === null;
+  // En ligne, la partie peut aussi finir par un abandon, le temps ou un coup refusé.
+  const vainqueur = enLigneDoc?.statut === 'terminee' ? enLigneDoc.vainqueur : partie.vainqueur;
+  const annulee = enLigneDoc !== null && (refus !== null || enLigneDoc.statut === 'annulee');
+  const fin = vainqueur !== null || annulee;
+  // En ligne, on joue une fois les coups de l'adversaire montrés, tant que la partie n'est pas finie.
+  const aMoi = qui === moi && !fin && (!enLigneDoc || fileEnLigne.length === 0);
   const reaction = partie.reaction;
   // Pendant une réaction, on répond avec les boutons ; pendant une pose, on regarde la carte.
   const peutChoisir = aMoi && !reaction && !pose;
@@ -415,9 +628,34 @@ export default function Combat() {
       : actionsDuGeste(actionsCarte, gesteActif, visibles);
 
   const faire = (action: Action, placeProfs?: number) => {
-    if (!appliquer(partie, action, placeProfs)) return;
+    const apres = appliquer(partie, action, placeProfs);
+    if (!apres) return;
+    if (enLigneDoc) {
+      // Le coup part en ligne ; l'appareil de l'adversaire le vérifiera.
+      coupsBruts.current = [...coupsBruts.current, coupAEnvoyer(moi, action)];
+      coupsConnus.current += 1;
+      envoyerCoup(enLigneDoc.id, coupsBruts.current, aQuiApres(apres)).catch(() => undefined);
+      if (apres.vainqueur !== null && apres.vainqueur !== moi) {
+        terminer(enLigneDoc, apres.vainqueur, 'fin').catch(() => undefined);
+      }
+    }
     setSelection(null);
     setGeste(null);
+  };
+
+  // En ligne : abandonner (après confirmation), ou gagner quand l'adversaire ne joue plus.
+  const abandonner = () => {
+    setConfirmerAbandon(false);
+    if (enLigneDoc) terminer(enLigneDoc, autre, 'abandon').catch(() => undefined);
+  };
+  const attenteAdverse = enLigneDoc ? attenteDeLAutre(enLigneDoc, moi, maintenant) : 0;
+  const reclamable = enLigneDoc !== null && !annulee && peutReclamerLaVictoire(enLigneDoc, moi, maintenant);
+  const reclamer = () => {
+    if (!enLigneDoc) return;
+    setMessageEnLigne(null);
+    terminer(enLigneDoc, moi, 'temps').catch(() =>
+      setMessageEnLigne('Pas encore : réessaie dans quelques secondes.'),
+    );
   };
 
   // Toucher une cible en surbrillance joue l'action.
@@ -444,16 +682,47 @@ export default function Combat() {
     setGeste(geste === choix ? null : choix);
   };
 
-  const fin = vainqueur !== null;
   const titreFin = !fin
     ? null
-    : mode === 'ordinateur'
-      ? vainqueur === 0
+    : annulee
+      ? 'Partie annulée'
+      : mode === 'ordinateur' || mode === 'en_ligne'
+      ? vainqueur === moi
         ? defiEnCours
           ? 'Défi réussi !'
           : 'Victoire !'
         : 'Défaite…'
-      : `Le joueur ${vainqueur + 1} gagne !`;
+      : `Le joueur ${(vainqueur ?? 0) + 1} gagne !`;
+  // Fin d'une partie en ligne : comment elle a fini, et les points de classement.
+  const pseudoAutre = nomJoueur(autre);
+  const messageEnLigneFin = !enLigneDoc || !fin
+    ? null
+    : annulee
+      ? refus
+        ? `${refus.par === moi ? 'Un de tes coups' : `Un coup de ${pseudoAutre}`} a été refusé (${refus.raison.charAt(0).toLowerCase()}${refus.raison.slice(1).replace(/\.$/, '')}). Personne ne gagne de points.`
+        : 'Un coup a été refusé : personne ne gagne de points.'
+      : enLigneDoc.statut !== 'terminee'
+        ? vainqueur === moi
+          ? reclamable
+            ? `${pseudoAutre} ne confirme pas sa défaite : réclame ta victoire.`
+            : `En attente de ${pseudoAutre} pour compter la partie…`
+          : 'Défaite enregistrée…'
+        : [
+            enLigneDoc.raison === 'abandon'
+              ? vainqueur === moi
+                ? `${pseudoAutre} a abandonné.`
+                : 'Tu as abandonné.'
+              : enLigneDoc.raison === 'temps'
+                ? vainqueur === moi
+                  ? `${pseudoAutre} ne jouait plus.`
+                  : `Tu n’as pas joué pendant ${MINUTES_SANS_JOUER} minutes.`
+                : null,
+            vainqueur === moi
+              ? `+${POINTS_VICTOIRE} points au classement.`
+              : `−${POINTS_DEFAITE} points au classement.`,
+          ]
+            .filter(Boolean)
+            .join(' ');
   const messageDefi =
     !defiEnCours || !fin
       ? null
@@ -469,7 +738,9 @@ export default function Combat() {
       ? aMoi
         ? 'À toi de réagir'
         : `${nomJoueur(qui)} réfléchit…`
-      : !aMoi
+      : enLigneDoc && qui !== moi && attenteAdverse > 60000
+        ? `${nomJoueur(qui)} ne joue plus depuis ${Math.floor(attenteAdverse / 60000)} min`
+        : !aMoi
         ? `${nomJoueur(partie.actif)} joue…`
         : pose
           ? ''
@@ -900,7 +1171,7 @@ export default function Combat() {
             {/* Sur PC, le journal complet est à gauche du plateau. */}
             {d.journal ? null : (
               <Text style={styles.journal} numberOfLines={1}>
-                {partie.journal[partie.journal.length - 1] ?? ''}
+                {journal[journal.length - 1] ?? ''}
               </Text>
             )}
           </View>
@@ -913,8 +1184,17 @@ export default function Combat() {
               <Text style={styles.finirTexte}>Finir le tour</Text>
             </Pressable>
           ) : null}
+          {reclamable && !fin ? (
+            <Pressable onPress={reclamer} style={({ pressed }) => [styles.finir, pressed && styles.appuye]}>
+              <Text style={styles.finirTexte}>Réclamer la victoire</Text>
+            </Pressable>
+          ) : null}
           {!fin ? (
-            <Pressable onPress={quitter} accessibilityLabel="Abandonner la partie" style={styles.quitter}>
+            <Pressable
+              onPress={enLigneDoc ? () => setConfirmerAbandon(true) : quitter}
+              accessibilityLabel="Abandonner la partie"
+              style={styles.quitter}
+            >
               <Text style={styles.quitterTexte}>✕</Text>
             </Pressable>
           ) : null}
@@ -975,7 +1255,7 @@ export default function Combat() {
           <Journal
             key={`journal-${numeroPartie}`}
             zone={d.journal}
-            lignes={partie.journal}
+            lignes={journal}
             premiereNouvelle={scene?.journalAvant ?? partie.journal.length}
           />
         ) : null}
@@ -1122,12 +1402,50 @@ export default function Combat() {
               <Titre style={styles.centreTexte}>{titreFin}</Titre>
               <Texte doux style={styles.centreTexte}>
                 Moyennes : {nomJoueur(0)} {partie.joueurs[0].moyenne}, {nomJoueur(1)} {partie.joueurs[1].moyenne}, en{' '}
-                {partie.tour} tours.
+                {partie.tour} tour{partie.tour > 1 ? 's' : ''}.
               </Texte>
               {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
+              {messageEnLigneFin ? (
+                <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageEnLigneFin}</Texte>
+              ) : null}
+              {messageEnLigne ? <Texte style={[styles.centreTexte, styles.messageErreur]}>{messageEnLigne}</Texte> : null}
+              {reclamable ? <Bouton titre="Réclamer la victoire" onPress={reclamer} /> : null}
               <View style={styles.choixRangee}>
-                <Bouton titre="Rejouer" onPress={defiEnCours ? commencerDefi : commencer} style={styles.flex} />
+                <Bouton
+                  titre={enLigneDoc ? 'Rejouer en ligne' : 'Rejouer'}
+                  onPress={
+                    enLigneDoc
+                      ? () => {
+                          quitter();
+                          enLigne.chercher();
+                        }
+                      : defiEnCours
+                        ? commencerDefi
+                        : commencer
+                  }
+                  style={styles.flex}
+                />
                 <Bouton titre="Retour" variante="violet" onPress={quitter} style={styles.flex} />
+              </View>
+            </Panneau>
+          </View>
+        ) : null}
+
+        {confirmerAbandon && !fin ? (
+          <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
+            <Panneau or style={styles.fenetre}>
+              <SousTitre style={styles.centreTexte}>Abandonner la partie ?</SousTitre>
+              <Texte doux style={styles.centreTexte}>
+                {pseudoAutre} gagne la partie et tu perds {POINTS_DEFAITE} points au classement.
+              </Texte>
+              <View style={styles.choixRangee}>
+                <Bouton titre="Abandonner" variante="danger" onPress={abandonner} style={styles.flex} />
+                <Bouton
+                  titre="Continuer"
+                  variante="violet"
+                  onPress={() => setConfirmerAbandon(false)}
+                  style={styles.flex}
+                />
               </View>
             </Panneau>
           </View>
@@ -1213,6 +1531,10 @@ const styles = StyleSheet.create({
     color: couleurs.orClair,
     fontWeight: '800',
   },
+  messageErreur: {
+    color: '#F7A8B6',
+    fontWeight: '700',
+  },
   centreTexte: {
     textAlign: 'center',
   },
@@ -1223,12 +1545,15 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingTop: 80,
   },
+  // Trois choix : sur une ligne quand il y a la place, sinon deux puis un.
   choixRangee: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
   },
   choix: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 150,
   },
   choixPanneau: {
     flexDirection: 'row',

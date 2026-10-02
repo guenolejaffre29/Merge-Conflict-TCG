@@ -10,6 +10,7 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 - Échanges : voir `src/echanges/` (documents `echanges/{id}`) ; les amis d'un joueur peuvent lire sa collection pour choisir quoi lui demander.
 - Retours des joueurs : voir `src/retours/` (documents `retours/{id}`). Tout le monde peut en envoyer, même sans compte ; seuls les admins les lisent.
 - Cartes modifiées par les admins : voir `src/cartesEnLigne/` (documents `cartes/{id}`, la carte en JSON dans `contenu`). Tout le monde les lit au lancement ; seuls les admins les écrivent.
+- Parties en ligne, défis entre amis et classement : voir `src/partiesEnLigne/` (documents `attente/{uid}`, `parties/{id}` et `classement/{uid}`, détail plus bas).
 - Illustrations envoyées par les admins : documents `illustrations/{id}` (même identifiant que la carte), l'image en JPEG encodé en texte dans `image` (800 000 caractères au plus) et le cadrage dans `haut` (0 à 100). Pas de Firebase Storage : il demande le forfait Blaze.
 
 ## Devenir admin (lire les retours des joueurs, modifier les cartes)
@@ -27,11 +28,22 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 
 ## Règles de sécurité
 
-Le fichier [firestore.rules](../../firestore.rules) est à coller dans la console Firebase (Firestore Database > Règles > Publier) : chaque joueur n'écrit que ses propres sauvegardes, et seuls ses amis peuvent lire sa collection ; les profils publics et les codes amis sont lisibles par les joueurs connectés. Les règles ont été testées avec l'émulateur Firestore (`firebase emulators:exec` et `@firebase/rules-unit-testing`, hors du dépôt). Le joueur peut encore modifier sa propre collection à la main ; la vérification par le serveur viendra avec les parties en ligne (étape 11).
+Le fichier [firestore.rules](../../firestore.rules) est à coller dans la console Firebase (Firestore Database > Règles > Publier) : chaque joueur n'écrit que ses propres sauvegardes, et seuls ses amis peuvent lire sa collection ; les profils publics et les codes amis sont lisibles par les joueurs connectés. Les règles ont été testées avec l'émulateur Firestore (`firebase emulators:exec` et `@firebase/rules-unit-testing`, hors du dépôt). Le joueur peut encore modifier sa propre collection à la main : sans serveur (forfait Blaze), rien ne l'en empêche.
+
+## Parties en ligne
+
+Le forfait gratuit de Firebase (Spark) n'a pas de Cloud Functions : aucun serveur ne fait tourner le moteur. Ce sont les deux appareils qui le font.
+
+- Recherche : `attente/{uid}` dit qu'un joueur cherche (pseudo, deck, version du jeu, signe de vie toutes les 20 secondes). Le joueur arrivé en dernier prend le plus ancien qui a la même version : dans une transaction, il crée `parties/{id}` (les deux decks, la graine du hasard, le premier joueur) et inscrit la partie dans l'attente de l'autre. Un défi entre amis est une attente avec `ami` : seul cet ami la voit et peut la prendre.
+- Partie : `coups` est la liste de toutes les actions jouées, `aQui` dit qui doit jouer. Chaque appareil part des decks et de la graine, rejoue les coups avec le moteur (`rejouer()` de `partieEnLigne.ts`) et vérifie chaque coup de l'autre (`verifierCoup()`). Un coup refusé annule la partie, qui ne compte pas.
+- Les règles Firestore font respecter le tour (seul `aQui` ajoute un coup, un seul à la fois, sans toucher aux coups déjà joués), et ne laissent finir une partie que par le perdant (moyenne sous 1 ou abandon) ou par l'autre après 5 minutes sans jouer.
+- `version` (`versionDuJeu()`) est une empreinte des cartes et des règles de partie : deux joueurs dont le jeu diffère (carte modifiée dans l'éditeur, mise à jour) ne sont pas jumelés, puisque leurs moteurs ne rejoueraient pas la même partie.
+- Classement : `classement/{uid}` (pseudo, points, victoires, défaites, dernière partie comptée). Une partie finie garde dans `aCompter` les joueurs pas encore comptés ; le premier des deux appareils qui la voit compte les deux joueurs (+30 ou −20, jamais sous zéro), une seule fois, et les règles vérifient le résultat d'après la partie.
+- Limites : chaque appareil connaît les deux decks et la graine, donc la main et la pioche de l'autre ; un joueur peut faire annuler une partie qu'il va perdre en envoyant un coup interdit. Les empêcher demande une fonction côté serveur (forfait Blaze), voir `docs/questions-ouvertes.md`.
 
 ## Essayer à plusieurs comptes (émulateurs)
 
-La fenêtre Google ne s'ouvre pas dans le conteneur de Claude. Pour essayer les amis et les échanges avec plusieurs comptes sans toucher au vrai projet :
+La fenêtre Google ne s'ouvre pas dans le conteneur de Claude. Pour essayer les amis, les échanges et les parties en ligne avec plusieurs comptes sans toucher au vrai projet :
 
 ```sh
 npx firebase-tools emulators:start --only auth,firestore --project merge-conflict-tcg   # lit firebase.json

@@ -301,6 +301,7 @@ const LIBELLES_MODE: Record<PartieJouee['mode'], string> = {
   ordinateur: 'contre l’ordinateur',
   defi: 'au défi du jour',
   deux: 'à deux',
+  en_ligne: 'en ligne',
 };
 
 // Statistiques de combat : totaux, séries, carte la plus jouée et dernières parties.

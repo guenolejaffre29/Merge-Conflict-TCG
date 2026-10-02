@@ -176,5 +176,197 @@ service cloud.firestore {
         && request.resource.data.par == request.auth.uid;
       allow delete: if estAdmin();
     }
+
+    // Parties en ligne (src/partiesEnLigne/). Pas de serveur pour arbitrer : chaque appareil rejoue
+    // la partie avec le moteur et refuse un coup interdit ; ces règles empêchent de jouer à la place
+    // de l'autre, de réécrire les coups passés et de se donner des points sans partie.
+    // Les valeurs (30 et 20 points, 5 minutes, 2000 coups) sont aussi dans src/partiesEnLigne/partieEnLigne.ts.
+
+    function chemin(collection, id) {
+      return /databases/$(database)/documents/$(collection)/$(id);
+    }
+
+    // Joueur qui cherche un adversaire, ou qui défie un ami ({ami}). Celui qui le prend crée la
+    // partie et l'inscrit dans {partie}, dans la même écriture.
+    match /attente/{uid} {
+      function attenteValide() {
+        let a = request.resource.data;
+        return a.keys().hasOnly(['pseudo', 'deck', 'version', 'points', 'depuis', 'vu', 'partie', 'ami'])
+          && a.keys().hasAll(['pseudo', 'deck', 'version', 'points', 'depuis', 'vu', 'partie', 'ami'])
+          && a.pseudo is string && a.pseudo.size() <= 40
+          && a.deck is list && a.deck.size() <= 60
+          && a.version is string && a.version.size() <= 64
+          && a.points is int
+          && a.depuis == request.time
+          && a.vu == request.time
+          && a.partie == null
+          && (a.ami == null || (a.ami is string && a.ami != uid));
+      }
+
+      allow read: if connecte() && (uid == request.auth.uid || resource.data.ami == null || resource.data.ami == request.auth.uid);
+      allow create: if estMoi(uid) && attenteValide();
+      allow update: if estMoi(uid) && (
+        attenteValide()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vu']) && request.resource.data.vu == request.time)
+      );
+      allow update: if connecte() && uid != request.auth.uid
+        && resource.data.partie == null
+        && (resource.data.ami == null || resource.data.ami == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['partie'])
+        && request.resource.data.partie is string
+        && getAfter(chemin('parties', request.resource.data.partie)).data.joueurs == [request.auth.uid, uid];
+      // L'ami défié peut refuser le défi.
+      allow delete: if estMoi(uid) || (connecte() && resource.data.ami == request.auth.uid);
+    }
+
+    match /parties/{id} {
+      function avant() {
+        return resource.data;
+      }
+
+      function apres() {
+        return request.resource.data;
+      }
+
+      function changeSeulement(cles) {
+        return apres().diff(avant()).affectedKeys().hasOnly(cles);
+      }
+
+      // Indice (0 ou 1) de celui qui écrit, et de l'autre joueur.
+      function moi() {
+        return avant().joueurs[0] == request.auth.uid ? 0 : 1;
+      }
+
+      function lAutre() {
+        return 1 - moi();
+      }
+
+      // Un coup de plus, joué par celui dont c'était le tour ; les coups passés ne changent pas.
+      function coup() {
+        let n = avant().coups.size();
+        return avant().statut == 'en_cours'
+          && changeSeulement(['coups', 'aQui', 'dernierCoup'])
+          && avant().aQui == moi()
+          && apres().coups.size() == n + 1
+          && apres().coups.size() <= 2000
+          && (n == 0 || apres().coups[0:n] == avant().coups)
+          && apres().coups[n].keys().hasOnly(['par', 'action'])
+          && apres().coups[n].par == moi()
+          && apres().coups[n].action is map
+          && apres().aQui in [0, 1]
+          && apres().dernierCoup == request.time;
+      }
+
+      function finie() {
+        return avant().statut == 'en_cours'
+          && changeSeulement(['statut', 'vainqueur', 'raison', 'enCours', 'aCompter'])
+          && apres().statut == 'terminee'
+          && apres().enCours == []
+          && apres().aCompter == avant().joueurs;
+      }
+
+      // Chacun peut perdre (fin de partie constatée par le perdant, ou abandon) ; gagner sans
+      // l'accord de l'autre n'est possible que s'il ne joue plus depuis 5 minutes.
+      function defaite() {
+        return finie() && apres().vainqueur == lAutre() && apres().raison in ['fin', 'abandon'];
+      }
+
+      function tempsEcoule() {
+        return finie() && apres().vainqueur == moi() && apres().raison == 'temps'
+          && avant().aQui == lAutre()
+          && request.time > avant().dernierCoup + duration.value(5, 'm');
+      }
+
+      // Un appareil qui refuse le dernier coup de l'autre (ou la partie avant le premier coup)
+      // l'annule : personne ne gagne de points.
+      function annulation() {
+        let n = avant().coups.size();
+        return avant().statut == 'en_cours'
+          && changeSeulement(['statut', 'raison', 'enCours'])
+          && apres().statut == 'annulee'
+          && apres().raison == 'refus'
+          && apres().enCours == []
+          && (n == 0 || avant().coups[n - 1].par == lAutre());
+      }
+
+      // Le classement d'un joueur compte la partie : il quitte {aCompter} quand son document
+      // classement/{uid} note la partie, dans la même écriture.
+      function compte() {
+        let retires = avant().aCompter.removeAll(apres().aCompter);
+        return avant().statut == 'terminee'
+          && changeSeulement(['aCompter'])
+          && avant().aCompter.hasAll(apres().aCompter)
+          && retires.size() > 0
+          && (!(avant().joueurs[0] in retires) || getAfter(chemin('classement', avant().joueurs[0])).data.derniere == id)
+          && (!(avant().joueurs[1] in retires) || getAfter(chemin('classement', avant().joueurs[1])).data.derniere == id);
+      }
+
+      allow read: if connecte()
+        && (request.auth.uid in resource.data.joueurs || request.auth.uid in resource.data.enCours || request.auth.uid in resource.data.aCompter);
+      // Celui qui crée la partie est le joueur 0 ; le joueur 1 l'attendait, avec ce deck.
+      allow create: if connecte()
+        && apres().keys().hasOnly(['joueurs', 'pseudos', 'deck0', 'deck1', 'graine', 'version', 'coups', 'aQui', 'dernierCoup', 'creee', 'statut', 'vainqueur', 'raison', 'enCours', 'aCompter'])
+        && apres().keys().hasAll(['joueurs', 'pseudos', 'deck0', 'deck1', 'graine', 'version', 'coups', 'aQui', 'dernierCoup', 'creee', 'statut', 'vainqueur', 'raison', 'enCours', 'aCompter'])
+        && apres().joueurs is list && apres().joueurs.size() == 2
+        && apres().joueurs[0] == request.auth.uid
+        && apres().joueurs[1] is string && apres().joueurs[1] != request.auth.uid
+        && get(chemin('attente', apres().joueurs[1])).data.partie == null
+        && getAfter(chemin('attente', apres().joueurs[1])).data.partie == id
+        && apres().deck0 is list && apres().deck0.size() <= 60
+        && apres().deck1 == get(chemin('attente', apres().joueurs[1])).data.deck
+        && apres().version == get(chemin('attente', apres().joueurs[1])).data.version
+        && apres().pseudos is list && apres().pseudos.size() == 2
+        && apres().pseudos[0] is string && apres().pseudos[0].size() <= 40
+        && apres().pseudos[1] == get(chemin('attente', apres().joueurs[1])).data.pseudo
+        && apres().graine is int
+        && apres().coups == []
+        && apres().aQui in [0, 1]
+        && apres().dernierCoup == request.time
+        && apres().creee == request.time
+        && apres().statut == 'en_cours'
+        && apres().vainqueur == null
+        && apres().raison == null
+        && apres().enCours == apres().joueurs
+        && apres().aCompter == [];
+      allow update: if connecte() && request.auth.uid in resource.data.joueurs
+        && (coup() || defaite() || tempsEcoule() || annulation() || compte());
+    }
+
+    // Classement : lisible par tous. Chaque joueur crée le sien à zéro ; les points ne changent
+    // qu'avec une partie finie qu'ils n'ont pas encore comptée (+30 en cas de victoire, -20 en cas
+    // de défaite, jamais sous zéro), écrite par l'un des deux joueurs.
+    match /classement/{uid} {
+      function resultatCompte() {
+        let id = request.resource.data.derniere;
+        let p = get(chemin('parties', id)).data;
+        let gagne = p.joueurs[p.vainqueur] == uid;
+        let a = resource.data;
+        let n = request.resource.data;
+        return id is string
+          && p.statut == 'terminee'
+          && request.auth.uid in p.joueurs
+          && uid in p.aCompter
+          && !(uid in getAfter(chemin('parties', id)).data.aCompter)
+          && (gagne
+            ? n.points == resource.data.points + 30 && n.victoires == a.victoires + 1 && n.defaites == a.defaites
+            : n.points == (resource.data.points > 20 ? resource.data.points - 20 : 0) && n.defaites == a.defaites + 1 && n.victoires == a.victoires);
+      }
+
+      allow read: if true;
+      allow create: if estMoi(uid)
+        && request.resource.data.keys().hasOnly(['pseudo', 'points', 'victoires', 'defaites', 'derniere'])
+        && request.resource.data.keys().hasAll(['pseudo', 'points', 'victoires', 'defaites', 'derniere'])
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 40
+        && request.resource.data.points == 0
+        && request.resource.data.victoires == 0
+        && request.resource.data.defaites == 0
+        && request.resource.data.derniere == null;
+      allow update: if estMoi(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pseudo'])
+        && request.resource.data.pseudo is string && request.resource.data.pseudo.size() <= 40;
+      allow update: if connecte()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['points', 'victoires', 'defaites', 'derniere'])
+        && resultatCompte();
+    }
   }
 }

@@ -7,8 +7,8 @@ import { enregistrerPartie, Historique, HISTORIQUE_VIDE, lireHistorique, ModePar
 type ContexteHistorique = {
   historique: Historique;
   charge: boolean;
-  // À appeler une fois par partie finie.
-  enregistrer: (partie: Partie, mode: ModePartie) => void;
+  // À appeler une fois par partie finie ; `moi` : indice du joueur (en ligne).
+  enregistrer: (partie: Partie, mode: ModePartie, moi?: 0 | 1) => void;
 };
 
 const Contexte = createContext<ContexteHistorique | null>(null);
@@ -23,7 +23,8 @@ export function HistoriqueProvider({ children }: { children: ReactNode }) {
   });
 
   const enregistrer = useCallback(
-    (partie: Partie, mode: ModePartie) => changer((actuel) => enregistrerPartie(actuel, partie, mode, new Date())),
+    (partie: Partie, mode: ModePartie, moi: 0 | 1 = 0) =>
+      changer((actuel) => enregistrerPartie(actuel, partie, mode, new Date(), moi)),
     [changer],
   );
 

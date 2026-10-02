@@ -10,13 +10,15 @@ C'est la page principale, qui tient sans défiler : les chiffres du joueur (boos
 
 Catalogue de toutes les cartes, par rareté : celles qu'on possède sont en couleur avec leur nombre d'exemplaires, les autres floues. Les decks s'ouvrent depuis cette page (bouton + pour en créer un, recherche des cartes par leur nom). Un deck ne contient que des cartes possédées, autant d'exemplaires qu'on en a, deux au plus.
 
-Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvrir, nouvelles cartes, défi du jour, quêtes à récupérer, amis, échanges et succès.
+Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvrir, nouvelles cartes, défi du jour, défis d'amis, partie en ligne en cours, quêtes à récupérer, amis, échanges et succès.
 
 ## Combat
 
 - Interface de construction de deck.
 - Détail de tous les effets, de la vie et de l'attaque des personnages, et des cartes sorts.
-- Un classement.
+- Parties en ligne (compte nécessaire) : « Chercher un adversaire » attend un autre joueur qui a la même version du jeu, puis la partie commence chez les deux. On joue avec son deck choisi s'il est valide, sinon avec un deck tiré au hasard. On peut abandonner (✕, avec confirmation) ; si l'adversaire ne joue plus pendant 5 minutes, on peut réclamer la victoire.
+- Classement : +30 points par victoire, −20 par défaite (jamais sous zéro). Ses points, son rang et son bilan sont sous le bouton « En ligne », avec les 10 premiers joueurs.
+- Défis entre amis : « Défier » sur la page d'un ami ; l'ami reçoit le défi en haut de l'onglet Combat et l'accepte ou le refuse. La partie compte au classement comme les autres.
 - Peut-être un gros bouton « Partir en partiel » pour lancer une partie.
 - Défi du jour : une partie contre l'ordinateur avec des decks imposés, la même pour tous les joueurs ce jour-là, avec une variante tirée dans `data/defi.json` ; la première victoire du jour rapporte un booster bonus.
 - Pendant une partie, tout tient dans l'écran : les deux camps côte à côte, les salles de classe face à face au milieu, sa main en éventail en bas ; on joue en touchant les cartes et les places (détail dans [graphisme.md](graphisme.md)).
@@ -33,7 +35,7 @@ Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvr
 - Inscription avec Google.
 - Affichage de son nom et de ses statistiques, dont les combats : victoires, défaites, séries, carte la plus jouée et dernières parties.
 - Photo de profil et personnalisation du plateau de combat (récompenses).
-- Rubrique Amis : code ami, demandes, page d'un ami avec sa vitrine.
+- Rubrique Amis : code ami, demandes, page d'un ami avec sa vitrine et le bouton « Défier » (partie en ligne).
 - Échanges de cartes entre amis : proposer une carte contre une des siennes depuis la page d'un ami, répondre aux propositions reçues dans le Compte.
 - Vitrine d'exposition.
 - Réglages de l'appareil : sons et vibrations.

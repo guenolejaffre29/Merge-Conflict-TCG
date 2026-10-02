@@ -71,6 +71,20 @@ describe('historique des combats', () => {
     expect(historique.dernieres.map((p) => p.resultat)).toEqual(['joueur2', 'victoire']);
   });
 
+  it('compte une partie en ligne du point de vue du joueur, qu’il soit joueur 1 ou 2', () => {
+    const historique = enregistrerPartie(HISTORIQUE_VIDE, perdue(partie), 'en_ligne', fin, 1);
+    expect(historique).toMatchObject({ victoires: 1, defaites: 0, serie: 1 });
+    expect(historique.dernieres[0]).toMatchObject({
+      mode: 'en_ligne',
+      resultat: 'victoire',
+      moyennes: [partie.joueurs[1].moyenne, partie.joueurs[0].moyenne],
+    });
+    const [premiere] = cartesJoueesDans(partie, 1);
+    expect(historique.cartesJouees[premiere]).toBe(1);
+    expect(enregistrerPartie(HISTORIQUE_VIDE, gagnee(partie), 'en_ligne', fin, 1)).toMatchObject({ defaites: 1 });
+    expect(lireHistorique(JSON.parse(JSON.stringify(historique))).dernieres[0].mode).toBe('en_ligne');
+  });
+
   it('ignore une partie sans vainqueur et ne garde que les dernières parties', () => {
     expect(enregistrerPartie(HISTORIQUE_VIDE, { ...partie, vainqueur: null }, 'ordinateur', fin)).toBe(HISTORIQUE_VIDE);
     let historique = HISTORIQUE_VIDE;

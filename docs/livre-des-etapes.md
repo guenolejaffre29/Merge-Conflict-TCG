@@ -27,9 +27,9 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 8 | Collection | Validée |
 | 9 | Construction de deck | Validée |
 | 10 | Comptes et sauvegarde en ligne | En cours (connexion Google sur le web et sauvegarde Firestore de la collection, des decks, du profil, des quêtes et des boosters, voir `src/enLigne/README.md` ; reste la connexion sur téléphone, qui attend l'étape 14) |
-| 11 | Parties en ligne et classement | À faire |
+| 11 | Parties en ligne et classement | Fait, à valider par Mity avec deux vrais comptes (essayé avec deux comptes d'essai sur les émulateurs Firebase) ; sans serveur, ce sont les appareils qui vérifient les coups (voir l'étape 11) |
 | 12 | Quêtes | Validée |
-| 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques, vitrine, photo de profil et amis avec code ami faits ; restent le défi entre amis, qui attend l'étape 11, et la personnalisation du plateau) |
+| 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques, vitrine, photo de profil, amis avec code ami et défi entre amis faits ; reste la personnalisation du plateau) |
 | 14 | Publication (web, Android, iOS) | À faire |
 | 15 | Graphisme | En cours (thème, cartes par rareté, catalogue, boosters et tous les écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs et les animations d'attaque) |
 | 16 | Outil d'équilibrage | À faire |
@@ -195,6 +195,8 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 **Livrables.** Recherche d'adversaire, partie en ligne où le serveur vérifie les actions avec le moteur des étapes 2 à 4, classement affiché dans l'onglet Combat.
 
 **Validation.** Deux comptes jouent une partie complète en ligne ; une action illégale envoyée à la main est refusée ; le classement se met à jour.
+
+**Réalisé (2026-10-02).** Sans serveur, faute de Cloud Functions sur le forfait gratuit de Firebase : chaque appareil rejoue la partie avec le moteur et refuse un coup interdit de l'autre, ce qui annule la partie ; les règles Firestore font respecter le tour, interdisent de réécrire les coups déjà joués et ne laissent bouger le classement que de +30 ou −20 après une partie finie. Limites et passage possible au forfait Blaze dans [questions-ouvertes.md](questions-ouvertes.md), fonctionnement dans `src/enLigne/README.md`.
 
 ## Étape 12 : Quêtes
 

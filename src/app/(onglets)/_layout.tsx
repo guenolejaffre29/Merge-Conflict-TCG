@@ -17,6 +17,7 @@ import { HistoriqueProvider } from '../../historique/HistoriqueProvider';
 import { EchangesProvider } from '../../echanges/EchangesProvider';
 import { CompteProvider } from '../../enLigne/CompteProvider';
 import { NotificationsProvider, useNotifications } from '../../notifications/NotificationsProvider';
+import { PartiesEnLigneProvider } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
 import { ReglagesProvider } from '../../sons/ReglagesProvider';
@@ -51,11 +52,13 @@ export default function OngletsLayout() {
                       <ProfilProvider>
                         <AmisProvider>
                           <EchangesProvider>
-                            <NotificationsProvider>
-                              <PleinEcranProvider>
-                                <Onglets />
-                              </PleinEcranProvider>
-                            </NotificationsProvider>
+                            <PartiesEnLigneProvider>
+                              <NotificationsProvider>
+                                <PleinEcranProvider>
+                                  <Onglets />
+                                </PleinEcranProvider>
+                              </NotificationsProvider>
+                            </PartiesEnLigneProvider>
                           </EchangesProvider>
                         </AmisProvider>
                       </ProfilProvider>

@@ -35,7 +35,7 @@ L'application est organisée en cinq onglets :
 | --- | --- |
 | **Boosters** | Ouverture de boosters de 5 cartes tirées au hasard, avec 6 raretés. |
 | **Collection** | Toutes les cartes obtenues, triables par rareté. |
-| **Combat** | Construction de deck, détail des effets, de la vie et de l'attaque des cartes, classement, et peut-être un gros bouton « Partir en partiel ». |
+| **Combat** | Parties contre l'ordinateur, à deux sur l'appareil ou en ligne, défi du jour, défis entre amis et classement. |
 | **Quêtes** | Quêtes journalières, hebdomadaires, mensuelles et d'événement (ouvertures de boosters, combats, collection). |
 | **Compte** | Connexion avec Google, nom et statistiques, photo de profil, personnalisation du plateau, amis, vitrine d'exposition. |
 
@@ -106,6 +106,7 @@ merge-conflict-tcg/
 │   ├── quetes/             Quêtes
 │   ├── retours/            Retours des joueurs (bug, idée) et page des admins
 │   ├── cartesEnLigne/      Cartes ajoutées ou modifiées par les admins (éditeur de cartes)
+│   ├── partiesEnLigne/     Parties en ligne, recherche d'adversaire, défis entre amis et classement
 │   └── compte/             Compte, amis, profil
 └── assets/                 Logo, icônes de l'appli, sons et illustrations des cartes
 ```

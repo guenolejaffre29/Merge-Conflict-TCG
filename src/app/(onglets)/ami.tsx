@@ -16,12 +16,14 @@ import { donnees } from '../../donnees';
 import type { CarteEchangee } from '../../echanges/echanges';
 import { useEchanges } from '../../echanges/EchangesProvider';
 import { useCollectionAmi } from '../../echanges/useCollectionAmi';
+import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { couleurs, estRareteOr } from '../../theme/theme';
 
 // Profil d'un ami, ouvert depuis la liste d'amis de l'onglet Compte.
 export default function Ami() {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const { amis, retirer } = useAmis();
+  const { chercher, recherche } = usePartiesEnLigne();
   const ami = amis.find((a) => a.uid === uid);
   const profil = ami?.profil ?? null;
 
@@ -59,10 +61,22 @@ export default function Ami() {
           <ListeSucces etat={{ debloques: profil.succes.map((id) => ({ id, date: '' })) }} />
         </>
       ) : null}
+      <SousTitre>Défier</SousTitre>
+      <Texte doux>
+        Une partie en ligne avec ton deck choisi, comptée au classement. {nomJoueur(profil)} reçoit le défi dans son
+        onglet Combat.
+      </Texte>
+      <Bouton
+        titre={recherche?.ami?.uid === ami.uid ? 'Défi envoyé…' : `Défier ${nomJoueur(profil)}`}
+        desactive={recherche?.ami?.uid === ami.uid}
+        onPress={() => {
+          chercher({ uid: ami.uid, pseudo: nomJoueur(profil) });
+          router.push('/combat');
+        }}
+      />
       <SousTitre>Échanger</SousTitre>
       <EchangesEnCours ami={ami.uid} />
       <Proposition ami={ami.uid} nom={nomJoueur(profil)} />
-      <Texte doux>Les défis entre amis arriveront avec les parties en ligne.</Texte>
       <Bouton
         titre="Retirer de mes amis"
         variante="danger"

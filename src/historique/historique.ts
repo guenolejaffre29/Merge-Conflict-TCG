@@ -3,16 +3,18 @@
 
 import { cartesDuPlateau, Partie } from '../combat/partie';
 
-// « ordinateur » : partie libre contre l'ordinateur ; « deux » : à deux sur le même appareil.
-export type ModePartie = 'ordinateur' | 'defi' | 'deux';
+// « ordinateur » : partie libre contre l'ordinateur ; « deux » : à deux sur le même appareil ;
+// « en_ligne » : contre un autre joueur, en ligne.
+export type ModePartie = 'ordinateur' | 'defi' | 'deux' | 'en_ligne';
 
 export type PartieJouee = {
   // Date et heure de fin (ISO).
   date: string;
   mode: ModePartie;
-  // Contre l'ordinateur : victoire ou défaite du joueur. À deux : joueur 1 ou 2 gagnant.
+  // Contre l'ordinateur ou en ligne : victoire ou défaite du joueur. À deux : joueur 1 ou 2 gagnant.
   resultat: 'victoire' | 'defaite' | 'joueur1' | 'joueur2';
   tours: number;
+  // Sa moyenne puis celle de l'adversaire (à deux : joueur 1 puis joueur 2).
   moyennes: [number, number];
 };
 
@@ -22,14 +24,14 @@ export type Historique = {
   victoires: number;
   defaites: number;
   aDeux: number;
-  // Victoires d'affilée contre l'ordinateur (défi compris).
+  // Victoires d'affilée contre l'ordinateur (défi compris) ou en ligne.
   serie: number;
   meilleureSerie: number;
   // Victoires sans avoir perdu de moyenne (moyenne finale au moins égale à la moyenne de départ).
   victoiresParfaites: number;
   // Moins de tours pour gagner une partie (null : aucune victoire).
   victoireLaPlusRapide: number | null;
-  // Nombre de parties contre l'ordinateur où chaque carte a été jouée, par identifiant.
+  // Nombre de parties contre l'ordinateur ou en ligne où chaque carte a été jouée, par identifiant.
   cartesJouees: Record<string, number>;
 };
 
@@ -55,10 +57,18 @@ export function cartesJoueesDans(partie: Partie, indice: 0 | 1): string[] {
 }
 
 // Enregistre une partie finie ; l'historique ne change pas si elle n'a pas de vainqueur.
-export function enregistrerPartie(historique: Historique, partie: Partie, mode: ModePartie, fin: Date): Historique {
+// `moi` : indice du joueur dans la partie (toujours 0 sauf en ligne).
+export function enregistrerPartie(
+  historique: Historique,
+  partie: Partie,
+  mode: ModePartie,
+  fin: Date,
+  moi: 0 | 1 = 0,
+): Historique {
   if (partie.vainqueur === null) return historique;
   const contreOrdinateur = mode !== 'deux';
-  const gagne = partie.vainqueur === 0;
+  const gagne = partie.vainqueur === moi;
+  const autre = moi === 0 ? 1 : 0;
   const resultat: PartieJouee['resultat'] = contreOrdinateur
     ? gagne
       ? 'victoire'
@@ -71,14 +81,14 @@ export function enregistrerPartie(historique: Historique, partie: Partie, mode: 
     mode,
     resultat,
     tours: partie.tour,
-    moyennes: [partie.joueurs[0].moyenne, partie.joueurs[1].moyenne],
+    moyennes: [partie.joueurs[moi].moyenne, partie.joueurs[autre].moyenne],
   };
   const dernieres = [jouee, ...historique.dernieres].slice(0, PARTIES_GARDEES);
   if (!contreOrdinateur) return { ...historique, dernieres, aDeux: historique.aDeux + 1 };
 
   const serie = gagne ? historique.serie + 1 : 0;
   const cartesJouees = { ...historique.cartesJouees };
-  for (const idCarte of cartesJoueesDans(partie, 0)) cartesJouees[idCarte] = (cartesJouees[idCarte] ?? 0) + 1;
+  for (const idCarte of cartesJoueesDans(partie, moi)) cartesJouees[idCarte] = (cartesJouees[idCarte] ?? 0) + 1;
   return {
     ...historique,
     dernieres,
@@ -87,7 +97,7 @@ export function enregistrerPartie(historique: Historique, partie: Partie, mode: 
     serie,
     meilleureSerie: Math.max(historique.meilleureSerie, serie),
     victoiresParfaites:
-      historique.victoiresParfaites + (gagne && partie.joueurs[0].moyenne >= partie.regles.moyenne_depart ? 1 : 0),
+      historique.victoiresParfaites + (gagne && partie.joueurs[moi].moyenne >= partie.regles.moyenne_depart ? 1 : 0),
     victoireLaPlusRapide: gagne
       ? Math.min(historique.victoireLaPlusRapide ?? partie.tour, partie.tour)
       : historique.victoireLaPlusRapide,
@@ -106,7 +116,7 @@ export function carteLaPlusJouee(historique: Historique, ordre: string[]): { idC
 }
 
 const entier = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 0);
-const MODES: ModePartie[] = ['ordinateur', 'defi', 'deux'];
+const MODES: ModePartie[] = ['ordinateur', 'defi', 'deux', 'en_ligne'];
 const RESULTATS: PartieJouee['resultat'][] = ['victoire', 'defaite', 'joueur1', 'joueur2'];
 
 function lirePartieJouee(brut: unknown): PartieJouee | null {
