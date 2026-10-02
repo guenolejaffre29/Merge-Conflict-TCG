@@ -24,6 +24,9 @@ export type InfosCarte = {
   total: number;
 };
 
+// Texte d'un effet que Mity n'a pas encore écrit.
+export const EFFET_A_ECRIRE = 'Effet pas encore écrit.';
+
 export const LIBELLES_CATEGORIE: Record<CategorieSort, string> = {
   moyenne: 'Sort de moyenne',
   actions: "Sort d'actions",
@@ -46,7 +49,7 @@ export function infosCarte(idCarte: string, d: Donnees = donnees()): InfosCarte 
       attaque: p.attaque,
       vie: p.vie,
       etiquette: p.effet?.nom ?? null,
-      texte: p.effet ? (p.effet.texte ?? 'Effet pas encore écrit.') : null,
+      texte: p.effet ? (p.effet.texte ?? EFFET_A_ECRIRE) : null,
       description: p.description,
       categorie: null,
       typeSort: null,
@@ -66,7 +69,7 @@ export function infosCarte(idCarte: string, d: Donnees = donnees()): InfosCarte 
       attaque: null,
       vie: null,
       etiquette: LIBELLES_CATEGORIE[s.categorie],
-      texte: s.effet ?? 'Effet pas encore écrit.',
+      texte: s.effet ?? EFFET_A_ECRIRE,
       description: null,
       categorie: s.categorie,
       typeSort: s.type,

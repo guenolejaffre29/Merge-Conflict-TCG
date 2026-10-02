@@ -5,6 +5,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
+import { CarteSort } from './CarteSort';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
@@ -27,7 +28,13 @@ const OR_PASTILLE = ['#FFF3C2', '#F0C75A', '#B88322'] as const;
 // Une carte dessinée d'après les modèles du fichier Figma (une apparence par rareté, voir theme.ts
 // et decor.tsx). Les cotes viennent de gabarit.ts ; tant qu'une carte n'a pas d'illustration
 // (illustrations.ts), sa place est réservée par une silhouette et les initiales.
-export function CarteVisuelle({ carte, rarete, largeur = G.largeur, miniature = false }: Props) {
+export function CarteVisuelle(props: Props) {
+  // Les sorts ont leur propre dessin (page « Sorts » du fichier Figma).
+  if (props.carte.genre === 'sort') return <CarteSort largeur={G.largeur} {...props} />;
+  return <CartePersonnage {...props} />;
+}
+
+function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false }: Props) {
   const style = styleRarete(rarete);
   const f = largeur / G.largeur;
   // En petit, les textes et badges gardent une taille lisible.

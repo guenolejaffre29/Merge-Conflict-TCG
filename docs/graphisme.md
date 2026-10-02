@@ -11,7 +11,7 @@ Une carte ([src/components/carte/CarteVisuelle.tsx](../src/components/carte/Cart
 - le bloc effet, qui prend le reste : pastille « EFFET », nom de l'effet, texte, puis la description entre guillemets en italique, calée en bas, avec l'emblème du jeu en filigrane ;
 - le pied : symbole et nom de la rareté, numéro (`001/81`) et « MERGE CONFLICT TCG ».
 
-Les sorts ont leur propre en-tête : l'icône de leur catégorie à la place de l'attaque (barres pour la moyenne, éclair pour les actions, cible pour les bancs adverses, bouclier pour ses bancs, étoile pour les autres), et à la place du cœur un bandeau BONUS (vert), MALUS (rouge) ou AU CHOIX (or). Leur illustration est bleu nuit, comme les sorts en partie.
+Les sorts ont leur propre dessin, celui de la page « Sorts » du fichier Figma ([src/components/carte/CarteSort.tsx](../src/components/carte/CarteSort.tsx)) : cadre bleu nuit, nom en blanc dans un bandeau arrondi, hexagone du type en haut à droite (+ vert pour un bonus, − rouge pour un malus, ± or au choix, ? gris sans type), illustration en arche bleu ciel avec une étoile, ruban « SORT · BONUS », puis l'effet centré sous « CATÉGORIE · MOYENNE » (filigrane de l'icône de catégorie). Pas d'attaque ni de cœur. En Holographique l'arche prend un reflet arc-en-ciel ; en Full Art l'illustration couvre toute la carte et l'effet s'écrit en blanc sur un voile sombre. Un effet pas encore écrit affiche « Effet à écrire ».
 
 ### Gabarit réglable
 
