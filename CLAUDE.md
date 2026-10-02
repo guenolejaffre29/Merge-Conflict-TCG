@@ -68,6 +68,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-02 · `main` (PC de GornSoup) · page d'accueil dans Figma
+- Demande de GornSoup : la page principale (Boosters) refaite dans Figma, page « Accueil » du fichier des cartes, sans l'hémicycle et avec le soin des cartes : fond de nuit étoilée (nébuleuses, poussière, étoiles à 4 branches, reflets en diagonale), sachet du Figma sur une estrade dorée avec halo, rayons et dos de cartes en éventail, bouton « Ouvrir le booster », panneau « Ta réserve » (boosters, booster du jour, quêtes) à gauche, « Chances par carte » à droite (gemme et jauge par rareté). Deux cadres : « Accueil – Bureau » (1440 × 900) et « Accueil – Téléphone » (390 × 844, chances en bandeau qui défile).
+- Composants locaux sous les écrans : « Accueil / Tuile stat », « Ligne chance », « Onglet ». Titres en Playfair Display (Georgia n'existe pas dans Figma), chiffres et textes en Inter comme les cartes.
+- Dépôt pas touché hormis ce fichier. Reste : faire valider par GornSoup, puis mettre ce design dans `src/app/(onglets)/index.tsx` (retirer `Hemicycle`) si on le demande. Le bouton « Ouvrir le booster » et le panneau « Ta réserve » sont des ajouts proposés, pas encore dans le jeu.
+
 ### 2026-10-02 · `claude/project-thread-sz7ff1` · cartes sort dans le jeu
 - Demande de GornSoup : le design Figma des sorts est dans le jeu. `src/components/carte/CarteSort.tsx` dessine la carte dans le repère Figma (630 de large, tout mis à l'échelle) ; `CarteVisuelle` lui passe la main quand `genre === 'sort'`, donc Collection, ouverture des boosters, combat, decks et éditeur l'ont tous. Commune, Holographique (reflet sur l'arche) et Full Art ; couleurs du type tirées de `STYLES_TYPE_SORT`, gris pour les sorts sans type. L'illustration de l'éditeur (`useIllustrationEnLigne`) ou d'`illustrations.ts` remplace l'étoile dans l'arche (ou sur toute la Full Art).
 - `EFFET_A_ECRIRE` exporté par `infosCarte.ts` : un sort sans effet affiche « Effet à écrire ». La branche `sort` restée dans `CartePersonnage` ne sert plus, on peut la retirer.
