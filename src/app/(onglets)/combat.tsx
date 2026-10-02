@@ -82,6 +82,8 @@ import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, degrades, polices } from '../../theme/theme';
+import { actionAttendue, actionsDeLEtape, erreurDuTutoriel, partieDuTutoriel } from '../../tutoriel/tutoriel';
+import { useTutorielVu } from '../../tutoriel/useTutorielVu';
 
 type Mode = 'ordinateur' | 'deux' | 'en_ligne';
 
@@ -108,7 +110,7 @@ type Pose = {
 };
 
 export default function Combat() {
-  const { personnages, sorts, regles, boosters } = donnees();
+  const { personnages, sorts, regles, boosters, tutoriel } = donnees();
   const { collection } = useCollection();
   const { decks, choisi } = useDecks();
   const { signaler } = useQuetes();
@@ -132,6 +134,10 @@ export default function Combat() {
   );
 
   const version = useMemo(() => versionDuJeu(catalogue, regles), [catalogue, regles]);
+  // Partie guidée proposée seulement si son déroulé marche avec les cartes du jeu (des cartes
+  // modifiées en ligne peuvent le casser).
+  const tutorielJouable = useMemo(() => erreurDuTutoriel(tutoriel, catalogue, regles) === null, [tutoriel, catalogue, regles]);
+  const { vu: tutorielVu, marquerVu } = useTutorielVu();
   const ordreRaretes = useMemo(() => boosters.raretes.map((r) => r.nom), [boosters]);
 
   const [mode, setMode] = useState<Mode>('ordinateur');
@@ -154,6 +160,10 @@ export default function Combat() {
     jour: string;
     dejaGagne: boolean;
   } | null>(null);
+  // Partie guidée en cours (null : partie ordinaire) : étape montrée, et action de l'ordinateur
+  // à jouer dans cette étape.
+  const [guide, setGuide] = useState<{ etape: number; action: number } | null>(null);
+  const etapeGuidee = guide ? (tutoriel.etapes[guide.etape] ?? null) : null;
   // Dernière action jouée, pour ses animations.
   const [scene, setScene] = useState<SceneAffichee | null>(null);
   // Pendant une partie, la barre d'onglets se cache.
@@ -214,6 +224,7 @@ export default function Combat() {
     setFileOrdinateur([]);
     setDevant(nouvelle.actif);
     setConfirmerAbandon(false);
+    setGuide(null);
     setPartie(nouvelle);
   };
 
@@ -226,6 +237,7 @@ export default function Combat() {
     setFileEnLigne([]);
     setRefus(null);
     setConfirmerAbandon(false);
+    setGuide(null);
   };
 
   // Joue une action (du joueur, de l'ordinateur ou de l'adversaire en ligne) avec ses animations,
@@ -283,6 +295,15 @@ export default function Combat() {
     lancer(partieDuDefi(defi, catalogue, regles));
   };
 
+  // Partie guidée : decks et coups de l'ordinateur écrits d'avance dans data/tutoriel.json.
+  const commencerTutoriel = () => {
+    enLigne.arreterRecherche();
+    setMode('ordinateur');
+    setDefiEnCours(null);
+    lancer(partieDuTutoriel(tutoriel, catalogue, regles));
+    setGuide({ etape: 0, action: 0 });
+  };
+
   const commencer = () => {
     enLigne.arreterRecherche();
     setDefiEnCours(null);
@@ -303,8 +324,8 @@ export default function Combat() {
   // puis ses actions sont jouées une à une pour qu'on voie chaque coup.
   const coupVisible = scene !== null && (scene.attaquant !== null || scene.variations.length > 0);
   useEffect(() => {
-    // Pendant qu'une carte est posée (animation), l'ordinateur attend.
-    if (!partie || mode !== 'ordinateur' || partie.vainqueur !== null || pose) return;
+    // Pendant qu'une carte est posée (animation), l'ordinateur attend. En partie guidée, il suit l'étape.
+    if (!partie || mode !== 'ordinateur' || partie.vainqueur !== null || pose || guide) return;
     if (fileOrdinateur.length > 0) {
       const minuteur = setTimeout(
         () => {
@@ -324,7 +345,26 @@ export default function Combat() {
       appliquer(partie, action);
     }, DELAI_ORDINATEUR);
     return () => clearTimeout(minuteur);
-  }, [partie, mode, fileOrdinateur, appliquer, coupVisible, pose]);
+  }, [partie, mode, fileOrdinateur, appliquer, coupVisible, pose, guide]);
+
+  // Partie guidée : l'ordinateur joue les actions de son étape, une à une.
+  useEffect(() => {
+    if (!partie || !guide || etapeGuidee?.genre !== 'ordinateur' || partie.vainqueur !== null || pose) return;
+    const minuteur = setTimeout(
+      () => {
+        const action = actionAttendue(partie, etapeGuidee.actions[guide.action]);
+        // Le déroulé a été vérifié avant de proposer la partie guidée (erreurDuTutoriel).
+        if (!action || !appliquer(partie, action)) return;
+        setGuide(
+          guide.action + 1 < etapeGuidee.actions.length
+            ? { etape: guide.etape, action: guide.action + 1 }
+            : { etape: guide.etape + 1, action: 0 },
+        );
+      },
+      guide.action === 0 ? DELAI_ORDINATEUR : coupVisible ? DELAI_APRES_COUP : DELAI_ACTION,
+    );
+    return () => clearTimeout(minuteur);
+  }, [partie, guide, etapeGuidee, pose, appliquer, coupVisible]);
 
   // Les cartes licenciées restent affichées le temps de leur animation.
   useEffect(() => {
@@ -337,17 +377,22 @@ export default function Combat() {
   useEffect(() => {
     if (!partie || mode === 'en_ligne' || partie.vainqueur === null || signalee.current) return;
     signalee.current = true;
-    signaler({ type: 'jouer_combats' });
-    if (mode === 'ordinateur' && partie.vainqueur === 0) signaler({ type: 'gagner_combats' });
-    if (defiEnCours && partie.vainqueur === 0) victoire(defiEnCours.jour);
-    enregistrer(partie, defiEnCours ? 'defi' : mode);
+    if (guide) {
+      // La partie guidée ne compte ni pour les quêtes ni dans l'historique.
+      marquerVu();
+    } else {
+      signaler({ type: 'jouer_combats' });
+      if (mode === 'ordinateur' && partie.vainqueur === 0) signaler({ type: 'gagner_combats' });
+      if (defiEnCours && partie.vainqueur === 0) victoire(defiEnCours.jour);
+      enregistrer(partie, defiEnCours ? 'defi' : mode);
+    }
     // À deux, il y a toujours un gagnant devant l'écran.
     const gagne = mode === 'deux' || partie.vainqueur === 0;
     setTimeout(() => {
       jouerSon(gagne ? 'victoire' : 'defaite');
       vibrer(gagne ? 'succes' : 'forte');
     }, 450);
-  }, [partie, mode, signaler, defiEnCours, victoire, enregistrer]);
+  }, [partie, mode, signaler, defiEnCours, victoire, enregistrer, guide, marquerVu]);
 
   // --- Partie en ligne : chaque appareil rejoue les coups avec le moteur et refuse un coup interdit.
 
@@ -485,6 +530,22 @@ export default function Combat() {
         <Titre>Combat</Titre>
         <EnLigneEnCours />
         {messageEnLigne ? <Texte style={styles.messageErreur}>{messageEnLigne}</Texte> : null}
+        {tutorielJouable && tutorielVu === false ? (
+          <Panneau or style={styles.defi}>
+            <View style={styles.defiEnTete}>
+              <Pastille or>Première fois ?</Pastille>
+            </View>
+            <Text style={styles.defiNom}>Partie guidée</Text>
+            <Texte>
+              Apprends à jouer en quelques tours contre l’ordinateur : poser, déplacer, attaquer, effets, sorts et
+              réactions.
+            </Texte>
+            <View style={styles.choixRangee}>
+              <Bouton titre="Commencer" onPress={commencerTutoriel} style={styles.flex} />
+              <Bouton titre="Plus tard" variante="violet" onPress={marquerVu} style={styles.flex} />
+            </View>
+          </Panneau>
+        ) : null}
         <Panneau or style={styles.defi}>
           <View style={styles.defiEnTete}>
             <Pastille or>Défi du jour</Pastille>
@@ -519,6 +580,9 @@ export default function Combat() {
               Règles provisoires : {regles.actions_par_tour} actions par tour, main de départ de {regles.main_depart}{' '}
               cartes.
             </Texte>
+            {tutorielJouable && tutorielVu ? (
+              <Bouton titre="Revoir la partie guidée" variante="discret" petit onPress={commencerTutoriel} style={styles.revoir} />
+            ) : null}
           </View>
         </Panneau>
         <SousTitre>Adversaire</SousTitre>
@@ -608,9 +672,24 @@ export default function Combat() {
   // En ligne, on joue une fois les coups de l'adversaire montrés, tant que la partie n'est pas finie.
   const aMoi = qui === moi && !fin && (!enLigneDoc || fileEnLigne.length === 0);
   const reaction = partie.reaction;
+  // Partie guidée : étape où le joueur doit agir (null pendant une explication ou le tour de l'ordinateur).
+  const etapeJoueur = etapeGuidee?.genre === 'joueur' ? etapeGuidee : null;
   // Pendant une réaction, on répond avec les boutons ; pendant une pose, on regarde la carte.
-  const peutChoisir = aMoi && !reaction && !pose;
-  const actions = aMoi ? actionsPossibles(partie) : [];
+  const peutChoisir = aMoi && !reaction && !pose && (!guide || etapeJoueur !== null);
+  // En partie guidée, seule l'action de l'étape est permise.
+  const actions = !aMoi
+    ? []
+    : guide
+      ? etapeJoueur
+        ? actionsDeLEtape(partie, etapeJoueur.action)
+        : []
+      : actionsPossibles(partie);
+  // Partie guidée : carte à toucher pour l'étape, en surbrillance tant qu'elle n'est pas choisie.
+  const carteGuidee = peutChoisir && etapeJoueur && actions[0] ? carteDeLAction(actions[0]) : null;
+  const texteGuide =
+    guide && etapeGuidee && etapeGuidee.genre !== 'explication' && partie.vainqueur === null ? etapeGuidee.texte : null;
+  const numeroGuide = guide ? `${Math.min(guide.etape + 1, tutoriel.etapes.length)}/${tutoriel.etapes.length}` : '';
+  const etapeSuivante = () => setGuide((g) => (g ? { etape: g.etape + 1, action: 0 } : g));
   const actionsCarte = selection && peutChoisir ? actions.filter((a) => carteDeLAction(a) === selection) : [];
   const mainMoi = partie.joueurs[moi].main;
   const mainAutre = partie.joueurs[autre].main;
@@ -637,6 +716,8 @@ export default function Combat() {
   const faire = (action: Action, placeProfs?: number) => {
     const apres = appliquer(partie, action, placeProfs);
     if (!apres) return;
+    // Partie guidée : l'action de l'étape est faite, on passe à la suivante.
+    if (etapeJoueur) etapeSuivante();
     if (enLigneDoc) {
       // Le coup part en ligne ; l'appareil de l'adversaire le vérifiera.
       coupsBruts.current = [...coupsBruts.current, coupAEnvoyer(moi, action)];
@@ -739,6 +820,8 @@ export default function Combat() {
           ? 'Tu avais déjà gagné le défi aujourd’hui.'
           : `+${recompense} booster${recompense > 1 ? 's' : ''} bonus, à ouvrir dans l’onglet Boosters.`;
 
+  const messageGuide = guide && fin ? tutoriel.fin : null;
+
   const consigne = fin
     ? ''
     : reaction
@@ -798,7 +881,8 @@ export default function Combat() {
 
     const carte = (c: CarteEnJeu, indice: 0 | 1, largeur: number, choisissable: boolean) => {
       const cible = parCible.has(c.uid);
-      const surbrillance: Surbrillance = cible ? 'cible' : selection === c.uid ? 'selection' : null;
+      const surbrillance: Surbrillance =
+        cible ? 'cible' : selection === c.uid ? 'selection' : carteGuidee === c.uid ? 'cible' : null;
       // On peut aussi toucher une carte adverse pour lire son effet.
       const onPress = cible ? () => viser(c.uid) : choisissable || indice !== moi ? () => choisir(c.uid) : undefined;
       return (
@@ -1075,6 +1159,7 @@ export default function Combat() {
                 : null;
         }
       }
+      if (guide && aMoiCarte && peutChoisir && actionsCarte.length === 0) note = 'Pas maintenant : suis la consigne.';
       menu = (
         <MenuCarte
           carte={rectChoisie}
@@ -1139,6 +1224,33 @@ export default function Combat() {
     }
 
     const peutPiocher = peutChoisir && actions.some((a) => a.type === 'piocher');
+    const peutFinir = peutChoisir && (!guide || actions.some((a) => a.type === 'finir_tour'));
+    const boutonsTour = (
+      <>
+        {peutFinir ? (
+          <Pressable
+            onPress={() => faire({ type: 'finir_tour' })}
+            style={({ pressed }) => [styles.finir, guide !== null && styles.finirGuide, pressed && styles.appuye]}
+          >
+            <Text style={styles.finirTexte}>Finir le tour</Text>
+          </Pressable>
+        ) : null}
+        {reclamable && !fin ? (
+          <Pressable onPress={reclamer} style={({ pressed }) => [styles.finir, pressed && styles.appuye]}>
+            <Text style={styles.finirTexte}>Réclamer la victoire</Text>
+          </Pressable>
+        ) : null}
+        {!fin ? (
+          <Pressable
+            onPress={enLigneDoc ? () => setConfirmerAbandon(true) : quitter}
+            accessibilityLabel={guide ? 'Quitter la partie guidée' : 'Abandonner la partie'}
+            style={styles.quitter}
+          >
+            <Text style={styles.quitterTexte}>✕</Text>
+          </Pressable>
+        ) : null}
+      </>
+    );
 
     table = (
       <>
@@ -1186,7 +1298,7 @@ export default function Combat() {
           <View style={[styles.flex, d.sens === 'face' && { maxWidth: d.eventailAdverse.x - 16 }]}>
             <Text style={styles.consigne} numberOfLines={1}>
               <Text style={styles.tour}>
-                {defiEnCours ? 'Défi · ' : ''}Tour {partie.tour}
+                {defiEnCours ? 'Défi · ' : guide ? 'Partie guidée · ' : ''}Tour {partie.tour}
               </Text>
               {consigne ? `  ${consigne}` : ''}
             </Text>
@@ -1198,29 +1310,19 @@ export default function Combat() {
             )}
           </View>
           {d.sens === 'face' ? <View style={styles.flex} /> : null}
-          {peutChoisir ? (
-            <Pressable
-              onPress={() => faire({ type: 'finir_tour' })}
-              style={({ pressed }) => [styles.finir, pressed && styles.appuye]}
-            >
-              <Text style={styles.finirTexte}>Finir le tour</Text>
-            </Pressable>
-          ) : null}
-          {reclamable && !fin ? (
-            <Pressable onPress={reclamer} style={({ pressed }) => [styles.finir, pressed && styles.appuye]}>
-              <Text style={styles.finirTexte}>Réclamer la victoire</Text>
-            </Pressable>
-          ) : null}
-          {!fin ? (
-            <Pressable
-              onPress={enLigneDoc ? () => setConfirmerAbandon(true) : quitter}
-              accessibilityLabel="Abandonner la partie"
-              style={styles.quitter}
-            >
-              <Text style={styles.quitterTexte}>✕</Text>
-            </Pressable>
-          ) : null}
+          {boutonsTour}
         </View>
+
+        {/* Partie guidée sur téléphone : la consigne prend le haut de l'écran (main adverse et barre du tour). */}
+        {texteGuide && !d.journal ? (
+          <View style={[styles.bulleHaut, { height: d.barre.y + d.barre.hauteur }]}>
+            <Text style={[styles.flex, styles.bulleTexte]} numberOfLines={4}>
+              <Text style={styles.bulleNumero}>{numeroGuide} · </Text>
+              {texteGuide}
+            </Text>
+            {boutonsTour}
+          </View>
+        ) : null}
 
         {/* Plateau : son camp à gauche, l'adversaire à droite, les salles de classe face à face.
             Voile léger : le ciel étoilé du jeu se voit à travers, comme dans Figma. */}
@@ -1273,7 +1375,20 @@ export default function Combat() {
         ])}
         {entete(moi)}
         {entete(autre)}
-        {d.journal ? (
+        {d.journal && guide ? (
+          texteGuide ? (
+            <View
+              style={[
+                styles.place,
+                styles.bulle,
+                { left: d.journal.x, top: d.journal.y, width: d.journal.largeur, maxHeight: d.journal.hauteur },
+              ]}
+            >
+              <Text style={styles.bulleNumero}>Partie guidée · {numeroGuide}</Text>
+              <Text style={styles.bulleTexteGrand}>{texteGuide}</Text>
+            </View>
+          ) : null
+        ) : d.journal ? (
           <Journal
             key={`journal-${numeroPartie}`}
             zone={d.journal}
@@ -1418,6 +1533,17 @@ export default function Combat() {
           </View>
         ) : null}
 
+        {etapeGuidee?.genre === 'explication' && !fin && !pose ? (
+          <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
+            <Panneau or style={styles.fenetre}>
+              <Text style={styles.bulleNumero}>Partie guidée · {numeroGuide}</Text>
+              {etapeGuidee.titre ? <SousTitre>{etapeGuidee.titre}</SousTitre> : null}
+              <Texte>{etapeGuidee.texte}</Texte>
+              <Bouton titre="Continuer" onPress={etapeSuivante} />
+            </Panneau>
+          </View>
+        ) : null}
+
         {titreFin ? (
           <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>
             <Panneau or style={styles.fenetre}>
@@ -1427,6 +1553,7 @@ export default function Combat() {
                 {partie.tour} tour{partie.tour > 1 ? 's' : ''}.
               </Texte>
               {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
+              {messageGuide ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageGuide}</Texte> : null}
               {messageEnLigneFin ? (
                 <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageEnLigneFin}</Texte>
               ) : null}
@@ -1441,9 +1568,11 @@ export default function Combat() {
                           quitter();
                           enLigne.chercher();
                         }
-                      : defiEnCours
-                        ? commencerDefi
-                        : commencer
+                      : guide
+                        ? commencerTutoriel
+                        : defiEnCours
+                          ? commencerDefi
+                          : commencer
                   }
                   style={styles.flex}
                 />
@@ -1703,6 +1832,10 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: couleurs.or,
   },
+  // Partie guidée : le bouton à toucher brille.
+  finirGuide: {
+    boxShadow: `0px 0px 0px 2px ${couleurs.orClair}, 0px 0px 16px ${couleurs.or}`,
+  },
   finirTexte: {
     color: couleurs.encre,
     fontSize: 12,
@@ -1856,6 +1989,53 @@ const styles = StyleSheet.create({
   cadreClasse: {
     borderColor: 'rgba(216,169,59,0.30)',
     backgroundColor: 'rgba(216,169,59,0.06)',
+  },
+  // Consigne de la partie guidée : en haut de l'écran sur téléphone, à gauche du plateau sur PC.
+  bulleHaut: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 30,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: 'rgb(22,9,32)',
+    borderBottomWidth: 1,
+    borderColor: couleurs.or,
+  },
+  bulle: {
+    gap: 6,
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: couleurs.or,
+    backgroundColor: 'rgba(22,9,32,0.9)',
+    overflow: 'hidden',
+  },
+  bulleNumero: {
+    color: couleurs.orClair,
+    fontSize: 11,
+    fontWeight: '900',
+    textTransform: 'uppercase',
+  },
+  bulleTexte: {
+    color: couleurs.texte,
+    fontSize: 12,
+    lineHeight: 15,
+    fontWeight: '600',
+  },
+  bulleTexteGrand: {
+    color: couleurs.texte,
+    fontSize: 14,
+    lineHeight: 19,
+    fontWeight: '600',
+  },
+  revoir: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
   },
   surPlateau: {
     position: 'absolute',

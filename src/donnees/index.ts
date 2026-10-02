@@ -8,9 +8,11 @@ import sortsJson from '../../data/cartes/sorts.json';
 import quetesJson from '../../data/quetes.json';
 import reglesJson from '../../data/regles.json';
 import succesJson from '../../data/succes.json';
+import tutorielJson from '../../data/tutoriel.json';
 import { DEFI_PAR_DEFAUT, validerDefi } from './defi';
 import { validerQuetes } from './quetes';
 import { validerSucces } from './succes';
+import { TUTORIEL_VIDE, validerTutoriel } from './tutoriel';
 import { Donnees, Personnage, Rarete, Resultat } from './types';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from './valider';
 
@@ -18,6 +20,7 @@ export * from './defi';
 export * from './effets';
 export * from './quetes';
 export * from './succes';
+export * from './tutoriel';
 export * from './types';
 
 type Sources = {
@@ -29,6 +32,7 @@ type Sources = {
   quetes?: unknown;
   defi?: unknown;
   succes?: unknown;
+  tutoriel?: unknown;
 };
 
 const SOURCES: Sources = {
@@ -39,6 +43,7 @@ const SOURCES: Sources = {
   quetes: quetesJson,
   defi: defiJson,
   succes: succesJson,
+  tutoriel: tutorielJson,
 };
 
 export function validerDonnees(sources: Sources): Resultat<Donnees> {
@@ -73,6 +78,12 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       (s) => `data/cartes/sorts.json, carte "${s.nom}" : l'identifiant "${s.id}" est déjà utilisé par un personnage.`,
     );
   if (erreurs.length > 0) return { ok: false, erreurs };
+  // Partie guidée : ses cartes doivent exister.
+  const tutoriel =
+    sources.tutoriel === undefined
+      ? ({ ok: true, valeur: TUTORIEL_VIDE } as const)
+      : validerTutoriel(sources.tutoriel, new Set([...idsPersonnages, ...sorts.valeur.map((s) => s.id)]));
+  if (!tutoriel.ok) return tutoriel;
   return {
     ok: true,
     valeur: {
@@ -83,6 +94,7 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       quetes: quetes.valeur,
       defi: defi.valeur,
       succes: succes.valeur,
+      tutoriel: tutoriel.valeur,
     },
   };
 }

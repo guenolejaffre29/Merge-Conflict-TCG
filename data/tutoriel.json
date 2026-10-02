@@ -1,0 +1,96 @@
+{
+  "moyenne_ordinateur": 5,
+  "stats": {
+    "bouchelaghem": { "vie": 3, "attaque": 1 },
+    "kamp": { "vie": 4, "attaque": 2 },
+    "tonin": { "vie": 3, "attaque": 2 },
+    "lolive": { "vie": 3, "attaque": 2 },
+    "staddon": { "vie": 3, "attaque": 2 },
+    "lalande": { "vie": 2, "attaque": 1 },
+    "edward-torvalds": { "vie": 3, "attaque": 1 },
+    "naert": { "vie": 3, "attaque": 2 },
+    "godin": { "vie": 3, "attaque": 2 }
+  },
+  "deck_joueur": [
+    "bouchelaghem",
+    "kamp",
+    "godin-corrige-levaluation",
+    "lendemain-de-soiree",
+    "tonin",
+    "lolive",
+    "staddon",
+    "alternance"
+  ],
+  "deck_ordinateur": ["lalande", "edward-torvalds", "naert", "tonin", "lolive", "godin", "staddon", "stage"],
+  "etapes": [
+    {
+      "titre": "Bienvenue en partiel !",
+      "texte": "Le but : faire tomber la moyenne de l'adversaire sous 1. Pour cette première partie, la sienne commence à 5. Suis les consignes, une chose à la fois."
+    },
+    {
+      "texte": "Touche Bouchelaghem dans ta main, puis une place de ta salle des profs. Ta première carte posée est gratuite.",
+      "action": { "type": "poser", "carte": "bouchelaghem" }
+    },
+    {
+      "texte": "Pose aussi Kamp en salle des profs. Cette fois, ça coûte 1 action : tes actions restantes sont au-dessus de ton cadre.",
+      "action": { "type": "poser", "carte": "kamp" }
+    },
+    {
+      "texte": "Seules les cartes de la salle de classe attaquent. Touche Kamp, « Se déplacer », puis une place de ta salle de classe.",
+      "action": { "type": "avancer", "carte": "kamp" }
+    },
+    {
+      "texte": "C'est tout pour ce tour : touche « Finir le tour ».",
+      "action": { "type": "finir_tour" }
+    },
+    {
+      "texte": "L'ordinateur pose Lalande, l'envoie en salle de classe et attaque Kamp.",
+      "ordinateur": [
+        { "type": "poser", "carte": "lalande" },
+        { "type": "avancer", "carte": "lalande" },
+        { "type": "attaquer", "carte": "lalande", "cible": "kamp" },
+        { "type": "finir_tour" }
+      ]
+    },
+    {
+      "titre": "La vie des cartes",
+      "texte": "Kamp a perdu de la vie (♥). Une carte qui tombe à 0 part au licenciement, la défausse. Tant que la salle de classe adverse n'est pas vide, on ne peut pas attaquer sa moyenne."
+    },
+    {
+      "texte": "Débarrasse-toi de Lalande : touche Kamp, « Attaquer », puis Lalande.",
+      "action": { "type": "attaquer", "carte": "kamp", "cible": "lalande" }
+    },
+    {
+      "texte": "Chaque prof a un effet, une fois par partie, même depuis la salle des profs. Touche Bouchelaghem, puis « Jouer l’effet ».",
+      "action": { "type": "effet", "carte": "bouchelaghem" }
+    },
+    {
+      "texte": "La moyenne adverse a baissé. Touche « Finir le tour ».",
+      "action": { "type": "finir_tour" }
+    },
+    {
+      "texte": "L'ordinateur pose Edward Torvalds et utilise son effet : -3 de moyenne pour toi !",
+      "ordinateur": [
+        { "type": "poser", "carte": "edward-torvalds" },
+        { "type": "effet", "carte": "edward-torvalds" }
+      ]
+    },
+    {
+      "texte": "Certaines cartes réagissent pendant le tour adverse. Joue « Godin corrige l'évaluation » : tu ne perdras que 2 points.",
+      "action": { "type": "reagir", "carte": "godin-corrige-levaluation" }
+    },
+    {
+      "texte": "L'ordinateur finit son tour.",
+      "ordinateur": [{ "type": "finir_tour" }]
+    },
+    {
+      "texte": "Sa salle de classe est vide : touche Kamp, « Attaquer », puis la moyenne adverse.",
+      "action": { "type": "attaquer", "carte": "kamp", "cible": "moyenne" }
+    },
+    {
+      "texte": "Les sorts se jouent depuis la main. Touche « Lendemain de soirée », puis « Jouer le sort » : -2 de moyenne adverse.",
+      "action": { "type": "sort", "carte": "lendemain-de-soiree" }
+    }
+  ],
+  "fin": "Bravo, premier partiel réussi ! Tu sais poser, déplacer, attaquer, et jouer effets, sorts et réactions. Construis ton deck dans la Collection, puis lance une vraie partie."
+}

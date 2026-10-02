@@ -1,4 +1,4 @@
-import { chancesAffichees, donnees, validerDefi, validerDonnees, validerSucces } from '..';
+import { chancesAffichees, donnees, validerDefi, validerDonnees, validerSucces, validerTutoriel } from '..';
 import { validerBoosters, validerPersonnages, validerRegles, validerSorts } from '../valider';
 
 const personnage = {
@@ -290,6 +290,43 @@ describe('validerSucces', () => {
       'data/succes.json, succès "Redoublant" : "condition.nombre" doit être un nombre entier d\'au moins 1 (champ absent).',
     ]);
     expect(erreurs(validerSucces([succes, succes]))[0]).toContain('déjà utilisé');
+  });
+});
+
+describe('validerTutoriel', () => {
+  const tutoriel = {
+    moyenne_ordinateur: 5,
+    stats: { kamp: { vie: 4, attaque: 2 } },
+    deck_joueur: ['kamp', 'alternance'],
+    deck_ordinateur: ['kamp'],
+    etapes: [
+      { titre: 'Bienvenue', texte: 'Le but du jeu.' },
+      { texte: 'Pose Kamp.', action: { type: 'poser', carte: 'kamp' } },
+      { texte: "L'ordinateur attaque.", ordinateur: [{ type: 'attaquer', carte: 'kamp', cible: 'moyenne' }] },
+    ],
+    fin: 'Bravo !',
+  };
+  const ids = new Set(['kamp', 'alternance']);
+
+  it('accepte une partie guidée correcte et range les étapes par genre', () => {
+    const resultat = validerTutoriel(tutoriel, ids);
+    expect(resultat.ok && resultat.valeur.etapes.map((e) => e.genre)).toEqual(['explication', 'joueur', 'ordinateur']);
+  });
+
+  it('signale les cartes inconnues et les étapes mal écrites', () => {
+    const etapes = [
+      { texte: 'Pose Staddon.', action: { type: 'poser', carte: 'staddon' } },
+      { texte: 'Deux à la fois.', action: { type: 'finir_tour' }, ordinateur: [{ type: 'finir_tour' }] },
+      { texte: '', action: { type: 'danser', place: -1 } },
+    ];
+    expect(erreurs(validerTutoriel({ ...tutoriel, etapes, stats: { kamp: { vie: 0, attaque: 2 } } }, ids))).toEqual([
+      'data/tutoriel.json, "stats" de "kamp" : il faut { "vie": entier d\'au moins 1, "attaque": entier d\'au moins 0 } (reçu : {"vie":0,"attaque":2}).',
+      'data/tutoriel.json, étape n°1 : la carte "staddon" n\'existe pas dans data/cartes/.',
+      'data/tutoriel.json, étape n°2 : une étape a soit "action" (le joueur), soit "ordinateur", pas les deux.',
+      'data/tutoriel.json, étape n°3 : "texte" doit être un texte non vide (reçu : "").',
+      'data/tutoriel.json, étape n°3 : "type" doit valoir "poser", "avancer", "attaquer", "effet", "sort", "reagir", "laisser_passer", "piocher", "finir_tour" (reçu : "danser").',
+      'data/tutoriel.json, étape n°3 : "place" doit être un nombre entier d\'au moins 0 (reçu : -1).',
+    ]);
   });
 });
 

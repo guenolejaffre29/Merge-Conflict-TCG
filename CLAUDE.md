@@ -66,11 +66,16 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
-| `claude/project-thread-nwnj7d` | étape 17 (première partie guidée) | `data/tutoriel.json`, `src/tutoriel/`, `src/donnees/` (validation), `src/app/(onglets)/combat.tsx` |
 
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/project-thread-nwnj7d` · étape 17 (première partie guidée)
+- Choisie en attendant la réponse de Mity. `data/tutoriel.json` (validé par `src/donnees/tutoriel.ts`) : decks dans l'ordre de la pioche, vie et attaque propres (l'équilibrage ne casse pas le déroulé), moyenne de l'ordinateur à 5, 15 étapes (explication, action du joueur, coups de l'ordinateur). Deux actions payantes par tour au plus, pour tenir avec 2 ou 3 actions par tour.
+- `src/tutoriel/tutoriel.ts` (testé) : `partieDuTutoriel()`, `actionsDeLEtape()` (seule l'action demandée est permise), `erreurDuTutoriel()` qui rejoue tout jusqu'à la victoire ; le jeu ne propose pas une partie guidée cassée (cartes modifiées en ligne). `useTutorielVu()` : vue ou remise à plus tard, sur l'appareil.
+- `combat.tsx` : panneau « Première fois ? » puis « Revoir la partie guidée », consigne en haut sur téléphone et à la place du journal sur PC, carte à toucher en surbrillance, explications par-dessus le plateau, l'ordinateur joue ses coups écrits. Pas de quêtes ni d'historique. Joué en entier dans le navigateur, téléphone et PC.
+- Reste : avis de Mity sur les textes ; le menu d'une carte cache parfois la cible tant qu'on n'a pas choisi « Attaquer » (les consignes le disent).
 
 ### 2026-10-02 · `claude/clic-droit-carte-grand-x4vikd` · clic droit pour voir une carte en grand
 - Demande de GornSoup : `src/components/carte/CarteEnGrand.tsx` (fenêtre partagée, montée dans `src/app/_layout.tsx`) et `contexteCarteEnGrand.ts` (`useCarteEnGrand().montrer({ carte, rarete, legende })`). `CarteVisuelle` agrandit d'elle-même au clic droit sur le web (Collection, decks, vitrines, échanges, booster, éditeur…) ; prop `agrandissable` (fausse sur la face d'une carte du booster encore cachée).

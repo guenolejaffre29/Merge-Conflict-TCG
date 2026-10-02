@@ -4,6 +4,7 @@ import type { Defi } from './defi';
 import type { RegleEffet } from './effets';
 import type { Quete } from './quetes';
 import type { Succes } from './succes';
+import type { Tutoriel } from './tutoriel';
 
 export type Effet = {
   nom: string;
@@ -84,6 +85,7 @@ export type Donnees = {
   quetes: Quete[];
   defi: Defi;
   succes: Succes[];
+  tutoriel: Tutoriel;
 };
 
 export type Resultat<T> = { ok: true; valeur: T } | { ok: false; erreurs: string[] };
