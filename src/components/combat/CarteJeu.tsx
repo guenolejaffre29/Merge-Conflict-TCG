@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aEtat, attaqueAuDe, CarteEnJeu, Partie } from '../../combat/partie';
 import { CarteInclinable } from '../carte/CarteInclinable';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
+import { useCarteEnGrand } from '../carte/contexteCarteEnGrand';
 import { GABARIT } from '../carte/gabarit';
 import { infosCarte } from '../carte/infosCarte';
 import { couleurs } from '../../theme/theme';
@@ -58,6 +59,28 @@ export function CarteJeu({
     const base = infosCarte(carte.idCarte);
     return base ? { ...base, nom: carte.nom, attaque: carte.attaque, vie: carte.vie } : null;
   }, [carte.idCarte, carte.nom, carte.attaque, carte.vie]);
+  const enGrand = useCarteEnGrand();
+  // La carte en grand, avec sa vie et son attaque du moment et ses états en toutes lettres ;
+  // aucune action de jeu.
+  const agrandir =
+    infos && enGrand
+      ? () => {
+          const etats = etatsDeCarte(partie, carte);
+          enGrand.montrer({ carte: infos, rarete, legende: etats.length > 0 ? etats.join(' · ') : undefined });
+        }
+      : undefined;
+  const web = Platform.OS === 'web';
+  // Web : clic droit, à la place du menu du navigateur. Téléphone : appui long.
+  const clicDroit =
+    web && agrandir
+      ? {
+          onContextMenu: (e: { preventDefault: () => void; stopPropagation: () => void }) => {
+            e.preventDefault();
+            e.stopPropagation();
+            agrandir();
+          },
+        }
+      : {};
   const icones = [
     aEtat(partie, carte, 'endormie') && '💤',
     aEtat(partie, carte, 'immunisee') && '🛡',
@@ -71,7 +94,9 @@ export function CarteJeu({
   return (
     <Pressable
       onPress={onPress}
-      disabled={!onPress}
+      onLongPress={web ? undefined : agrandir}
+      disabled={!onPress && (web || !agrandir)}
+      {...clicDroit}
       accessibilityLabel={`${carte.nom}${surbrillance === 'cible' ? ', cible possible' : ''}`}
       style={[
         { width: largeur, height: largeur * FORMAT_CARTE_JEU, borderRadius: rayon },
@@ -82,7 +107,7 @@ export function CarteJeu({
     >
       {infos ? (
         <CarteInclinable rarete={rarete} largeur={largeur}>
-          <CarteVisuelle carte={infos} rarete={rarete} largeur={largeur} />
+          <CarteVisuelle carte={infos} rarete={rarete} largeur={largeur} agrandissable={false} />
         </CarteInclinable>
       ) : null}
       {icones.length > 0 ? (

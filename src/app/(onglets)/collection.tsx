@@ -2,12 +2,13 @@ import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { CarteInclinable } from '../../components/carte/CarteInclinable';
-import { CarteVisuelle, FORMAT_CARTE } from '../../components/carte/CarteVisuelle';
+import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
+import { useCarteEnGrand } from '../../components/carte/contexteCarteEnGrand';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { BarreProgression, Bouton, EcranDefilant, Panneau, Puce, RangeeDefilante, Texte, Titre } from '../../components/ui';
 import { donnees, estSecrete, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
@@ -29,10 +30,10 @@ const FILTRES: { id: Filtre; titre: string }[] = [
 export default function Collection() {
   const { personnages, sorts, boosters } = donnees();
   const { collection } = useCollection();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const enGrand = useCarteEnGrand();
   const [filtre, setFiltre] = useState<Filtre>('tout');
   const [rareteChoisie, setRarete] = useState('Commune');
-  const [ouverte, setOuverte] = useState<string | null>(null);
   const { cartesNouvelles, marquerCartesVues } = useNotifications();
 
   // En ouvrant l'onglet, les nouvelles cartes comptent comme vues (la pastille disparaît),
@@ -80,8 +81,24 @@ export default function Collection() {
   const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 520 ? 4 : 3;
   const ecart = largeurUtile > 520 ? 16 : 8;
   const largeurCarte = (largeurUtile - (parLigne - 1) * ecart) / parLigne;
-  const largeurZoom = Math.min(360, width - 48, (height - 140) / FORMAT_CARTE);
-  const infosOuverte = ouverte ? infosCarte(ouverte) : null;
+  // Toucher une carte (ou clic droit) l'ouvre en grand, avec son nombre d'exemplaires.
+  const agrandir = (id: string) => {
+    const infos = infosCarte(id);
+    if (!infos) return;
+    const r = rareteDe(id);
+    const n = exemplairesDans(id, r);
+    enGrand?.montrer({ carte: infos, rarete: r, legende: `${r} · ${n || 'aucun'} exemplaire${n > 1 ? 's' : ''}` });
+  };
+  // Le clic droit fait comme le toucher (avec le nombre d'exemplaires), sans le menu du navigateur.
+  const clicDroit = (id: string) =>
+    Platform.OS === 'web'
+      ? {
+          onContextMenu: (e: { preventDefault: () => void }) => {
+            e.preventDefault();
+            agrandir(id);
+          },
+        }
+      : {};
 
   return (
     <EcranDefilant>
@@ -129,19 +146,20 @@ export default function Collection() {
           return (
             <Pressable
               key={id}
-              onPress={() => setOuverte(id)}
+              onPress={() => agrandir(id)}
+              {...clicDroit(id)}
               accessibilityLabel={`Agrandir ${infos.nom}`}
             >
               {exemplaires > 0 ? (
                 <View style={styles.possedee}>
                   <CarteInclinable rarete={r} largeur={largeurCarte}>
-                    <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} />
+                    <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
                   </CarteInclinable>
                 </View>
               ) : (
                 // Carte pas encore découverte dans cette rareté : floutée.
                 <View style={[styles.absente, Platform.OS === 'android' && styles.floueAndroid]}>
-                  <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} />
+                  <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
                   <BlurView intensity={28} tint="dark" style={styles.flou} />
                 </View>
               )}
@@ -160,25 +178,6 @@ export default function Collection() {
         })}
       </View>
 
-      <Modal visible={ouverte !== null} transparent animationType="fade" onRequestClose={() => setOuverte(null)}>
-        <Pressable style={styles.voile} onPress={() => setOuverte(null)} accessibilityLabel="Fermer">
-          {ouverte && infosOuverte ? (
-            <View style={styles.zoom}>
-              {/* La carte garde le toucher pour elle : la toucher l'incline sans fermer le zoom. */}
-              <View onStartShouldSetResponder={() => true}>
-                <CarteInclinable rarete={rareteDe(ouverte)} largeur={largeurZoom} angle={18}>
-                  <CarteVisuelle carte={infosOuverte} rarete={rareteDe(ouverte)} largeur={largeurZoom} />
-                </CarteInclinable>
-              </View>
-              <Texte>
-                {rareteDe(ouverte)} · {exemplairesDans(ouverte, rareteDe(ouverte)) || 'aucun'} exemplaire
-                {exemplairesDans(ouverte, rareteDe(ouverte)) > 1 ? 's' : ''}
-              </Texte>
-              <Bouton titre="Fermer" variante="discret" onPress={() => setOuverte(null)} />
-            </View>
-          ) : null}
-        </Pressable>
-      </Modal>
     </EcranDefilant>
   );
 }
@@ -273,16 +272,5 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontSize: 18,
     fontWeight: '800',
-  },
-  voile: {
-    flex: 1,
-    backgroundColor: 'rgba(10,4,14,0.88)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  zoom: {
-    alignItems: 'center',
-    gap: 12,
   },
 });

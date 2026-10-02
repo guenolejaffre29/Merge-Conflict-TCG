@@ -864,7 +864,12 @@ const CarteDePile = memo(function CarteDePile({
             },
           ]}
         >
-          {infos ? <CarteVisuelle carte={infos} rarete={carte.rarete} largeur={largeur} /> : <DosDeCarte largeur={largeur} />}
+          {/* Tant qu'elle est face cachée, un clic droit ne doit pas la dévoiler. */}
+          {infos ? (
+            <CarteVisuelle carte={infos} rarete={carte.rarete} largeur={largeur} agrandissable={!cachee} />
+          ) : (
+            <DosDeCarte largeur={largeur} />
+          )}
           {/* Éclair blanc au moment où la face d'une carte cachée apparaît */}
           {/* (une carte arrivée face visible est déjà à 1 : l'éclair reste éteint) */}
           {infos ? (

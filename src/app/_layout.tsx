@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { CartesEnLigneProvider } from '../cartesEnLigne/CartesEnLigneProvider';
 import { IllustrationsProvider } from '../cartesEnLigne/IllustrationsProvider';
+import { CarteEnGrandProvider } from '../components/carte/CarteEnGrand';
 import { EcranAccueil } from '../components/EcranAccueil';
 import { ErreursDonnees } from '../components/ErreursDonnees';
 import { chargement } from '../donnees';
@@ -35,8 +36,11 @@ export default function RootLayout() {
       {/* Les onglets attendent les cartes modifiées en ligne, pendant l'écran d'accueil. */}
       <CartesEnLigneProvider>
         <IllustrationsProvider>
-          <Stack screenOptions={{ headerShown: false }} />
-          <EcranAccueil />
+          {/* Clic droit sur une carte, n'importe où : la carte en grand. */}
+          <CarteEnGrandProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+            <EcranAccueil />
+          </CarteEnGrandProvider>
         </IllustrationsProvider>
       </CartesEnLigneProvider>
     </View>

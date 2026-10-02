@@ -47,6 +47,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (Mity) : les admins ajoutent et modifient les cartes depuis l'appli (Compte > « Modifier les cartes »). Ces cartes sont dans Firestore (`cartes/{id}`) et, au lancement, remplacent ou complètent celles de `data/cartes/`, avec la même validation (`avecModifs()` / `utiliserModifs()` de `src/donnees/`). `donnees()` renvoie donc les cartes du jeu avec celles en ligne ; `donneesDuJeu()` donne `data/` seul.
 - 2026-10-02 (GornSoup) : chances de Full Art, Alternative et Alternative Full Art divisées par deux environ (5 / 5 / 2 %, dernière carte 8 / 7 / 4 %), le reste va à la Commune (62,5 %, dernière carte 60 %) ; Holographique, Secrète et Légendaire inchangées.
 - 2026-10-02 (GornSoup) : les écrans suivent les pages Figma « Accueil » et « … (écran) » : ciel étoilé en image derrière tout (`FondEtoile`), titres en Playfair Display, bandeau, barre d'onglets flottante (`BarreOnglets`), panneaux, tuiles, puces et boutons de `ui.tsx` refaits ; plus d'hémicycle sur l'accueil (scène du sachet et panneau des chances). Détails dans `docs/graphisme.md`.
+- 2026-10-02 (GornSoup) : un clic droit sur une carte, partout dans le jeu, l'affiche en grand (appui long en combat sur téléphone), sans action de jeu : `CarteEnGrandProvider` à la racine, `useCarteEnGrand()`. Une carte face cachée passe `agrandissable={false}` à `CarteVisuelle`.
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 
 ## Conventions
@@ -70,6 +71,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/clic-droit-carte-grand-x4vikd` · clic droit pour voir une carte en grand
+- Demande de GornSoup : `src/components/carte/CarteEnGrand.tsx` (fenêtre partagée, montée dans `src/app/_layout.tsx`) et `contexteCarteEnGrand.ts` (`useCarteEnGrand().montrer({ carte, rarete, legende })`). `CarteVisuelle` agrandit d'elle-même au clic droit sur le web (Collection, decks, vitrines, échanges, booster, éditeur…) ; prop `agrandissable` (fausse sur la face d'une carte du booster encore cachée).
+- Combat : `CarteJeu` agrandit au clic droit (web) ou à l'appui long (téléphone), avec la vie et l'attaque du moment et les états en légende ; aucune action de jeu. La Collection utilise la même fenêtre (son zoom à elle a disparu), avec le nombre d'exemplaires.
+- Appris : react-native-web transmet `onContextMenu` aux `View`, et le clic droit ne lance pas les gestes (`isPrimaryPointerDown`). Vérifié dans le navigateur (Collection, main en combat). Reste : essai de l'appui long sur téléphone.
 
 ### 2026-10-02 · `claude/project-thread-sz7ff1` · illustrations remplaçables dans Figma
 - Demande de GornSoup : chaque carte du Figma a un calque « Illustration – image » (rectangle transparent, au-dessus des initiales ou de l'étoile, sous les reflets et les voiles) : dans les 7 modèles de personnages (donc les 163 cartes) et dans les 99 cartes sort (copies, calque ajouté une par une). On le sélectionne, on clique sa couleur et on choisit Image, ou on y glisse le fichier.

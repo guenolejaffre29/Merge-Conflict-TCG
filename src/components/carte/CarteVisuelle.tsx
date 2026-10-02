@@ -1,11 +1,12 @@
 import { Image as ImageEnLigne } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
 import { CarteSort } from './CarteSort';
+import { useCarteEnGrand } from './contexteCarteEnGrand';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
@@ -19,6 +20,9 @@ type Props = {
   largeur?: number;
   // Version réduite : nom, badges et illustration seulement.
   miniature?: boolean;
+  // Sur le web, un clic droit sur la carte l'affiche en grand (CarteEnGrandProvider). Faux pour
+  // une carte qui ne doit pas se dévoiler (face cachée d'une carte à retourner) ou déjà en grand.
+  agrandissable?: boolean;
 };
 
 export const FORMAT_CARTE = G.format;
@@ -28,10 +32,22 @@ const OR_PASTILLE = ['#FFF3C2', '#F0C75A', '#B88322'] as const;
 // Une carte dessinée d'après les modèles du fichier Figma (une apparence par rareté, voir theme.ts
 // et decor.tsx). Les cotes viennent de gabarit.ts ; tant qu'une carte n'a pas d'illustration
 // (illustrations.ts), sa place est réservée par une silhouette et les initiales.
-export function CarteVisuelle(props: Props) {
+export function CarteVisuelle({ agrandissable = true, ...props }: Props) {
+  const enGrand = useCarteEnGrand();
   // Les sorts ont leur propre dessin (page « Sorts » du fichier Figma).
-  if (props.carte.genre === 'sort') return <CarteSort largeur={G.largeur} {...props} />;
-  return <CartePersonnage {...props} />;
+  const dessin =
+    props.carte.genre === 'sort' ? <CarteSort largeur={G.largeur} {...props} /> : <CartePersonnage {...props} />;
+  if (Platform.OS !== 'web' || !agrandissable || !enGrand) return dessin;
+  // Le clic droit n'est pas un geste du jeu : il ne fait qu'agrandir la carte, à la place du menu
+  // du navigateur (react-native-web transmet `onContextMenu` à la balise).
+  const clicDroit = {
+    onContextMenu: (e: { preventDefault: () => void; stopPropagation: () => void }) => {
+      e.preventDefault();
+      e.stopPropagation();
+      enGrand.montrer({ carte: props.carte, rarete: props.rarete });
+    },
+  };
+  return <View {...clicDroit}>{dessin}</View>;
 }
 
 function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false }: Props) {
