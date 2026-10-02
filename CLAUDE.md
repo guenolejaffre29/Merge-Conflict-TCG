@@ -62,6 +62,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Illustrations des cartes depuis l'éditeur (demande de Mity) | `src/components/carte/CarteVisuelle.tsx` (fonction `Illustration`), `src/components/carte/illustrations.ts`, `src/cartesEnLigne/`, `src/components/editeur/`, `src/app/_layout.tsx`, `firestore.rules`, `package.json`, `app.json` |
 
 ## Journal des sessions
 
