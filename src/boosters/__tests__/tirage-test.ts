@@ -26,10 +26,10 @@ const cartes: CarteTirable[] = [
 
 describe('tirerRarete', () => {
   it('suit les bornes de chaque rareté', () => {
-    // Commune couvre [0, 50 %), Holographique [50 %, 75 %)...
+    // Commune couvre [0, 62,5 %), Holographique [62,5 %, 87,5 %)...
     expect(tirerRarete(boosters.raretes, false, () => 0)).toBe('Commune');
-    expect(tirerRarete(boosters.raretes, false, () => 0.4999)).toBe('Commune');
-    expect(tirerRarete(boosters.raretes, false, () => 0.5)).toBe('Holographique');
+    expect(tirerRarete(boosters.raretes, false, () => 0.6249)).toBe('Commune');
+    expect(tirerRarete(boosters.raretes, false, () => 0.625)).toBe('Holographique');
     expect(tirerRarete(boosters.raretes, false, () => 0.9985)).toBe(RARETE_SECRETE);
     expect(tirerRarete(boosters.raretes, false, () => 0.9999)).toBe('Légendaire');
   });
@@ -81,9 +81,9 @@ describe('tirerBooster', () => {
   });
 
   it('utilise les chances de dernière carte pour la dernière carte seulement', () => {
-    // 0.8 tombe sur Full Art (75-85 %) pour les 4 premières cartes,
-    // et sur Alternative (76-91 %) pour la dernière.
-    const booster = tirerBooster(cartes, boosters, () => 0.8);
+    // 0.9 tombe sur Full Art (87,5-92,5 %) pour les 4 premières cartes,
+    // et sur Alternative (88-95 %) pour la dernière.
+    const booster = tirerBooster(cartes, boosters, () => 0.9);
     expect(booster.slice(0, 4).map((c) => c.rarete)).toEqual(Array(4).fill('Full Art'));
     expect(booster[4].rarete).toBe('Alternative');
   });

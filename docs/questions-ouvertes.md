@@ -22,6 +22,7 @@ Points que le document de départ ne tranche pas encore.
 - Stats du document du 1er octobre pas encore reportées (on attend les tests d'équilibre) : Merciol 6 de vie, Papa Nours 8 de vie, Roirand « 0 » (vie ou attaque ?).
 - Samuel : « dans quelles circonstances ? » reste ouvert.
 - Roussas : le document dit « Alternative FullArt » ; lu comme les deux raretés alternatives (Alternative et Alternative Full Art), comme les autres versions alternatives.
+- Chances de Full Art, Alternative et Alternative Full Art divisées par deux le 2026-10-02 (GornSoup), le reste reporté sur Commune : à revoir si Commune devient trop fréquente.
 - Légendaire : pas de chance propre dans le document ; 0,1 % (0,2 % en dernière carte) pris sur Secrète pour l'instant.
 - Interprétations provisoires des effets programmés, et liste des effets pas encore programmés : voir [effets.md](effets.md).
 - Effet de Semestre à l'étranger et d'Eduroam.
@@ -42,7 +43,7 @@ Points que le document de départ ne tranche pas encore.
 - Amis (provisoire) : on s'ajoute avec un code ami de 6 caractères, pas par pseudo ni par e-mail. Un ami voit notre pseudo, notre photo, notre vitrine et le nombre de cartes de notre collection.
 - Échanges (provisoire) : on peut demander n'importe quelle carte de la collection d'un ami (ses amis peuvent la lire), pas seulement ses doubles, et une carte contre une carte seulement. Pas de limite au nombre d'échanges ni de condition de rareté (une Commune contre une Secrète est possible si l'ami accepte).
 - Défi du jour (provisoire) : 1 booster bonus pour la première victoire du jour, decks de 20 cartes tirés parmi toutes les cartes jouables, six variantes d'exemple dans `data/defi.json` (moyenne ou main de départ changées). Les défaites ne coûtent rien et on peut recommencer autant qu'on veut.
-- Garantie de rareté : désactivée par Mity le 2026-09-30, on en reparlera. Pour la remettre, ajouter dans `data/boosters.json` un bloc `"garantie": { "rarete_min": "Alternative Full Art", "tous_les": 10 }`. Sur Full Art ou mieux, elle ne servirait presque jamais (une Full Art sort déjà dans 4 boosters sur 5).
+- Garantie de rareté : désactivée par Mity le 2026-09-30, on en reparlera. Pour la remettre, ajouter dans `data/boosters.json` un bloc `"garantie": { "rarete_min": "Alternative Full Art", "tous_les": 10 }`. Sur Full Art ou mieux, elle ne servirait presque jamais (une Full Art ou mieux sort à peu près dans un booster sur deux).
 - Sons (provisoires) : fabriqués par synthèse (`outils/generer-sons.py`). Pour de vrais sons, remplacer les fichiers de `assets/sons/` en gardant leurs noms.
 - Logo et icônes de l'appli (provisoires) : médaillon doré avec l'emblème « merge » et le nom du jeu, fabriqués par `outils/generer-logo.mjs`. Mity a-t-elle un vrai logo ?
 - Succès (provisoire) : 14 succès d'exemple dans `data/succes.json`, sans récompense pour l'instant. Faut-il une récompense (boosters, photo de profil, dos de carte) ?
