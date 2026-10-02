@@ -2,8 +2,8 @@
   {
     "id": "kamp",
     "nom": "Kamp",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Tu parles trop !",
       "texte": "Déplace une carte adverse de la salle de classe à la salle des profs (peut inverser 2 cartes)",
@@ -22,8 +22,8 @@
   {
     "id": "general-kamp",
     "nom": "Général Kamp",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Au front !",
       "texte": "Si la salle de classe subit un sort (sur n’importe quelle carte du banc), au prochain tour, si le lanceur est attaqué (le lanceur d’un sort, c’est le joueur), il meurt instantanément.",
@@ -40,8 +40,8 @@
   {
     "id": "staddon",
     "nom": "Staddon",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 0,
     "effet": {
       "nom": "sudo rm -rf /",
       "texte": "Licencie une carte prof adverse instantanément",
@@ -60,8 +60,8 @@
   {
     "id": "edward-torvalds",
     "nom": "Edward Torvalds",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Kernel Panic !",
       "texte": "-3 de moyenne adverse",
@@ -79,8 +79,8 @@
   {
     "id": "le-sommer",
     "nom": "Le Sommer",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Début d’amphi",
       "texte": "Attaque augmentée de 2 sur les cartes isolées",
@@ -101,8 +101,8 @@
   {
     "id": "le-sommier",
     "nom": "Le Sommier",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "3 h de TD ou 1h30 d’amphi",
       "texte": "Endort une carte pour 2 tours (elle ne peut pas attaquer, mais se réveille si on l’attaque)",
@@ -121,8 +121,8 @@
   {
     "id": "baudont",
     "nom": "Baudont",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Management",
       "texte": "Déplace une de nos cartes (inversion de 2 cartes), dans n’importe quelle salle",
@@ -141,8 +141,8 @@
   {
     "id": "maire-de-scrumcity",
     "nom": "Maire de ScrumCity",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Il a des contacts",
       "texte": "Soit retire tous les buffs d’une carte adverse, soit retire tous les debuffs d’une de nos cartes",
@@ -160,8 +160,8 @@
   {
     "id": "lolive",
     "nom": "Lolive",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Pédagogie inversée",
       "texte": "+1 action au prochain tour",
@@ -182,8 +182,8 @@
   {
     "id": "roussas",
     "nom": "Roussas",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Semi-Gentil",
       "texte": "(constant) La carte a une partie gentille (beaucoup de vie et peu d’attaque) et une partie méchante (beaucoup d’attaque et peu de vie) ; elle se retourne au début de chacun de nos tours"
@@ -197,8 +197,8 @@
   {
     "id": "reda",
     "nom": "Reda",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Sapin",
       "texte": "Regardez la main de votre adversaire",
@@ -214,8 +214,8 @@
   {
     "id": "tonin",
     "nom": "Tonin",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Digression",
       "texte": "Une carte de la salle de classe ne peut pas attaquer au prochain tour",
@@ -235,8 +235,8 @@
   {
     "id": "tonin-aviateur",
     "nom": "Tonin Aviateur",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Bombardement",
       "texte": "Enlève 1 pv à toutes les cartes des salles",
@@ -255,8 +255,8 @@
   {
     "id": "tonin-conteur",
     "nom": "Tonin Conteur",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Trump ? fake news",
       "texte": "Baisse de 2 les dégâts d’une carte",
@@ -276,8 +276,8 @@
   {
     "id": "tonin-de",
     "nom": "Tonin DE",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Création d’aménagement",
       "texte": "+1 de pv et +1 dégât à une carte",
@@ -296,8 +296,8 @@
   {
     "id": "godin",
     "nom": "Godin",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Pas besoin de micro",
       "texte": "Immunise une carte contre tout pendant un tour",
@@ -317,8 +317,8 @@
   {
     "id": "paf-godin",
     "nom": "Godeux",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Paf Paf Paf",
       "texte": "Duplique une carte de notre banc (impossible s’il n’y a pas de place)",
@@ -336,8 +336,8 @@
   {
     "id": "naert",
     "nom": "Naert",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "QCM Java",
       "texte": "½ d’avoir +1 de moyenne ou -1 de moyenne à l’adversaire",
@@ -367,8 +367,8 @@
   {
     "id": "roirand",
     "nom": "Roirand",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 0,
     "effet": {
       "nom": "Wooclap secret",
       "texte": "(utilisable à chaque tour) L’attaque de base de cette carte : lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
@@ -387,8 +387,8 @@
   {
     "id": "t-shirt-de-roirand",
     "nom": "T-shirt de Roirand",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Erreur 404",
       "texte": "Utilise un effet aléatoire parmi les effets de tous les personnages du deck (éliminés ou non)",
@@ -404,8 +404,8 @@
   {
     "id": "bouchelaghem",
     "nom": "Bouchelaghem",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Archi des ordinateurs",
       "texte": "-1 de moyenne à l’adversaire",
@@ -425,8 +425,8 @@
   {
     "id": "kerbellec",
     "nom": "Kerbellec",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Pas de café près du PC !",
       "texte": "Aucun moyen que l’adversaire augmente sa moyenne au prochain tour",
@@ -445,8 +445,8 @@
   {
     "id": "kerballec",
     "nom": "Kerballec",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Demandez à Chat !",
       "texte": "Piocher 2 cartes",
@@ -464,8 +464,8 @@
   {
     "id": "tuffigo",
     "nom": "Tuffigo",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Mail Flamme",
       "texte": "Enlève 2 pv à une carte",
@@ -485,7 +485,7 @@
   {
     "id": "tuffigo-en-arret",
     "nom": "Tuffigo en arrêt",
-    "vie": 3,
+    "vie": 5,
     "attaque": 0,
     "effet": {
       "nom": "BurnOut",
@@ -504,8 +504,8 @@
   {
     "id": "raut",
     "nom": "Raut",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Pas plus de 15 !",
       "texte": "Choisis un joueur (toi ou l’adversaire) : sa moyenne se rapproche de 15, il gagne ou perd la moitié de l’écart entre sa moyenne et 15, arrondie à l’inférieur",
@@ -535,8 +535,8 @@
   {
     "id": "raut-en-cdi",
     "nom": "Raut en CDI",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 0,
     "effet": {
       "nom": "De beaux écrans",
       "texte": "Licencie une carte adverse au hasard",
@@ -554,8 +554,8 @@
   {
     "id": "tibermacine",
     "nom": "Tibermacine",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Choco Petit Beurre",
       "texte": null
@@ -570,8 +570,8 @@
   {
     "id": "evenas",
     "nom": "Evenas",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Gentillesse",
       "texte": "+1 d’attaque pour 3 cartes de la salle des profs",
@@ -592,8 +592,8 @@
   {
     "id": "fleurquin",
     "nom": "Fleurquin",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Non de Non",
       "texte": "(activable n’importe quand) Annule un effet adverse quel qu’il soit (counterspell)",
@@ -611,8 +611,8 @@
   {
     "id": "cest-trivial",
     "nom": "C’est trivial",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Algèbre linéaire",
       "texte": null
@@ -625,8 +625,8 @@
   {
     "id": "lalande",
     "nom": "Lalande",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Pas plus de 16",
       "texte": "-1 d’attaque pour la salle de classe adverse",
@@ -647,8 +647,8 @@
   {
     "id": "lalande-de",
     "nom": "Lalande DE",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Questionnaire buggé",
       "texte": "-1 action à l’adversaire pour le prochain tour",
@@ -668,8 +668,8 @@
   {
     "id": "lemonnier",
     "nom": "Lemonnier",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Désordonné",
       "texte": "Ramène 1 ou 2 cartes de votre salle des profs dans la main",
@@ -688,8 +688,8 @@
   {
     "id": "lemaitre",
     "nom": "Lemaître",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Legos",
       "texte": "Les cartes l’entourant (droite et gauche) gagnent +1 attaque",
@@ -710,8 +710,8 @@
   {
     "id": "la-maitre",
     "nom": "LA Maître",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Terstrat",
       "texte": "Toutes les cartes du banc gagnent +1 d’attaque",
@@ -730,8 +730,8 @@
   {
     "id": "lamari",
     "nom": "Lamari",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 0,
     "effet": {
       "nom": "3h de TD",
       "texte": "L’adversaire défausse une carte de sa main et de son plateau",
@@ -759,8 +759,8 @@
   {
     "id": "munoz",
     "nom": "Munoz",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Coup de Pouce",
       "texte": null
@@ -775,8 +775,8 @@
   {
     "id": "ndreveloarisoa",
     "nom": "Ndreveloarisoa",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Bienveillance",
       "texte": null
@@ -791,8 +791,8 @@
   {
     "id": "merciol",
     "nom": "Merciol",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Il est juste costaud",
       "texte": null
@@ -807,8 +807,8 @@
   {
     "id": "papa-nours",
     "nom": "Papa Nours",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Il est encore plus costaud",
       "texte": null
@@ -822,8 +822,8 @@
   {
     "id": "lelain",
     "nom": "Lelain",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Paresse",
       "texte": null
@@ -838,8 +838,8 @@
   {
     "id": "quilan",
     "nom": "Quilan",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Aveugle",
       "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe pendant 1 tour (s’il échange des cartes entre les salles, celle-ci pourra attaquer)",
@@ -859,8 +859,8 @@
   {
     "id": "samuel",
     "nom": "Samuel",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Métamorphose",
       "texte": "Copie une carte de son adversaire (dans quelles circonstances ?)",
@@ -877,8 +877,8 @@
   {
     "id": "pham",
     "nom": "Pham",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Clé primaire",
       "texte": "Enlève tous les doublons du plateau adverse",
@@ -896,8 +896,8 @@
   {
     "id": "pham-a-chypre",
     "nom": "Pham à Chypre",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Remplacement",
       "texte": "Revient dans la main et se remet full vie",
@@ -915,8 +915,8 @@
   {
     "id": "mathis",
     "nom": "Mathis",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": {
       "nom": "Jalousie",
       "texte": "Élimine toutes les femmes du plateau adverse si cette carte est seule en salle de classe."
@@ -929,8 +929,8 @@
   {
     "id": "etanyahou",
     "nom": "Etanyahou",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Grèves des profs",
       "texte": "L’adversaire ne peut plus jouer que des sorts ou attaquer avec un autre personnage qu’un prof."
@@ -943,8 +943,8 @@
   {
     "id": "sixteven",
     "nom": "Sixteven",
-    "vie": null,
-    "attaque": null,
+    "vie": 1,
+    "attaque": 1,
     "effet": {
       "nom": "67",
       "texte": "Une carte au choix de son plateau passe à 6 d’attaque et 7 de vie.",
@@ -963,8 +963,8 @@
   {
     "id": "heteroouieau",
     "nom": "Gaynolé",
-    "vie": null,
-    "attaque": null,
+    "vie": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Tunnel",
       "texte": "L’adversaire ne peut attaquer qu’avec une carte désignée pendant 2 tours",

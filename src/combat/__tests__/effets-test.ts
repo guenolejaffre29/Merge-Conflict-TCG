@@ -225,6 +225,15 @@ describe('effets des personnages', () => {
     let partie = plateau({ classe: ['paf-godin', 'kamp'] });
     partie = effet(partie, 'paf-godin', carte(partie, 0, 'kamp'));
     expect(partie.joueurs[0].salleDesProfs.map((c) => c.idCarte)).toEqual(['kamp']);
+    expect(partie.joueurs[0].salleDesProfs[0].effetUtilise).toBe(false);
+  });
+
+  it('une copie de Godeux ne peut pas copier à son tour', () => {
+    let partie = plateau({ classe: ['paf-godin'] });
+    partie = effet(partie, 'paf-godin', carte(partie, 0, 'paf-godin'));
+    const copie = partie.joueurs[0].salleDesProfs[0];
+    expect(copie.idCarte).toBe('paf-godin');
+    expect(copie.effetUtilise).toBe(true);
   });
 
   it('Godeux ne se joue pas quand sa salle des profs est pleine', () => {

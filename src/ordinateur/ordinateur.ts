@@ -38,7 +38,8 @@ function force(carte: CarteEnJeu | undefined): number {
 // 5. poser une carte en salle des profs ;
 // 6. piocher quand la main n'a plus de personnage ;
 // 7. finir le tour.
-function score(partie: Partie, action: Action): number {
+// Exporté pour l'outil d'équilibrage (src/equilibrage/), qui le reprend.
+export function score(partie: Partie, action: Action): number {
   const main = partie.joueurs[partie.actif].main;
   switch (action.type) {
     case "attaquer": {

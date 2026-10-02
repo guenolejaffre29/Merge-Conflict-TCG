@@ -48,7 +48,8 @@
     "lint": "expo lint",
     "test": "jest",
     "verifier": "npm run lint && npm run typecheck && npm test",
-    "verifier-cartes": "jest src/donnees/__tests__/fichiers-test.ts"
+    "verifier-cartes": "jest src/donnees/__tests__/fichiers-test.ts",
+    "equilibrage": "tsc -p outils/tsconfig.equilibrage.json && node .equilibrage/outils/equilibrage.js"
   },
   "private": true,
   "jest": {

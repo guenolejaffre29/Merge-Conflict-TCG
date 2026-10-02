@@ -47,6 +47,18 @@ Ce que fait l'effet dans le jeu est décrit par son champ `regle` (par exemple `
 
 **Ne change pas l'`id`** d'une carte existante : c'est ce qui la relie aux collections et aux decks des joueurs. Pour une nouvelle carte, choisis un `id` en minuscules, sans accents ni espaces, avec des tirets (par exemple `"tuffigo-en-arret"`), différent de tous les autres.
 
+## Vérifier l'équilibre
+
+Après un changement de vie, d'attaque ou d'effet, l'outil d'équilibrage fait jouer l'ordinateur contre lui-même :
+
+```sh
+npm run equilibrage                         # 8 000 parties, rapport dans docs/rapport-equilibrage.md (2 à 3 minutes)
+npm run equilibrage -- --parties 2000       # plus rapide, moins précis
+npm run equilibrage -- --regler             # règle vie et attaque de chaque personnage (environ 45 minutes)
+```
+
+Dans le rapport, une carte équilibrée fait gagner son deck environ une fois sur deux. `--regler` mesure chaque personnage contre un deck jumeau qui ne l'a pas, puis le fait monter ou descendre sur une échelle de force (1 / 1, 2 / 1, 2 / 2, 3 / 1, 3 / 2, 4 / 2…) jusqu'à environ 50 %, et écrit les valeurs dans `personnages.json`. Une carte dont les stats ne sont pas sur cette échelle (par exemple 3 / 0) est considérée comme réglée à la main et n'est pas touchée. Le code est dans `src/equilibrage/` et `outils/equilibrage.ts`.
+
 ## Les sorts
 
 Dans `data/cartes/sorts.json` :

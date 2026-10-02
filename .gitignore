@@ -43,3 +43,6 @@ yarn-error.*
 # Émulateurs Firebase
 firebase-debug.log
 firestore-debug.log
+
+# Outil d’équilibrage compilé (npm run equilibrage)
+/.equilibrage

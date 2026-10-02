@@ -34,7 +34,7 @@ Une carte sans `regle` a un effet **pas encore programmé** : il ne peut pas êt
 | `retirer_malus` | `cible` | Retire les états négatifs et remet l'attaque d'origine si elle a baissé |
 | `retour_main` | `cible` | Renvoie la carte dans la main, remise à neuf |
 | `echanger` | `cible` | La carte visée change de salle : de la salle de classe, elle va en salle des profs et la première carte de la salle des profs prend sa place (s'il y en a une) ; de la salle des profs, elle va à la première place libre de la salle de classe, ou échange sa place avec la première carte si la salle est pleine |
-| `copier` | `cible` | Une copie de la carte arrive dans sa propre salle des profs |
+| `copier` | `cible` | Une copie de la carte arrive dans sa propre salle des profs. La copie peut utiliser l'effet de la carte, sauf si c'est lui-même un `copier` (sinon une copie de Godeux se recopie à chaque tour, vu par l'outil d'équilibrage) |
 | `retirer_doublons` | | Les cartes en double du plateau adverse partent au licenciement |
 | `chercher` | | Prend le premier personnage de sa pioche |
 | `recuperer` | | Reprend la dernière carte de son licenciement |

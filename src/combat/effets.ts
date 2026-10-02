@@ -356,7 +356,8 @@ export function appliquerEffet(
         partie.copies += 1;
         const copie: CarteEnJeu = JSON.parse(JSON.stringify(carte));
         copie.uid = `copie-${partie.copies}-${carte.uid}`;
-        copie.effetUtilise = false;
+        // La copie garde son effet, sauf s'il copie à son tour : sinon Godeux se recopie sans fin.
+        copie.effetUtilise = carte.regle?.type === 'copier';
         remettreANeuf(copie);
         soi.salleDesProfs.push(copie);
         partie.journal.push(`Une copie de ${carte.nom} arrive en salle des profs.`);

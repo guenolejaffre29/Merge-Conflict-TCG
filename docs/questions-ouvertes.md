@@ -17,9 +17,12 @@ Points que le document de départ ne tranche pas encore.
 
 ## Cartes
 
-- Vie et attaque de tous les personnages (seul Tuffigo en arrêt a 3 / 0). En attendant, les autres jouent avec les valeurs d'essai `partie_essai` de `data/regles.json` (3 de vie, 2 d'attaque).
+- Vie et attaque de tous les personnages réglées le 2026-10-02 par l'outil d'équilibrage (`npm run equilibrage`, voir [rapport-equilibrage.md](rapport-equilibrage.md)), à la demande de Mity. Écarts au document : Merciol 4 / 2 au lieu de 6 de vie, Papa Nours 4 / 2 au lieu de 8 (plus fortes que tout le reste avec ces valeurs), Tuffigo en arrêt 5 / 0 au lieu de 3 / 0 (trop faible). Staddon, Lamari et Raut en CDI passent à 0 d'attaque : avec leur effet qui tue une carte, elles gagnaient encore 58 à 60 % de leurs parties à 3 / 1.
+- Sixteven reste trop forte même à 1 / 1 (environ 55 %) : c'est son effet (une carte alliée passe à 7 / 6) qu'il faudrait baisser.
+- Le joueur qui commence ne gagne que 35 % des parties quand l'ordinateur joue bien (55 % avec l'ordinateur du jeu, qui joue moins bien) : le second joueur attaque le premier. Rendre les sorts gratuits (voir plus bas) ramène ce chiffre à 50 %.
+- Les sorts sont tous plus faibles qu'un personnage (46 à 48 % de victoires pour les decks qui en ont, contre 51 à 55 %) : ils prennent une place dans le deck et une action. Essai de l'outil : avec des sorts qui ne coûtent pas d'action (`"cout": 0` dans leur `regle`), sorts et personnages sont à égalité ; seul « Moins de budget pour l'éducation » (tue une carte) deviendrait trop fort et devrait garder son coût. Pas appliqué, à décider par Mity.
 - Effets dont le document ne donne que le nom, sans texte (rien à jouer pour l'instant) : Tibermacine (Choco Petit Beurre), Munoz (Coup de Pouce), Ndreveloarisoa (Bienveillance), Merciol (Il est juste costaud), Papa Nours (Il est encore plus costaud), Lelain (Paresse). C'est trivial « peut-être une carte sort (à ignorer pour le moment) » : laissée telle quelle.
-- Stats du document du 1er octobre pas encore reportées (on attend les tests d'équilibre) : Merciol 6 de vie, Papa Nours 8 de vie, Roirand 0 d'attaque (son attaque de base est un dé à 4 faces).
+- Roirand garde 0 d'attaque comme dans le document (son attaque est un dé à 4 faces), avec 3 de vie.
 - Samuel : « dans quelles circonstances ? » reste ouvert.
 - Roussas : le document dit « Alternative FullArt » ; lu comme les deux raretés alternatives (Alternative et Alternative Full Art), comme les autres versions alternatives.
 - Chances de Full Art, Alternative et Alternative Full Art divisées par deux le 2026-10-02 (GornSoup), le reste reporté sur Commune : à revoir si Commune devient trop fréquente.

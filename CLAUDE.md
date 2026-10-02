@@ -48,6 +48,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (GornSoup) : chances de Full Art, Alternative et Alternative Full Art divisées par deux environ (5 / 5 / 2 %, dernière carte 8 / 7 / 4 %), le reste va à la Commune (62,5 %, dernière carte 60 %) ; Holographique, Secrète et Légendaire inchangées.
 - 2026-10-02 (GornSoup) : les écrans suivent les pages Figma « Accueil » et « … (écran) » : ciel étoilé en image derrière tout (`FondEtoile`), titres en Playfair Display, bandeau, barre d'onglets flottante (`BarreOnglets`), panneaux, tuiles, puces et boutons de `ui.tsx` refaits ; plus d'hémicycle sur l'accueil (scène du sachet et panneau des chances). Détails dans `docs/graphisme.md`.
 - 2026-10-02 (GornSoup) : un clic droit sur une carte, partout dans le jeu, l'affiche en grand (appui long en combat sur téléphone), sans action de jeu : `CarteEnGrandProvider` à la racine, `useCarteEnGrand()`. Une carte face cachée passe `agrandissable={false}` à `CarteVisuelle`.
+- 2026-10-02 (Mity) : vie et attaque des personnages fixées par l'outil d'équilibrage (`npm run equilibrage -- --regler`), qu'on peut relancer après chaque changement de cartes ; les valeurs du document qui s'en écartent sont listées dans `docs/questions-ouvertes.md`.
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 
 ## Conventions
@@ -70,6 +71,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-02 · `claude/equilibrage-simulation-ig1cux` · étape 16 (outil d'équilibrage) et vie / attaque de tous les personnages
+- Demande de Mity : `npm run equilibrage` (`outils/equilibrage.ts`, compilé par `tsc` dans `.equilibrage/`, parties réparties sur les cœurs) écrit `docs/rapport-equilibrage.md` ; `--regler` mesure chaque personnage contre un deck jumeau sans lui et règle vie et attaque dans `personnages.json` (`src/equilibrage/reglage.ts`). Ordinateur de test dans `src/equilibrage/joueur.ts` : celui du jeu, plus un coup d'avance pour les effets (il bat celui du jeu 84 % du temps) ; `score` de `src/ordinateur/` exporté.
+- Résultat : la plupart des profs à 3 / 2, sans effet à 4 / 2, effets qui tuent à 3 / 0, Sixteven 1 / 1, Tuffigo en arrêt 5 / 0 ; écarts au document dans `docs/questions-ouvertes.md`. Godeux ne se recopie plus sans fin (une copie d'un `copier` arrive avec son effet utilisé).
+- Appris : passer sous 3 de vie coûte très cher (mort en un coup de 2) ; un point de moyenne vaut peu tant que le plateau tient ; le joueur qui commence perd 65 % du temps avec un ordinateur malin ; les sorts sont plus faibles qu'un personnage. Les parties bloquées (pioches vides, personne ne peut attaquer) sont rares mais lentes : la simulation les arrête à 600 actions.
+- Reste, à décider par Mity : sorts gratuits (testé : remet sorts et premier joueur à 50 %), effet de Sixteven.
 
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · étape 17 (première partie guidée)
 - Choisie en attendant la réponse de Mity. `data/tutoriel.json` (validé par `src/donnees/tutoriel.ts`) : decks dans l'ordre de la pioche, vie et attaque propres (l'équilibrage ne casse pas le déroulé), moyenne de l'ordinateur à 5, 15 étapes (explication, action du joueur, coups de l'ordinateur). Deux actions payantes par tour au plus, pour tenir avec 2 ou 3 actions par tour.
