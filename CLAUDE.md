@@ -60,6 +60,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 | Branche | Sujet | Fichiers touchés |
 | --- | --- | --- |
+| `claude/project-thread-nwnj7d` | Éditeur de cartes pour les admins (demande de Mity) | `src/donnees/index.ts`, `src/cartesEnLigne/`, `src/app/(onglets)/editeur.tsx`, `src/app/_layout.tsx`, `src/components/EcranAccueil.tsx`, `firestore.rules` |
 
 ## Journal des sessions
 
