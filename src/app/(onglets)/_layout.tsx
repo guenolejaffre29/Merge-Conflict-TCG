@@ -1,5 +1,7 @@
+import { useIsFocused } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { ColorValue, StyleSheet, Text } from 'react-native';
+import { ReactNode } from 'react';
+import { ColorValue, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AmisProvider } from '../../amis/AmisProvider';
@@ -74,6 +76,18 @@ export default function OngletsLayout() {
   );
 }
 
+// Sur le web, les onglets déjà ouverts restent affichés derrière l'onglet choisi ; leur fond est
+// transparent (le ciel étoilé est peint une seule fois), ils se verraient donc au travers. On les
+// rend invisibles sans les retirer de la page, pour qu'ils gardent leur place (défilement).
+function SceneOnglet({ children }: { children: ReactNode }) {
+  const visible = useIsFocused();
+  return (
+    <View style={[styles.scene, !visible && styles.sceneCachee]} aria-hidden={!visible}>
+      {children}
+    </View>
+  );
+}
+
 // Onglets de l'application, et bannière des succès débloqués par-dessus. Le ciel étoilé du
 // fichier Figma est derrière tout ; la barre (`BarreOnglets`) flotte en bas et chaque onglet porte une pastille quand quelque chose l'attend
 // (boosters à ouvrir, nouvelles cartes, défi du jour, quêtes à récupérer, amis et succès).
@@ -87,6 +101,7 @@ function Onglets() {
       <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
         <Tabs
           tabBar={(props) => <BarreOnglets {...props} />}
+          screenLayout={({ children }) => <SceneOnglet>{children}</SceneOnglet>}
           screenOptions={{
             headerShown: false,
             sceneStyle: { backgroundColor: 'transparent' },
@@ -119,6 +134,13 @@ function Onglets() {
 }
 
 const styles = StyleSheet.create({
+  scene: {
+    flex: 1,
+  },
+  sceneCachee: {
+    opacity: 0,
+    pointerEvents: 'none',
+  },
   iconeActive: {
     textShadowColor: 'rgba(245,217,138,0.45)',
     textShadowRadius: 4,

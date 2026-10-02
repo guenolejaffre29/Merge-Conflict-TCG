@@ -70,6 +70,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-02 · `claude/project-thread-nwnj7d` · onglets qui se voyaient les uns à travers les autres
+- Signalé par Mity (capture) : depuis le fond transparent du style Figma, les onglets déjà ouverts se voyaient derrière l'onglet choisi sur le web. Sur le web, `react-native-screens` est désactivé : les onglets non choisis restent dans la page, juste derrière (`zIndex: -1`).
+- `SceneOnglet` (`screenLayout` des `Tabs` dans `(onglets)/_layout.tsx`) les rend invisibles (`opacity: 0`, sans clics) sans les retirer, pour qu'ils gardent leur défilement. Vérifié dans le navigateur, PC et téléphone.
+
 ### 2026-10-02 · `claude/project-thread-nwnj7d` · étape 11 (parties en ligne, classement, défis entre amis)
 - Choix de Mity. `src/partiesEnLigne/` : logique pure testée (`partieEnLigne.ts` : `rejouer`, `verifierCoup`, `aQuiApres`, `versionDuJeu`, `avecPseudos` ; `attente.ts` : jumelage, le plus récent prend le plus ancien), Firestore (`enLigne.ts` : `attente/{uid}`, `parties/{id}` avec `deck0`/`deck1`, `graine`, `coups`, `aQui`, `classement/{uid}`), `PartiesEnLigneProvider` (sous `EchangesProvider`). Écrans : choix « En ligne » et `PanneauEnLigne` dans `combat.tsx`, « Défier » dans `ami.tsx` ; l'historique a le mode `en_ligne`.
 - `firestore.rules` : tour, coups ajoutés un par un sans réécrire les anciens, fin par le perdant ou après 5 min sans jouer, classement +30 / −20 vérifié d'après la partie (71 cas à l'émulateur, anciens tests verts). Mity doit republier les règles.
