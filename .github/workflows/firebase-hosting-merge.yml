@@ -1,0 +1,44 @@
+# Publie la version web sur Firebase Hosting (https://merge-conflict-tcg.web.app)
+# à chaque push sur main, une fois la vérification passée.
+# Il faut le secret FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG (voir docs/publier.md) ;
+# sans lui, la publication est sautée sans mettre la CI en rouge.
+name: Publication web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publication-web
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    env:
+      CLE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG }}
+    steps:
+      - name: Secret absent
+        if: env.CLE == ''
+        run: echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG absent, site pas publié (voir docs/publier.md)."
+      - uses: actions/checkout@v4
+        if: env.CLE != ''
+      - uses: actions/setup-node@v4
+        if: env.CLE != ''
+        with:
+          node-version: 22
+          cache: npm
+      - if: env.CLE != ''
+        run: npm ci
+      - if: env.CLE != ''
+        run: npm run verifier
+      - if: env.CLE != ''
+        run: npm run exporter-web
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: env.CLE != ''
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG }}
+          channelId: live
+          projectId: merge-conflict-tcg

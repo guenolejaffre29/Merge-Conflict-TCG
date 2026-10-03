@@ -51,6 +51,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (Mity) : vie et attaque des personnages fixées par l'outil d'équilibrage (`npm run equilibrage -- --regler`), qu'on peut relancer après chaque changement de cartes ; les valeurs du document qui s'en écartent sont listées dans `docs/questions-ouvertes.md`.
 - 2026-10-02 (Mity) : les sorts ne coûtent pas d'action (`"cout": 0` dans leur `regle`), sauf « Moins de budget pour l'éducation » (1) et Kiosque (2). Un nouveau sort doit avoir `"cout": 0`, sinon il coûte 1 action par défaut.
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
+- 2026-10-03 (GornSoup) : la version web est en ligne sur Firebase Hosting (https://merge-conflict-tcg.web.app), publiée automatiquement à chaque push sur `main` par `.github/workflows/firebase-hosting-merge.yml`. Pas GitHub Pages : le dépôt est privé. Secret à créer une fois, voir `docs/publier.md`.
 
 ## Conventions
 
@@ -72,6 +73,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-03 · `claude/jeu-en-ligne-7ypw2z` · publication web automatique
+- Demande de GornSoup : ouvrir le jeu sur son téléphone sans le PC. Workflow `firebase-hosting-merge.yml` (vérification, `npm run exporter-web`, `FirebaseExtended/action-hosting-deploy` sur le canal live), lançable aussi à la main ; sauté sans erreur tant que le secret `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` manque.
+- Le secret se crée depuis le PC avec `npx firebase-tools init hosting:github` (marche à suivre et réponses dans `docs/publier.md`) : rien ne peut le créer depuis le conteneur.
+- Appris : https://merge-conflict-tcg.web.app répondait 404 le 2026-10-03 (jamais publié) ; `firebase.tools` est bloqué par le proxy du conteneur, les API Google non.
 
 ### 2026-10-03 · `claude/project-thread-nwnj7d` · version web prête à publier (étape 14)
 - En attendant le choix de Mity : `npm run exporter-web` (site statique dans `dist/`) et `npm run publier-web` (envoi sur Firebase Hosting, https://merge-conflict-tcg.web.app), bloc `hosting` dans `firebase.json`, `.firebaserc`. Rien n'est publié : il faut que Mity se connecte (`npx firebase-tools login`), marche à suivre dans `docs/publier.md`.

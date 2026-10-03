@@ -4,6 +4,19 @@
 
 Le jeu web est hébergé par Firebase Hosting, dans le projet `merge-conflict-tcg` (gratuit sur le forfait Spark). Il sera à l'adresse **https://merge-conflict-tcg.web.app** (et https://merge-conflict-tcg.firebaseapp.com). La connexion Google y marche directement : ces deux adresses sont autorisées d'office par Firebase.
 
+### Publication automatique (GitHub Actions)
+
+À chaque push sur `main`, le workflow `.github/workflows/firebase-hosting-merge.yml` vérifie le code (`npm run verifier`), fabrique le site et le publie. On peut aussi le lancer à la main (onglet Actions > Publication web > Run workflow). Il a besoin du secret GitHub `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` ; tant qu'il manque, la publication est sautée (avertissement dans Actions, CI pas en rouge).
+
+Créer ce secret, une seule fois, depuis le PC où le dépôt est cloné (dans son dossier) :
+
+1. `npx firebase-tools login`, avec le compte Google qui gère le projet Firebase.
+2. `npx firebase-tools init hosting:github`. La commande se connecte à GitHub, crée un compte de service avec les droits Hosting et l'envoie comme secret dans le dépôt. Réponses : dépôt `guenolejaffre29/merge-conflict-tcg` ; « run a build script before every deploy? » **No** ; « Set up automatic deployment… when a PR is merged? » **No** (notre workflow s'en charge).
+3. Supprimer le fichier `.github/workflows/firebase-hosting-pull-request.yml` qu'elle a créé (pas de PR sur ce dépôt), sans rien pousser d'autre.
+4. Relancer la publication : Actions > Publication web > Run workflow (ou pousser sur `main`).
+
+### Publication à la main
+
 Depuis le PC où le dépôt est cloné :
 
 1. Une seule fois : `npx firebase-tools login`, avec le compte Google qui gère le projet Firebase.
