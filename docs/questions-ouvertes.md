@@ -14,6 +14,10 @@ Points que le document de départ ne tranche pas encore.
   - quand une carte de la salle de classe meurt, c'est la carte arrivée en premier en salle des profs qui la remplace (le joueur ne choisit pas) ;
   - le premier joueur ne pioche pas à son tout premier tour ;
   - une pioche vide ne fait pas perdre : on ne pioche simplement plus.
+- Déroulé des parties (simulations du 2026-10-03, 600 parties par essai, ordinateur de l'outil d'équilibrage) : une partie dure 35 tours (17 chacun), la pioche se vide dans 99 % des parties et le gagnant finit avec 19 de moyenne. On ne peut viser la moyenne qu'une fois la salle de classe adverse vide : la partie se joue sur le plateau, puis la fin enchaîne une dizaine de coups sur une moyenne intacte. Mener à la moyenne au tour 10 ne fait gagner que 44 % du temps. Les effets de profs servent peu (2 par partie) : une action vaut presque toujours plus. Propositions à Mity, pas appliquées :
+  - un prof licencié fait perdre 2 de moyenne à son joueur : 21 tours, pioche vide dans 25 % des parties, premier joueur à 52 %, mener au tour 10 fait gagner 73 % du temps, le gagnant finit vers 8. À 1 point, l'effet est faible (30 tours) ; à 3, les parties sont courtes (15 tours) et le premier joueur gagne 56 %. Il faudrait relancer le réglage des cartes (les effets qui tuent comptent plus) ;
+  - effets de profs gratuits, comme les sorts : 15 effets par partie au lieu de 2, mais le premier joueur passe à 58 % avec la règle précédente ; à revoir avec le réglage ;
+  - essayés et écartés : viser la moyenne dès qu'une place de la salle de classe adverse est libre (15 tours, mais le premier joueur gagne 68 %), dégâts en trop qui passent sur la moyenne (presque rien ne change), moyenne de départ à 10 (31 tours, la partie se joue toujours sur le plateau), 2 actions par tour (52 tours, 12 % de parties bloquées), 2 cartes piochées par tour, deck de 30.
 
 ## Cartes
 

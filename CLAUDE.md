@@ -73,6 +73,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-03 · `claude/equilibrage-simulation-ig1cux` · simulations du déroulé des parties
+- Demande de Mity : critiques du combat. Variantes de règles essayées dans le moteur le temps des simulations, rien de changé dans le jeu ; résultats et propositions dans `docs/questions-ouvertes.md` (section Règles).
+- Appris : la partie se décide sur le plateau, la pioche se vide presque toujours et la moyenne ne bouge qu'à la fin ; la piste la plus prometteuse est « un prof licencié coûte 2 de moyenne ». En attente de Mity.
+
 ### 2026-10-02 · `claude/equilibrage-simulation-ig1cux` · sorts gratuits
 - Choix de Mity : `"cout": 0` sur 31 sorts de `data/cartes/sorts.json` (pas « Moins de budget pour l'éducation » ni Kiosque) ; tests du moteur et `docs/regles.md`, `docs/effets.md` alignés. Réglage relancé : seul Fleurquin change (3 / 1, il annule les sorts, devenus plus nombreux).
 - Rapport : premier joueur à 50,2 % (34,5 % avant), profs entre 48 et 53,5 %. Les sorts d'actions (+1 / −1 action) sont un peu forts (52 à 54 %), les sorts de moyenne à ±1 ou ±2 faibles (44 à 46 %) : proposition à Mity dans `docs/questions-ouvertes.md`.
