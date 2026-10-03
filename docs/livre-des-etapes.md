@@ -30,7 +30,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 11 | Parties en ligne et classement | Fait, à valider par Mity avec deux vrais comptes (essayé avec deux comptes d'essai sur les émulateurs Firebase) ; sans serveur, ce sont les appareils qui vérifient les coups (voir l'étape 11) |
 | 12 | Quêtes | Validée |
 | 13 | Compte : profil, amis, vitrine | En cours (pseudo, statistiques, vitrine, photo de profil, amis avec code ami et défi entre amis faits ; reste la personnalisation du plateau) |
-| 14 | Publication (web, Android, iOS) | À faire |
+| 14 | Publication (web, Android, iOS) | En cours (version web prête : `npm run publier-web` vers Firebase Hosting, à lancer par Mity, voir [publier.md](publier.md) ; restent Android et iOS) |
 | 15 | Graphisme | En cours (thème, cartes par rareté, catalogue, boosters et tous les écrans habillés, voir `docs/graphisme.md` ; restent les photos des profs et les animations d'attaque) |
 | 16 | Outil d'équilibrage | Fait (`npm run equilibrage`, rapport dans [rapport-equilibrage.md](rapport-equilibrage.md)) ; vie et attaque des personnages réglées avec le 2026-10-02 |
 | 17 | Première partie guidée | Fait, à valider par Mity (textes et déroulé dans `data/tutoriel.json`) |
@@ -222,7 +222,9 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 **Validation.** L'appli s'installe depuis un lien de test sur Android et iOS et s'ouvre sur le web.
 
-**Avant de publier.** Repasser `BOOSTERS_ILLIMITES` à `false` dans `src/boosters/modeTest.ts` (boosters illimités pour les tests, demandé par Mity le 2026-09-30).
+**Avant de publier.** Les boosters illimités (`BOOSTERS_ILLIMITES` de `src/boosters/modeTest.ts`, demandés par Mity le 2026-09-30 pour les tests) ne valent plus qu'en développement depuis le 2026-10-03 : la version publiée compte les boosters.
+
+**Version web.** Firebase Hosting, `npm run publier-web` ; marche à suivre dans [publier.md](publier.md).
 
 ## Étape 15 : Graphisme
 

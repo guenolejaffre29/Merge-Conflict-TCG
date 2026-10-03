@@ -73,6 +73,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-03 · `claude/project-thread-nwnj7d` · version web prête à publier (étape 14)
+- En attendant le choix de Mity : `npm run exporter-web` (site statique dans `dist/`) et `npm run publier-web` (envoi sur Firebase Hosting, https://merge-conflict-tcg.web.app), bloc `hosting` dans `firebase.json`, `.firebaserc`. Rien n'est publié : il faut que Mity se connecte (`npx firebase-tools login`), marche à suivre dans `docs/publier.md`.
+- `BOOSTERS_ILLIMITES` vaut maintenant `__DEV__` : illimités avec `expo start`, comptés dans la version publiée.
+- Vérifié : le site exporté se joue en entier (partie guidée jouée dessus au format téléphone), les adresses profondes (`/combat`) renvoient l'appli à l'émulateur Hosting.
+- Appris : le dépôt est privé, et GitHub Pages sur un dépôt privé demande un forfait payant ; Firebase Hosting est gratuit et ses adresses sont déjà autorisées pour la connexion Google.
+
 ### 2026-10-03 · `claude/equilibrage-simulation-ig1cux` · simulations du déroulé des parties
 - Demande de Mity : critiques du combat. Variantes de règles essayées dans le moteur le temps des simulations, rien de changé dans le jeu ; résultats et propositions dans `docs/questions-ouvertes.md` (section Règles).
 - Appris : la partie se décide sur le plateau, la pioche se vide presque toujours et la moyenne ne bouge qu'à la fin ; la piste la plus prometteuse est « un prof licencié coûte 2 de moyenne ». En attente de Mity.

@@ -83,6 +83,7 @@ merge-conflict-tcg/
 │   ├── application.md      Les cinq onglets de l'application
 │   ├── cartes.md           Présentation des cartes et des raretés
 │   ├── modifier-les-cartes.md  Guide pour changer vie, attaque, effets et règles
+│   ├── publier.md          Mettre le jeu en ligne (web)
 │   └── questions-ouvertes.md  Ce qui reste à décider
 ├── data/                   Données du jeu
 │   ├── boosters.json       Raretés et probabilités
