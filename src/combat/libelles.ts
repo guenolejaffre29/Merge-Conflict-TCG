@@ -57,7 +57,12 @@ export function libelleAction(partie: Partie, action: Action): string {
       const regle = carte?.regle;
       const cout = regle?.cout ?? 1;
       const auCafe = action.type === 'effet' && payeAuCafe(partie, joueur, carte);
-      const suite = auCafe ? ' (☕ 1 café)' : cout === 1 ? '' : ` (${cout} action${cout > 1 ? 's' : ''})`;
+      // Le coût est toujours affiché : un café paie l'effet d'un prof à la place d'une action.
+      const suite = auCafe
+        ? ' (☕ 1 café au lieu d’1 action)'
+        : cout === 0
+          ? ' (gratuit)'
+          : ` (${cout} action${cout > 1 ? 's' : ''})`;
       if (regle?.type === 'choix' && action.option !== undefined) {
         return `${quoi} : ${decrireEffet(regle.options[action.option])}${suite}`;
       }
