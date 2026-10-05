@@ -94,6 +94,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `claude/mobile-en-ligne-fotxzo` · site en ligne à l'échelle d'un téléphone
+- Signalé par GornSoup : sur téléphone, le site publié s'affichait à la taille d'un PC (il fallait dézoomer pour ouvrir un booster). Cause : `FondEtoile` (`ImageBackground`) laissait sur le web l'image du ciel à sa taille d'origine (1440 × 900), et le navigateur du téléphone élargissait la page à 1440 de large. Corrigé par `imageStyle` à 100 % et `overflow: 'hidden'` dans `ui.tsx`.
+- Vérifié avec Playwright en iPhone 13 (390 de large) sur le site exporté : page à 390 au lieu de 1440, accueil, ouverture du booster, Collection, Combat, Quêtes, Compte et écran d'invitation à la bonne taille.
+- Appris : pour un test fidèle au téléphone, émuler un appareil (`devices['iPhone 13']`, `isMobile`) ; une simple fenêtre de 390 ne montre pas l'élargissement.
+
 ### 2026-10-05 · `claude/project-thread-nwnj7d` · collections remises à zéro, un booster par jour
 - Demande de Mity : `src/collection/remiseAZero.ts` (`marquer()`, `lireMarquee()`), utilisé pour la collection (`lireCollectionSauvegardee()`, aussi pour la collection d'un ami dans les échanges) et la réserve de boosters (`lireBoostersSauvegardes()` : booster du jour disponible, bonus à 0). Clés de l'appareil en v2, les v1 restent ignorées ; les documents en ligne gardent leur nom, `firestore.rules` ne change pas.
 - `BOOSTERS_ILLIMITES` vaut `__DEV__ && EXPO_PUBLIC_BOOSTERS_ILLIMITES === '1'`. Decks, quêtes, succès et historique gardés (les decks se refont jouables avec les cartes retrouvées).

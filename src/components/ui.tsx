@@ -27,12 +27,15 @@ export function Fond({ children, style }: { children?: ReactNode; style?: StyleP
 }
 
 // Ciel de nuit du fichier Figma (nébuleuses, poussière, étoiles, reflets en diagonale), en image.
+// Sur le web, sans `imageStyle`, l'image garde sa taille d'origine (1440 × 900) : le navigateur
+// d'un téléphone élargit alors la page à 1440 de large et tout s'affiche en tout petit.
 export function FondEtoile({ children, style }: { children?: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <ImageBackground
       source={require('../../assets/fond-nuit.jpg')}
       resizeMode="cover"
       style={[styles.fond, styles.fondEtoile, style]}
+      imageStyle={styles.imageFond}
     >
       {children}
     </ImageBackground>
@@ -337,6 +340,11 @@ const styles = StyleSheet.create({
   },
   fondEtoile: {
     backgroundColor: couleurs.nuit,
+    overflow: 'hidden',
+  },
+  imageFond: {
+    width: '100%',
+    height: '100%',
   },
   arrondi: {
     borderRadius: 15,
