@@ -70,6 +70,15 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       ),
   );
   if (inconnues.length > 0) return { ok: false, erreurs: inconnues };
+  // La matière d'un prof doit être dans la liste de data/regles.json.
+  const matieres = regles.valeur.matieres?.liste ?? [];
+  const matieresInconnues = personnages.valeur
+    .filter((p) => p.matiere !== undefined && !matieres.includes(p.matiere))
+    .map(
+      (p) =>
+        `data/cartes/personnages.json, carte "${p.nom}" : la matière "${p.matiere}" n'existe pas dans "matieres" de data/regles.json (matières possibles : ${matieres.join(', ') || 'aucune'}).`,
+    );
+  if (matieresInconnues.length > 0) return { ok: false, erreurs: matieresInconnues };
   // Un deck mélange personnages et sorts : leurs identifiants ne doivent pas se croiser.
   const idsPersonnages = new Set(personnages.valeur.map((p) => p.id));
   const erreurs = sorts.valeur

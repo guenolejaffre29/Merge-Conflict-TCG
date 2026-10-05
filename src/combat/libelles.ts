@@ -1,7 +1,7 @@
 // Textes des actions pour l'interface, du point de vue du joueur actif.
 
 import type { RegleEffet } from '../donnees';
-import { Action, CarteEnJeu, cartesDuPlateau, Partie } from './partie';
+import { Action, CarteEnJeu, cartesDuPlateau, Partie, payeAuCafe } from './partie';
 
 const signe = (valeur: number) => `${valeur > 0 ? '+' : ''}${valeur}`;
 
@@ -56,7 +56,8 @@ export function libelleAction(partie: Partie, action: Action): string {
       const quoi = action.type === 'sort' ? 'Jouer le sort' : `Effet « ${carte?.nomEffet ?? 'effet inconnu'} »`;
       const regle = carte?.regle;
       const cout = regle?.cout ?? 1;
-      const suite = cout === 1 ? '' : ` (${cout} action${cout > 1 ? 's' : ''})`;
+      const auCafe = action.type === 'effet' && payeAuCafe(partie, joueur, carte);
+      const suite = auCafe ? ' (☕ 1 café)' : cout === 1 ? '' : ` (${cout} action${cout > 1 ? 's' : ''})`;
       if (regle?.type === 'choix' && action.option !== undefined) {
         return `${quoi} : ${decrireEffet(regle.options[action.option])}${suite}`;
       }

@@ -3,7 +3,7 @@
 
 import { aleatoireAvecGraine } from '../boosters/tirage';
 import { carteParUid } from '../combat/libelles';
-import { Action, actionsPossibles, CatalogueCartes, creerPartie, jouer, joueurQuiJoue, Partie } from '../combat/partie';
+import { Action, actionsPossibles, CatalogueCartes, creerPartie, jouer, joueurQuiJoue, Partie, reglesDeBase } from '../combat/partie';
 import type { ActionTutoriel, Regles, Tutoriel } from '../donnees';
 
 // Catalogue de la partie guidée : ses propres vie et attaque, pour que son déroulé ne change pas
@@ -19,7 +19,9 @@ export function catalogueDuTutoriel(tutoriel: Tutoriel, catalogue: CatalogueCart
 const rangDansLeDeck = (uid: string) => Number(uid.split('-')[1]);
 
 // Partie guidée : le joueur commence, chaque deck se pioche dans l'ordre du fichier.
-export function partieDuTutoriel(tutoriel: Tutoriel, catalogue: CatalogueCartes, regles: Regles): Partie {
+export function partieDuTutoriel(tutoriel: Tutoriel, catalogue: CatalogueCartes, reglesDuJeu: Regles): Partie {
+  // Sans partiels, calendrier, café… : le déroulé écrit ne doit pas changer.
+  const regles = reglesDeBase(reglesDuJeu);
   const partie = creerPartie({
     decks: [tutoriel.deck_joueur, tutoriel.deck_ordinateur],
     catalogue: catalogueDuTutoriel(tutoriel, catalogue),

@@ -84,7 +84,7 @@ describe('validerPersonnages', () => {
 
   it('signale un champ mal orthographié', () => {
     expect(erreurs(validerPersonnages([{ ...personnage, attaqe: 3 }]))).toEqual([
-      'data/cartes/personnages.json, carte "Kamp" : champ "attaqe" inconnu (champs possibles : id, nom, vie, attaque, effet, raretes, description).',
+      'data/cartes/personnages.json, carte "Kamp" : champ "attaqe" inconnu (champs possibles : id, nom, vie, attaque, effet, raretes, description, matiere).',
     ]);
   });
 
@@ -145,6 +145,35 @@ describe('validerRegles', () => {
 
   it('refuse une main de départ plus grande que le deck', () => {
     expect(erreurs(validerRegles({ ...regles, main_depart: 30 }))[0]).toContain('"main_depart" ne peut pas dépasser "taille_deck"');
+  });
+
+  it('accepte les réglages du semestre et signale leurs erreurs', () => {
+    const semestre = {
+      partiels: { semaines: 10 },
+      calendrier: { tous_les: 3, evenements: [{ id: 'greve', nom: 'Grève', texte: '1 action de moins.', regle: { actions: -1 } }] },
+      cafe: { max: 3, tous_les: 3 },
+      heures_sup: 1,
+      tours_sans_attaque: [1],
+      matieres: { liste: ['Dev', 'Maths'], bonus_attaque: 1, ue_validee: 2 },
+    };
+    expect(validerRegles({ ...regles, ...semestre }).ok).toBe(true);
+    const fautes = erreurs(
+      validerRegles({
+        ...regles,
+        ...semestre,
+        partiels: { semaines: 0 },
+        calendrier: { tous_les: 3, evenements: [{ id: 'greve', nom: 'Grève', texte: 'x', regle: { actions: 'moins un', pluie: true } }] },
+        heures_sup: -1,
+        matieres: { liste: ['Dev', 'Dev'], bonus_attaque: 1, ue_validee: 2 },
+      }),
+    );
+    expect(fautes).toEqual([
+      'data/regles.json, "partiels" : "semaines" doit être un nombre entier d\'au moins 1 (reçu : 0).',
+      'data/regles.json, "matieres" : "liste" doit être une liste de matières sans doublon, par exemple ["Dev", "Réseau"] (reçu : ["Dev","Dev"]).',
+      'data/regles.json, événement "Grève", "regle" : "actions" doit être un nombre entier (reçu : "moins un").',
+      'data/regles.json, événement "Grève", "regle" : champ "pluie" inconnu (champs possibles : attaque_bonus, attaques_interdites, soin, actions, sorts_interdits, mains_visibles, pioche_moyenne_basse).',
+      'data/regles.json : "heures_sup" doit être un nombre entier positif ou nul (reçu : -1).',
+    ]);
   });
 
   it("vérifie la vie et l'attaque d'essai", () => {

@@ -2,10 +2,12 @@
 // avec les vraies règles de data/cartes/ (vie 3 et attaque 2 pour tous les personnages).
 import { donnees } from '../../donnees';
 import { jouerTourOrdinateur } from '../../ordinateur/ordinateur';
-import { Action, actionsPossibles, CarteEnJeu, jouer, joueurQuiJoue, Partie } from '../partie';
+import { Action, actionsPossibles, CarteEnJeu, jouer, joueurQuiJoue, Partie, reglesDeBase } from '../partie';
 import { construirePlateau, CotePlateau } from '../plateauDeTest';
 
-const { personnages, sorts, regles } = donnees();
+// Règles de base : les nouveautés (calendrier, heures sup…) ont leurs propres tests.
+const { personnages, sorts, regles: reglesDuJeu } = donnees();
+const regles = reglesDeBase(reglesDuJeu);
 const catalogue = { personnages: personnages.map((p) => ({ ...p, vie: 3, attaque: 2 })), sorts };
 
 function plateau(soi: CotePlateau, adverse: CotePlateau = {}): Partie {

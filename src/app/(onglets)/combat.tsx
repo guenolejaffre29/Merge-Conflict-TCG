@@ -12,11 +12,14 @@ import {
   CarteEnJeu,
   cartesDuPlateau,
   creerPartie,
+  evenementEnCours,
   jouer,
-  joueurAEtat,
   joueurQuiJoue,
+  mainAdverseVisible as voitMainAdverse,
   Partie,
+  prochainEvenement,
   raisonInterdite,
+  semaineDuTour,
 } from '../../combat/partie';
 import { cartesDuDeck, catalogueDePartie, deckAuHasard, personnagesEnEssai } from '../../combat/preparation';
 import {
@@ -166,6 +169,8 @@ export default function Combat() {
   const [devant, setDevant] = useState<0 | 1>(0);
   // Effets et sorts adverses qui viennent de viser un joueur, à lui montrer (les plus anciens d'abord).
   const [avertissements, setAvertissements] = useState<(Avertissement & { id: number })[]>([]);
+  // Annonce de l'événement du calendrier déjà fermée (partie et semaine).
+  const [annonceFermee, setAnnonceFermee] = useState<string | null>(null);
   // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
   const [defiEnCours, setDefiEnCours] = useState<{
     jour: string;
@@ -599,10 +604,15 @@ export default function Combat() {
         <Panneau style={styles.partieLibre}>
           <PastilleIcone icone="◎" taille={40} />
           <View style={styles.flex}>
-            <Texte>Fais tomber la moyenne adverse sous 1.</Texte>
+            <Texte>
+              Fais tomber la moyenne adverse sous 1
+              {regles.partiels ? `, ou aie la meilleure aux partiels de la semaine ${regles.partiels.semaines}` : ''}.
+            </Texte>
             <Texte doux style={styles.petit}>
               Règles provisoires : {regles.actions_par_tour} actions par tour, main de départ de {regles.main_depart}{' '}
               cartes.
+              {regles.calendrier ? ` Un événement du calendrier toutes les ${regles.calendrier.tous_les} semaines.` : ''}
+              {regles.cafe ? ' Un café paie l’effet d’un prof.' : ''}
             </Texte>
             {tutorielJouable && tutorielVu ? (
               <Bouton titre="Revoir la partie guidée" variante="discret" petit onPress={commencerTutoriel} style={styles.revoir} />
@@ -718,8 +728,14 @@ export default function Combat() {
   const actionsCarte = selection && peutChoisir ? actions.filter((a) => carteDeLAction(a) === selection) : [];
   const mainMoi = partie.joueurs[moi].main;
   const mainAutre = partie.joueurs[autre].main;
-  // Reda : la main adverse se voit pendant le tour où son effet a été joué.
-  const mainAdverseVisible = joueurAEtat(partie, partie.joueurs[moi], 'main_adverse_visible');
+  // Reda (le tour où son effet a été joué) ou journée portes ouvertes : la main adverse se voit.
+  const mainAdverseVisible = voitMainAdverse(partie, moi);
+  // Calendrier : semaine en cours, événement de la semaine et prochain événement.
+  const semaine = semaineDuTour(partie.tour);
+  const semaines = partie.regles.partiels?.semaines ?? null;
+  const evenement = evenementEnCours(partie);
+  const prochain = prochainEvenement(partie);
+  const cleAnnonce = evenement ? `${numeroPartie}-${semaine}` : null;
   const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
   const dansMain = mainMoi.some((c) => c.uid === selection);
   const aMoiCarte = dansMain || cartesDuPlateau(partie.joueurs[moi]).some((c) => c.uid === selection);
@@ -846,6 +862,13 @@ export default function Combat() {
           : `+${recompense} booster${recompense > 1 ? 's' : ''} bonus, à ouvrir dans l’onglet Boosters.`;
 
   const messageGuide = guide && fin ? tutoriel.fin : null;
+  // Partie finie aux partiels : les moyennes comparées.
+  const messagePartiels =
+    fin && partie.finAuxPartiels
+      ? `Fin du semestre : partiels ! Moyennes ${partie.joueurs[moi].moyenne} contre ${partie.joueurs[autre].moyenne}${
+          partie.joueurs[moi].moyenne === partie.joueurs[autre].moyenne ? ', égalité départagée' : ''
+        }.`
+      : null;
 
   const consigne = fin
     ? ''
@@ -1081,17 +1104,31 @@ export default function Combat() {
           ]}
         >
           {/* Actions restantes du joueur dont c'est le tour, au-dessus de son cadre. */}
-          <View
-            style={[styles.pointsAction, (partie.actif !== indice || fin) && styles.cache]}
-            accessibilityLabel={`${partie.actionsRestantes} actions restantes`}
-          >
-            {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
-              <View key={i} style={styles.pointAction} />
-            ))}
-            <Text style={styles.pointsTexte}>
-              {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
-            </Text>
-          </View>
+          {partie.actif === indice || fin ? (
+            <View
+              style={[styles.pointsAction, fin && styles.cache]}
+              accessibilityLabel={`${partie.actionsRestantes} actions restantes`}
+            >
+              {Array.from({ length: Math.max(partie.actionsRestantes, 0) }, (_, i) => (
+                <View key={i} style={styles.pointAction} />
+              ))}
+              <Text style={styles.pointsTexte}>
+                {partie.actionsRestantes} action{partie.actionsRestantes > 1 ? 's' : ''}
+              </Text>
+            </View>
+          ) : (
+            // Heures sup : actions gardées pour son prochain tour.
+            <View style={styles.pointsAction}>
+              {joueur.heuresSup ? (
+                <>
+                  <View style={[styles.pointAction, styles.pointHeureSup]} />
+                  <Text style={styles.pointsTexte}>
+                    +{joueur.heuresSup} heure{joueur.heuresSup > 1 ? 's' : ''} sup
+                  </Text>
+                </>
+              ) : null}
+            </View>
+          )}
           <Pressable
             onPress={visee ? () => viser(CLE_MOYENNE) : undefined}
             disabled={!visee}
@@ -1103,6 +1140,11 @@ export default function Combat() {
                 {visee ? '🎯 ' : ''}
                 {nomJoueur(indice)}
               </Text>
+              {partie.regles.cafe && joueur.cafe ? (
+                <Text style={styles.cafe} accessibilityLabel={`${joueur.cafe} café${joueur.cafe > 1 ? 's' : ''}`}>
+                  ☕{joueur.cafe > 1 ? joueur.cafe : ''}
+                </Text>
+              ) : null}
               <Text style={[styles.moyenneValeur, joueur.moyenne < 8 && styles.moyenneBasse]}>
                 {joueur.moyenne}
                 <Text style={styles.moyenneSur}>/{regles.moyenne_depart}</Text>
@@ -1324,7 +1366,8 @@ export default function Combat() {
           <View style={[styles.flex, d.sens === 'face' && { maxWidth: d.eventailAdverse.x - 16 }]}>
             <Text style={styles.consigne} numberOfLines={1}>
               <Text style={styles.tour}>
-                {defiEnCours ? 'Défi · ' : guide ? 'Partie guidée · ' : ''}Tour {partie.tour}
+                {defiEnCours ? 'Défi · ' : guide ? 'Partie guidée · ' : ''}
+                {semaines ? `Semaine ${Math.min(semaine, semaines)}/${semaines}` : `Tour ${partie.tour}`}
               </Text>
               {consigne ? `  ${consigne}` : ''}
             </Text>
@@ -1336,6 +1379,22 @@ export default function Combat() {
             )}
           </View>
           {d.sens === 'face' ? <View style={styles.flex} /> : null}
+          {/* Calendrier : l'événement de la semaine (toucher le réaffiche), ou le prochain. */}
+          {prochain && !fin ? (
+            <Pressable
+              onPress={evenement ? () => setAnnonceFermee(null) : undefined}
+              accessibilityLabel={
+                evenement
+                  ? `Cette semaine : ${evenement.nom}. ${evenement.texte}`
+                  : `Semaine ${prochain.semaine} : ${prochain.evenement.nom}`
+              }
+              style={[styles.puceCalendrier, evenement && styles.puceCalendrierActive]}
+            >
+              <Text style={styles.puceCalendrierTexte} numberOfLines={1}>
+                📅 {evenement ? evenement.nom : `S${prochain.semaine} · ${prochain.evenement.nom}`}
+              </Text>
+            </Pressable>
+          ) : null}
           {boutonsTour}
         </View>
 
@@ -1534,6 +1593,22 @@ export default function Combat() {
         {menu}
         {animationPose}
 
+        {evenement && cleAnnonce && annonceFermee !== cleAnnonce && !fin && !avertissementVu ? (
+          <AvertissementEffet
+            key={`annonce-${cleAnnonce}`}
+            id={0}
+            zone={d.plateau}
+            lanceur=""
+            genre="effet"
+            nomCarte=""
+            nomEffet={null}
+            texte={evenement.texte}
+            lignes={[]}
+            onFermer={() => setAnnonceFermee(cleAnnonce)}
+            annonce={{ surtitre: `📅 Semaine ${semaine} · calendrier`, titre: evenement.nom }}
+          />
+        ) : null}
+
         {avertissementVu ? (
           <AvertissementEffet
             key={avertissementVu.id}
@@ -1593,6 +1668,7 @@ export default function Combat() {
               </Texte>
               {messageDefi ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageDefi}</Texte> : null}
               {messageGuide ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageGuide}</Texte> : null}
+              {messagePartiels ? <Texte style={[styles.centreTexte, styles.messageDefi]}>{messagePartiels}</Texte> : null}
               {messageEnLigneFin ? (
                 <Texte style={[styles.centreTexte, styles.messageDefi]}>{messageEnLigneFin}</Texte>
               ) : null}
@@ -1858,6 +1934,34 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: couleurs.orClair,
     boxShadow: `0px 0px 6px ${couleurs.or}`,
+  },
+  pointHeureSup: {
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    borderColor: couleurs.orClair,
+  },
+  cafe: {
+    color: couleurs.orClair,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  puceCalendrier: {
+    maxWidth: 170,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(240,200,110,0.35)',
+    backgroundColor: 'rgba(22,9,32,0.6)',
+  },
+  puceCalendrierActive: {
+    borderColor: couleurs.or,
+    backgroundColor: 'rgba(240,200,110,0.16)',
+  },
+  puceCalendrierTexte: {
+    color: couleurs.orClair,
+    fontSize: 11,
+    fontWeight: '700',
   },
   pointsTexte: {
     color: couleurs.texte,

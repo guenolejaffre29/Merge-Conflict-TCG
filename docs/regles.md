@@ -51,6 +51,17 @@ En attendant une décision, le moteur de partie (`src/combat/partie.ts`) appliqu
 - La salle des profs a 5 places (demande de GornSoup, 1er octobre) : on ne pose plus de carte quand elle est pleine, et une copie (effet `copier`) n’y arrive pas.
 - Un personnage sans vie ni attaque dans les données joue avec les valeurs d'essai `partie_essai` de [data/regles.json](../data/regles.json) (3 de vie, 2 d'attaque).
 
+## 5 ter. Le semestre (demande de GornSoup, 2026-10-05)
+
+Réglages de [data/regles.json](../data/regles.json) ; chacun est facultatif (absent, la règle ne s'applique pas). La partie guidée joue sans eux.
+
+- **Partiels** (`partiels.semaines`, 10) : une semaine = un tour de chaque joueur. Si personne n'est passé sous 1 à la fin de la semaine 10, la meilleure moyenne gagne ; à égalité, celui qui a le plus de profs en salle de classe, puis sur tout le plateau, puis celui qui a commencé en second.
+- **Calendrier universitaire** (`calendrier`) : un événement toutes les 3 semaines (semaines 3, 6 et 9), tiré au hasard en début de partie sans répétition, affiché à l'avance sur le plateau. Il dure sa semaine. Les événements sont décrits dans `calendrier.evenements` (champs de `regle` : `attaque_bonus`, `attaques_interdites`, `soin`, `actions`, `sorts_interdits`, `mains_visibles`, `pioche_moyenne_basse`) : Partiel blanc, Vacances de la Toussaint, Grève, Journée portes ouvertes, Panne d'Eduroam, Conseil de classe.
+- **Machine à café** (`cafe`) : 1 tasse chaque fois qu'un de ses profs part au licenciement, et 1 au début de son tour toutes les 3 semaines ; 3 au plus. Une tasse paie l'effet d'un prof à la place de ses actions, automatiquement quand on en a une. Pas les sorts.
+- **Heures sup** (`heures_sup`, 1) : les actions pas utilisées en finissant son tour sont gardées pour le tour suivant, 1 au plus.
+- **Tours sans attaque** (`tours_sans_attaque`, `[1]`) : personne n'attaque au tout premier tour de la partie (celui du joueur qui commence). GornSoup avait choisi le premier tour du second joueur (`[2]`) ; les simulations le donnent gagnant à 78 % au premier joueur, `[1]` à 54 %. Voir [questions-ouvertes.md](questions-ouvertes.md).
+- **Matières** (`matieres`) : chaque prof peut avoir une `matiere` (Dev, Réseau, Maths, Com) dans [data/cartes/personnages.json](../data/cartes/personnages.json). Deux profs de la même matière côte à côte en salle de classe ont +1 d'attaque ; une salle de classe pleine d'une seule matière valide l'UE : +2 de moyenne, une fois par partie. Aucun prof n'a encore de matière.
+
 ## 6. Les effets de cartes
 
 - Chaque effet de personnage ne peut servir qu'**une fois par partie** ; la partie concernée de la carte est grisée.

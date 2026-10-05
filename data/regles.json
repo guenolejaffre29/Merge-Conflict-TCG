@@ -8,5 +8,83 @@
   "taille_deck": 20,
   "exemplaires_max_par_carte": 2,
   "premier_joueur": "hasard",
-  "partie_essai": { "vie": 3, "attaque": 2 }
+  "partie_essai": {
+    "vie": 3,
+    "attaque": 2
+  },
+  "partiels": {
+    "semaines": 10
+  },
+  "calendrier": {
+    "tous_les": 3,
+    "evenements": [
+      {
+        "id": "partiel-blanc",
+        "nom": "Partiel blanc",
+        "texte": "Toutes les attaques font 1 dégât de plus.",
+        "regle": {
+          "attaque_bonus": 1
+        }
+      },
+      {
+        "id": "vacances-de-la-toussaint",
+        "nom": "Vacances de la Toussaint",
+        "texte": "Personne n'attaque. Au début de son tour, chaque prof posé récupère 1 de vie.",
+        "regle": {
+          "attaques_interdites": true,
+          "soin": 1
+        }
+      },
+      {
+        "id": "greve",
+        "nom": "Grève",
+        "texte": "1 action de moins à chaque tour.",
+        "regle": {
+          "actions": -1
+        }
+      },
+      {
+        "id": "journee-portes-ouvertes",
+        "nom": "Journée portes ouvertes",
+        "texte": "Les deux mains sont visibles.",
+        "regle": {
+          "mains_visibles": true
+        }
+      },
+      {
+        "id": "panne-d-eduroam",
+        "nom": "Panne d'Eduroam",
+        "texte": "Personne ne peut jouer de sort.",
+        "regle": {
+          "sorts_interdits": true
+        }
+      },
+      {
+        "id": "conseil-de-classe",
+        "nom": "Conseil de classe",
+        "texte": "Au début de son tour, le joueur qui a la moyenne la plus basse pioche 2 cartes.",
+        "regle": {
+          "pioche_moyenne_basse": 2
+        }
+      }
+    ]
+  },
+  "cafe": {
+    "max": 3,
+    "tous_les": 3
+  },
+  "heures_sup": 1,
+  "tours_sans_attaque": [
+    1
+  ],
+  "matieres": {
+    "liste": [
+      "Dev",
+      "Réseau",
+      "Maths",
+      "Com"
+    ],
+    "bonus_attaque": 1,
+    "ue_validee": 2
+  }
 }

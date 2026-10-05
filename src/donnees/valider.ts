@@ -117,7 +117,7 @@ function validerListe<T>(
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as T[] };
 }
 
-const CHAMPS_PERSONNAGE = ['id', 'nom', 'vie', 'attaque', 'effet', 'raretes', 'description'] as const;
+const CHAMPS_PERSONNAGE = ['id', 'nom', 'vie', 'attaque', 'effet', 'raretes', 'description', 'matiere'] as const;
 
 // Une liste de raretés : non vide, des textes, sans doublon.
 function estListeDeRaretes(valeur: unknown): valeur is string[] {
@@ -139,6 +139,7 @@ export function validerPersonnages(
         controle.erreur('raretes', 'doit être une liste non vide de raretés, par exemple ["Commune", "Holographique", "Full Art"]');
       }
       controle.texte('description', true);
+      if (carte.matiere !== undefined) controle.texte('matiere');
       const effet = carte.effet;
       if (effet === null) return;
       if (!estObjet(effet)) {
@@ -190,7 +191,93 @@ const CHAMPS_REGLES = [
   'exemplaires_max_par_carte',
   'premier_joueur',
   'partie_essai',
+  'partiels',
+  'calendrier',
+  'cafe',
+  'heures_sup',
+  'tours_sans_attaque',
+  'matieres',
 ] as const;
+
+const CHAMPS_EVENEMENT = ['id', 'nom', 'texte', 'regle'] as const;
+const CHAMPS_REGLE_EVENEMENT = [
+  'attaque_bonus',
+  'attaques_interdites',
+  'soin',
+  'actions',
+  'sorts_interdits',
+  'mains_visibles',
+  'pioche_moyenne_basse',
+] as const;
+
+// Réglages facultatifs de data/regles.json (partiels, calendrier, café, heures sup, matières).
+function validerReglesFacultatives(donnees: Objet, fichier: string, erreurs: string[]) {
+  const sousObjet = (champ: string, champs: readonly string[], verifier: (c: Controle, o: Objet) => void) => {
+    const valeur = donnees[champ];
+    if (valeur === undefined) return;
+    if (!estObjet(valeur)) {
+      erreurs.push(`${fichier} : "${champ}" doit être un objet entre { et } (${decrire(valeur)}).`);
+      return;
+    }
+    const c = new Controle(`${fichier}, "${champ}"`, valeur, erreurs);
+    verifier(c, valeur);
+    c.champsConnus(champs);
+  };
+  sousObjet('partiels', ['semaines'], (c) => c.entier('semaines', 1));
+  sousObjet('cafe', ['max', 'tous_les'], (c) => {
+    c.entier('max', 1);
+    c.entier('tous_les', 1);
+  });
+  sousObjet('matieres', ['liste', 'bonus_attaque', 'ue_validee'], (c, o) => {
+    c.entier('bonus_attaque', 0);
+    c.entier('ue_validee', 0);
+    if (!Array.isArray(o.liste) || o.liste.length === 0 || !o.liste.every(estTexte) || new Set(o.liste).size !== o.liste.length) {
+      c.erreur('liste', 'doit être une liste de matières sans doublon, par exemple ["Dev", "Réseau"]');
+    }
+  });
+  sousObjet('calendrier', ['tous_les', 'evenements'], (c, o) => {
+    c.entier('tous_les', 1);
+    if (!Array.isArray(o.evenements) || o.evenements.length === 0) {
+      c.erreur('evenements', 'doit être une liste non vide d’événements');
+      return;
+    }
+    const ids = new Set<string>();
+    o.evenements.forEach((ev, index) => {
+      const prefixe = `${fichier}, événement ${estObjet(ev) && estTexte(ev.nom) ? `"${ev.nom}"` : `n°${index + 1}`}`;
+      if (!estObjet(ev)) {
+        erreurs.push(`${prefixe} : ce n'est pas un objet entre { et } (${decrire(ev)}).`);
+        return;
+      }
+      const ce = new Controle(prefixe, ev, erreurs);
+      if (typeof ev.id !== 'string' || !FORMAT_ID.test(ev.id)) ce.erreur('id', 'doit être en minuscules, avec des tirets');
+      else if (ids.has(ev.id)) erreurs.push(`${prefixe} : l'identifiant "${ev.id}" est déjà utilisé.`);
+      else ids.add(ev.id);
+      ce.texte('nom');
+      ce.texte('texte');
+      ce.champsConnus(CHAMPS_EVENEMENT);
+      if (!estObjet(ev.regle)) {
+        ce.erreur('regle', 'doit être un objet entre { et }');
+        return;
+      }
+      const cr = new Controle(`${prefixe}, "regle"`, ev.regle, erreurs);
+      for (const champ of ['attaques_interdites', 'sorts_interdits', 'mains_visibles']) {
+        if (ev.regle[champ] !== undefined && typeof ev.regle[champ] !== 'boolean') cr.erreur(champ, 'doit être true ou false');
+      }
+      for (const champ of ['attaque_bonus', 'soin', 'pioche_moyenne_basse']) {
+        if (ev.regle[champ] !== undefined) cr.entier(champ, 0);
+      }
+      if (ev.regle.actions !== undefined && !Number.isInteger(ev.regle.actions)) cr.erreur('actions', 'doit être un nombre entier');
+      cr.champsConnus(CHAMPS_REGLE_EVENEMENT);
+    });
+  });
+  if (donnees.heures_sup !== undefined && !estEntier(donnees.heures_sup, 0)) {
+    erreurs.push(`${fichier} : "heures_sup" doit être un nombre entier positif ou nul (${decrire(donnees.heures_sup)}).`);
+  }
+  const sansAttaque = donnees.tours_sans_attaque;
+  if (sansAttaque !== undefined && !(Array.isArray(sansAttaque) && sansAttaque.every((t) => estEntier(t, 1)))) {
+    erreurs.push(`${fichier} : "tours_sans_attaque" doit être une liste de numéros de tour, par exemple [1] (${decrire(sansAttaque)}).`);
+  }
+}
 
 export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): Resultat<Regles> {
   if (!estObjet(donnees)) {
@@ -208,6 +295,7 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   controle.entier('exemplaires_max_par_carte', 1);
   controle.parmi('premier_joueur', PREMIERS_JOUEURS);
   controle.champsConnus(CHAMPS_REGLES);
+  validerReglesFacultatives(donnees, fichier, erreurs);
   const essai = donnees.partie_essai;
   if (!estObjet(essai)) {
     controle.erreur('partie_essai', 'doit être un objet { "vie": ..., "attaque": ... }');

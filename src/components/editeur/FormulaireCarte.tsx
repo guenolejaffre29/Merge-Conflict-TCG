@@ -210,6 +210,15 @@ export function FormulaireCarte({
                 modifier({ raretes: b.raretes.includes(r) ? b.raretes.filter((x) => x !== r) : [...b.raretes, r] })
               }
             />
+            {base.regles.matieres ? (
+              <Puces
+                titre="Matière"
+                aide="Deux profs de la même matière côte à côte en salle de classe frappent plus fort."
+                options={[['', 'Aucune'] as const, ...base.regles.matieres.liste.map((m) => [m, m] as const)]}
+                choisies={[b.matiere]}
+                onChoisir={(matiere) => modifier({ matiere })}
+              />
+            ) : null}
             <Interrupteur titre="La carte a un effet" valeur={b.aEffet} onChange={(aEffet) => modifier({ aEffet })} />
             {b.aEffet ? (
               <>

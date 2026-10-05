@@ -2,7 +2,7 @@
 // tours, actions, attaques, effets des personnages et sorts, victoire.
 // Règles : docs/regles.md ; réglages : data/regles.json ; effets : champ "regle" de data/cartes/.
 
-import { estPermanent, estReaction, type Personnage, type RegleEffet, type Regles, type Sort } from '../donnees';
+import { estPermanent, estReaction, type Evenement, type Personnage, type RegleEffet, type Regles, type Sort } from '../donnees';
 import { appliquerEffet, ciblesPossibles, conditionRemplie, estImmunisee, reactionUtile, resoudreReaction } from './effets';
 
 export type Aleatoire = () => number;
@@ -53,6 +53,8 @@ export type CarteEnJeu = {
   // Un effet de personnage ne sert qu'une fois par partie.
   effetUtilise: boolean;
   etats: EtatCarte[];
+  // Matière du prof (combos de la salle de classe), null s'il n'en a pas.
+  matiere?: string | null;
 };
 
 export type Joueur = {
@@ -70,7 +72,18 @@ export type Joueur = {
   // Vrai si son prochain tour est sauté.
   passeProchainTour: boolean;
   etats: EtatJoueur[];
+  // Tasses de café : chacune paie l'effet d'un prof à la place d'une action.
+  cafe?: number;
+  // Dernière semaine où il a reçu sa tasse du calendrier (pour ne pas la donner deux fois).
+  cafeSemaine?: number;
+  // Actions gardées de son dernier tour (heures sup), ajoutées au début du prochain.
+  heuresSup?: number;
+  // Vrai une fois son UE validée (matières) : elle ne rapporte qu'une fois.
+  ueValidee?: boolean;
 };
+
+// Événement du calendrier prévu pour une semaine de la partie.
+export type EvenementPrevu = { semaine: number; id: string };
 
 // Effet ou sort adverse joué mais pas encore appliqué : `joueur` peut y réagir.
 export type ReactionEnAttente = {
@@ -96,6 +109,12 @@ export type Partie = {
   hasard: number;
   // Compteur pour nommer les copies de cartes.
   copies: number;
+  // Joueur qui a commencé la partie.
+  premier?: 0 | 1;
+  // Événements du calendrier tirés en début de partie, dans l'ordre des semaines.
+  calendrier?: EvenementPrevu[];
+  // Comment la partie s'est terminée aux partiels, pour l'écran de fin.
+  finAuxPartiels?: boolean;
   // Ce qui s'est passé, du plus ancien au plus récent, pour l'affichage.
   journal: string[];
 };
@@ -157,6 +176,7 @@ export function creerCarte(idCarte: string, catalogue: CatalogueCartes, uid: str
       attaqueBase: personnage.attaque,
       regle: personnage.effet?.regle ?? null,
       nomEffet: personnage.effet?.nom ?? null,
+      matiere: personnage.matiere ?? null,
     };
   }
   const sort = catalogue.sorts.find((s) => s.id === idCarte);
@@ -187,9 +207,12 @@ export function creerPartie(options: {
       actionsProchainTour: 0,
       passeProchainTour: false,
       etats: [],
+      cafe: 0,
+      heuresSup: 0,
     };
   }) as [Joueur, Joueur];
   const actif: 0 | 1 = aleatoire() < 0.5 ? 0 : 1;
+  const hasard = Math.floor(aleatoire() * 4294967296);
   return {
     regles,
     joueurs,
@@ -198,10 +221,75 @@ export function creerPartie(options: {
     actionsRestantes: regles.actions_par_tour,
     vainqueur: null,
     reaction: null,
-    hasard: Math.floor(aleatoire() * 4294967296),
+    hasard,
     copies: 0,
+    premier: actif,
+    calendrier: tirerCalendrier(regles, aleatoire),
     journal: [`Le joueur ${actif + 1} commence.`],
   };
+}
+
+// Règles sans les réglages facultatifs (partiels, calendrier, café, heures sup, premier tour sans
+// attaque, matières) : celles de la partie guidée, dont le déroulé est écrit à l'avance.
+export function reglesDeBase(regles: Regles): Regles {
+  const { partiels, calendrier, cafe, heures_sup, tours_sans_attaque, matieres, ...base } = regles;
+  return base;
+}
+
+// Semaine d'un tour : une semaine = un tour de chaque joueur.
+export function semaineDuTour(tour: number): number {
+  return Math.ceil(tour / 2);
+}
+
+// Événements du calendrier : un toutes les `tous_les` semaines (avant les partiels s'il y en a),
+// tirés sans remise tant qu'il en reste.
+export function tirerCalendrier(regles: Regles, aleatoire: Aleatoire): EvenementPrevu[] {
+  const cal = regles.calendrier;
+  if (!cal) return [];
+  const derniere = regles.partiels?.semaines ?? 30;
+  const prevus: EvenementPrevu[] = [];
+  let reste: Evenement[] = [];
+  for (let semaine = cal.tous_les; semaine <= derniere; semaine += cal.tous_les) {
+    if (reste.length === 0) reste = [...cal.evenements];
+    const [ev] = reste.splice(Math.floor(aleatoire() * reste.length), 1);
+    prevus.push({ semaine, id: ev.id });
+  }
+  return prevus;
+}
+
+// Événement de la semaine en cours, ou null.
+export function evenementEnCours(partie: Partie): Evenement | null {
+  const semaine = semaineDuTour(partie.tour);
+  const prevu = partie.calendrier?.find((e) => e.semaine === semaine);
+  return (prevu && partie.regles.calendrier?.evenements.find((e) => e.id === prevu.id)) ?? null;
+}
+
+// Prochain événement du calendrier (celui en cours compris), avec sa semaine, ou null.
+export function prochainEvenement(partie: Partie): { semaine: number; evenement: Evenement } | null {
+  const semaine = semaineDuTour(partie.tour);
+  const prevu = partie.calendrier?.find((e) => e.semaine >= semaine);
+  const evenement = prevu && partie.regles.calendrier?.evenements.find((e) => e.id === prevu.id);
+  return prevu && evenement ? { semaine: prevu.semaine, evenement } : null;
+}
+
+// Vrai si le joueur voit la main adverse (effet de Reda ou journée portes ouvertes).
+export function mainAdverseVisible(partie: Partie, indice: 0 | 1): boolean {
+  return Boolean(evenementEnCours(partie)?.regle.mains_visibles) || joueurAEtat(partie, partie.joueurs[indice], 'main_adverse_visible');
+}
+
+// Attaque d'une carte avec le bonus de matière : +bonus si un voisin de salle de classe
+// enseigne la même matière.
+export function attaqueAvecMatiere(partie: Partie, joueur: Joueur, carte: CarteEnJeu): number {
+  return carte.attaque + bonusDeMatiere(partie, joueur, carte);
+}
+
+export function bonusDeMatiere(partie: Partie, joueur: Joueur, carte: CarteEnJeu): number {
+  const reglage = partie.regles.matieres;
+  if (!reglage || !carte.matiere) return 0;
+  const place = joueur.salleDeClasse.findIndex((c) => c?.uid === carte.uid);
+  if (place < 0) return 0;
+  const voisins = [joueur.salleDeClasse[place - 1], joueur.salleDeClasse[place + 1]];
+  return voisins.some((v) => v?.matiere === carte.matiere) ? reglage.bonus_attaque : 0;
 }
 
 export function adversaire(partie: Partie): 0 | 1 {
@@ -234,12 +322,19 @@ export function etatDuJoueur(partie: Partie, joueur: Joueur, genre: EtatJoueur['
   return joueur.etats.find((etat) => etat.genre === genre && partie.tour < etat.jusquAuTour);
 }
 
-// Dégâts d'une attaque de la carte : son attaque, ou un dé (Roirand) plus ce qu'elle a gagné ou perdu.
-function degatsDAttaque(partie: Partie, carte: CarteEnJeu): number {
-  if (carte.regle?.type !== 'attaque_de') return carte.attaque;
+// Dégâts d'une attaque de la carte : son attaque, ou un dé (Roirand) plus ce qu'elle a gagné ou perdu,
+// plus le bonus de matière et celui de l'événement de la semaine.
+function degatsDAttaque(partie: Partie, joueur: Joueur, carte: CarteEnJeu): number {
+  const bonus = bonusDeMatiere(partie, joueur, carte) + (evenementEnCours(partie)?.regle.attaque_bonus ?? 0);
+  if (carte.regle?.type !== 'attaque_de') return carte.attaque + bonus;
   const de = 1 + Math.floor(tirerHasard(partie) * carte.regle.faces);
   partie.journal.push(`Le dé à ${carte.regle.faces} faces de ${carte.nom} donne ${de}.`);
-  return Math.max(0, de + carte.attaque - carte.attaqueBase);
+  return Math.max(0, de + carte.attaque - carte.attaqueBase + bonus);
+}
+
+// Vrai si l'effet de ce prof sera payé par une tasse de café plutôt que par des actions.
+export function payeAuCafe(partie: Partie, joueur: Joueur, carte: CarteEnJeu | undefined): boolean {
+  return Boolean(partie.regles.cafe && carte && (joueur.cafe ?? 0) >= 1);
 }
 
 // Carte qui attaque avec un dé : elle peut attaquer même sans attaque de base.
@@ -252,7 +347,10 @@ function coute(partie: Partie, action: Action): number {
   if (action.type === 'finir_tour') return 0;
   if (action.type === 'poser' && joueur.premierePoseGratuite) return 0;
   if (action.type === 'sort') return trouver(joueur.main, action.carte)?.regle?.cout ?? 1;
-  if (action.type === 'effet') return trouver(cartesDuPlateau(joueur), action.carte)?.regle?.cout ?? 1;
+  if (action.type === 'effet') {
+    const carte = trouver(cartesDuPlateau(joueur), action.carte);
+    return payeAuCafe(partie, joueur, carte) ? 0 : (carte?.regle?.cout ?? 1);
+  }
   if (action.type === 'attaquer') return etatDuJoueur(partie, joueur, 'attaque_couteuse')?.valeur ?? 1;
   return 1;
 }
@@ -332,7 +430,14 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
     case 'attaquer': {
       const attaquant = trouver(joueur.salleDeClasse, action.carte);
       if (!attaquant) return 'Seule une carte de la salle de classe peut attaquer.';
-      if (attaquant.attaque <= 0 && attaqueAuDe(attaquant) === null) return `${attaquant.nom} n'a pas d'attaque.`;
+      const evenement = evenementEnCours(partie);
+      if (evenement?.regle.attaques_interdites) return `Pas d'attaque cette semaine : ${evenement.nom}.`;
+      if (partie.regles.tours_sans_attaque?.includes(partie.tour)) {
+        return partie.tour <= 2 ? "Pas d'attaque à son premier tour." : "Pas d'attaque à ce tour-ci.";
+      }
+      if (attaqueAvecMatiere(partie, joueur, attaquant) <= 0 && attaqueAuDe(attaquant) === null) {
+        return `${attaquant.nom} n'a pas d'attaque.`;
+      }
       if (attaquant.aAttaque) return `${attaquant.nom} a déjà attaqué ce tour-ci.`;
       if (aEtat(partie, attaquant, 'endormie')) return `${attaquant.nom} ne peut pas attaquer ce tour-ci.`;
       const designee = etatDuJoueur(partie, joueur, 'attaquante_designee')?.carte;
@@ -361,6 +466,8 @@ export function raisonInterdite(partie: Partie, action: Action): string | null {
     case 'sort': {
       const carte = trouver(joueur.main, action.carte);
       if (!carte || carte.genre !== 'sort') return "Ce sort n'est pas dans ta main.";
+      const evenement = evenementEnCours(partie);
+      if (evenement?.regle.sorts_interdits) return `Pas de sort cette semaine : ${evenement.nom}.`;
       if (!carte.regle) return `L'effet de ${carte.nom} n'est pas encore programmé.`;
       return raisonCible(partie, carte.regle, carte, action.cible, action.option);
     }
@@ -431,6 +538,7 @@ export function licencier(partie: Partie, indiceJoueur: 0 | 1, uid: string) {
   }
   joueur.licenciement.push(carte);
   partie.journal.push(`${carte.nom} part au licenciement.`);
+  if (partie.regles.cafe && carte.genre === 'personnage') donnerCafe(partie, indiceJoueur, 'pour se consoler');
   for (const j of partie.joueurs) {
     j.etats = j.etats.filter((etat) => etat.source !== uid);
     for (const c of [...cartesDuPlateau(j), ...j.main]) c.etats = c.etats.filter((etat) => etat.source !== uid);
@@ -451,12 +559,56 @@ export function regler(partie: Partie) {
       if (carte.vie <= 0) licencier(partie, indice, carte.uid);
     }
   }
+  for (const indice of [0, 1] as const) validerUE(partie, indice);
   if (partie.vainqueur !== null) return;
   const actif = partie.actif;
   const autre = adversaire(partie);
   if (partie.joueurs[autre].moyenne < 1) partie.vainqueur = actif;
   else if (partie.joueurs[actif].moyenne < 1) partie.vainqueur = autre;
   if (partie.vainqueur !== null) partie.journal.push(`Le joueur ${partie.vainqueur + 1} gagne la partie.`);
+}
+
+// Donne une tasse de café au joueur, sans dépasser le maximum.
+function donnerCafe(partie: Partie, indice: 0 | 1, raison: string) {
+  const reglage = partie.regles.cafe;
+  const joueur = partie.joueurs[indice];
+  if (!reglage || (joueur.cafe ?? 0) >= reglage.max) return;
+  joueur.cafe = (joueur.cafe ?? 0) + 1;
+  partie.journal.push(`Le joueur ${indice + 1} prend un café ${raison} (${joueur.cafe}).`);
+}
+
+// Matière d'une UE validée si toute la salle de classe du joueur enseigne la même matière, sinon null.
+export function matiereDeLaClasse(partie: Partie, joueur: Joueur): string | null {
+  if (!partie.regles.matieres) return null;
+  const matiere = joueur.salleDeClasse[0]?.matiere;
+  return matiere && joueur.salleDeClasse.every((c) => c?.matiere === matiere) ? matiere : null;
+}
+
+function validerUE(partie: Partie, indice: 0 | 1) {
+  const joueur = partie.joueurs[indice];
+  const reglage = partie.regles.matieres;
+  if (!reglage || joueur.ueValidee || partie.vainqueur !== null) return;
+  const matiere = matiereDeLaClasse(partie, joueur);
+  if (!matiere) return;
+  joueur.ueValidee = true;
+  partie.journal.push(`Le joueur ${indice + 1} valide son UE de ${matiere} !`);
+  changerMoyenne(partie, indice, reglage.ue_validee);
+}
+
+// Fin du semestre : la meilleure moyenne gagne ; à égalité, celui qui a le plus de profs en salle
+// de classe, puis sur tout le plateau, puis celui qui a commencé en second.
+function passerLesPartiels(partie: Partie) {
+  const [a, b] = partie.joueurs;
+  const criteres = (j: Joueur) => [j.moyenne, j.salleDeClasse.filter(Boolean).length, cartesDuPlateau(j).length];
+  const ca = criteres(a);
+  const cb = criteres(b);
+  const ecart = ca.map((v, i) => v - cb[i]).find((d) => d !== 0);
+  const vainqueur: 0 | 1 = ecart === undefined ? (partie.premier === 0 ? 1 : 0) : ecart > 0 ? 0 : 1;
+  partie.vainqueur = vainqueur;
+  partie.finAuxPartiels = true;
+  partie.journal.push(
+    `Partiels ! Moyennes : ${a.moyenne} contre ${b.moyenne}. Le joueur ${vainqueur + 1} gagne la partie.`,
+  );
 }
 
 // Change la moyenne d'un joueur ; une hausse est ignorée si sa moyenne est gelée.
@@ -474,8 +626,32 @@ function commencerTour(partie: Partie, indice: 0 | 1) {
   partie.actif = indice;
   partie.tour += 1;
   const joueur = partie.joueurs[indice];
-  partie.actionsRestantes = Math.max(0, partie.regles.actions_par_tour + joueur.actionsProchainTour);
+  const evenement = evenementEnCours(partie);
+  const semaine = semaineDuTour(partie.tour);
+  // L'événement s'annonce au premier tour de sa semaine.
+  const annonce = evenement && `Semaine ${semaine} : ${evenement.nom}. ${evenement.texte}`;
+  if (annonce && !partie.journal.includes(annonce)) partie.journal.push(annonce);
+  partie.actionsRestantes = Math.max(
+    0,
+    partie.regles.actions_par_tour + joueur.actionsProchainTour + (joueur.heuresSup ?? 0) + (evenement?.regle.actions ?? 0),
+  );
   joueur.actionsProchainTour = 0;
+  joueur.heuresSup = 0;
+  const cafe = partie.regles.cafe;
+  if (cafe && semaine % cafe.tous_les === 0 && joueur.cafeSemaine !== semaine) {
+    joueur.cafeSemaine = semaine;
+    donnerCafe(partie, indice, 'à la machine');
+  }
+  if (evenement?.regle.soin) {
+    for (const carte of cartesDuPlateau(joueur)) {
+      if (carte.vie < carte.vieBase) carte.vie = Math.min(carte.vieBase, carte.vie + evenement.regle.soin);
+    }
+  }
+  const autre = partie.joueurs[indice === 0 ? 1 : 0];
+  if (evenement?.regle.pioche_moyenne_basse && joueur.moyenne < autre.moyenne) {
+    for (let i = 0; i < evenement.regle.pioche_moyenne_basse; i++) piocher(joueur);
+    partie.journal.push(`${evenement.nom} : le joueur ${indice + 1} pioche ${evenement.regle.pioche_moyenne_basse} cartes.`);
+  }
   // Les effets « à chaque tour » (Roirand) redeviennent utilisables.
   for (const carte of cartesDuPlateau(joueur)) if (carte.regle?.chaque_tour) carte.effetUtilise = false;
   let pioches = 0;
@@ -523,7 +699,13 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
   const indice = partie.actif;
   const joueur = partie.joueurs[indice];
   const nomJoueur = `Le joueur ${indice + 1}`;
-  if (!partieActuelle.reaction) partie.actionsRestantes -= coute(partie, action);
+  if (!partieActuelle.reaction) {
+    partie.actionsRestantes -= coute(partie, action);
+    if (action.type === 'effet' && payeAuCafe(partie, joueur, trouver(cartesDuPlateau(joueur), action.carte))) {
+      joueur.cafe = (joueur.cafe ?? 0) - 1;
+      partie.journal.push(`${nomJoueur} boit un café pour payer l'effet.`);
+    }
+  }
 
   switch (action.type) {
     case 'poser': {
@@ -547,7 +729,7 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
       // Une attaque rendue plus chère (Eduroam) ne l'est qu'une fois.
       joueur.etats = joueur.etats.filter((etat) => etat.genre !== 'attaque_couteuse');
       const indiceAdverse = adversaire(partie);
-      const degats = degatsDAttaque(partie, attaquant);
+      const degats = degatsDAttaque(partie, joueur, attaquant);
       if (action.cible === 'moyenne') {
         partie.journal.push(`${attaquant.nom} attaque la moyenne du joueur ${indiceAdverse + 1}.`);
         changerMoyenne(partie, indiceAdverse, -degats);
@@ -612,12 +794,22 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
     }
     case 'finir_tour': {
       for (const carte of joueur.salleDeClasse) if (carte) carte.aAttaque = false;
+      const heuresSup = Math.min(partie.regles.heures_sup ?? 0, partie.actionsRestantes);
+      if (heuresSup > 0) {
+        joueur.heuresSup = heuresSup;
+        partie.journal.push(`${nomJoueur} garde ${heuresSup} action${heuresSup > 1 ? 's' : ''} en heures sup.`);
+      }
       let suivant = adversaire(partie);
+      const semaines = partie.regles.partiels?.semaines;
       if (partie.joueurs[suivant].passeProchainTour) {
         partie.joueurs[suivant].passeProchainTour = false;
         partie.tour += 1;
         partie.journal.push(`Le joueur ${suivant + 1} passe son tour.`);
         suivant = indice;
+      }
+      if (semaines !== undefined && semaineDuTour(partie.tour + 1) > semaines) {
+        passerLesPartiels(partie);
+        break;
       }
       commencerTour(partie, suivant);
       break;

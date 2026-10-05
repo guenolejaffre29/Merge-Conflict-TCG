@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { aEtat, attaqueAuDe, CarteEnJeu, Partie } from '../../combat/partie';
+import { aEtat, attaqueAuDe, bonusDeMatiere, CarteEnJeu, Partie } from '../../combat/partie';
 import { CarteInclinable } from '../carte/CarteInclinable';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
 import { useCarteEnGrand } from '../carte/contexteCarteEnGrand';
@@ -36,6 +36,7 @@ export function etatsDeCarte(partie: Partie, carte: CarteEnJeu): string[] {
     aEtat(partie, carte, 'condamnee') && 'condamnée',
     aEtat(partie, carte, 'vol_de_vie') && 'vole de la vie',
     attaqueAuDe(carte) !== null && `attaque au dé (1 à ${attaqueAuDe(carte)})`,
+    carte.matiere && `matière : ${carte.matiere}`,
     carte.aAttaque && 'a attaqué',
     carte.genre === 'personnage' && carte.effetUtilise && 'effet utilisé',
   ].filter((e): e is string => typeof e === 'string');
@@ -55,10 +56,14 @@ export function CarteJeu({
 }: Props) {
   const f = largeur / 100;
   const rayon = GABARIT.rayonCarte * (largeur / GABARIT.largeur);
+  // Bonus de matière : un voisin de salle de classe qui enseigne la même matière.
+  const proprietaire = partie.joueurs.find((j) => j.salleDeClasse.some((c) => c?.uid === carte.uid));
+  const bonus = proprietaire ? bonusDeMatiere(partie, proprietaire, carte) : 0;
+  const attaque = carte.attaque + bonus;
   const infos = useMemo(() => {
     const base = infosCarte(carte.idCarte);
-    return base ? { ...base, nom: carte.nom, attaque: carte.attaque, vie: carte.vie } : null;
-  }, [carte.idCarte, carte.nom, carte.attaque, carte.vie]);
+    return base ? { ...base, nom: carte.nom, attaque, vie: carte.vie } : null;
+  }, [carte.idCarte, carte.nom, attaque, carte.vie]);
   const enGrand = useCarteEnGrand();
   // La carte en grand, avec sa vie et son attaque du moment et ses états en toutes lettres ;
   // aucune action de jeu.
@@ -88,6 +93,7 @@ export function CarteJeu({
     aEtat(partie, carte, 'condamnee') && '⚖',
     aEtat(partie, carte, 'vol_de_vie') && '🩸',
     attaqueAuDe(carte) !== null && '🎲',
+    bonus > 0 && '📚',
     carte.aAttaque && '✓',
   ].filter(Boolean);
 
@@ -120,7 +126,7 @@ export function CarteJeu({
       {largeur < 80 && carte.genre === 'personnage' ? (
         <View style={[styles.stats, { bottom: 3, borderRadius: 6 }]}>
           <Text style={styles.statsTexte}>
-            ⚔{carte.attaque} <Text style={carte.vie < carte.vieBase && styles.blessee}>♥{carte.vie}</Text>
+            ⚔{attaque} <Text style={carte.vie < carte.vieBase && styles.blessee}>♥{carte.vie}</Text>
           </Text>
         </View>
       ) : null}

@@ -24,6 +24,8 @@ export type Personnage = {
   // Raretés dans lesquelles la carte existe (noms de data/boosters.json), de la plus commune à la plus rare.
   raretes: string[];
   description: string | null;
+  // Matière enseignée (liste dans "matieres" de data/regles.json) ; absente : pas de combo.
+  matiere?: string;
 };
 
 export const CATEGORIES_SORT = ['moyenne', 'actions', 'bancs_adverses', 'ses_bancs', 'autres'] as const;
@@ -57,6 +59,45 @@ export type Regles = {
   premier_joueur: (typeof PREMIERS_JOUEURS)[number];
   // Provisoire : vie et attaque données en partie aux personnages qui n'en ont pas encore.
   partie_essai: { vie: number; attaque: number };
+  // Les réglages suivants sont facultatifs : absents, la règle ne s'applique pas
+  // (c'est le cas de la partie guidée et des tests du moteur).
+  // Partiels : au bout de `semaines` semaines (une semaine = un tour de chaque joueur),
+  // la meilleure moyenne gagne.
+  partiels?: { semaines: number };
+  // Calendrier universitaire : un événement toutes les `tous_les` semaines, tiré au hasard.
+  calendrier?: { tous_les: number; evenements: Evenement[] };
+  // Machine à café : 1 tasse par prof licencié et toutes les `tous_les` semaines, `max` au plus ;
+  // une tasse paie l'effet d'un prof à la place d'une action.
+  cafe?: { max: number; tous_les: number };
+  // Heures sup : actions pas utilisées gardées pour le tour suivant, `heures_sup` au plus.
+  heures_sup?: number;
+  // Tours de la partie sans attaque (1 : premier tour du joueur qui commence, 2 : premier tour
+  // de l'autre). Équilibre le premier joueur.
+  tours_sans_attaque?: number[];
+  // Matières : deux profs de la même matière côte à côte en salle de classe ont `bonus_attaque`
+  // d'attaque en plus ; une salle de classe pleine d'une seule matière valide une UE
+  // (`ue_validee` de moyenne, une fois par partie).
+  matieres?: { liste: string[]; bonus_attaque: number; ue_validee: number };
+};
+
+// Événement du calendrier : il dure une semaine. Chaque champ de `regle` est facultatif.
+export type Evenement = {
+  id: string;
+  nom: string;
+  texte: string;
+  regle: {
+    // Dégâts en plus pour chaque attaque.
+    attaque_bonus?: number;
+    attaques_interdites?: boolean;
+    // Vie rendue aux profs posés du joueur, au début de son tour, sans dépasser leur vie d'origine.
+    soin?: number;
+    // Actions en plus (ou en moins) à chaque tour.
+    actions?: number;
+    sorts_interdits?: boolean;
+    mains_visibles?: boolean;
+    // Cartes piochées au début de son tour par le joueur qui a la moyenne la plus basse.
+    pioche_moyenne_basse?: number;
+  };
 };
 
 export type Rarete = {

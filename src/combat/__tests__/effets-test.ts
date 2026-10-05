@@ -3,10 +3,12 @@
 import { aleatoireAvecGraine } from '../../boosters/tirage';
 import { donnees } from '../../donnees';
 import { carteParUid } from '../libelles';
-import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, joueurAEtat, Partie } from '../partie';
+import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, joueurAEtat, Partie, reglesDeBase } from '../partie';
 import { construirePlateau, CotePlateau } from '../plateauDeTest';
 
-const { personnages, sorts, regles } = donnees();
+// Règles de base : les nouveautés (calendrier, heures sup…) ont leurs propres tests.
+const { personnages, sorts, regles: reglesDuJeu } = donnees();
+const regles = reglesDeBase(reglesDuJeu);
 const catalogue = { personnages: personnages.map((p) => ({ ...p, vie: 3, attaque: 2 })), sorts };
 
 function plateau(soi: CotePlateau, adverse: CotePlateau = {}): Partie {
@@ -564,10 +566,12 @@ describe('sorts', () => {
 describe('parties au hasard avec toutes les cartes', () => {
   it('toutes les actions proposées, effets et sorts compris, sont acceptées', () => {
     const ids = [...catalogue.personnages.map((p) => p.id), ...sorts.map((s) => s.id)];
-    for (let graine = 0; graine < 20; graine++) {
+    for (let graine = 0; graine < 40; graine++) {
       const hasard = aleatoireAvecGraine(graine);
       const deck = () => Array.from({ length: 20 }, () => ids[Math.floor(hasard() * ids.length)]);
-      let partie = creerPartie({ decks: [deck(), deck()], catalogue, regles, aleatoire: hasard });
+      // Une partie sur deux avec toutes les règles du jeu (partiels, calendrier, café…).
+      const reglesPartie = graine % 2 === 0 ? regles : reglesDuJeu;
+      let partie = creerPartie({ decks: [deck(), deck()], catalogue, regles: reglesPartie, aleatoire: hasard });
       for (let coup = 0; coup < 400 && partie.vainqueur === null; coup++) {
         const actions = actionsPossibles(partie);
         partie = reussir(partie, actions[Math.floor(hasard() * actions.length)]);

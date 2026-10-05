@@ -19,6 +19,12 @@ Points que le document de départ ne tranche pas encore.
   - effets de profs gratuits, comme les sorts : 15 effets par partie au lieu de 2, mais le premier joueur passe à 58 % avec la règle précédente ; à revoir avec le réglage ;
   - essayés et écartés : viser la moyenne dès qu'une place de la salle de classe adverse est libre (15 tours, mais le premier joueur gagne 68 %), dégâts en trop qui passent sur la moyenne (presque rien ne change), moyenne de départ à 10 (31 tours, la partie se joue toujours sur le plateau), 2 actions par tour (52 tours, 12 % de parties bloquées), 2 cartes piochées par tour, deck de 30.
 
+- Semestre (demande de GornSoup, 2026-10-05, voir [regles.md](regles.md) section 5 ter) : partiels en semaine 10, calendrier, café, heures sup, tours sans attaque, matières. Simulations (500 parties par essai, ordinateur de l'outil d'équilibrage) : avant, 37 tours et premier joueur à 36 % ; avec tout, 20 tours, 99 % des parties finissent aux partiels, premier joueur à 54 %, 12 effets ou sorts par partie au lieu de 10 (le café les fait sortir : 21 avec le café seul). Points à trancher :
+  - « Le second joueur n'attaque pas à son premier tour » (choix de GornSoup) fait gagner le premier joueur 78 % du temps : il pose et frappe la moyenne au tour 1, et l'autre ne peut pas répondre. C'est donc le tout premier tour qui est sans attaque (`"tours_sans_attaque": [1]`) : 54 %. Pour revenir au choix d'origine, mettre `[2]`.
+  - Aux partiels, la partie se joue souvent à 2 ou 3 points de moyenne (écart médian 2). Avec 12 semaines : 24 tours, premier joueur à 56 % ; 15 semaines (sans tour sans attaque) : 29 tours, 49 %.
+  - Matières : il faut donner une matière à chaque prof (`"matiere": "Dev"` dans `personnages.json`, ou dans l'éditeur de cartes) ; la liste Dev, Réseau, Maths, Com est provisoire.
+  - Vie et attaque ont été réglées sans ces règles : relancer `npm run equilibrage -- --regler` si on les garde.
+
 ## Cartes
 
 - Vie et attaque de tous les personnages réglées le 2026-10-02 par l'outil d'équilibrage (`npm run equilibrage`, voir [rapport-equilibrage.md](rapport-equilibrage.md)), à la demande de Mity. Écarts au document : Merciol 4 / 2 au lieu de 6 de vie, Papa Nours 4 / 2 au lieu de 8 (plus fortes que tout le reste avec ces valeurs), Tuffigo en arrêt 5 / 0 au lieu de 3 / 0 (trop faible). Staddon, Lamari et Raut en CDI passent à 0 d'attaque : avec leur effet qui tue une carte, elles gagnaient encore 58 à 60 % de leurs parties à 3 / 1. Avec les sorts gratuits, Fleurquin (qui annule un effet ou un sort) passe à 3 / 1.

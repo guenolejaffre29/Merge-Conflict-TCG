@@ -22,9 +22,11 @@ type Props = {
   texte: string | null;
   lignes: string[];
   onFermer: (id: number) => void;
+  // Annonce du calendrier (événement de la semaine) : surtitre et titre donnés, bordure dorée.
+  annonce?: { surtitre: string; titre: string };
 };
 
-export function AvertissementEffet({ id, zone, lanceur, genre, nomCarte, nomEffet, texte, lignes, onFermer }: Props) {
+export function AvertissementEffet({ id, zone, lanceur, genre, nomCarte, nomEffet, texte, lignes, onFermer, annonce }: Props) {
   const [entree] = useState(() => new Animated.Value(0));
   useEffect(() => {
     const animation = Animated.timing(entree, {
@@ -60,13 +62,11 @@ export function AvertissementEffet({ id, zone, lanceur, genre, nomCarte, nomEffe
         <Pressable
           onPress={() => onFermer(id)}
           accessibilityRole="alert"
-          accessibilityLabel={`${lanceur} ${action}. ${lignes.join(' ')}`}
-          style={styles.bandeau}
+          accessibilityLabel={annonce ? `${annonce.titre}. ${texte ?? ''}` : `${lanceur} ${action}. ${lignes.join(' ')}`}
+          style={[styles.bandeau, annonce && styles.bandeauOr]}
         >
-          <Text style={styles.surtitre}>⚠ Effet sur toi</Text>
-          <Text style={styles.titre}>
-            {lanceur} {action}
-          </Text>
+          <Text style={[styles.surtitre, annonce && styles.surtitreOr]}>{annonce ? annonce.surtitre : '⚠ Effet sur toi'}</Text>
+          <Text style={styles.titre}>{annonce ? annonce.titre : `${lanceur} ${action}`}</Text>
           {texte ? <Text style={styles.texte}>{texte}</Text> : null}
           {lignes.slice(-4).map((ligne, i) => (
             <Text key={i} style={styles.ligne}>
@@ -99,6 +99,12 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 8,
+  },
+  bandeauOr: {
+    borderColor: couleurs.or,
+  },
+  surtitreOr: {
+    color: couleurs.orClair,
   },
   surtitre: {
     color: couleurs.rouge,

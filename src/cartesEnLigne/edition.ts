@@ -18,6 +18,8 @@ export type BrouillonPersonnage = {
   vie: string;
   attaque: string;
   raretes: string[];
+  // Matière enseignée (combos de la salle de classe) ; vide : aucune.
+  matiere: string;
   aEffet: boolean;
   nomEffet: string;
   texteEffet: string;
@@ -54,6 +56,7 @@ export function brouillonDePersonnage(p: Personnage): BrouillonPersonnage {
     vie: texteDe(p.vie),
     attaque: texteDe(p.attaque),
     raretes: [...p.raretes],
+    matiere: p.matiere ?? '',
     aEffet: p.effet !== null,
     nomEffet: p.effet?.nom ?? '',
     texteEffet: p.effet?.texte ?? '',
@@ -82,6 +85,7 @@ export function nouveauPersonnage(id: string, raretes: string[]): BrouillonPerso
     vie: '',
     attaque: '',
     raretes,
+    matiere: '',
     aEffet: false,
     nomEffet: '',
     texteEffet: '',
@@ -111,6 +115,7 @@ export function carteDuBrouillon(b: Brouillon, ordreRaretes: string[]): Record<s
         : null,
       raretes: [...b.raretes].sort((a, c) => rang(a, ordreRaretes) - rang(c, ordreRaretes)),
       description: b.description.trim() || null,
+      ...(b.matiere.trim() ? { matiere: b.matiere.trim() } : {}),
     };
   }
   return {
