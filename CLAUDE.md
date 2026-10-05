@@ -99,7 +99,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
 ### 2026-10-05 · `claude/project-thread-me73dl` · un prof licencié coûte 3 de moyenne
-- Demande de GornSoup : la mort subite ne doit arriver que dans 20 % des parties. Les stats des cartes n'y suffisent pas (la salle de classe se remplit gratuitement à chaque mort) : `cout_licenciement` (3) dans `data/regles.json`, appliqué dans `licencier()`. Simulé : environ 15 % des parties en mort subite, premier joueur autour de 52 %. Réglage de vie et d'attaque relancé dans la foulée (commit suivant).
+- Demande de GornSoup : la mort subite ne doit arriver que dans 20 % des parties. Les stats des cartes n'y suffisent pas (la salle de classe se remplit gratuitement à chaque mort) : `cout_licenciement` (3) dans `data/regles.json`, appliqué dans `licencier()`. Simulé (600 parties) : 11 % des parties en mort subite, premier joueur à 54 %, parties d'environ 8 semaines. Gardé tel quel par GornSoup, cartes non réglées de nouveau (ne pas relancer `--regler` sans son accord).
 
 ### 2026-10-05 · `claude/project-thread-me73dl` · mort subite qui coûte de la moyenne, bonus du second joueur
 - Demande de GornSoup : `partiels.perte_par_tour` (2) retire de la moyenne au début de chaque tour en mort subite (`commencerTour()`), et `second_joueur.actions` (1) donne des heures sup au second joueur dès la création de la partie. Validés, retirés par `reglesDeBase()`, 2 tests de plus.
