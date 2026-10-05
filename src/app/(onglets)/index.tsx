@@ -51,9 +51,18 @@ export default function Boosters() {
   const telephone = width < 640;
   // Tout tient sans défiler : la scène du sachet prend la place qui reste sous les chiffres.
   const [{ largeur: largeurZone, hauteur: hauteurZone }, setZone] = useState({ largeur: 0, hauteur: 0 });
+  // Sur un écran large mais bas (petit PC, fenêtre réduite, zoom du navigateur), le panneau des
+  // chances ne tient pas en hauteur : les chances passent alors dans la bande, comme sur téléphone.
+  // La bande prend de la place à la zone, qui reste donc trop basse : pas d'aller-retour.
+  const enBande = telephone || (hauteurZone > 0 && hauteurZone < HAUTEUR_CHANCES);
+  // La scène ne dépasse jamais sa zone (sinon elle passe sur le titre et sous la barre d'onglets).
   const tailleScene = Math.max(
-    telephone ? 120 : 220,
-    Math.min(560, hauteurZone || 400, (largeurZone || width) - (telephone ? -40 : LARGEUR_CHANCES + 24)),
+    80,
+    Math.min(
+      560,
+      hauteurZone || 400,
+      (largeurZone || width) - (enBande ? 0 : LARGEUR_CHANCES + 24),
+    ),
   );
   const largeurPaquet = tailleScene * PART_DU_SACHET;
 
@@ -121,12 +130,12 @@ export default function Boosters() {
 
       {/* Le sachet en scène et, sur grand écran, le panneau des chances à côté. */}
       <View
-        style={[styles.place, telephone && styles.placeTelephone]}
+        style={[styles.place, enBande && styles.placeTelephone]}
         onLayout={(e) => setZone({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
       >
         <View style={styles.zone}>
           <SceneBooster taille={tailleScene}>{sachet}</SceneBooster>
-          {telephone ? null : (
+          {enBande ? null : (
             <Panneau style={styles.panneauChances}>
               <View style={styles.chancesTitre}>
                 <Surtitre>Chances par carte</Surtitre>
@@ -167,7 +176,7 @@ export default function Boosters() {
         </View>
       </View>
 
-      {telephone ? (
+      {enBande ? (
         <View style={styles.bande}>
           <View style={styles.bandeTitre}>
             <Surtitre style={styles.bandeSurtitre}>Chances par carte</Surtitre>
@@ -219,6 +228,8 @@ export default function Boosters() {
 }
 
 const LARGEUR_CHANCES = 308;
+// Hauteur du panneau des chances (6 raretés), un peu de marge comprise.
+const HAUTEUR_CHANCES = 370;
 
 // Filet doré qui s'efface vers l'extérieur.
 function Filet({ sens, largeur }: { sens: 'gauche' | 'droite'; largeur: number }) {

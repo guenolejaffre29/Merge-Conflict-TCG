@@ -98,6 +98,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `claude/project-thread-d24723` · page principale qui se chevauchait sur PC
+- Signalé par GornSoup (capture, Chrome très zoomé) : sur un écran large mais bas, la scène du sachet gardait 220 de côté au moins et le panneau des chances 370 de haut, alors que leur zone (en `position: absolute`) était plus petite : ils débordaient sur le titre, les chiffres et sous la barre d'onglets.
+- `index.tsx` : la scène ne dépasse plus sa zone ; si la zone fait moins de `HAUTEUR_CHANCES` (370), les chances passent dans la bande du téléphone (`enBande`). Téléphone inchangé.
+- Vérifié sur le site exporté : 1838 × 962 à 100, 200, 250 et 300 % de zoom, 1366 × 657, iPhone (390 × 664). Au-delà de 200 % de zoom la page défile, faute de place.
+- Appris : le zoom du navigateur réduit la fenêtre vue par l'appli (300 % sur 1920 × 1080 = environ 613 × 320) ; Ctrl+0 le remet à 100 %.
+
 ### 2026-10-05 · `claude/project-thread-me73dl` · mort subite en semaine 10, aperçu au survol sur PC
 - Demande de GornSoup : `partiels.mort_subite` (`data/regles.json`, validé) ; `enMortSubite()` de `partie.ts` : dès le début de la semaine 10, une attaque sur une carte la licencie, plus de verdict des partiels, la partie va jusqu'à ce qu'un joueur perde (choix par défaut du coordinateur). Barre du tour « Mort subite · semaine N », puce 💀, bandeau à l'arrivée. 4 tests de plus dans `semestre-test.ts`.
 - Simulé (300 parties) : 44 tours, premier joueur à 68 % (54 % avec le verdict), 2 % de parties bloquées. Détail et pistes dans `docs/questions-ouvertes.md`.
