@@ -6,9 +6,11 @@ import {
   boostersDisponibles,
   jourLocal,
   lireBoostersDuJour,
+  lireBoostersSauvegardes,
   noterOuverture,
   noterRarete,
 } from '../boostersDuJour';
+import { marquer } from '../../collection/remiseAZero';
 import { chargerBoostersDuJour, CLE_BOOSTERS_DU_JOUR, sauvegarderBoostersDuJour } from '../stockage';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -62,6 +64,13 @@ describe('boosters du jour', () => {
     expect(lireBoostersDuJour({ jour: JOUR, ouverts: 0, bonus: 3 })).toEqual({ jour: JOUR, ouverts: 0, bonus: 3, sansRare: 0 });
     expect(lireBoostersDuJour({ jour: JOUR, ouverts: 0, sansRare: 4 }).sansRare).toBe(4);
   });
+
+  it('repart de zéro (un booster du jour, aucun bonus) après la remise à zéro', () => {
+    const etat = { jour: JOUR, ouverts: 1, bonus: 12, sansRare: 3 };
+    expect(lireBoostersSauvegardes(JSON.parse(JSON.stringify(marquer(etat))))).toEqual(etat);
+    expect(lireBoostersSauvegardes(etat)).toEqual(AUCUN_BOOSTER_OUVERT);
+    expect(boostersDisponibles(lireBoostersSauvegardes(etat), JOUR, 1)).toBe(1);
+  });
 });
 
 describe('stockage des boosters du jour', () => {
@@ -75,6 +84,14 @@ describe('stockage des boosters du jour', () => {
   it('part de zéro sans sauvegarde ou si elle est illisible', async () => {
     expect(await chargerBoostersDuJour()).toEqual(AUCUN_BOOSTER_OUVERT);
     await AsyncStorage.setItem(CLE_BOOSTERS_DU_JOUR, 'pas du json');
+    expect(await chargerBoostersDuJour()).toEqual(AUCUN_BOOSTER_OUVERT);
+  });
+
+  it('ignore la réserve d’avant la remise à zéro', async () => {
+    const avant = JSON.stringify({ jour: JOUR, ouverts: 1, bonus: 12, sansRare: 0 });
+    await AsyncStorage.setItem('merge-conflict/boosters-du-jour/v1', avant);
+    expect(await chargerBoostersDuJour()).toEqual(AUCUN_BOOSTER_OUVERT);
+    await AsyncStorage.setItem(CLE_BOOSTERS_DU_JOUR, avant);
     expect(await chargerBoostersDuJour()).toEqual(AUCUN_BOOSTER_OUVERT);
   });
 });

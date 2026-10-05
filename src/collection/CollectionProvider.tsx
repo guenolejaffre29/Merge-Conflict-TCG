@@ -1,7 +1,8 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
-import { ajouterCartes, CarteObtenue, Collection, COLLECTION_VIDE, lireCollection } from './collection';
+import { ajouterCartes, CarteObtenue, Collection, COLLECTION_VIDE, lireCollectionSauvegardee } from './collection';
+import { marquer } from './remiseAZero';
 import { chargerCollection, sauvegarderCollection } from './stockage';
 
 type ContexteCollection = {
@@ -34,12 +35,14 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     if (chargee) sauvegarderCollection(collection).catch(() => {});
   }, [collection, chargee]);
 
+  // En ligne, la collection porte la marque de la remise à zéro, comme sur l'appareil.
+  const sauvegarde = useMemo(() => marquer(collection), [collection]);
   const aJour = useSauvegardeEnLigne({
     nom: 'collection',
-    valeur: collection,
+    valeur: sauvegarde,
     charge: chargee,
-    lire: lireCollection,
-    remplacer: setCollection,
+    lire: (brut) => marquer(lireCollectionSauvegardee(brut)),
+    remplacer: (relue) => setCollection(relue.valeur),
   });
 
   const ajouter = useCallback((cartes: CarteObtenue[]) => {

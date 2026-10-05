@@ -35,7 +35,8 @@ Depuis le PC où le dépôt est cloné :
 
 Réglages dans `firebase.json` (bloc `hosting`) : toutes les adresses renvoient `index.html` (l'appli choisit l'onglet), les fichiers du jeu sont gardés en cache un an (leur nom change à chaque version).
 
-- Les boosters illimités (`BOOSTERS_ILLIMITES` de `src/boosters/modeTest.ts`) ne valent qu'en développement (`npx expo start`) : la version publiée compte les boosters gratuits et bonus.
+- Un booster gratuit par jour (`boosters_gratuits_par_jour` de `data/boosters.json`), plus les bonus des quêtes, partout. Les boosters illimités (`BOOSTERS_ILLIMITES` de `src/boosters/modeTest.ts`) ne valent qu'en développement lancé avec `EXPO_PUBLIC_BOOSTERS_ILLIMITES=1`, jamais dans la version publiée.
+- Collections remises à zéro le 2026-10-05 (Mity) : une collection ou une réserve de boosters sauvegardée avant, sur l'appareil ou en ligne, est relue vide dès que le joueur ouvre une version qui contient la remise (`REMISE_A_ZERO` de `src/collection/remiseAZero.ts`). Il faut donc publier le site (et faire `git pull` pour `npx expo start`) pour qu'elle compte.
 - Toute personne qui a l'adresse voit l'écran « Accès sur invitation », mais seuls les invités et les admins jouent.
 - Pour essayer le site avant de l'envoyer : `npm run exporter-web`, puis `npx firebase-tools emulators:start --only hosting` et ouvrir http://localhost:5000.
 

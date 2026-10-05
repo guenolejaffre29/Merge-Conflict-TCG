@@ -4,6 +4,8 @@
 // - les boosters bonus (gagnés avec les quêtes) se gardent jusqu'à être ouverts.
 // On ouvre d'abord les gratuits du jour, puis les bonus.
 
+import { lireMarquee } from '../collection/remiseAZero';
+
 export type BoostersDuJour = {
   // Jour local au format AAAA-MM-JJ.
   jour: string;
@@ -57,4 +59,10 @@ export function lireBoostersDuJour(brut: unknown): BoostersDuJour {
     return AUCUN_BOOSTER_OUVERT;
   }
   return { jour, ouverts, bonus, sansRare: entierPositif(sansRare) ? sansRare : 0 };
+}
+
+// Réserve telle qu'elle est sauvegardée, sur l'appareil et en ligne : celle d'avant la dernière
+// remise à zéro (src/collection/remiseAZero.ts) compte comme « rien ouvert, aucun bonus ».
+export function lireBoostersSauvegardes(brut: unknown): BoostersDuJour {
+  return lireMarquee(brut, lireBoostersDuJour, AUCUN_BOOSTER_OUVERT);
 }

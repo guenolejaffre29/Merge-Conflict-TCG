@@ -13,7 +13,7 @@ import {
   where,
 } from 'firebase/firestore';
 
-import { Collection, lireCollection } from '../collection/collection';
+import { Collection, lireCollectionSauvegardee } from '../collection/collection';
 import { base } from '../enLigne/firebase';
 import { CarteEchangee, Echange, lireEchange, StatutEchange } from './echanges';
 
@@ -60,7 +60,7 @@ export function ecouterCollectionAmi(uid: string, recu: (collection: Collection)
     (instantane) => {
       const donnees = instantane.data()?.donnees;
       try {
-        recu(typeof donnees === 'string' ? lireCollection(JSON.parse(donnees)) : {});
+        recu(typeof donnees === 'string' ? lireCollectionSauvegardee(JSON.parse(donnees)) : {});
       } catch {
         recu({});
       }

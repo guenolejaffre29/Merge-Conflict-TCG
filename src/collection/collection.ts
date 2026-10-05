@@ -1,6 +1,8 @@
 // Collection du joueur, en logique pure : combien d'exemplaires il possède
 // de chaque carte, dans chaque rareté.
 
+import { lireMarquee } from './remiseAZero';
+
 // Nombre d'exemplaires par rareté, pour une carte.
 export type ExemplairesParRarete = Record<string, number>;
 
@@ -89,6 +91,12 @@ export function lireCollection(brut: unknown): Collection {
     if (Object.keys(propres).length > 0) collection[idCarte] = propres;
   }
   return collection;
+}
+
+// Collection telle qu'elle est sauvegardée, sur l'appareil et en ligne : vide si elle date
+// d'avant la dernière remise à zéro (remiseAZero.ts).
+export function lireCollectionSauvegardee(brut: unknown): Collection {
+  return lireMarquee(brut, lireCollection, COLLECTION_VIDE);
 }
 
 // Rareté la plus haute possédée pour une carte, selon l'ordre donné (de la plus commune à la plus rare).

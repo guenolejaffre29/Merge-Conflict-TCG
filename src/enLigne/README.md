@@ -58,6 +58,7 @@ La fenêtre Google ne s'ouvre pas dans le conteneur de Claude. Pour essayer les 
 ```sh
 npx firebase-tools emulators:start --only auth,firestore --project merge-conflict-tcg   # lit firebase.json
 EXPO_PUBLIC_EMULATEURS=1 npx expo start --web
+# boosters illimités pour essayer : ajouter EXPO_PUBLIC_BOOSTERS_ILLIMITES=1
 ```
 
 Avec `EXPO_PUBLIC_EMULATEURS=1`, l'appli parle aux émulateurs (comptes sur le port 9099, Firestore sur le port 8085, avec les règles de `firestore.rules`) et « Se connecter avec Google » demande juste un nom de compte d'essai. Ouvrir deux navigateurs (ou une fenêtre privée) pour avoir deux joueurs.

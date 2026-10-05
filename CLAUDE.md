@@ -53,6 +53,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-05 (Mity) : le site publié n'ouvre le jeu qu'aux comptes Google invités et aux admins. Invités dans `invites/{adresse}` (Gmail en minuscules), gérés par les admins dans Compte > « Gérer les invités » ; `firestore.rules` ferme toute la base aux autres, sauf l'envoi d'un retour. Le code passe par `src/invitations/` et `<PorteInvitation>` (racine) ; détails dans `docs/publier.md`.
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 - 2026-10-03 (GornSoup) : la version web est en ligne sur Firebase Hosting (https://merge-conflict-tcg.web.app), publiée automatiquement à chaque push sur `main` par `.github/workflows/firebase-hosting-merge.yml`. Pas GitHub Pages : le dépôt est privé. Secret à créer une fois, voir `docs/publier.md`.
+- 2026-10-05 (Mity) : collections de tout le monde remises à zéro avant l'ouverture aux invités, et un booster gratuit par jour partout, même avec `expo start` (boosters illimités seulement avec `EXPO_PUBLIC_BOOSTERS_ILLIMITES=1`, jamais dans la version publiée). La collection et la réserve de boosters sont sauvegardées, sur l'appareil et en ligne, avec la marque `REMISE_A_ZERO` de `src/collection/remiseAZero.ts` ; une sauvegarde sans elle est relue vide. Changer la marque refait une remise à zéro.
 
 ## Conventions
 
@@ -92,6 +93,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-05 · `claude/project-thread-nwnj7d` · collections remises à zéro, un booster par jour
+- Demande de Mity : `src/collection/remiseAZero.ts` (`marquer()`, `lireMarquee()`), utilisé pour la collection (`lireCollectionSauvegardee()`, aussi pour la collection d'un ami dans les échanges) et la réserve de boosters (`lireBoostersSauvegardes()` : booster du jour disponible, bonus à 0). Clés de l'appareil en v2, les v1 restent ignorées ; les documents en ligne gardent leur nom, `firestore.rules` ne change pas.
+- `BOOSTERS_ILLIMITES` vaut `__DEV__ && EXPO_PUBLIC_BOOSTERS_ILLIMITES === '1'`. Decks, quêtes, succès et historique gardés (les decks se refont jouables avec les cartes retrouvées).
+- Vérifié dans le navigateur avec les émulateurs : appareil avec une ancienne collection et 12 bonus repart à 0 carte et 1 booster, sans ∞ en développement ; compte dont la copie en ligne est ancienne : vide, et la copie en ligne remplacée à la connexion ; booster du jour ouvert puis rechargé : 5 cartes, 0 booster.
+- Reste : la remise ne compte qu'avec le site publié dans cette version (et `git pull` pour `expo start`).
 
 ### 2026-10-05 · `claude/project-thread-nwnj7d` · jeu en ligne sur invitation
 - Choix de Mity : `firestore.rules` (`connecte()` = connecté et invité : adresse vérifiée dans `invites/` ou document `admins/{uid}`), collection `invites/{adresse}` ; cartes modifiées, photos et classement ne sont plus lisibles sans invitation, les retours restent ouverts. 41 nouveaux cas à l'émulateur, les 186 anciens repassés avec des comptes invités.

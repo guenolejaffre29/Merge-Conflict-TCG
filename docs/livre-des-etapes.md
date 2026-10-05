@@ -222,7 +222,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 
 **Validation.** L'appli s'installe depuis un lien de test sur Android et iOS et s'ouvre sur le web.
 
-**Avant de publier.** Les boosters illimités (`BOOSTERS_ILLIMITES` de `src/boosters/modeTest.ts`, demandés par Mity le 2026-09-30 pour les tests) ne valent plus qu'en développement depuis le 2026-10-03 : la version publiée compte les boosters.
+**Avant de publier.** Les boosters illimités (`BOOSTERS_ILLIMITES` de `src/boosters/modeTest.ts`, demandés par Mity le 2026-09-30 pour les tests) ne valent plus qu'en développement depuis le 2026-10-03, et seulement avec `EXPO_PUBLIC_BOOSTERS_ILLIMITES=1` depuis le 2026-10-05 : un booster par jour partout ailleurs. Les collections ont été remises à zéro le 2026-10-05 (`src/collection/remiseAZero.ts`).
 
 **Version web.** Firebase Hosting, `npm run publier-web` ; marche à suivre dans [publier.md](publier.md).
 

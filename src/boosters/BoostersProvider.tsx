@@ -1,5 +1,6 @@
-import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { createContext, ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
+import { marquer } from '../collection/remiseAZero';
 import { donnees } from '../donnees';
 import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
 import {
@@ -9,7 +10,7 @@ import {
   BoostersDuJour,
   gratuitsRestants,
   jourLocal,
-  lireBoostersDuJour,
+  lireBoostersSauvegardes,
   noterOuverture,
   noterRarete,
 } from './boostersDuJour';
@@ -57,7 +58,15 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
     if (charge) sauvegarderBoostersDuJour(etat).catch(() => {});
   }, [etat, charge]);
 
-  useSauvegardeEnLigne({ nom: 'boosters', valeur: etat, charge, lire: lireBoostersDuJour, remplacer: setEtat });
+  // En ligne, la réserve porte la marque de la remise à zéro, comme sur l'appareil.
+  const sauvegarde = useMemo(() => marquer(etat), [etat]);
+  useSauvegardeEnLigne({
+    nom: 'boosters',
+    valeur: sauvegarde,
+    charge,
+    lire: (brut) => marquer(lireBoostersSauvegardes(brut)),
+    remplacer: (relue) => setEtat(relue.valeur),
+  });
 
   const aujourdhui = jourLocal(new Date());
   const disponibles = boostersDisponibles(etat, aujourdhui, parJour);

@@ -88,6 +88,14 @@ describe('stockage', () => {
     await AsyncStorage.setItem(CLE_COLLECTION, '{pas du json');
     expect(await chargerCollection()).toEqual({});
   });
+
+  it('part d’une collection vide après la remise à zéro', async () => {
+    const collection = ajouterCartes(COLLECTION_VIDE, booster);
+    await AsyncStorage.setItem('merge-conflict/collection/v1', JSON.stringify(collection));
+    expect(await chargerCollection()).toEqual({});
+    await AsyncStorage.setItem(CLE_COLLECTION, JSON.stringify(collection));
+    expect(await chargerCollection()).toEqual({});
+  });
 });
 
 describe('plusHauteRarete', () => {
