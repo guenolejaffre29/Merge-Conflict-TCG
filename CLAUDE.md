@@ -98,6 +98,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `main` · Merciol et Papa Nours, les plus fortes du jeu
+- Demande de GornSoup : leurs effets (« Il est juste costaud », « Il est encore plus costaud ») veulent dire les stats les plus hautes du jeu. Merciol 6 / 3, Papa Nours 8 / 3 (vie du document ; attaque 3 alors que le maximum des autres est 2). Écart retiré de `docs/questions-ouvertes.md`.
+- Pas simulé : à vérifier avec `npm run equilibrage` (sans `--regler`) si elles écrasent les parties. Prochaine étape : continuer le livre des étapes.
+
 ### 2026-10-05 · `claude/project-thread-me73dl` · coût des effets et des sorts affiché
 - Question de GornSoup (« les effets coûtent du café ? », « les sorts doivent coûter une action ») : le moteur faisait déjà payer 1 action aux sorts (Kiosque 2) et aux effets, un café remplaçant l'action d'un effet quand on en a. `libelleAction()` affiche maintenant toujours le coût (« (1 action) », « (☕ 1 café au lieu d’1 action) »).
 

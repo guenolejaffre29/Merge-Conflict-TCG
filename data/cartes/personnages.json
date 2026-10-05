@@ -791,8 +791,8 @@
   {
     "id": "merciol",
     "nom": "Merciol",
-    "vie": 4,
-    "attaque": 2,
+    "vie": 6,
+    "attaque": 3,
     "effet": {
       "nom": "Il est juste costaud",
       "texte": null
@@ -807,8 +807,8 @@
   {
     "id": "papa-nours",
     "nom": "Papa Nours",
-    "vie": 5,
-    "attaque": 2,
+    "vie": 8,
+    "attaque": 3,
     "effet": {
       "nom": "Il est encore plus costaud",
       "texte": null
