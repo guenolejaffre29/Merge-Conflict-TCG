@@ -55,12 +55,12 @@ export function ApercuSurvol({
           </Text>
         </Text>
       ) : (
-        <Text style={styles.surtitre}>Sort · {infos.etiquette}</Text>
+        <Text style={styles.surtitre}>{infos.etiquette}</Text>
       )}
       {infos.texte ? (
         <View style={styles.effet}>
           {infos.genre === 'personnage' && infos.etiquette ? (
-            <Text style={styles.surtitre}>Effet · {infos.etiquette}</Text>
+            <Text style={styles.surtitre}>{infos.etiquette}</Text>
           ) : null}
           <Text style={styles.texte}>{infos.texte}</Text>
         </View>
