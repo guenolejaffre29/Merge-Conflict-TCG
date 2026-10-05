@@ -41,7 +41,7 @@ Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvr
 - Vitrine d'exposition.
 - Réglages de l'appareil : sons et vibrations.
 - Succès (décrits dans `data/succes.json`) : ils se débloquent tout seuls, avec une bannière, et se voient aussi sur la page d'un ami.
-- Pour les admins (Mity, GornSoup) : « Lire les retours des joueurs » et « Modifier les cartes ».
+- Pour les admins (Mity, GornSoup) : « Lire les retours des joueurs », « Modifier les cartes » et « Gérer les invités » (adresses Gmail qui peuvent jouer sur le site publié, voir `docs/publier.md`).
 
 ## Donner mon avis
 

@@ -4,8 +4,20 @@ rules_version = '2';
 // À coller dans la console Firebase : Firestore Database > Règles > Publier.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Le jeu en ligne est sur invitation (choix de Mity, 2026-10-05) : un compte Google n'a accès
+    // à la base que si son adresse est dans invites/ ou s'il est admin. Seul l'envoi d'un retour
+    // reste ouvert à tous. Dans ces règles, « connecté » veut donc dire connecté et invité.
+    function adresseDuCompte() {
+      return request.auth.token.get('email_verified', false) == true
+        ? request.auth.token.get('email', '').lower()
+        : '';
+    }
+
     function connecte() {
-      return request.auth != null;
+      return request.auth != null && (
+        (adresseDuCompte() != '' && exists(/databases/$(database)/documents/invites/$(adresseDuCompte())))
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
     }
 
     function estMoi(uid) {
@@ -111,12 +123,27 @@ service cloud.firestore {
     }
 
     match /admins/{uid} {
-      allow get: if estMoi(uid);
+      allow get: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Retours des joueurs (bug, idée, autre) : tout le monde peut en envoyer, même sans compte,
-    // avec les mêmes limites que src/retours/retours.ts ; seuls les admins les lisent, les
-    // marquent lus ou les effacent.
+    // Invités (voir connecte()) : documents invites/{adresse}, l'adresse Gmail en minuscules.
+    // Chacun peut vérifier sa propre invitation ; les admins voient, ajoutent et retirent les
+    // invités (Compte > « Gérer les invités »). Le premier admin se crée à la main dans la console.
+    match /invites/{id} {
+      allow get: if request.auth != null && id == adresseDuCompte();
+      allow read, delete: if estAdmin();
+      allow create, update: if estAdmin()
+        && id.size() <= 200
+        && id.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')
+        && request.resource.data.keys().hasOnly(['ajoute', 'par'])
+        && request.resource.data.keys().hasAll(['ajoute', 'par'])
+        && request.resource.data.ajoute == request.time
+        && request.resource.data.par == request.auth.uid;
+    }
+
+    // Retours des joueurs (bug, idée, autre) : tout le monde peut en envoyer, même sans compte ni
+    // invitation, avec les mêmes limites que src/retours/retours.ts ; seuls les admins les lisent,
+    // les marquent lus ou les effacent.
     match /retours/{id} {
       function texteCourt(valeur, longueur) {
         return valeur is string && valeur.size() <= longueur;
@@ -130,7 +157,7 @@ service cloud.firestore {
         && texteCourt(request.resource.data.onglet, 200)
         && texteCourt(request.resource.data.version, 40)
         && texteCourt(request.resource.data.appareil, 200)
-        && (request.resource.data.uid == null || (connecte() && request.resource.data.uid == request.auth.uid))
+        && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid))
         && (request.resource.data.pseudo == null || texteCourt(request.resource.data.pseudo, 40))
         && request.resource.data.cree == request.time
         && request.resource.data.lu == false;
@@ -140,11 +167,11 @@ service cloud.firestore {
         && request.resource.data.lu is bool;
     }
 
-    // Cartes ajoutées ou modifiées par les admins (éditeur de cartes) : tout le monde les lit au
-    // lancement du jeu, même sans compte ; seuls les admins les écrivent. Le jeu vérifie chaque
-    // carte comme les fichiers de data/ et laisse de côté celles qui ne passent pas.
+    // Cartes ajoutées ou modifiées par les admins (éditeur de cartes) : les invités les lisent au
+    // lancement du jeu ; seuls les admins les écrivent. Le jeu vérifie chaque carte comme les
+    // fichiers de data/ et laisse de côté celles qui ne passent pas.
     match /cartes/{id} {
-      allow read: if true;
+      allow read: if connecte();
       allow create, update: if estAdmin()
         && id.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
         && request.resource.data.keys().hasOnly(['genre', 'nom', 'contenu', 'modifie', 'par'])
@@ -161,8 +188,9 @@ service cloud.firestore {
 
     // Illustrations envoyées par les admins depuis l'éditeur de cartes : l'image en JPEG encodé
     // en texte (pas de stockage de fichiers dans le forfait gratuit) et son cadrage (0 à 100).
+    // Seuls les invités les voient : ce sont les photos des profs.
     match /illustrations/{id} {
-      allow read: if true;
+      allow read: if connecte();
       allow create, update: if estAdmin()
         && id.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
         && request.resource.data.keys().hasOnly(['image', 'haut', 'modifie', 'par'])
@@ -332,7 +360,7 @@ service cloud.firestore {
         && (coup() || defaite() || tempsEcoule() || annulation() || compte());
     }
 
-    // Classement : lisible par tous. Chaque joueur crée le sien à zéro ; les points ne changent
+    // Classement : lisible par tous les invités. Chaque joueur crée le sien à zéro ; les points ne changent
     // qu'avec une partie finie qu'ils n'ont pas encore comptée (+30 en cas de victoire, -20 en cas
     // de défaite, jamais sous zéro), écrite par l'un des deux joueurs.
     match /classement/{uid} {
@@ -352,7 +380,7 @@ service cloud.firestore {
             : n.points == (resource.data.points > 20 ? resource.data.points - 20 : 0) && n.defaites == a.defaites + 1 && n.victoires == a.victoires);
       }
 
-      allow read: if true;
+      allow read: if connecte();
       allow create: if estMoi(uid)
         && request.resource.data.keys().hasOnly(['pseudo', 'points', 'victoires', 'defaites', 'derniere'])
         && request.resource.data.keys().hasAll(['pseudo', 'points', 'victoires', 'defaites', 'derniere'])

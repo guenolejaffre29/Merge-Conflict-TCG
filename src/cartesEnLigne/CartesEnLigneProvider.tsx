@@ -1,10 +1,12 @@
 // Au lancement, le jeu prend les cartes ajoutées ou modifiées en ligne par les admins (éditeur
-// de cartes), avant d'afficher les onglets. Sans réseau, il prend la copie gardée sur l'appareil.
-// Une modification faite pendant que le jeu est ouvert compte au lancement suivant.
+// de cartes), avant d'afficher les onglets. Sans réseau, ou sans compte invité (la base est
+// fermée aux autres), il prend la copie gardée sur l'appareil. Une modification faite pendant que
+// le jeu est ouvert, ou une connexion après le lancement, compte au lancement suivant.
 
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { BilanModifs, ModifCarte, utiliserModifs } from '../donnees';
+import { useCompte } from '../enLigne/CompteProvider';
 import { lireModifsEnLigne } from './enLigne';
 import { chargerModifs, sauvegarderModifs } from './stockage';
 
@@ -33,9 +35,21 @@ function avant<T>(promesse: Promise<T>, delai: number): Promise<T | null> {
 
 export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
   const [etat, setEtat] = useState<Etat>({ pret: false, bilan: null });
+  // Connexion au lancement (déjà connue : <PorteInvitation> attend le compte).
+  const { utilisateur } = useCompte();
+  const [connecteAuLancement] = useState(utilisateur !== null);
 
   useEffect(() => {
     let actif = true;
+    if (!connecteAuLancement) {
+      chargerModifs().then((copie) => {
+        const bilan = utiliserModifs(copie ?? []);
+        if (actif) setEtat({ pret: true, bilan });
+      });
+      return () => {
+        actif = false;
+      };
+    }
     const enLigne: Promise<ModifCarte[]> = lireModifsEnLigne();
     // Gardée pour le prochain lancement, même si elle arrive après l'écran d'accueil.
     enLigne.then(sauvegarderModifs).catch(() => {});
@@ -46,7 +60,7 @@ export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
     return () => {
       actif = false;
     };
-  }, []);
+  }, [connecteAuLancement]);
 
   return <Contexte.Provider value={etat}>{children}</Contexte.Provider>;
 }

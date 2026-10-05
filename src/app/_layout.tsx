@@ -8,7 +8,9 @@ import { IllustrationsProvider } from '../cartesEnLigne/IllustrationsProvider';
 import { CarteEnGrandProvider } from '../components/carte/CarteEnGrand';
 import { EcranAccueil } from '../components/EcranAccueil';
 import { ErreursDonnees } from '../components/ErreursDonnees';
+import { PorteInvitation } from '../components/PorteInvitation';
 import { chargement } from '../donnees';
+import { CompteProvider } from '../enLigne/CompteProvider';
 import { couleurs, POLICES_A_CHARGER } from '../theme/theme';
 
 // L'écran de démarrage (app.json) reste affiché jusqu'au premier affichage de l'appli,
@@ -33,16 +35,21 @@ export default function RootLayout() {
   }
   return (
     <View style={styles.racine} onLayout={cacherDemarrage}>
-      {/* Les onglets attendent les cartes modifiées en ligne, pendant l'écran d'accueil. */}
-      <CartesEnLigneProvider>
-        <IllustrationsProvider>
-          {/* Clic droit sur une carte, n'importe où : la carte en grand. */}
-          <CarteEnGrandProvider>
-            <Stack screenOptions={{ headerShown: false }} />
-            <EcranAccueil />
-          </CarteEnGrandProvider>
-        </IllustrationsProvider>
-      </CartesEnLigneProvider>
+      {/* Compte Google d'abord : sur le site publié, le jeu ne s'ouvre qu'aux invités. */}
+      <CompteProvider>
+        <PorteInvitation>
+          {/* Les onglets attendent les cartes modifiées en ligne, pendant l'écran d'accueil. */}
+          <CartesEnLigneProvider>
+            <IllustrationsProvider>
+              {/* Clic droit sur une carte, n'importe où : la carte en grand. */}
+              <CarteEnGrandProvider>
+                <Stack screenOptions={{ headerShown: false }} />
+                <EcranAccueil />
+              </CarteEnGrandProvider>
+            </IllustrationsProvider>
+          </CartesEnLigneProvider>
+        </PorteInvitation>
+      </CompteProvider>
     </View>
   );
 }

@@ -17,7 +17,6 @@ import { DecksProvider } from '../../decks/DecksProvider';
 import { DefiProvider } from '../../defi/DefiProvider';
 import { HistoriqueProvider } from '../../historique/HistoriqueProvider';
 import { EchangesProvider } from '../../echanges/EchangesProvider';
-import { CompteProvider } from '../../enLigne/CompteProvider';
 import { NotificationsProvider, useNotifications } from '../../notifications/NotificationsProvider';
 import { PartiesEnLigneProvider } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
@@ -43,35 +42,33 @@ export default function OngletsLayout() {
   if (!pret) return null;
   return (
     <ReglagesProvider>
-      <CompteProvider>
-        <CollectionProvider>
-          <BoostersProvider>
-            <QuetesProvider>
-              <DefiProvider>
-                <HistoriqueProvider>
-                  <SuccesProvider>
-                    <DecksProvider>
-                      <ProfilProvider>
-                        <AmisProvider>
-                          <EchangesProvider>
-                            <PartiesEnLigneProvider>
-                              <NotificationsProvider>
-                                <PleinEcranProvider>
-                                  <Onglets />
-                                </PleinEcranProvider>
-                              </NotificationsProvider>
-                            </PartiesEnLigneProvider>
-                          </EchangesProvider>
-                        </AmisProvider>
-                      </ProfilProvider>
-                    </DecksProvider>
-                  </SuccesProvider>
-                </HistoriqueProvider>
-              </DefiProvider>
-            </QuetesProvider>
-          </BoostersProvider>
-        </CollectionProvider>
-      </CompteProvider>
+      <CollectionProvider>
+        <BoostersProvider>
+          <QuetesProvider>
+            <DefiProvider>
+              <HistoriqueProvider>
+                <SuccesProvider>
+                  <DecksProvider>
+                    <ProfilProvider>
+                      <AmisProvider>
+                        <EchangesProvider>
+                          <PartiesEnLigneProvider>
+                            <NotificationsProvider>
+                              <PleinEcranProvider>
+                                <Onglets />
+                              </PleinEcranProvider>
+                            </NotificationsProvider>
+                          </PartiesEnLigneProvider>
+                        </EchangesProvider>
+                      </AmisProvider>
+                    </ProfilProvider>
+                  </DecksProvider>
+                </SuccesProvider>
+              </HistoriqueProvider>
+            </DefiProvider>
+          </QuetesProvider>
+        </BoostersProvider>
+      </CollectionProvider>
     </ReglagesProvider>
   );
 }
@@ -126,6 +123,8 @@ function Onglets() {
           <Tabs.Screen name="retours" options={{ title: 'Retours', href: null }} />
           {/* Éditeur de cartes, pour les admins, ouvert depuis l'onglet Compte. */}
           <Tabs.Screen name="editeur" options={{ title: 'Cartes', href: null }} />
+          {/* Invités du jeu en ligne, pour les admins, ouvert depuis l'onglet Compte. */}
+          <Tabs.Screen name="invites" options={{ title: 'Invités', href: null }} />
         </Tabs>
       </SafeAreaInsetsContext.Provider>
       <SuccesAutomatiques />

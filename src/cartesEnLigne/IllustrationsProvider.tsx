@@ -1,9 +1,11 @@
 // Illustrations envoyées par les admins, suivies en direct une fois le jeu lancé : une nouvelle
-// image apparaît sur les cartes sans relancer le jeu. Sans réseau, les cartes gardent leur place
-// réservée (silhouette et initiales).
+// image apparaît sur les cartes sans relancer le jeu. Sans réseau ou sans compte invité (ce sont
+// les photos des profs, la base les cache aux autres), les cartes gardent leur place réservée
+// (silhouette et initiales).
 
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
+import { useCompte } from '../enLigne/CompteProvider';
 import { useCartesEnLigne } from './CartesEnLigneProvider';
 import { ecouterIllustrations } from './enLigne';
 import { IllustrationEnLigne } from './illustrations';
@@ -13,9 +15,17 @@ const Contexte = createContext<Map<string, IllustrationEnLigne>>(AUCUNE);
 
 export function IllustrationsProvider({ children }: { children: ReactNode }) {
   const { pret } = useCartesEnLigne();
-  const [illustrations, setIllustrations] = useState(AUCUNE);
-  // Après les cartes, pour ne pas ralentir le lancement.
-  useEffect(() => (pret ? ecouterIllustrations(setIllustrations, () => {}) : undefined), [pret]);
+  const uid = useCompte().utilisateur?.uid ?? null;
+  const [recues, setRecues] = useState<{ uid: string; illustrations: Map<string, IllustrationEnLigne> } | null>(null);
+  // Après les cartes, pour ne pas ralentir le lancement ; reprises à chaque changement de compte.
+  useEffect(
+    () =>
+      pret && uid !== null
+        ? ecouterIllustrations((illustrations) => setRecues({ uid, illustrations }), () => {})
+        : undefined,
+    [pret, uid],
+  );
+  const illustrations = recues !== null && recues.uid === uid ? recues.illustrations : AUCUNE;
   return <Contexte.Provider value={illustrations}>{children}</Contexte.Provider>;
 }
 

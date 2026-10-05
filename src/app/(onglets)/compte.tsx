@@ -117,6 +117,12 @@ export default function Compte() {
                   onPress={() => router.push('/editeur')}
                   style={large && styles.flexible}
                 />
+                <Bouton
+                  titre="Gérer les invités"
+                  variante="violet"
+                  onPress={() => router.push('/invites')}
+                  style={large && styles.flexible}
+                />
               </View>
             ) : null}
             <Bouton titre="Se déconnecter" variante="discret" onPress={deconnecter} />

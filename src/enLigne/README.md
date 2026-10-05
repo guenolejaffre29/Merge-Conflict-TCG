@@ -3,21 +3,31 @@
 Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg`).
 
 - `firebase.ts` : configuration du projet (pas secrète) et accès à Firebase Authentication et Firestore.
-- `CompteProvider.tsx` : `useCompte()` donne le joueur connecté, `connecter()` (fenêtre Google, sur le web seulement pour l'instant) et `deconnecter()`.
+- `CompteProvider.tsx` : `useCompte()` donne le joueur connecté, `connecter()` (fenêtre Google, sur le web seulement pour l'instant) et `deconnecter()`. Monté à la racine (`src/app/_layout.tsx`), au-dessus de `<PorteInvitation>`.
+- Accès sur invitation : voir `src/invitations/` et `src/components/PorteInvitation.tsx` (documents `invites/{adresse}`, détail plus bas).
 - `useSauvegardeEnLigne()` : branché dans les fournisseurs de la collection, des decks, du profil, des quêtes et des boosters. Chaque sauvegarde est un document `joueurs/{uid}/sauvegardes/{nom}` qui contient la sauvegarde en texte JSON (`donnees`).
 - `synchro.ts` : règles de synchronisation, en logique pure et testées.
 - Amis et profil public : voir `src/amis/` (documents `profils/{uid}`, `codes/{code}`, `joueurs/{uid}/demandes/{de}` et `joueurs/{uid}/amis/{ami}`).
 - Échanges : voir `src/echanges/` (documents `echanges/{id}`) ; les amis d'un joueur peuvent lire sa collection pour choisir quoi lui demander.
-- Retours des joueurs : voir `src/retours/` (documents `retours/{id}`). Tout le monde peut en envoyer, même sans compte ; seuls les admins les lisent.
-- Cartes modifiées par les admins : voir `src/cartesEnLigne/` (documents `cartes/{id}`, la carte en JSON dans `contenu`). Tout le monde les lit au lancement ; seuls les admins les écrivent.
+- Retours des joueurs : voir `src/retours/` (documents `retours/{id}`). Tout le monde peut en envoyer, même sans compte ni invitation ; seuls les admins les lisent.
+- Cartes modifiées par les admins : voir `src/cartesEnLigne/` (documents `cartes/{id}`, la carte en JSON dans `contenu`). Les invités les lisent au lancement ; seuls les admins les écrivent.
 - Parties en ligne, défis entre amis et classement : voir `src/partiesEnLigne/` (documents `attente/{uid}`, `parties/{id}` et `classement/{uid}`, détail plus bas).
 - Illustrations envoyées par les admins : documents `illustrations/{id}` (même identifiant que la carte), l'image en JPEG encodé en texte dans `image` (800 000 caractères au plus) et le cadrage dans `haut` (0 à 100). Pas de Firebase Storage : il demande le forfait Blaze.
 
-## Devenir admin (lire les retours des joueurs, modifier les cartes)
+## Devenir admin (lire les retours des joueurs, modifier les cartes, gérer les invités)
 
-1. Se connecter dans l'appli, puis ouvrir le Compte : la page « Retours des joueurs » (adresse `/retours`) affiche l'identifiant du compte. Il est aussi dans la console Firebase, Authentication > Utilisateurs, colonne « UID utilisateur ».
+1. Se connecter dans l'appli. Sur le site publié, l'écran « Accès sur invitation » affiche l'« Identifiant du compte » ; ailleurs, la page « Retours des joueurs » (adresse `/retours`) l'affiche. Il est aussi dans la console Firebase, Authentication > Utilisateurs, colonne « UID utilisateur ».
 2. Dans la console Firebase, Firestore Database > Données : créer la collection `admins` avec un document dont l'identifiant est cet UID, sans aucun champ.
-3. Les boutons « Lire les retours des joueurs » et « Modifier les cartes » apparaissent dans le Compte. Personne ne peut se nommer admin depuis l'appli.
+3. Recharger la page : le jeu s'ouvre, et les boutons « Lire les retours des joueurs », « Modifier les cartes » et « Gérer les invités » apparaissent dans le Compte. Personne ne peut se nommer admin depuis l'appli.
+
+## Accès sur invitation
+
+Choix de Mity (2026-10-05) : sur le site publié, le jeu ne s'ouvre qu'aux comptes Google invités et aux admins.
+
+- `invites/{adresse}` : un document par invité, l'adresse Gmail en minuscules comme identifiant (`ajoute`, `par` quand un admin l'ajoute depuis le Compte ; aucun champ s'il est ajouté dans la console). Chacun ne peut lire que sa propre invitation ; les admins voient, ajoutent et retirent les invités (`src/invitations/enLigne.ts`).
+- `firestore.rules` : `connecte()` veut dire connecté **et** invité (adresse vérifiée du compte dans `invites/`, ou document `admins/{uid}`). Toutes les collections en dépendent, sauf l'envoi d'un retour et la vérification de sa propre invitation ou de son rôle d'admin. Les cartes modifiées, les photos et le classement ne sont plus lisibles sans compte invité.
+- `<PorteInvitation>` (racine) attend de savoir qui est connecté, puis, si `ACCES_SUR_INVITATION` (`src/invitations/acces.ts` : web hors développement, ou `EXPO_PUBLIC_INVITATION=1`), affiche l'écran d'invitation tant que le compte n'est pas invité ; elle suit l'invitation en direct. Les cartes en ligne et les photos ne se lisent qu'avec un compte (`CartesEnLigneProvider`, `IllustrationsProvider`).
+- Pour l'essayer dans le conteneur : `EXPO_PUBLIC_EMULATEURS=1 EXPO_PUBLIC_INVITATION=1 npx expo start --web`, avec les émulateurs (les comptes d'essai ont l'adresse `{nom}@essai.local`).
 
 ## Règles de synchronisation
 
@@ -28,7 +38,7 @@ Comptes Google et sauvegarde en ligne, avec Firebase (projet `merge-conflict-tcg
 
 ## Règles de sécurité
 
-Le fichier [firestore.rules](../../firestore.rules) est à coller dans la console Firebase (Firestore Database > Règles > Publier) : chaque joueur n'écrit que ses propres sauvegardes, et seuls ses amis peuvent lire sa collection ; les profils publics et les codes amis sont lisibles par les joueurs connectés. Les règles ont été testées avec l'émulateur Firestore (`firebase emulators:exec` et `@firebase/rules-unit-testing`, hors du dépôt). Le joueur peut encore modifier sa propre collection à la main : sans serveur (forfait Blaze), rien ne l'en empêche.
+Le fichier [firestore.rules](../../firestore.rules) est à coller dans la console Firebase (Firestore Database > Règles > Publier) : rien n'est ouvert sans invitation (voir plus haut) ; chaque joueur n'écrit que ses propres sauvegardes, et seuls ses amis peuvent lire sa collection ; les profils publics et les codes amis sont lisibles par les joueurs invités. Les règles ont été testées avec l'émulateur Firestore (`firebase emulators:exec` et `@firebase/rules-unit-testing`, hors du dépôt). Le joueur peut encore modifier sa propre collection à la main : sans serveur (forfait Blaze), rien ne l'en empêche.
 
 ## Parties en ligne
 

@@ -50,6 +50,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (GornSoup) : un clic droit sur une carte, partout dans le jeu, l'affiche en grand (appui long en combat sur téléphone), sans action de jeu : `CarteEnGrandProvider` à la racine, `useCarteEnGrand()`. Une carte face cachée passe `agrandissable={false}` à `CarteVisuelle`.
 - 2026-10-02 (Mity) : vie et attaque des personnages fixées par l'outil d'équilibrage (`npm run equilibrage -- --regler`), qu'on peut relancer après chaque changement de cartes ; les valeurs du document qui s'en écartent sont listées dans `docs/questions-ouvertes.md`.
 - 2026-10-02 (Mity) : les sorts ne coûtent pas d'action (`"cout": 0` dans leur `regle`), sauf « Moins de budget pour l'éducation » (1) et Kiosque (2). Un nouveau sort doit avoir `"cout": 0`, sinon il coûte 1 action par défaut.
+- 2026-10-05 (Mity) : le site publié n'ouvre le jeu qu'aux comptes Google invités et aux admins. Invités dans `invites/{adresse}` (Gmail en minuscules), gérés par les admins dans Compte > « Gérer les invités » ; `firestore.rules` ferme toute la base aux autres, sauf l'envoi d'un retour. Le code passe par `src/invitations/` et `<PorteInvitation>` (racine) ; détails dans `docs/publier.md`.
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 - 2026-10-03 (GornSoup) : la version web est en ligne sur Firebase Hosting (https://merge-conflict-tcg.web.app), publiée automatiquement à chaque push sur `main` par `.github/workflows/firebase-hosting-merge.yml`. Pas GitHub Pages : le dépôt est privé. Secret à créer une fois, voir `docs/publier.md`.
 
@@ -74,9 +75,10 @@ Déjà fait : le workflow `.github/workflows/firebase-hosting-merge.yml` (vérif
 1. `git pull origin main`, puis `npx firebase-tools login` avec le compte Google du projet Firebase.
 2. `npx firebase-tools init hosting:github`. Elle demande une connexion GitHub : le compte doit avoir les droits d'administration sur `guenolejaffre29/merge-conflict-tcg` pour écrire un secret (sinon GornSoup ajoute Mathis comme collaborateur admin, ou c'est GornSoup qui se connecte à cette étape). Réponses : dépôt `guenolejaffre29/merge-conflict-tcg` ; « Set up the workflow to run a build script before every deploy? » **No** ; « Set up automatic deployment to your site's live channel when a PR is merged? » **No** (notre workflow le fait déjà). La commande crée un compte de service avec les droits Hosting et l'envoie comme secret `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG`.
 3. Supprimer `.github/workflows/firebase-hosting-pull-request.yml` qu'elle crée (pas de PR sur ce dépôt). Ne pousser ni ce fichier ni un autre `firebase-hosting-merge.yml`.
-4. Publier les règles Firestore à jour, sinon parties en ligne, retours et éditeur de cartes sont refusés : `npx firebase-tools deploy --only firestore:rules --project merge-conflict-tcg`.
+4. Publier les règles Firestore à jour **avant** le site : elles ferment la base aux comptes non invités (décision de Mity du 2026-10-05), et sans elles parties en ligne, retours et éditeur de cartes sont refusés. `npx firebase-tools deploy --only firestore:rules --project merge-conflict-tcg`.
 5. Lancer la publication : onglet Actions du dépôt > « Publication web » > Run workflow (ou `npm run publier-web` depuis le PC pour une première mise en ligne immédiate).
-6. Vérifier que https://merge-conflict-tcg.web.app charge le jeu (sur téléphone si possible), puis retirer cette section et noter le résultat dans le journal.
+6. Créer les premiers admins, car le jeu en ligne est sur invitation : ouvrir https://merge-conflict-tcg.web.app, se connecter avec Google ; l'écran « Accès sur invitation » affiche l'« Identifiant du compte ». Dans la console Firebase, Firestore Database > Données, créer la collection `admins` avec un document de cet identifiant, sans champ, puis recharger la page. Même chose pour Mity et GornSoup avec leur identifiant. Les admins invitent ensuite les autres dans Compte > « Gérer les invités ».
+7. Vérifier sur téléphone si possible : sans invitation on reste sur l'écran d'invitation, avec un compte admin ou invité le jeu s'ouvre. Puis retirer cette section et noter le résultat dans le journal.
 
 Marche à suivre détaillée : `docs/publier.md`.
 
@@ -90,6 +92,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-05 · `claude/project-thread-nwnj7d` · jeu en ligne sur invitation
+- Choix de Mity : `firestore.rules` (`connecte()` = connecté et invité : adresse vérifiée dans `invites/` ou document `admins/{uid}`), collection `invites/{adresse}` ; cartes modifiées, photos et classement ne sont plus lisibles sans invitation, les retours restent ouverts. 41 nouveaux cas à l'émulateur, les 186 anciens repassés avec des comptes invités.
+- `CompteProvider` monté à la racine, `<PorteInvitation>` (`src/components/PorteInvitation.tsx`) devant les cartes en ligne : écran « Accès sur invitation » sur le site publié (`ACCES_SUR_INVITATION` de `src/invitations/acces.ts`, ou `EXPO_PUBLIC_INVITATION=1`), invitation suivie en direct. Page admin `src/app/(onglets)/invites.tsx` (bouton « Gérer les invités » dans le Compte).
+- Vérifié dans le navigateur avec les émulateurs : compte pas invité bloqué, admin qui invite, invitée qui entre sans recharger, retrait qui referme la porte ; site exporté bloqué, développement ouvert.
+- Reste : règles à publier avant le site, premiers admins à créer dans la console (étapes de Mathis ci-dessus). Le code du site (texte des cartes) reste lisible par qui a l'adresse.
 
 ### 2026-10-05 · `claude/jeu-en-ligne-7ypw2z` · consignes pour la session de Mathis
 - Demande de GornSoup : c'est Mathis qui a le compte Firebase. Section « À faire par la session Claude de Mathis » ajoutée plus haut (création du secret, règles Firestore, première publication, vérification du lien).

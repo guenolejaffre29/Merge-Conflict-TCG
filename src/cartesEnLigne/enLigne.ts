@@ -1,5 +1,5 @@
-// Cartes modifiées par les admins dans Firestore : documents cartes/{id}. Tout le monde peut les
-// lire, même sans compte ; seuls les admins (documents admins/{uid}) peuvent les écrire.
+// Cartes modifiées par les admins dans Firestore : documents cartes/{id}. Les comptes invités
+// peuvent les lire ; seuls les admins (documents admins/{uid}) peuvent les écrire.
 // Règles dans firestore.rules.
 
 import {
