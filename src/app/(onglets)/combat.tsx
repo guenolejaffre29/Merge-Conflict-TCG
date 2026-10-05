@@ -50,6 +50,7 @@ import { FORMAT_CARTE_JEU } from '../../components/combat/formats';
 import { actionsDuGeste, Geste, gestesPossibles, LIBELLES_GESTES } from '../../components/combat/gestes';
 import { MenuCarte, OptionMenu } from '../../components/combat/MenuCarte';
 import { AvertissementEffet } from '../../components/combat/AvertissementEffet';
+import { FriseSemaines } from '../../components/combat/FriseSemaines';
 import { Journal } from '../../components/combat/Journal';
 import { PoseAnimee } from '../../components/combat/PoseAnimee';
 import {
@@ -757,6 +758,10 @@ export default function Combat() {
       : null;
   // Carte survolée, retrouvée dans la partie pour afficher sa vie du moment.
   const carteSurvolee = survol ? (carteParUid(partie, survol.uid) ?? null) : null;
+  const evenementsDeLaFrise = (partie.calendrier ?? []).flatMap((prevu) => {
+    const ev = partie.regles.calendrier?.evenements.find((e) => e.id === prevu.id);
+    return ev ? [{ semaine: prevu.semaine, nom: ev.nom }] : [];
+  });
   const cleAnnonce = annonceSemaine ? `${numeroPartie}-${semaine}` : null;
   const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
   const dansMain = mainMoi.some((c) => c.uid === selection);
@@ -1386,17 +1391,25 @@ export default function Combat() {
         <View style={[styles.barreTour, { top: d.barre.y, height: d.barre.hauteur }]}>
           {/* Sur PC, la main adverse est au milieu de cette barre : le texte s'arrête avant. */}
           <View style={[styles.flex, d.sens === 'face' && { maxWidth: d.eventailAdverse.x - 16 }]}>
-            <Text style={styles.consigne} numberOfLines={1}>
-              <Text style={styles.tour}>
-                {defiEnCours ? 'Défi · ' : guide ? 'Partie guidée · ' : ''}
-                {mortSubite
-                  ? `Mort subite · semaine ${semaine}`
-                  : semaines
-                    ? `Semaine ${Math.min(semaine, semaines)}/${semaines}`
-                    : `Tour ${partie.tour}`}
+            <View style={styles.ligneTour}>
+              {/* Frise du semestre : un point par semaine, les semaines à événement en couleur. */}
+              {semaines ? (
+                <FriseSemaines
+                  semaine={semaine}
+                  semaines={semaines}
+                  evenements={evenementsDeLaFrise}
+                  mortSubite={!!partie.regles.partiels?.mort_subite}
+                  compact={d.sens === 'cote'}
+                />
+              ) : null}
+              <Text style={[styles.consigne, styles.flex]} numberOfLines={1}>
+                <Text style={styles.tour}>
+                  {defiEnCours ? 'Défi · ' : guide ? 'Partie guidée · ' : ''}
+                  {mortSubite ? `S${semaine} · ` : semaines ? '' : `Tour ${partie.tour}`}
+                </Text>
+                {consigne ? `${semaines && !mortSubite ? '' : '  '}${consigne}` : ''}
               </Text>
-              {consigne ? `  ${consigne}` : ''}
-            </Text>
+            </View>
             {/* Sur PC, le journal complet est à gauche du plateau. */}
             {d.journal ? null : (
               <Text style={styles.journal} numberOfLines={1}>
@@ -1951,6 +1964,11 @@ const styles = StyleSheet.create({
     color: couleurs.orClair,
     fontWeight: '900',
     textTransform: 'uppercase',
+  },
+  ligneTour: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   consigne: {
     color: couleurs.texte,

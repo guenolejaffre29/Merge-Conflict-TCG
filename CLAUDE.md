@@ -98,6 +98,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `claude/project-thread-me73dl` · frise du semestre en combat
+- Demande de GornSoup : `FriseSemaines.tsx` au début de la barre du tour, à la place de « Semaine X/10 » : points qui se remplissent, semaine en cours cerclée d'or, semaines à événement en bleu (`COULEUR_EVENEMENT`), case finale des partiels ou 💀. Vérifié dans le navigateur (1280 × 720 et iPhone 13).
+
 ### 2026-10-05 · `claude/project-thread-d24723` · page principale qui se chevauchait sur PC
 - Signalé par GornSoup (capture, Chrome très zoomé) : sur un écran large mais bas, la scène du sachet gardait 220 de côté au moins et le panneau des chances 370 de haut, alors que leur zone (en `position: absolute`) était plus petite : ils débordaient sur le titre, les chiffres et sous la barre d'onglets.
 - `index.tsx` : la scène ne dépasse plus sa zone ; si la zone fait moins de `HAUTEUR_CHANCES` (370), les chances passent dans la bande du téléphone (`enBande`). Téléphone inchangé.

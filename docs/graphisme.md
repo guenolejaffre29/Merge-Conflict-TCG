@@ -39,6 +39,8 @@ Les textes restent un peu plus grands que dans Figma pour être lisibles sur té
 
 ### Cartes inclinables
 
+En combat, la barre du tour commence par la frise du semestre (`FriseSemaines` de [src/components/combat/FriseSemaines.tsx](../src/components/combat/FriseSemaines.tsx)) : un point par semaine, rempli une fois passée, cerclé d'or pour la semaine en cours, en bleu pour les semaines du calendrier universitaire ; la dernière case est celle des partiels (💀 en mort subite, rouge quand elle a commencé).
+
 En combat sur PC, survoler une carte (main, plateau, défausse, des deux joueurs) l'affiche en grand dans la colonne du journal, avec sa vie et son attaque du moment et ses états en toutes lettres (`ApercuSurvol` de [src/components/combat/ApercuSurvol.tsx](../src/components/combat/ApercuSurvol.tsx), contexte `SurvolCarte` de `CarteJeu`) ; le journal revient quand la souris quitte la carte. Sur téléphone, rien ne change (appui long).
 
 Dans la Collection et le catalogue, les cartes sont enveloppées dans `CarteInclinable` ([src/components/carte/CarteInclinable.tsx](../src/components/carte/CarteInclinable.tsx)) : au survol (web) ou au toucher (téléphone), la carte s'incline vers le pointeur, une tache de lumière le suit et, sur les raretés brillantes, une irisation arc-en-ciel glisse dans l'autre sens. Elle revient en place quand on lâche.
