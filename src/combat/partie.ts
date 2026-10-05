@@ -235,7 +235,7 @@ export function creerPartie(options: {
 // Règles sans les réglages facultatifs (partiels, calendrier, café, heures sup, premier tour sans
 // attaque, matières) : celles de la partie guidée, dont le déroulé est écrit à l'avance.
 export function reglesDeBase(regles: Regles): Regles {
-  const { partiels, calendrier, cafe, heures_sup, tours_sans_attaque, matieres, second_joueur, ...base } = regles;
+  const { partiels, calendrier, cafe, heures_sup, tours_sans_attaque, matieres, second_joueur, cout_licenciement, ...base } = regles;
   return base;
 }
 
@@ -548,6 +548,9 @@ export function licencier(partie: Partie, indiceJoueur: 0 | 1, uid: string) {
   joueur.licenciement.push(carte);
   partie.journal.push(`${carte.nom} part au licenciement.`);
   if (partie.regles.cafe && carte.genre === 'personnage') donnerCafe(partie, indiceJoueur, 'pour se consoler');
+  // Un prof licencié coûte de la moyenne à son joueur.
+  const cout = partie.regles.cout_licenciement ?? 0;
+  if (cout > 0 && carte.genre === 'personnage') changerMoyenne(partie, indiceJoueur, -cout);
   for (const j of partie.joueurs) {
     j.etats = j.etats.filter((etat) => etat.source !== uid);
     for (const c of [...cartesDuPlateau(j), ...j.main]) c.etats = c.etats.filter((etat) => etat.source !== uid);

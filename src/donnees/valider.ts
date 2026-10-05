@@ -193,6 +193,7 @@ const CHAMPS_REGLES = [
   'partie_essai',
   'partiels',
   'second_joueur',
+  'cout_licenciement',
   'calendrier',
   'cafe',
   'heures_sup',
@@ -279,6 +280,11 @@ function validerReglesFacultatives(donnees: Objet, fichier: string, erreurs: str
       cr.champsConnus(CHAMPS_REGLE_EVENEMENT);
     });
   });
+  if (donnees.cout_licenciement !== undefined && !estEntier(donnees.cout_licenciement, 0)) {
+    erreurs.push(
+      `${fichier} : "cout_licenciement" doit être un nombre entier positif ou nul (${decrire(donnees.cout_licenciement)}).`,
+    );
+  }
   if (donnees.heures_sup !== undefined && !estEntier(donnees.heures_sup, 0)) {
     erreurs.push(`${fichier} : "heures_sup" doit être un nombre entier positif ou nul (${decrire(donnees.heures_sup)}).`);
   }

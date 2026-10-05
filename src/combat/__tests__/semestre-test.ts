@@ -112,6 +112,17 @@ describe('mort subite', () => {
   });
 });
 
+describe('coût du licenciement', () => {
+  it('un prof licencié fait perdre `cout_licenciement` de moyenne à son joueur', () => {
+    const regles: Regles = { ...base, cout_licenciement: 3 };
+    let partie = { ...plateau(regles, { classe: ['kamp'] }, { classe: ['tonin'], moyenne: 15 }), tour: 3 };
+    carte(partie, 1, 'tonin').vie = 1;
+    partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'kamp').uid, cible: carte(partie, 1, 'tonin').uid });
+    expect(partie.joueurs[1].moyenne).toBe(12);
+    expect(partie.joueurs[0].moyenne).toBe(regles.moyenne_depart);
+  });
+});
+
 describe('fin de la mort subite et second joueur', () => {
   it('en mort subite, chaque joueur perd `perte_par_tour` de moyenne à chacun de ses tours', () => {
     const regles: Regles = { ...base, partiels: { semaines: 2, mort_subite: true, perte_par_tour: 2 } };

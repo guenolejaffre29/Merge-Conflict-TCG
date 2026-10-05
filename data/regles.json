@@ -17,6 +17,7 @@
     "mort_subite": true,
     "perte_par_tour": 2
   },
+  "cout_licenciement": 3,
   "second_joueur": {
     "actions": 1
   },

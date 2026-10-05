@@ -67,6 +67,8 @@ export type Regles = {
   // `perte_par_tour` (avec la mort subite) : chaque joueur perd autant de moyenne au début de
   // chacun de ses tours, pour que la partie finisse.
   partiels?: { semaines: number; mort_subite?: boolean; perte_par_tour?: number };
+  // Un personnage qui part au licenciement fait perdre autant de moyenne à son joueur.
+  cout_licenciement?: number;
   // Le joueur qui commence en second a `actions` actions de plus à son premier tour.
   second_joueur?: { actions: number };
   // Calendrier universitaire : un événement toutes les `tous_les` semaines, tiré au hasard.
