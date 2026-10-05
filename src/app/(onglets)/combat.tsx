@@ -613,7 +613,9 @@ export default function Combat() {
               Fais tomber la moyenne adverse sous 1
               {regles.partiels
                 ? regles.partiels.mort_subite
-                  ? `. À partir de la semaine ${regles.partiels.semaines}, mort subite : chaque attaque licencie la carte visée`
+                  ? `. À partir de la semaine ${regles.partiels.semaines}, mort subite : chaque attaque licencie la carte visée${
+                      regles.partiels.perte_par_tour ? `, et chaque tour coûte ${regles.partiels.perte_par_tour} de moyenne` : ''
+                    }`
                   : `, ou aie la meilleure aux partiels de la semaine ${regles.partiels.semaines}`
                 : ''}
               .
@@ -753,7 +755,9 @@ export default function Combat() {
       ? {
           surtitre: `💀 Semaine ${semaine} · partiels`,
           titre: 'Mort subite',
-          texte: 'Chaque attaque licencie la carte visée, jusqu’à ce qu’un joueur perde.',
+          texte: partie.regles.partiels?.perte_par_tour
+            ? `Chaque attaque licencie la carte visée, et chaque joueur perd ${partie.regles.partiels.perte_par_tour} de moyenne à chacun de ses tours.`
+            : 'Chaque attaque licencie la carte visée, jusqu’à ce qu’un joueur perde.',
         }
       : null;
   // Carte survolée, retrouvée dans la partie pour afficher sa vie du moment.

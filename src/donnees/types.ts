@@ -64,7 +64,11 @@ export type Regles = {
   // Partiels : au bout de `semaines` semaines (une semaine = un tour de chaque joueur),
   // la meilleure moyenne gagne. Avec `mort_subite`, il n'y a pas de verdict : à partir de la
   // semaine `semaines`, chaque attaque licencie la carte visée, jusqu'à ce qu'un joueur perde.
-  partiels?: { semaines: number; mort_subite?: boolean };
+  // `perte_par_tour` (avec la mort subite) : chaque joueur perd autant de moyenne au début de
+  // chacun de ses tours, pour que la partie finisse.
+  partiels?: { semaines: number; mort_subite?: boolean; perte_par_tour?: number };
+  // Le joueur qui commence en second a `actions` actions de plus à son premier tour.
+  second_joueur?: { actions: number };
   // Calendrier universitaire : un événement toutes les `tous_les` semaines, tiré au hasard.
   calendrier?: { tous_les: number; evenements: Evenement[] };
   // Machine à café : 1 tasse par prof licencié et toutes les `tous_les` semaines, `max` au plus ;

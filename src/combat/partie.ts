@@ -213,6 +213,9 @@ export function creerPartie(options: {
   }) as [Joueur, Joueur];
   const actif: 0 | 1 = aleatoire() < 0.5 ? 0 : 1;
   const hasard = Math.floor(aleatoire() * 4294967296);
+  // Le joueur qui commence en second a des actions en plus à son premier tour.
+  const bonus = regles.second_joueur?.actions ?? 0;
+  if (bonus > 0) joueurs[actif === 0 ? 1 : 0].heuresSup = bonus;
   return {
     regles,
     joueurs,
@@ -232,7 +235,7 @@ export function creerPartie(options: {
 // Règles sans les réglages facultatifs (partiels, calendrier, café, heures sup, premier tour sans
 // attaque, matières) : celles de la partie guidée, dont le déroulé est écrit à l'avance.
 export function reglesDeBase(regles: Regles): Regles {
-  const { partiels, calendrier, cafe, heures_sup, tours_sans_attaque, matieres, ...base } = regles;
+  const { partiels, calendrier, cafe, heures_sup, tours_sans_attaque, matieres, second_joueur, ...base } = regles;
   return base;
 }
 
@@ -667,6 +670,12 @@ function commencerTour(partie: Partie, indice: 0 | 1) {
   partie.journal.push(
     `Tour ${partie.tour} : au joueur ${indice + 1}${pioches ? ` (pioche ${pioches} carte${pioches > 1 ? 's' : ''})` : ''}.`,
   );
+  // Mort subite : chaque tour coûte de la moyenne, pour que la partie finisse.
+  const perte = partie.regles.partiels?.perte_par_tour ?? 0;
+  if (perte > 0 && enMortSubite(partie)) {
+    partie.journal.push(`Mort subite : le joueur ${indice + 1} perd ${perte} de moyenne.`);
+    changerMoyenne(partie, indice, -perte);
+  }
 }
 
 // Lance un effet ou un sort : si l'adversaire peut y réagir, l'effet attend sa réponse ;

@@ -14,7 +14,11 @@
   },
   "partiels": {
     "semaines": 10,
-    "mort_subite": true
+    "mort_subite": true,
+    "perte_par_tour": 2
+  },
+  "second_joueur": {
+    "actions": 1
   },
   "calendrier": {
     "tous_les": 3,

@@ -192,6 +192,7 @@ const CHAMPS_REGLES = [
   'premier_joueur',
   'partie_essai',
   'partiels',
+  'second_joueur',
   'calendrier',
   'cafe',
   'heures_sup',
@@ -223,10 +224,15 @@ function validerReglesFacultatives(donnees: Objet, fichier: string, erreurs: str
     verifier(c, valeur);
     c.champsConnus(champs);
   };
-  sousObjet('partiels', ['semaines', 'mort_subite'], (c, o) => {
+  sousObjet('partiels', ['semaines', 'mort_subite', 'perte_par_tour'], (c, o) => {
     c.entier('semaines', 1);
     if (o.mort_subite !== undefined && typeof o.mort_subite !== 'boolean') c.erreur('mort_subite', 'doit être true ou false');
+    if (o.perte_par_tour !== undefined) {
+      c.entier('perte_par_tour', 0);
+      if (o.mort_subite !== true) c.erreur('perte_par_tour', 'ne sert qu’avec "mort_subite": true');
+    }
   });
+  sousObjet('second_joueur', ['actions'], (c) => c.entier('actions', 0));
   sousObjet('cafe', ['max', 'tous_les'], (c) => {
     c.entier('max', 1);
     c.entier('tous_les', 1);

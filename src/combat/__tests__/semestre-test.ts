@@ -112,6 +112,38 @@ describe('mort subite', () => {
   });
 });
 
+describe('fin de la mort subite et second joueur', () => {
+  it('en mort subite, chaque joueur perd `perte_par_tour` de moyenne à chacun de ses tours', () => {
+    const regles: Regles = { ...base, partiels: { semaines: 2, mort_subite: true, perte_par_tour: 2 } };
+    let partie = plateau(regles, { moyenne: 12 }, { moyenne: 5 });
+    partie = finirTour(partie);
+    expect(partie.joueurs[1].moyenne).toBe(5);
+    partie = finirTour(partie);
+    expect(partie.joueurs[0].moyenne).toBe(10);
+    partie = finirTour(partie);
+    expect(partie.joueurs[1].moyenne).toBe(3);
+    partie = finirTour(partie);
+    partie = finirTour(partie);
+    expect(partie.joueurs[1].moyenne).toBe(1);
+    expect(partie.vainqueur).toBeNull();
+    partie = finirTour(partie);
+    partie = finirTour(partie);
+    expect(partie.vainqueur).toBe(0);
+  });
+
+  it('le joueur qui commence en second a ses actions en plus à son premier tour', () => {
+    const regles: Regles = { ...base, second_joueur: { actions: 1 } };
+    const ids = catalogue.personnages.slice(0, 20).map((p) => p.id);
+    let partie = creerPartie({ decks: [ids, ids], catalogue, regles, aleatoire: aleatoireAvecGraine(1) });
+    expect(partie.actionsRestantes).toBe(regles.actions_par_tour);
+    partie = finirTour(partie);
+    expect(partie.actionsRestantes).toBe(regles.actions_par_tour + 1);
+    partie = finirTour(partie);
+    partie = finirTour(partie);
+    expect(partie.actionsRestantes).toBe(regles.actions_par_tour);
+  });
+});
+
 describe('calendrier universitaire', () => {
   it('tire un événement toutes les 3 semaines avant les partiels, sans répétition tant qu’il en reste', () => {
     const prevus = tirerCalendrier(reglesDuJeu, aleatoireAvecGraine(3));
