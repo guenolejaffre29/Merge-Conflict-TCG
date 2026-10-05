@@ -63,6 +63,23 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - Une règle de jeu qui change se reflète dans `docs/regles.md` ou `docs/questions-ouvertes.md` dans le même commit.
 - Pour essayer les comptes, amis et échanges dans le conteneur (Google y est bloqué) : émulateurs Firebase et `EXPO_PUBLIC_EMULATEURS=1`, voir `src/enLigne/README.md`. On se connecte alors avec un nom de compte d'essai.
 
+## À faire par la session Claude de Mathis (compte Firebase)
+
+Demande de GornSoup (2026-10-05) : Mathis a le compte Google qui gère le projet Firebase `merge-conflict-tcg`, c'est donc sa session Claude, sur son PC, qui doit brancher la publication du site. But : le jeu s'ouvre sur un téléphone à l'adresse https://merge-conflict-tcg.web.app, sans PC allumé, et se met à jour à chaque push sur `main`.
+
+Déjà fait : le workflow `.github/workflows/firebase-hosting-merge.yml` (vérification, export web, publication) tourne à chaque push sur `main`, mais il saute la publication tant que le secret GitHub `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` manque. Le site n'a encore jamais été publié (404 le 2026-10-03). Rien ne peut créer ce secret depuis un conteneur cloud : il faut la connexion Google de Mathis.
+
+Étapes, dans le dossier du dépôt, sur le PC de Mathis (il doit valider lui-même les connexions dans son navigateur) :
+
+1. `git pull origin main`, puis `npx firebase-tools login` avec le compte Google du projet Firebase.
+2. `npx firebase-tools init hosting:github`. Elle demande une connexion GitHub : le compte doit avoir les droits d'administration sur `guenolejaffre29/merge-conflict-tcg` pour écrire un secret (sinon GornSoup ajoute Mathis comme collaborateur admin, ou c'est GornSoup qui se connecte à cette étape). Réponses : dépôt `guenolejaffre29/merge-conflict-tcg` ; « Set up the workflow to run a build script before every deploy? » **No** ; « Set up automatic deployment to your site's live channel when a PR is merged? » **No** (notre workflow le fait déjà). La commande crée un compte de service avec les droits Hosting et l'envoie comme secret `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG`.
+3. Supprimer `.github/workflows/firebase-hosting-pull-request.yml` qu'elle crée (pas de PR sur ce dépôt). Ne pousser ni ce fichier ni un autre `firebase-hosting-merge.yml`.
+4. Publier les règles Firestore à jour, sinon parties en ligne, retours et éditeur de cartes sont refusés : `npx firebase-tools deploy --only firestore:rules --project merge-conflict-tcg`.
+5. Lancer la publication : onglet Actions du dépôt > « Publication web » > Run workflow (ou `npm run publier-web` depuis le PC pour une première mise en ligne immédiate).
+6. Vérifier que https://merge-conflict-tcg.web.app charge le jeu (sur téléphone si possible), puis retirer cette section et noter le résultat dans le journal.
+
+Marche à suivre détaillée : `docs/publier.md`.
+
 ## Travaux en cours
 
 Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes fichiers. Chaque session ajoute sa ligne en commençant et la retire quand sa PR est fusionnée.
@@ -73,6 +90,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-05 · `claude/jeu-en-ligne-7ypw2z` · consignes pour la session de Mathis
+- Demande de GornSoup : c'est Mathis qui a le compte Firebase. Section « À faire par la session Claude de Mathis » ajoutée plus haut (création du secret, règles Firestore, première publication, vérification du lien).
 
 ### 2026-10-03 · `claude/jeu-en-ligne-7ypw2z` · publication web automatique
 - Demande de GornSoup : ouvrir le jeu sur son téléphone sans le PC. Workflow `firebase-hosting-merge.yml` (vérification, `npm run exporter-web`, `FirebaseExtended/action-hosting-deploy` sur le canal live), lançable aussi à la main ; sauté sans erreur tant que le secret `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` manque.
