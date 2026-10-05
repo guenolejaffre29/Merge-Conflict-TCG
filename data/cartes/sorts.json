@@ -8,8 +8,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": 2,
-      "joueur": "soi",
-      "cout": 0
+      "joueur": "soi"
     }
   },
   {
@@ -21,8 +20,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": 1,
-      "joueur": "soi",
-      "cout": 0
+      "joueur": "soi"
     }
   },
   {
@@ -34,8 +32,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": -1,
-      "joueur": "adverse",
-      "cout": 0
+      "joueur": "adverse"
     }
   },
   {
@@ -47,8 +44,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": 1,
-      "joueur": "soi",
-      "cout": 0
+      "joueur": "soi"
     }
   },
   {
@@ -60,8 +56,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": 1,
-      "joueur": "soi",
-      "cout": 0
+      "joueur": "soi"
     }
   },
   {
@@ -73,8 +68,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": -2,
-      "joueur": "adverse",
-      "cout": 0
+      "joueur": "adverse"
     }
   },
   {
@@ -86,8 +80,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": -1,
-      "joueur": "adverse",
-      "cout": 0
+      "joueur": "adverse"
     }
   },
   {
@@ -99,8 +92,7 @@
     "regle": {
       "type": "moyenne",
       "valeur": -1,
-      "joueur": "adverse",
-      "cout": 0
+      "joueur": "adverse"
     }
   },
   {
@@ -113,8 +105,7 @@
       "type": "actions",
       "valeur": 1,
       "joueur": "soi",
-      "quand": "maintenant",
-      "cout": 0
+      "quand": "maintenant"
     }
   },
   {
@@ -127,8 +118,7 @@
       "type": "actions",
       "valeur": 1,
       "joueur": "soi",
-      "quand": "maintenant",
-      "cout": 0
+      "quand": "maintenant"
     }
   },
   {
@@ -141,8 +131,7 @@
       "type": "actions",
       "valeur": -1,
       "joueur": "adverse",
-      "quand": "prochain_tour",
-      "cout": 0
+      "quand": "prochain_tour"
     }
   },
   {
@@ -155,8 +144,7 @@
       "type": "actions",
       "valeur": -1,
       "joueur": "adverse",
-      "quand": "prochain_tour",
-      "cout": 0
+      "quand": "prochain_tour"
     }
   },
   {
@@ -169,8 +157,7 @@
       "type": "actions",
       "valeur": 1,
       "joueur": "soi",
-      "quand": "maintenant",
-      "cout": 0
+      "quand": "maintenant"
     }
   },
   {
@@ -183,8 +170,7 @@
       "type": "actions",
       "valeur": -1,
       "joueur": "adverse",
-      "quand": "prochain_tour",
-      "cout": 0
+      "quand": "prochain_tour"
     }
   },
   {
@@ -208,8 +194,7 @@
           "joueur": "adverse",
           "quand": "prochain_tour"
         }
-      ],
-      "cout": 0
+      ]
     }
   },
   {
@@ -222,8 +207,7 @@
       "type": "actions",
       "valeur": -1,
       "joueur": "adverse",
-      "quand": "prochain_tour",
-      "cout": 0
+      "quand": "prochain_tour"
     }
   },
   {
@@ -235,8 +219,7 @@
     "regle": {
       "type": "degats",
       "valeur": 1,
-      "cible": "carte_adverse",
-      "cout": 0
+      "cible": "carte_adverse"
     }
   },
   {
@@ -249,8 +232,7 @@
       "type": "stats",
       "vie": 0,
       "attaque": -1,
-      "cible": "carte_adverse_classe",
-      "cout": 0
+      "cible": "carte_adverse_classe"
     }
   },
   {
@@ -261,8 +243,7 @@
     "type": "malus",
     "regle": {
       "type": "tuer",
-      "cible": "carte_adverse_profs",
-      "cout": 0
+      "cible": "carte_adverse_profs"
     }
   },
   {
@@ -275,8 +256,7 @@
       "type": "stats",
       "vie": 0,
       "attaque": -1,
-      "cible": "carte_adverse",
-      "cout": 0
+      "cible": "carte_adverse"
     }
   },
   {
@@ -287,8 +267,7 @@
     "type": "malus",
     "regle": {
       "type": "bloquer_effets_profs",
-      "tours": 1,
-      "cout": 0
+      "tours": 1
     }
   },
   {
@@ -301,8 +280,7 @@
       "type": "degats",
       "valeur": 2,
       "cible": "carte_adverse_classe",
-      "condition": "salle_de_classe_adverse_pleine",
-      "cout": 0
+      "condition": "salle_de_classe_adverse_pleine"
     }
   },
   {
@@ -326,8 +304,7 @@
       "type": "stats",
       "vie": 1,
       "attaque": 0,
-      "cible": "carte_alliee",
-      "cout": 0
+      "cible": "carte_alliee"
     }
   },
   {
@@ -340,8 +317,7 @@
       "type": "stats",
       "vie": 1,
       "attaque": 0,
-      "cible": "carte_alliee",
-      "cout": 0
+      "cible": "carte_alliee"
     }
   },
   {
@@ -352,8 +328,7 @@
     "type": "bonus",
     "regle": {
       "type": "vol_de_vie",
-      "cible": "carte_alliee",
-      "cout": 0
+      "cible": "carte_alliee"
     }
   },
   {
@@ -366,8 +341,7 @@
       "type": "stats",
       "vie": 0,
       "attaque": 1,
-      "cible": "salle_de_classe_alliee",
-      "cout": 0
+      "cible": "salle_de_classe_alliee"
     }
   },
   {
@@ -377,8 +351,7 @@
     "effet": "Rechercher une carte dans le deck",
     "type": "bonus",
     "regle": {
-      "type": "chercher",
-      "cout": 0
+      "type": "chercher"
     }
   },
   {
@@ -389,8 +362,7 @@
     "type": "malus",
     "regle": {
       "type": "attaque_couteuse",
-      "actions": 2,
-      "cout": 0
+      "actions": 2
     }
   },
   {
@@ -411,8 +383,7 @@
     "effet": "Pioche dans la défausse au choix",
     "type": "bonus",
     "regle": {
-      "type": "recuperer",
-      "cout": 0
+      "type": "recuperer"
     }
   },
   {
@@ -425,8 +396,7 @@
       "type": "attenuer",
       "moyenne": 1,
       "actions": 1,
-      "cartes": 2,
-      "cout": 0
+      "cartes": 2
     }
   },
   {
@@ -438,8 +408,7 @@
     "regle": {
       "type": "sans_effet",
       "tours": 3,
-      "cible": "carte_adverse",
-      "cout": 0
+      "cible": "carte_adverse"
     }
   }
 ]

@@ -36,22 +36,21 @@ describe('disposer', () => {
     });
   }
 
-  it('met la pioche et la défausse dans une même colonne, de la taille d’une carte', () => {
+  it('met la pioche avant la salle de classe et la défausse après, de la taille d’une carte', () => {
     const pc = disposer(1100, 560, 3, 5);
     for (const camp of [pc.soi, pc.adverse]) {
-      expect(camp.pioche.x).toBe(camp.defausse.x);
-      expect(camp.pioche.y).toBe(camp.profs[0].y);
+      expect(camp.pioche.y).toBe(camp.classe[0].y);
       expect(camp.defausse.y).toBe(camp.classe[0].y);
-      expect(camp.pioche.hauteur).toBe(camp.profs[0].hauteur);
-      // En miroir de l'en-tête, de l'autre côté du plateau.
-      expect(camp.pioche.x + camp.pioche.largeur).toBeCloseTo(1100 - camp.entete.x);
+      expect(camp.pioche.x + camp.pioche.largeur).toBeLessThan(camp.classe[0].x);
+      expect(camp.defausse.x).toBeGreaterThan(camp.classe[2].x + camp.classe[2].largeur);
+      expect(camp.pioche.hauteur).toBe(camp.classe[0].hauteur);
     }
     const tel = disposer(390, 690, 3, 5);
     for (const camp of [tel.soi, tel.adverse]) {
       expect(camp.pioche.x).toBe(camp.classe[0].x);
       expect(camp.defausse.x).toBe(camp.classe[0].x);
-      expect(camp.defausse.y).toBeGreaterThan(camp.classe[2].y);
-      expect(camp.pioche.y).toBeGreaterThan(camp.defausse.y);
+      expect(camp.pioche.y + camp.pioche.hauteur).toBeLessThan(camp.classe[0].y);
+      expect(camp.defausse.y).toBeGreaterThan(camp.classe[2].y + camp.classe[2].hauteur);
       expect(camp.pioche.largeur).toBe(camp.classe[0].largeur);
     }
   });

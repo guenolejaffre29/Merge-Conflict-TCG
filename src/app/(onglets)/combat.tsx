@@ -44,9 +44,18 @@ import {
 import { FORMAT_CARTE_JEU } from '../../components/combat/formats';
 import { actionsDuGeste, Geste, gestesPossibles, LIBELLES_GESTES } from '../../components/combat/gestes';
 import { MenuCarte, OptionMenu } from '../../components/combat/MenuCarte';
+import { AvertissementEffet } from '../../components/combat/AvertissementEffet';
 import { Journal } from '../../components/combat/Journal';
 import { PoseAnimee } from '../../components/combat/PoseAnimee';
-import { cleMoyenneDe, evenementsVisuels, Mort, retourDAction, variationDe } from '../../components/combat/scene';
+import {
+  Avertissement,
+  avertissementDEffet,
+  cleMoyenneDe,
+  evenementsVisuels,
+  Mort,
+  retourDAction,
+  variationDe,
+} from '../../components/combat/scene';
 import { DosDeCarte } from '../../components/carte/CarteVisuelle';
 import { EnLigneEnCours, PanneauEnLigne } from '../../components/combat/EnLigne';
 import { useDemanderPleinEcran } from '../../components/PleinEcran';
@@ -155,6 +164,8 @@ export default function Combat() {
   } | null>(null);
   // En partie à deux : joueur qui a pris l'appareil (l'écran se cache au changement de joueur).
   const [devant, setDevant] = useState<0 | 1>(0);
+  // Effets et sorts adverses qui viennent de viser un joueur, à lui montrer (les plus anciens d'abord).
+  const [avertissements, setAvertissements] = useState<(Avertissement & { id: number })[]>([]);
   // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
   const [defiEnCours, setDefiEnCours] = useState<{
     jour: string;
@@ -222,6 +233,7 @@ export default function Combat() {
     setPose(null);
     setScene(null);
     setFileOrdinateur([]);
+    setAvertissements([]);
     setDevant(nouvelle.actif);
     setConfirmerAbandon(false);
     setGuide(null);
@@ -230,6 +242,7 @@ export default function Combat() {
 
   const quitter = () => {
     setFileOrdinateur([]);
+    setAvertissements([]);
     setPose(null);
     setPartie(null);
     setIdEnLigne(null);
@@ -256,6 +269,13 @@ export default function Combat() {
       if (son) jouerSon(son);
       if (vibration) vibrer(vibration);
       numeroScene.current += 1;
+      // Le joueur visé par un effet adverse est prévenu (à deux sur l'appareil, quand il le reprend).
+      const avertissement = avertissementDEffet(avant, resultat.partie, action);
+      const vise = mode === 'ordinateur' ? 0 : mode === 'en_ligne' ? moiEnLigne : avertissement?.pour;
+      if (avertissement && avertissement.pour === vise) {
+        const id = numeroScene.current;
+        setAvertissements((liste) => [...liste.slice(-2), { ...avertissement, id }]);
+      }
       const voulus =
         action.type === 'poser' && placeProfs !== undefined
           ? { ...emplacements, [action.carte]: placeProfs }
@@ -286,6 +306,10 @@ export default function Combat() {
     [mode, emplacements, moiEnLigne],
   );
   const finPose = useCallback(() => setPose(null), []);
+  const fermerAvertissement = useCallback(
+    (id: number) => setAvertissements((liste) => liste.filter((a) => a.id !== id)),
+    [],
+  );
 
   // Le défi du jour se joue contre l'ordinateur, avec les decks du jour.
   const commencerDefi = () => {
@@ -672,6 +696,7 @@ export default function Combat() {
   // En ligne, on joue une fois les coups de l'adversaire montrés, tant que la partie n'est pas finie.
   const aMoi = qui === moi && !fin && (!enLigneDoc || fileEnLigne.length === 0);
   const reaction = partie.reaction;
+  const avertissementVu = fin ? null : (avertissements.find((a) => a.pour === moi) ?? null);
   // Partie guidée : étape où le joueur doit agir (null pendant une explication ou le tour de l'ordinateur).
   const etapeJoueur = etapeGuidee?.genre === 'joueur' ? etapeGuidee : null;
   // Pendant une réaction, on répond avec les boutons ; pendant une pose, on regarde la carte.
@@ -902,7 +927,8 @@ export default function Combat() {
 
     // Carte licenciée par la dernière action : elle encaisse le coup à sa place, puis part à la défausse.
     const fantome = (mort: Mort, rect: Rect) => {
-      const arrivee = camp(mort.joueur).defausse;
+      // Tête en bas, comme toutes les cartes de la défausse.
+      const arrivee = { ...camp(mort.joueur).defausse, angle: 180 };
       return (
         <Trajet key={`fantome-${mort.carte.uid}`} depart={rect} arrivee={arrivee} delai={DEPART_DEFAUSSE}>
           <CarteAnimee scene={scene} uid={mort.carte.uid} vers={vers(mort.joueur)} largeur={arrivee.largeur}>
@@ -955,7 +981,7 @@ export default function Combat() {
             );
           }),
           ...scene.jetees.map((j) => {
-            const arrivee = camp(j.joueur).defausse;
+            const arrivee = { ...camp(j.joueur).defausse, angle: 180 };
             return (
               <Trajet
                 key={`jetee-${scene.id}-${j.carte.uid}`}
@@ -1435,10 +1461,7 @@ export default function Combat() {
                 ))
               )}
               <Text
-                style={[
-                  styles.compteurPioche,
-                  c.compteurACote ? { right: c.pioche.largeur + 8, top: c.pioche.hauteur / 2 - 12 } : styles.compteurSurPile,
-                ]}
+                style={[styles.compteurPioche, styles.compteurSurPile]}
               >
                 {nombre}
               </Text>
@@ -1457,7 +1480,8 @@ export default function Combat() {
                   </Text>
                 </View>
               ) : (
-                // Les dernières cartes licenciées, empilées face visible, un peu en désordre.
+                // Les dernières cartes licenciées, empilées face visible mais tête en bas (pour ne
+                // pas les confondre avec les cartes en jeu), un peu en désordre.
                 licenciees.map((carte, i) => {
                   const rang = licenciees.length - 1 - i;
                   return (
@@ -1465,7 +1489,7 @@ export default function Combat() {
                       key={carte.uid}
                       style={[
                         styles.place,
-                        { transform: [{ rotate: `${rang === 0 ? 0 : rang % 2 ? -5 : 4}deg` }] },
+                        { transform: [{ rotate: `${180 + (rang === 0 ? 0 : rang % 2 ? -5 : 4)}deg` }] },
                       ]}
                     >
                       <CarteJeu
@@ -1509,6 +1533,21 @@ export default function Combat() {
         {trajets}
         {menu}
         {animationPose}
+
+        {avertissementVu ? (
+          <AvertissementEffet
+            key={avertissementVu.id}
+            id={avertissementVu.id}
+            zone={d.plateau}
+            lanceur={nomJoueur(avertissementVu.lanceur)}
+            genre={avertissementVu.genre}
+            nomCarte={avertissementVu.carte.nom}
+            nomEffet={avertissementVu.genre === 'sort' ? null : avertissementVu.carte.nomEffet}
+            texte={textes.get(avertissementVu.carte.idCarte) ?? null}
+            lignes={enLigneDoc ? avertissementVu.lignes.map((l) => avecPseudos(l, enLigneDoc.pseudos)) : avertissementVu.lignes}
+            onFermer={fermerAvertissement}
+          />
+        ) : null}
 
         {aMoi && reaction ? (
           <View style={[styles.surPlateau, { top: d.plateau.y, height: d.plateau.hauteur }]}>

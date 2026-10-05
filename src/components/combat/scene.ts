@@ -104,3 +104,52 @@ export function retourDAction(
       return { son: null, vibration: null };
   }
 }
+
+// Effet ou sort qui vient de s'appliquer et qui touche l'autre joueur : de quoi le prévenir.
+export type Avertissement = {
+  // Joueur à prévenir (celui que l'effet vise).
+  pour: 0 | 1;
+  // Joueur qui a joué la carte.
+  lanceur: 0 | 1;
+  genre: 'effet' | 'sort' | 'reaction';
+  carte: CarteEnJeu;
+  // Ce que l'effet a fait, tiré du journal de la partie.
+  lignes: string[];
+};
+
+// Avertissement à montrer après une action (null si rien ne touche l'adversaire du lanceur).
+// Un effet qui attend une réaction n'est pas encore appliqué : le joueur visé le voit déjà dans la
+// fenêtre de réaction, l'avertissement vient quand il s'applique.
+export function avertissementDEffet(avant: Partie, apres: Partie, action: Action): Avertissement | null {
+  if (apres.reaction) return null;
+  let lanceur: 0 | 1;
+  let genre: Avertissement['genre'];
+  let carte: CarteEnJeu | undefined;
+  if (action.type === 'effet' || action.type === 'sort') {
+    lanceur = avant.actif;
+    genre = action.type;
+    const joueur = avant.joueurs[lanceur];
+    carte = [...joueur.main, ...cartesDuPlateau(joueur)].find((c) => c.uid === action.carte);
+  } else if (action.type === 'laisser_passer' && avant.reaction) {
+    lanceur = avant.reaction.joueur === 0 ? 1 : 0;
+    genre = avant.reaction.genre;
+    carte = avant.reaction.source;
+  } else if (action.type === 'reagir' && avant.reaction) {
+    lanceur = avant.reaction.joueur;
+    genre = 'reaction';
+    const joueur = avant.joueurs[lanceur];
+    carte = [...joueur.main, ...cartesDuPlateau(joueur)].find((c) => c.uid === action.carte);
+  } else {
+    return null;
+  }
+  if (!carte) return null;
+  const pour: 0 | 1 = lanceur === 0 ? 1 : 0;
+  // Une réaction vise toujours l'effet adverse ; sinon, il faut que quelque chose ait changé chez lui.
+  const touche = genre === 'reaction' || JSON.stringify(avant.joueurs[pour]) !== JSON.stringify(apres.joueurs[pour]);
+  if (!touche) return null;
+  // Le bandeau dit déjà quelle carte a été jouée : on garde seulement ce qu'elle a fait.
+  const annonce = (ligne: string) =>
+    (ligne.includes(carte.nom) && /utilise l'effet de|joue le sort|réagit avec/.test(ligne)) || ligne.includes('peut réagir');
+  const lignes = apres.journal.slice(avant.journal.length).filter((ligne) => !annonce(ligne));
+  return { pour, lanceur, genre, carte, lignes };
+}

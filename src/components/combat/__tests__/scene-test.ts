@@ -1,7 +1,7 @@
 import { Action, jouer, Partie } from '../../../combat/partie';
 import { construirePlateau } from '../../../combat/plateauDeTest';
-import type { Personnage, Regles } from '../../../donnees';
-import { cleMoyenneDe, evenementsVisuels, retourDAction, variationDe } from '../scene';
+import type { Personnage, Regles, Sort } from '../../../donnees';
+import { avertissementDEffet, cleMoyenneDe, evenementsVisuels, retourDAction, variationDe } from '../scene';
 
 const regles: Regles = {
   moyenne_depart: 20,
@@ -90,5 +90,39 @@ describe('scène d’une action', () => {
     const vide = { attaquant: null, variations: [], morts: [], piochees: [], jetees: [] };
     expect(retourDAction({ type: 'poser', carte: 'x' }, vide, 0).son).toBe('pose');
     expect(retourDAction({ type: 'finir_tour' }, vide, 0)).toEqual({ son: null, vibration: null });
+  });
+});
+
+describe('avertissement d’un effet', () => {
+  const sort = (id: string, valeur: number, joueur: 'soi' | 'adverse'): Sort => ({
+    id,
+    nom: id,
+    categorie: 'moyenne',
+    effet: null,
+    type: null,
+    regle: { type: 'moyenne', valeur, joueur },
+  });
+  const avecSorts = { ...catalogue, sorts: [sort('malus', -2, 'adverse'), sort('bonus', 2, 'soi')] };
+  const avertir = (partie: Partie, action: Action) => {
+    const resultat = jouer(partie, action);
+    if (!resultat.ok) throw new Error(resultat.erreur);
+    return avertissementDEffet(partie, resultat.partie, action);
+  };
+
+  it('prévient le joueur visé par un sort adverse, avec ce qui s’est passé', () => {
+    const partie = construirePlateau(avecSorts, regles, { main: ['malus'], classe: ['fort'] });
+    const a = avertir(partie, { type: 'sort', carte: 'malus-0' });
+    expect(a).toMatchObject({ pour: 1, lanceur: 0, genre: 'sort', carte: { nom: 'malus' } });
+    expect(a!.lignes.length).toBeGreaterThan(0);
+  });
+
+  it('ne prévient pas quand l’effet ne touche que son lanceur', () => {
+    const partie = construirePlateau(avecSorts, regles, { main: ['bonus'], classe: ['fort'] });
+    expect(avertir(partie, { type: 'sort', carte: 'bonus-0' })).toBeNull();
+  });
+
+  it('ne prévient pas pour une attaque', () => {
+    const partie = construirePlateau(avecSorts, regles, { classe: ['fort'] });
+    expect(avertir(partie, { type: 'attaquer', carte: 'fort-0', cible: 'moyenne' })).toBeNull();
   });
 });
