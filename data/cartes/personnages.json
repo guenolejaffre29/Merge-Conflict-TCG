@@ -792,7 +792,7 @@
     "id": "merciol",
     "nom": "Merciol",
     "vie": 6,
-    "attaque": 3,
+    "attaque": 2,
     "effet": {
       "nom": "Il est juste costaud",
       "texte": null

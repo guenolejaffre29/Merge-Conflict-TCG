@@ -100,6 +100,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 
 ### 2026-10-05 · `main` · Merciol et Papa Nours, les plus fortes du jeu
 - Demande de GornSoup : leurs effets (« Il est juste costaud », « Il est encore plus costaud ») veulent dire les stats les plus hautes du jeu. Merciol 6 / 3, Papa Nours 8 / 3 (vie du document ; attaque 3 alors que le maximum des autres est 2). Écart retiré de `docs/questions-ouvertes.md`.
+- Simulé ensuite (400 parties, deck avec 2 exemplaires contre le même sans) : Merciol 6 / 3 gagnait 71 %, 6 / 2 gagne 61 % ; Papa Nours 8 / 3 gagne 76 %. Choix de GornSoup : Merciol 6 / 2 (Commune, vite en double), Papa Nours reste 8 / 3 (Alternative seulement, rare).
 - Pas simulé : à vérifier avec `npm run equilibrage` (sans `--regler`) si elles écrasent les parties. Prochaine étape : continuer le livre des étapes.
 
 ### 2026-10-05 · `claude/project-thread-me73dl` · coût des effets et des sorts affiché
