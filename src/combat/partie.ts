@@ -241,6 +241,12 @@ export function semaineDuTour(tour: number): number {
   return Math.ceil(tour / 2);
 }
 
+// Mort subite : à partir de la semaine des partiels, chaque attaque licencie la carte visée.
+export function enMortSubite(partie: Partie): boolean {
+  const partiels = partie.regles.partiels;
+  return !!partiels?.mort_subite && semaineDuTour(partie.tour) >= partiels.semaines;
+}
+
 // Événements du calendrier : un toutes les `tous_les` semaines (avant les partiels s'il y en a),
 // tirés sans remise tant qu'il en reste.
 export function tirerCalendrier(regles: Regles, aleatoire: Aleatoire): EvenementPrevu[] {
@@ -631,6 +637,8 @@ function commencerTour(partie: Partie, indice: 0 | 1) {
   // L'événement s'annonce au premier tour de sa semaine.
   const annonce = evenement && `Semaine ${semaine} : ${evenement.nom}. ${evenement.texte}`;
   if (annonce && !partie.journal.includes(annonce)) partie.journal.push(annonce);
+  const mortSubite = enMortSubite(partie) && `Semaine ${partie.regles.partiels!.semaines} : mort subite ! Chaque attaque licencie la carte visée.`;
+  if (mortSubite && !partie.journal.includes(mortSubite)) partie.journal.push(mortSubite);
   partie.actionsRestantes = Math.max(
     0,
     partie.regles.actions_par_tour + joueur.actionsProchainTour + (joueur.heuresSup ?? 0) + (evenement?.regle.actions ?? 0),
@@ -738,6 +746,9 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
         if (aEtat(partie, cible, 'condamnee')) {
           cible.vie = 0;
           partie.journal.push(`${attaquant.nom} attaque ${cible.nom}, condamnée : elle meurt sur le coup.`);
+        } else if (enMortSubite(partie)) {
+          cible.vie = 0;
+          partie.journal.push(`Mort subite : ${attaquant.nom} attaque ${cible.nom}, licenciée sur le coup.`);
         } else {
           cible.vie -= degats;
           partie.journal.push(`${attaquant.nom} attaque ${cible.nom} (${Math.max(cible.vie, 0)} de vie restante).`);
@@ -807,7 +818,7 @@ export function jouer(partieActuelle: Partie, action: Action): ResultatAction {
         partie.journal.push(`Le joueur ${suivant + 1} passe son tour.`);
         suivant = indice;
       }
-      if (semaines !== undefined && semaineDuTour(partie.tour + 1) > semaines) {
+      if (semaines !== undefined && !partie.regles.partiels?.mort_subite && semaineDuTour(partie.tour + 1) > semaines) {
         passerLesPartiels(partie);
         break;
       }

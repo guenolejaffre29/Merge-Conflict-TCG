@@ -7,6 +7,7 @@ import {
   actionsPossibles,
   CarteEnJeu,
   creerPartie,
+  enMortSubite,
   evenementEnCours,
   jouer,
   mainAdverseVisible,
@@ -81,6 +82,33 @@ describe('partiels', () => {
     let egal: Partie = { ...plateau(regles, {}, {}), premier: 0 };
     for (let i = 0; i < 4; i++) egal = finirTour(egal);
     expect(egal.vainqueur).toBe(1);
+  });
+});
+
+describe('mort subite', () => {
+  const regles: Regles = { ...base, partiels: { semaines: 2, mort_subite: true } };
+  const attaque = (partie: Partie) =>
+    reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'kamp').uid, cible: carte(partie, 1, 'tonin').uid });
+
+  it('avant la dernière semaine, une attaque fait ses dégâts habituels', () => {
+    const partie = attaque({ ...plateau(regles, { classe: ['kamp'] }, { classe: ['tonin'] }), tour: 1 });
+    expect(enMortSubite(partie)).toBe(false);
+    expect(carte(partie, 1, 'tonin').vie).toBe(1);
+  });
+
+  it('à partir de la dernière semaine, chaque attaque licencie la carte visée', () => {
+    const partie = attaque({ ...plateau(regles, { classe: ['kamp'] }, { classe: ['tonin'] }), tour: 3 });
+    expect(enMortSubite(partie)).toBe(true);
+    expect(partie.joueurs[1].salleDeClasse.every((c) => c === null)).toBe(true);
+    expect(partie.journal.some((l) => l.startsWith('Mort subite'))).toBe(true);
+  });
+
+  it('pas de verdict aux partiels : la partie continue, annoncée une seule fois', () => {
+    let partie = plateau(regles, { moyenne: 12 }, { moyenne: 15 });
+    for (let i = 0; i < 8; i++) partie = finirTour(partie);
+    expect(partie.vainqueur).toBeNull();
+    expect(partie.finAuxPartiels).toBeUndefined();
+    expect(partie.journal.filter((l) => l.includes('mort subite')).length).toBe(1);
   });
 });
 
@@ -238,18 +266,35 @@ describe('matières', () => {
 });
 
 describe('parties complètes avec toutes les règles du jeu', () => {
-  it('finissent au plus tard aux partiels', () => {
-    const semaines = reglesDuJeu.partiels!.semaines;
+  it('finissent au plus tard aux partiels, sans mort subite', () => {
+    const regles: Regles = { ...reglesDuJeu, partiels: { semaines: 10 } };
+    const semaines = regles.partiels!.semaines;
     const ids = catalogue.personnages.map((p) => p.id);
     for (let graine = 0; graine < 20; graine++) {
       const hasard = aleatoireAvecGraine(graine);
       const deck = () => Array.from({ length: 20 }, () => ids[Math.floor(hasard() * ids.length)]);
-      let partie = creerPartie({ decks: [deck(), deck()], catalogue, regles: reglesDuJeu, aleatoire: hasard });
+      let partie = creerPartie({ decks: [deck(), deck()], catalogue, regles, aleatoire: hasard });
       while (partie.vainqueur === null) {
         const actions = actionsPossibles(partie);
         partie = reussir(partie, actions[Math.floor(hasard() * actions.length)]);
       }
       expect(semaineDuTour(partie.tour)).toBeLessThanOrEqual(semaines);
     }
+  });
+
+  it('se jouent en mort subite sans action refusée', () => {
+    const ids = catalogue.personnages.map((p) => p.id);
+    let mortsSubites = 0;
+    for (let graine = 0; graine < 20; graine++) {
+      const hasard = aleatoireAvecGraine(graine);
+      const deck = () => Array.from({ length: 20 }, () => ids[Math.floor(hasard() * ids.length)]);
+      let partie = creerPartie({ decks: [deck(), deck()], catalogue, regles: reglesDuJeu, aleatoire: hasard });
+      for (let n = 0; n < 1500 && partie.vainqueur === null; n++) {
+        const actions = actionsPossibles(partie);
+        partie = reussir(partie, actions[Math.floor(hasard() * actions.length)]);
+      }
+      if (partie.journal.some((l) => l.startsWith('Mort subite'))) mortsSubites++;
+    }
+    expect(mortsSubites).toBeGreaterThan(0);
   });
 });

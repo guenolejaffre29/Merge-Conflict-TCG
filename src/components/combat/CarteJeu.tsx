@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { createContext, Dispatch, SetStateAction, useContext, useEffect, useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aEtat, attaqueAuDe, bonusDeMatiere, CarteEnJeu, Partie } from '../../combat/partie';
@@ -6,7 +6,7 @@ import { CarteInclinable } from '../carte/CarteInclinable';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
 import { useCarteEnGrand } from '../carte/contexteCarteEnGrand';
 import { GABARIT } from '../carte/gabarit';
-import { infosCarte } from '../carte/infosCarte';
+import { infosCarte, type InfosCarte } from '../carte/infosCarte';
 import { couleurs } from '../../theme/theme';
 import { FORMAT_CARTE_JEU } from './formats';
 
@@ -26,6 +26,19 @@ type Props = {
 };
 
 export { FORMAT_CARTE_JEU };
+
+// Carte survolée à la souris (PC) : l'écran de combat en montre les infos sans qu'on clique.
+export type Survol = { uid: string; rarete: string };
+export const SurvolCarte = createContext<Dispatch<SetStateAction<Survol | null>> | null>(null);
+
+// La carte telle qu'elle est en partie : vie du moment, attaque avec le bonus de matière.
+export function infosEnJeu(partie: Partie, carte: CarteEnJeu): InfosCarte | null {
+  const base = infosCarte(carte.idCarte);
+  if (!base) return null;
+  const proprietaire = partie.joueurs.find((j) => j.salleDeClasse.some((c) => c?.uid === carte.uid));
+  const bonus = proprietaire ? bonusDeMatiere(partie, proprietaire, carte) : 0;
+  return { ...base, nom: carte.nom, attaque: carte.attaque + bonus, vie: carte.vie };
+}
 
 // États en cours d'une carte, en texte court pour l'affichage.
 export function etatsDeCarte(partie: Partie, carte: CarteEnJeu): string[] {
@@ -65,6 +78,7 @@ export function CarteJeu({
     return base ? { ...base, nom: carte.nom, attaque, vie: carte.vie } : null;
   }, [carte.idCarte, carte.nom, attaque, carte.vie]);
   const enGrand = useCarteEnGrand();
+  const survoler = useContext(SurvolCarte);
   // La carte en grand, avec sa vie et son attaque du moment et ses états en toutes lettres ;
   // aucune action de jeu.
   const agrandir =
@@ -75,6 +89,17 @@ export function CarteJeu({
         }
       : undefined;
   const web = Platform.OS === 'web';
+  // Web : survoler la carte en montre les infos (PC) ; le téléphone garde l'appui long.
+  const survol =
+    web && survoler && infos
+      ? {
+          onHoverIn: () => survoler({ uid: carte.uid, rarete }),
+          onHoverOut: () => survoler((s) => (s?.uid === carte.uid ? null : s)),
+        }
+      : {};
+  // Une carte qui quitte l'écran sous la souris (licenciée, jouée) n'y laisse pas son aperçu.
+  const uid = carte.uid;
+  useEffect(() => () => survoler?.((s) => (s?.uid === uid ? null : s)), [survoler, uid]);
   // Web : clic droit, à la place du menu du navigateur. Téléphone : appui long.
   const clicDroit =
     web && agrandir
@@ -101,14 +126,16 @@ export function CarteJeu({
     <Pressable
       onPress={onPress}
       onLongPress={web ? undefined : agrandir}
-      disabled={!onPress && (web || !agrandir)}
+      disabled={!onPress && (web ? !survoler : !agrandir)}
       {...clicDroit}
+      {...survol}
       accessibilityLabel={`${carte.nom}${surbrillance === 'cible' ? ', cible possible' : ''}`}
       style={[
         { width: largeur, height: largeur * FORMAT_CARTE_JEU, borderRadius: rayon },
         surbrillance === 'selection' && styles.selection,
         surbrillance === 'cible' && styles.cible,
         attenuee && styles.attenuee,
+        web && !onPress && styles.sansMain,
       ]}
     >
       {infos ? (
@@ -172,6 +199,8 @@ export function PlaceVide({
 }
 
 const styles = StyleSheet.create({
+  // Carte qu'on survole sans pouvoir la toucher : pas de main sous la souris.
+  sansMain: { cursor: 'auto' },
   selection: {
     boxShadow: `0px 0px 0px 3px ${couleurs.orClair}, 0px 0px 18px ${couleurs.or}`,
   },

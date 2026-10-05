@@ -13,7 +13,8 @@
     "attaque": 2
   },
   "partiels": {
-    "semaines": 10
+    "semaines": 10,
+    "mort_subite": true
   },
   "calendrier": {
     "tous_les": 3,

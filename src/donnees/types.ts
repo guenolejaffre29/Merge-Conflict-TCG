@@ -62,8 +62,9 @@ export type Regles = {
   // Les réglages suivants sont facultatifs : absents, la règle ne s'applique pas
   // (c'est le cas de la partie guidée et des tests du moteur).
   // Partiels : au bout de `semaines` semaines (une semaine = un tour de chaque joueur),
-  // la meilleure moyenne gagne.
-  partiels?: { semaines: number };
+  // la meilleure moyenne gagne. Avec `mort_subite`, il n'y a pas de verdict : à partir de la
+  // semaine `semaines`, chaque attaque licencie la carte visée, jusqu'à ce qu'un joueur perde.
+  partiels?: { semaines: number; mort_subite?: boolean };
   // Calendrier universitaire : un événement toutes les `tous_les` semaines, tiré au hasard.
   calendrier?: { tous_les: number; evenements: Evenement[] };
   // Machine à café : 1 tasse par prof licencié et toutes les `tous_les` semaines, `max` au plus ;

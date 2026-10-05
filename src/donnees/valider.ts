@@ -223,7 +223,10 @@ function validerReglesFacultatives(donnees: Objet, fichier: string, erreurs: str
     verifier(c, valeur);
     c.champsConnus(champs);
   };
-  sousObjet('partiels', ['semaines'], (c) => c.entier('semaines', 1));
+  sousObjet('partiels', ['semaines', 'mort_subite'], (c, o) => {
+    c.entier('semaines', 1);
+    if (o.mort_subite !== undefined && typeof o.mort_subite !== 'boolean') c.erreur('mort_subite', 'doit être true ou false');
+  });
   sousObjet('cafe', ['max', 'tous_les'], (c) => {
     c.entier('max', 1);
     c.entier('tous_les', 1);

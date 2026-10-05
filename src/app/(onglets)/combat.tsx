@@ -12,6 +12,7 @@ import {
   CarteEnJeu,
   cartesDuPlateau,
   creerPartie,
+  enMortSubite,
   evenementEnCours,
   jouer,
   joueurQuiJoue,
@@ -34,7 +35,8 @@ import {
   Secousse,
   Trajet,
 } from '../../components/combat/Animations';
-import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance } from '../../components/combat/CarteJeu';
+import { ApercuSurvol } from '../../components/combat/ApercuSurvol';
+import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance, Survol, SurvolCarte } from '../../components/combat/CarteJeu';
 import { CLE_MOYENNE, clePlace } from '../../components/combat/cibles';
 import {
   centre,
@@ -171,6 +173,8 @@ export default function Combat() {
   const [avertissements, setAvertissements] = useState<(Avertissement & { id: number })[]>([]);
   // Annonce de l'événement du calendrier déjà fermée (partie et semaine).
   const [annonceFermee, setAnnonceFermee] = useState<string | null>(null);
+  // Carte sous la souris (PC) : ses infos s'affichent dans la colonne du journal.
+  const [survol, setSurvol] = useState<Survol | null>(null);
   // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
   const [defiEnCours, setDefiEnCours] = useState<{
     jour: string;
@@ -606,7 +610,12 @@ export default function Combat() {
           <View style={styles.flex}>
             <Texte>
               Fais tomber la moyenne adverse sous 1
-              {regles.partiels ? `, ou aie la meilleure aux partiels de la semaine ${regles.partiels.semaines}` : ''}.
+              {regles.partiels
+                ? regles.partiels.mort_subite
+                  ? `. À partir de la semaine ${regles.partiels.semaines}, mort subite : chaque attaque licencie la carte visée`
+                  : `, ou aie la meilleure aux partiels de la semaine ${regles.partiels.semaines}`
+                : ''}
+              .
             </Texte>
             <Texte doux style={styles.petit}>
               Règles provisoires : {regles.actions_par_tour} actions par tour, main de départ de {regles.main_depart}{' '}
@@ -735,7 +744,20 @@ export default function Combat() {
   const semaines = partie.regles.partiels?.semaines ?? null;
   const evenement = evenementEnCours(partie);
   const prochain = prochainEvenement(partie);
-  const cleAnnonce = evenement ? `${numeroPartie}-${semaine}` : null;
+  // Mort subite : à partir de la semaine des partiels, chaque attaque licencie la carte visée.
+  const mortSubite = enMortSubite(partie);
+  const annonceSemaine = evenement
+    ? { surtitre: `📅 Semaine ${semaine} · calendrier`, titre: evenement.nom, texte: evenement.texte }
+    : mortSubite && semaine === semaines
+      ? {
+          surtitre: `💀 Semaine ${semaine} · partiels`,
+          titre: 'Mort subite',
+          texte: 'Chaque attaque licencie la carte visée, jusqu’à ce qu’un joueur perde.',
+        }
+      : null;
+  // Carte survolée, retrouvée dans la partie pour afficher sa vie du moment.
+  const carteSurvolee = survol ? (carteParUid(partie, survol.uid) ?? null) : null;
+  const cleAnnonce = annonceSemaine ? `${numeroPartie}-${semaine}` : null;
   const carteChoisie = selection ? (carteParUid(partie, selection) ?? null) : null;
   const dansMain = mainMoi.some((c) => c.uid === selection);
   const aMoiCarte = dansMain || cartesDuPlateau(partie.joueurs[moi]).some((c) => c.uid === selection);
@@ -1367,7 +1389,11 @@ export default function Combat() {
             <Text style={styles.consigne} numberOfLines={1}>
               <Text style={styles.tour}>
                 {defiEnCours ? 'Défi · ' : guide ? 'Partie guidée · ' : ''}
-                {semaines ? `Semaine ${Math.min(semaine, semaines)}/${semaines}` : `Tour ${partie.tour}`}
+                {mortSubite
+                  ? `Mort subite · semaine ${semaine}`
+                  : semaines
+                    ? `Semaine ${Math.min(semaine, semaines)}/${semaines}`
+                    : `Tour ${partie.tour}`}
               </Text>
               {consigne ? `  ${consigne}` : ''}
             </Text>
@@ -1392,6 +1418,18 @@ export default function Combat() {
             >
               <Text style={styles.puceCalendrierTexte} numberOfLines={1}>
                 📅 {evenement ? evenement.nom : `S${prochain.semaine} · ${prochain.evenement.nom}`}
+              </Text>
+            </Pressable>
+          ) : partie.regles.partiels?.mort_subite && semaines && !fin ? (
+            <Pressable
+              onPress={mortSubite && semaine === semaines ? () => setAnnonceFermee(null) : undefined}
+              accessibilityLabel={
+                mortSubite ? 'Mort subite : chaque attaque licencie la carte visée.' : `Semaine ${semaines} : mort subite`
+              }
+              style={[styles.puceCalendrier, mortSubite && styles.puceMortSubite]}
+            >
+              <Text style={styles.puceCalendrierTexte} numberOfLines={1}>
+                💀 {mortSubite ? 'Mort subite' : `S${semaines} · Mort subite`}
               </Text>
             </Pressable>
           ) : null}
@@ -1480,6 +1518,9 @@ export default function Combat() {
             lignes={journal}
             premiereNouvelle={scene?.journalAvant ?? partie.journal.length}
           />
+        ) : null}
+        {d.journal && !guide && carteSurvolee && survol ? (
+          <ApercuSurvol zone={d.journal} partie={partie} carte={carteSurvolee} rarete={survol.rarete} />
         ) : null}
         {salles}
 
@@ -1593,7 +1634,7 @@ export default function Combat() {
         {menu}
         {animationPose}
 
-        {evenement && cleAnnonce && annonceFermee !== cleAnnonce && !fin && !avertissementVu ? (
+        {annonceSemaine && cleAnnonce && annonceFermee !== cleAnnonce && !fin && !avertissementVu ? (
           <AvertissementEffet
             key={`annonce-${cleAnnonce}`}
             id={0}
@@ -1602,10 +1643,10 @@ export default function Combat() {
             genre="effet"
             nomCarte=""
             nomEffet={null}
-            texte={evenement.texte}
+            texte={annonceSemaine.texte}
             lignes={[]}
             onFermer={() => setAnnonceFermee(cleAnnonce)}
-            annonce={{ surtitre: `📅 Semaine ${semaine} · calendrier`, titre: evenement.nom }}
+            annonce={{ surtitre: annonceSemaine.surtitre, titre: annonceSemaine.titre }}
           />
         ) : null}
 
@@ -1758,7 +1799,7 @@ export default function Combat() {
           })
         }
       >
-        {table}
+        <SurvolCarte.Provider value={setSurvol}>{table}</SurvolCarte.Provider>
       </View>
     </Fond>
   );
@@ -1957,6 +1998,10 @@ const styles = StyleSheet.create({
   puceCalendrierActive: {
     borderColor: couleurs.or,
     backgroundColor: 'rgba(240,200,110,0.16)',
+  },
+  puceMortSubite: {
+    borderColor: couleurs.rouge,
+    backgroundColor: 'rgba(208,68,92,0.2)',
   },
   puceCalendrierTexte: {
     color: couleurs.orClair,
