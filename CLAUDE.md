@@ -109,7 +109,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 - Simulé (500 parties) : premier joueur 66 → 53 %, 45 → 29 tours, plus de parties bloquées. Essais écartés dans `docs/questions-ouvertes.md` (café ou moyenne en plus pour le second joueur : sans effet).
 
 ### 2026-10-05 · `claude/project-thread-me73dl` · bulle d'infos au survol, main plus grande sur PC
-- Demande de GornSoup : l'aperçu en grand dans la colonne du journal est remplacé par une bulle à côté de la carte survolée (`ApercuSurvol` placé d'après le `getBoundingClientRect` de la carte, ramené au repère du plateau dans `combat.tsx`). La carte de la main survolée se lève entière.
+- Demande de GornSoup : l'aperçu en grand dans la colonne du journal est remplacé par une bulle à côté de la carte survolée (`ApercuSurvol` placé d'après le `getBoundingClientRect` de la carte, ramené au repère du plateau dans `combat.tsx`). La carte de la main survolée se lève entière. Pas de « Sort · » ni « Effet · » devant le nom de l'effet ou la catégorie du sort (GornSoup).
 - `disposition.ts` : main jusqu'à 140 de large sur PC (17 % de la hauteur), téléphone inchangé. Vérifié dans le navigateur à 1280 × 720.
 
 ### 2026-10-05 · `claude/project-thread-me73dl` · vie et attaque réglées avec les règles du semestre
