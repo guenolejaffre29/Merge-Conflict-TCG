@@ -22,7 +22,7 @@
   {
     "id": "general-kamp",
     "nom": "Général Kamp",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Au front !",
@@ -60,7 +60,7 @@
   {
     "id": "edward-torvalds",
     "nom": "Edward Torvalds",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Kernel Panic !",
@@ -79,7 +79,7 @@
   {
     "id": "le-sommer",
     "nom": "Le Sommer",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Début d’amphi",
@@ -121,7 +121,7 @@
   {
     "id": "baudont",
     "nom": "Baudont",
-    "vie": 3,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Management",
@@ -141,7 +141,7 @@
   {
     "id": "maire-de-scrumcity",
     "nom": "Maire de ScrumCity",
-    "vie": 3,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Il a des contacts",
@@ -182,7 +182,7 @@
   {
     "id": "roussas",
     "nom": "Roussas",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Semi-Gentil",
@@ -197,7 +197,7 @@
   {
     "id": "reda",
     "nom": "Reda",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Sapin",
@@ -235,7 +235,7 @@
   {
     "id": "tonin-aviateur",
     "nom": "Tonin Aviateur",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Bombardement",
@@ -317,8 +317,8 @@
   {
     "id": "paf-godin",
     "nom": "Godeux",
-    "vie": 3,
-    "attaque": 2,
+    "vie": 1,
+    "attaque": 1,
     "effet": {
       "nom": "Paf Paf Paf",
       "texte": "Duplique une carte de notre banc (impossible s’il n’y a pas de place)",
@@ -336,7 +336,7 @@
   {
     "id": "naert",
     "nom": "Naert",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "QCM Java",
@@ -404,7 +404,7 @@
   {
     "id": "bouchelaghem",
     "nom": "Bouchelaghem",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Archi des ordinateurs",
@@ -425,7 +425,7 @@
   {
     "id": "kerbellec",
     "nom": "Kerbellec",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Pas de café près du PC !",
@@ -465,7 +465,7 @@
     "id": "tuffigo",
     "nom": "Tuffigo",
     "vie": 3,
-    "attaque": 2,
+    "attaque": 1,
     "effet": {
       "nom": "Mail Flamme",
       "texte": "Enlève 2 pv à une carte",
@@ -504,7 +504,7 @@
   {
     "id": "raut",
     "nom": "Raut",
-    "vie": 3,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Pas plus de 15 !",
@@ -554,7 +554,7 @@
   {
     "id": "tibermacine",
     "nom": "Tibermacine",
-    "vie": 4,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Choco Petit Beurre",
@@ -570,7 +570,7 @@
   {
     "id": "evenas",
     "nom": "Evenas",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Gentillesse",
@@ -593,7 +593,7 @@
     "id": "fleurquin",
     "nom": "Fleurquin",
     "vie": 3,
-    "attaque": 1,
+    "attaque": 2,
     "effet": {
       "nom": "Non de Non",
       "texte": "(activable n’importe quand) Annule un effet adverse quel qu’il soit (counterspell)",
@@ -626,7 +626,7 @@
     "id": "lalande",
     "nom": "Lalande",
     "vie": 3,
-    "attaque": 2,
+    "attaque": 1,
     "effet": {
       "nom": "Pas plus de 16",
       "texte": "-1 d’attaque pour la salle de classe adverse",
@@ -647,7 +647,7 @@
   {
     "id": "lalande-de",
     "nom": "Lalande DE",
-    "vie": 4,
+    "vie": 3,
     "attaque": 2,
     "effet": {
       "nom": "Questionnaire buggé",
@@ -668,7 +668,7 @@
   {
     "id": "lemonnier",
     "nom": "Lemonnier",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Désordonné",
@@ -711,7 +711,7 @@
     "id": "la-maitre",
     "nom": "LA Maître",
     "vie": 3,
-    "attaque": 2,
+    "attaque": 1,
     "effet": {
       "nom": "Terstrat",
       "texte": "Toutes les cartes du banc gagnent +1 d’attaque",
@@ -775,7 +775,7 @@
   {
     "id": "ndreveloarisoa",
     "nom": "Ndreveloarisoa",
-    "vie": 3,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Bienveillance",
@@ -807,7 +807,7 @@
   {
     "id": "papa-nours",
     "nom": "Papa Nours",
-    "vie": 4,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Il est encore plus costaud",
@@ -859,8 +859,8 @@
   {
     "id": "samuel",
     "nom": "Samuel",
-    "vie": 3,
-    "attaque": 2,
+    "vie": 1,
+    "attaque": 1,
     "effet": {
       "nom": "Métamorphose",
       "texte": "Copie une carte de son adversaire (dans quelles circonstances ?)",
@@ -877,7 +877,7 @@
   {
     "id": "pham",
     "nom": "Pham",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Clé primaire",
@@ -896,7 +896,7 @@
   {
     "id": "pham-a-chypre",
     "nom": "Pham à Chypre",
-    "vie": 3,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Remplacement",
@@ -929,7 +929,7 @@
   {
     "id": "etanyahou",
     "nom": "Etanyahou",
-    "vie": 3,
+    "vie": 5,
     "attaque": 2,
     "effet": {
       "nom": "Grèves des profs",

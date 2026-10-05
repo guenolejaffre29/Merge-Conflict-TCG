@@ -98,6 +98,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `claude/project-thread-me73dl` · vie et attaque réglées avec les règles du semestre
+- Demande de GornSoup : `npm run equilibrage -- --regler` relancé (4 tours, environ 35 min sur 4 cœurs), 29 personnages changés dans `personnages.json`. Résumé et cartes laissées de côté dans `docs/questions-ouvertes.md`.
+- Appris : le premier joueur reste à 68 % après réglage (400 parties) ; c'est la mort subite, les stats n'y peuvent rien. Sixteven (1 / 1) gagne 70 % mais est au bas de l'échelle : son effet est à revoir.
+
 ### 2026-10-05 · `claude/project-thread-me73dl` · frise du semestre en combat
 - Demande de GornSoup : `FriseSemaines.tsx` au début de la barre du tour, à la place de « Semaine X/10 » : points qui se remplissent, semaine en cours cerclée d'or, semaines à événement en bleu (`COULEUR_EVENEMENT`), case finale des partiels ou 💀. Vérifié dans le navigateur (1280 × 720 et iPhone 13).
 
