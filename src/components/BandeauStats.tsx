@@ -1,19 +1,24 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { useBoosters } from '../boosters/BoostersProvider';
-import { useCollection } from '../collection/CollectionProvider';
-import { useDecks } from '../decks/DecksProvider';
-import { useDefi } from '../defi/DefiProvider';
-import { donnees } from '../donnees';
-import { useHistorique } from '../historique/HistoriqueProvider';
-import { useNotifications } from '../notifications/NotificationsProvider';
-import { statistiques } from '../profil/profil';
-import { estActive, estTerminee } from '../quetes/progression';
-import { useQuetes } from '../quetes/QuetesProvider';
-import { useSucces } from '../succes/SuccesProvider';
-import { TuileStat } from './ui';
+import { useBoosters } from "../boosters/BoostersProvider";
+import { useCollection } from "../collection/CollectionProvider";
+import { useDecks } from "../decks/DecksProvider";
+import { useDefi } from "../defi/DefiProvider";
+import { donnees } from "../donnees";
+import { useHistorique } from "../historique/HistoriqueProvider";
+import { useNotifications } from "../notifications/NotificationsProvider";
+import { statistiques } from "../profil/profil";
+import { estActive, estTerminee } from "../quetes/progression";
+import { useQuetes } from "../quetes/QuetesProvider";
+import { useSucces } from "../succes/SuccesProvider";
+import { RangeeDefilante, TuileStat } from "./ui";
 
-type Tuile = { valeur: string | number; titre: string; icone?: string; or?: boolean };
+type Tuile = {
+  valeur: string | number;
+  titre: string;
+  icone?: string;
+  or?: boolean;
+};
 
 function useCartes() {
   const { personnages, sorts } = donnees();
@@ -35,19 +40,44 @@ export function StatsPrincipales() {
   const { cartesDifferentes, cartesExistantes, exemplaires } = useCartes();
   const maintenant = new Date();
   const actives = quetes.filter((q) => estActive(q, maintenant));
-  const terminees = actives.filter((q) => estTerminee(suivi, q, maintenant)).length;
+  const terminees = actives.filter((q) =>
+    estTerminee(suivi, q, maintenant),
+  ).length;
   const telephone = useWindowDimensions().width < 640;
 
   return (
     <Tuiles
       tuiles={[
-        { valeur: illimite ? '∞' : disponibles, titre: 'Boosters', icone: '✦', or: true },
-        { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes', icone: '▦' },
-        { valeur: exemplaires, titre: 'Exemplaires', icone: '❏' },
-        { valeur: cartesNouvelles.length, titre: 'Nouvelles', icone: '✷', or: cartesNouvelles.length > 0 },
-        { valeur: `${terminees}/${actives.length}`, titre: telephone ? 'Quêtes' : 'Quêtes faites', icone: '★' },
-        { valeur: `${succes.debloques.length}/${listeSucces.length}`, titre: 'Succès', icone: '♛' },
+        {
+          valeur: illimite ? "∞" : disponibles,
+          titre: "Boosters",
+          icone: "✦",
+          or: true,
+        },
+        {
+          valeur: `${cartesDifferentes}/${cartesExistantes}`,
+          titre: "Cartes",
+          icone: "▦",
+        },
+        { valeur: exemplaires, titre: "Exemplaires", icone: "❏" },
+        {
+          valeur: cartesNouvelles.length,
+          titre: "Nouvelles",
+          icone: "✷",
+          or: cartesNouvelles.length > 0,
+        },
+        {
+          valeur: `${terminees}/${actives.length}`,
+          titre: telephone ? "Quêtes" : "Quêtes faites",
+          icone: "★",
+        },
+        {
+          valeur: `${succes.debloques.length}/${listeSucces.length}`,
+          titre: "Succès",
+          icone: "♛",
+        },
       ]}
+      enLigne={telephone}
     />
   );
 }
@@ -61,14 +91,31 @@ export function StatsDuJoueur() {
   return (
     <Tuiles
       tuiles={[
-        { valeur: `${cartesDifferentes}/${cartesExistantes}`, titre: 'Cartes', icone: '▦' },
-        { valeur: exemplaires, titre: 'Exemplaires', icone: '❏' },
-        { valeur: historique.victoires + historique.defaites + historique.aDeux, titre: 'Parties', icone: '⚔' },
-        { valeur: historique.victoires, titre: 'Victoires', icone: '♛', or: true },
-        { valeur: historique.meilleureSerie, titre: 'Record de série', icone: '↗' },
-        { valeur: defisGagnes, titre: 'Défis gagnés', icone: '✦' },
-        { valeur: serieDefi, titre: 'Série du défi', icone: '☀' },
-        { valeur: decks.length, titre: 'Decks', icone: '☰' },
+        {
+          valeur: `${cartesDifferentes}/${cartesExistantes}`,
+          titre: "Cartes",
+          icone: "▦",
+        },
+        { valeur: exemplaires, titre: "Exemplaires", icone: "❏" },
+        {
+          valeur: historique.victoires + historique.defaites + historique.aDeux,
+          titre: "Parties",
+          icone: "⚔",
+        },
+        {
+          valeur: historique.victoires,
+          titre: "Victoires",
+          icone: "♛",
+          or: true,
+        },
+        {
+          valeur: historique.meilleureSerie,
+          titre: "Record de série",
+          icone: "↗",
+        },
+        { valeur: defisGagnes, titre: "Défis gagnés", icone: "✦" },
+        { valeur: serieDefi, titre: "Série du défi", icone: "☀" },
+        { valeur: decks.length, titre: "Decks", icone: "☰" },
       ]}
     />
   );
@@ -76,12 +123,49 @@ export function StatsDuJoueur() {
 
 // Comme dans Figma : 6 tuiles sur une ligne sur grand écran, 3 par ligne sur téléphone ;
 // 8 tuiles : 4 par ligne sur grand écran, 2 par ligne sur téléphone.
-function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
+// `enLigne` : une seule rangée qui défile de côté (page principale sur téléphone, qui tient sans
+// défiler vers le bas).
+function Tuiles({
+  tuiles,
+  enLigne = false,
+}: {
+  tuiles: Tuile[];
+  enLigne?: boolean;
+}) {
   const { width } = useWindowDimensions();
   const telephone = width < 640;
-  const parLigne = tuiles.length % 4 === 0 ? (telephone ? 2 : 4) : telephone ? 3 : tuiles.length;
+  if (enLigne) {
+    return (
+      <RangeeDefilante>
+        {tuiles.map((t) => (
+          <TuileStat
+            key={t.titre}
+            valeur={t.valeur}
+            titre={t.titre}
+            icone={t.icone}
+            or={t.or}
+            compact
+            style={styles.tuileEnLigne}
+          />
+        ))}
+      </RangeeDefilante>
+    );
+  }
+  const parLigne =
+    tuiles.length % 4 === 0
+      ? telephone
+        ? 2
+        : 4
+      : telephone
+        ? 3
+        : tuiles.length;
   return (
-    <View style={[styles.tuiles, tuiles.length === 6 && width >= 1100 && styles.tuilesLarges]}>
+    <View
+      style={[
+        styles.tuiles,
+        tuiles.length === 6 && width >= 1100 && styles.tuilesLarges,
+      ]}
+    >
       {tuiles.map((t) => (
         <TuileStat
           key={t.titre}
@@ -90,7 +174,10 @@ function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
           icone={t.icone}
           or={t.or}
           compact={telephone && parLigne === 3}
-          style={[styles.tuile, { flexBasis: `${Math.floor(100 / parLigne) - 4}%` }]}
+          style={[
+            styles.tuile,
+            { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
+          ]}
         />
       ))}
     </View>
@@ -99,8 +186,8 @@ function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
 
 const styles = StyleSheet.create({
   tuiles: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     columnGap: 12,
     rowGap: 12,
   },
@@ -110,5 +197,8 @@ const styles = StyleSheet.create({
   },
   tuile: {
     minWidth: 0,
+  },
+  tuileEnLigne: {
+    width: 116,
   },
 });

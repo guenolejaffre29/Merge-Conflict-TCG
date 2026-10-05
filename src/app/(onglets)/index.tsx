@@ -52,7 +52,7 @@ export default function Boosters() {
   // Tout tient sans défiler : la scène du sachet prend la place qui reste sous les chiffres.
   const [{ largeur: largeurZone, hauteur: hauteurZone }, setZone] = useState({ largeur: 0, hauteur: 0 });
   const tailleScene = Math.max(
-    220,
+    telephone ? 120 : 220,
     Math.min(560, hauteurZone || 400, (largeurZone || width) - (telephone ? -40 : LARGEUR_CHANCES + 24)),
   );
   const largeurPaquet = tailleScene * PART_DU_SACHET;
@@ -121,7 +121,7 @@ export default function Boosters() {
 
       {/* Le sachet en scène et, sur grand écran, le panneau des chances à côté. */}
       <View
-        style={styles.place}
+        style={[styles.place, telephone && styles.placeTelephone]}
         onLayout={(e) => setZone({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
       >
         <View style={styles.zone}>
@@ -281,6 +281,9 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 0,
     minHeight: 240,
+  },
+  placeTelephone: {
+    minHeight: 120,
   },
   zone: {
     position: 'absolute',

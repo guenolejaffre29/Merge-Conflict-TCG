@@ -94,6 +94,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `claude/mobile-en-ligne-fotxzo` · page principale sans défiler sur téléphone
+- Demande de GornSoup : sur téléphone comme sur PC, la page principale tient sans défiler vers le bas. Les 6 chiffres passent sur une seule rangée qui défile de côté (`enLigne` de `Tuiles` dans `BandeauStats.tsx`), et la scène du sachet peut descendre à 120 de haut (`placeTelephone` dans `index.tsx`). PC inchangé.
+- Vérifié sur le site exporté en émulation téléphone (390 × 664, 360 × 640, 375 × 560, 390 × 844) : rien ne défile vers le bas, la bande des chances reste au-dessus de la barre d'onglets.
+- Reste : Collection, Quêtes et Compte défilent toujours vers le bas (listes longues).
+
 ### 2026-10-05 · `claude/mobile-en-ligne-fotxzo` · site en ligne à l'échelle d'un téléphone
 - Signalé par GornSoup : sur téléphone, le site publié s'affichait à la taille d'un PC (il fallait dézoomer pour ouvrir un booster). Cause : `FondEtoile` (`ImageBackground`) laissait sur le web l'image du ciel à sa taille d'origine (1440 × 900), et le navigateur du téléphone élargissait la page à 1440 de large. Corrigé par `imageStyle` à 100 % et `overflow: 'hidden'` dans `ui.tsx`.
 - Vérifié avec Playwright en iPhone 13 (390 de large) sur le site exporté : page à 390 au lieu de 1440, accueil, ouverture du booster, Collection, Combat, Quêtes, Compte et écran d'invitation à la bonne taille.
