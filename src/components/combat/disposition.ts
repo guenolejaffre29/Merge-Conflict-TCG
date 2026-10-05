@@ -89,9 +89,9 @@ export function disposer(largeur: number, hauteur: number, placesClasse: number,
   const hautMainAdverse = paysage ? HAUTEUR_BARRE : Math.round(Math.max(24, Math.min(40, hauteur * 0.05)));
   const hautBarre = paysage ? 0 : HAUTEUR_BARRE;
   const largeurDos = 44;
-  const largeurMain = Math.round(Math.max(56, Math.min(96, largeur / 5.2, hauteur * 0.13)));
+  const largeurMain = Math.round(Math.max(56, Math.min(paysage ? 140 : 96, largeur / 5.2, hauteur * (paysage ? 0.17 : 0.13))));
   // La main dépasse un peu du bas de l'écran, comme des cartes tenues en main.
-  const hautMain = Math.round(largeurMain * FORMAT_CARTE_JEU * (paysage ? 0.62 : 0.8)) + 14;
+  const hautMain = Math.round(largeurMain * FORMAT_CARTE_JEU * (paysage ? 0.7 : 0.8)) + 14;
 
   const plateau: Rect = {
     x: 0,

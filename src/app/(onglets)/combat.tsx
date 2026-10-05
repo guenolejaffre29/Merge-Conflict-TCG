@@ -176,6 +176,21 @@ export default function Combat() {
   const [annonceFermee, setAnnonceFermee] = useState<string | null>(null);
   // Carte sous la souris (PC) : ses infos s'affichent dans la colonne du journal.
   const [survol, setSurvol] = useState<Survol | null>(null);
+  // La place de la carte survolée arrive dans le repère de la fenêtre : on la ramène au plateau.
+  const tableRef = useRef<View>(null);
+  const survolCarte = useMemo(
+    () => ({
+      montrer: (s: Survol) => {
+        const origine = (tableRef.current as unknown as { getBoundingClientRect?: () => DOMRect } | null)?.getBoundingClientRect?.();
+        setSurvol({
+          ...s,
+          rect: s.rect && origine ? { ...s.rect, x: s.rect.x - origine.left, y: s.rect.y - origine.top } : null,
+        });
+      },
+      cacher: (uid: string) => setSurvol((s) => (s?.uid === uid ? null : s)),
+    }),
+    [],
+  );
   // Défi du jour en cours (null : partie ordinaire), et s'il était déjà gagné au lancement.
   const [defiEnCours, setDefiEnCours] = useState<{
     jour: string;
@@ -1536,9 +1551,7 @@ export default function Combat() {
             premiereNouvelle={scene?.journalAvant ?? partie.journal.length}
           />
         ) : null}
-        {d.journal && !guide && carteSurvolee && survol ? (
-          <ApercuSurvol zone={d.journal} partie={partie} carte={carteSurvolee} rarete={survol.rarete} />
-        ) : null}
+
         {salles}
 
         {/* Pioches (piles face cachée) et défausses (cartes licenciées, face visible). */}
@@ -1626,7 +1639,7 @@ export default function Combat() {
         {/* Sa main, en éventail en bas de l'écran. */}
         {mainMoi.map((c, i) => {
           const p = placesMain[i];
-          const levee = selection === c.uid;
+          const levee = selection === c.uid || survol?.uid === c.uid;
           return (
             <View
               key={c.uid}
@@ -1634,7 +1647,8 @@ export default function Combat() {
                 styles.place,
                 {
                   left: p.x,
-                  top: p.y - (levee ? leveeMain : 0),
+                  // Levée, la carte sort entière du bas de l'écran.
+                  top: levee ? Math.min(p.y - leveeMain, d.hauteur - d.largeurMain * FORMAT_CARTE_JEU - 6) : p.y,
                   zIndex: levee ? 15 : 6 + i,
                   transform: [{ rotate: `${levee ? 0 : p.angle}deg` }],
                 },
@@ -1648,6 +1662,10 @@ export default function Combat() {
         })}
 
         {trajets}
+        {/* Bulle d'infos à côté de la carte survolée (souris). */}
+        {carteSurvolee && survol?.rect && !menu ? (
+          <ApercuSurvol partie={partie} carte={carteSurvolee} ancre={survol.rect} zone={d} />
+        ) : null}
         {menu}
         {animationPose}
 
@@ -1808,6 +1826,7 @@ export default function Combat() {
   return (
     <Fond>
       <View
+        ref={tableRef}
         style={styles.table}
         onLayout={(e) =>
           setTaille({
@@ -1816,7 +1835,7 @@ export default function Combat() {
           })
         }
       >
-        <SurvolCarte.Provider value={setSurvol}>{table}</SurvolCarte.Provider>
+        <SurvolCarte.Provider value={survolCarte}>{table}</SurvolCarte.Provider>
       </View>
     </Fond>
   );

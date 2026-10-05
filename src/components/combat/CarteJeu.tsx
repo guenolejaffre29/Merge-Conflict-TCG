@@ -1,4 +1,4 @@
-import { createContext, Dispatch, SetStateAction, useContext, useEffect, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { aEtat, attaqueAuDe, bonusDeMatiere, CarteEnJeu, Partie } from '../../combat/partie';
@@ -28,8 +28,16 @@ type Props = {
 export { FORMAT_CARTE_JEU };
 
 // Carte survolée à la souris (PC) : l'écran de combat en montre les infos sans qu'on clique.
-export type Survol = { uid: string; rarete: string };
-export const SurvolCarte = createContext<Dispatch<SetStateAction<Survol | null>> | null>(null);
+// `rect` : place de la carte dans la fenêtre du navigateur, pour poser la bulle à côté.
+export type Survol = { uid: string; rarete: string; rect: { x: number; y: number; largeur: number; hauteur: number } | null };
+export const SurvolCarte = createContext<{ montrer: (survol: Survol) => void; cacher: (uid: string) => void } | null>(null);
+
+// Place d'un élément dans la fenêtre (web seulement).
+function rectDe(evenement: unknown): Survol['rect'] {
+  const cible = (evenement as { currentTarget?: { getBoundingClientRect?: () => DOMRect } }).currentTarget;
+  const r = cible?.getBoundingClientRect?.();
+  return r ? { x: r.left, y: r.top, largeur: r.width, hauteur: r.height } : null;
+}
 
 // La carte telle qu'elle est en partie : vie du moment, attaque avec le bonus de matière.
 export function infosEnJeu(partie: Partie, carte: CarteEnJeu): InfosCarte | null {
@@ -93,13 +101,13 @@ export function CarteJeu({
   const survol =
     web && survoler && infos
       ? {
-          onHoverIn: () => survoler({ uid: carte.uid, rarete }),
-          onHoverOut: () => survoler((s) => (s?.uid === carte.uid ? null : s)),
+          onHoverIn: (e: unknown) => survoler.montrer({ uid: carte.uid, rarete, rect: rectDe(e) }),
+          onHoverOut: () => survoler.cacher(carte.uid),
         }
       : {};
   // Une carte qui quitte l'écran sous la souris (licenciée, jouée) n'y laisse pas son aperçu.
   const uid = carte.uid;
-  useEffect(() => () => survoler?.((s) => (s?.uid === uid ? null : s)), [survoler, uid]);
+  useEffect(() => () => survoler?.cacher(uid), [survoler, uid]);
   // Web : clic droit, à la place du menu du navigateur. Téléphone : appui long.
   const clicDroit =
     web && agrandir
