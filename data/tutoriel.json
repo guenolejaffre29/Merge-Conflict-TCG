@@ -36,7 +36,7 @@
       "action": { "type": "poser", "carte": "kamp" }
     },
     {
-      "texte": "Seules les cartes de la salle de classe attaquent. Touche Kamp, « Se déplacer », puis une place de ta salle de classe.",
+      "texte": "Seules les cartes de la salle de classe attaquent. Touche Kamp, puis une place de ta salle de classe.",
       "action": { "type": "avancer", "carte": "kamp" }
     },
     {
@@ -57,11 +57,11 @@
       "texte": "Kamp a perdu de la vie (♥). Une carte qui tombe à 0 part au licenciement, la défausse. Tant que la salle de classe adverse n'est pas vide, on ne peut pas attaquer sa moyenne."
     },
     {
-      "texte": "Débarrasse-toi de Lalande : touche Kamp, « Attaquer », puis Lalande.",
+      "texte": "Débarrasse-toi de Lalande : touche Kamp, puis Lalande.",
       "action": { "type": "attaquer", "carte": "kamp", "cible": "lalande" }
     },
     {
-      "texte": "Chaque prof a un effet, une fois par partie, même depuis la salle des profs. Touche Bouchelaghem, puis « Jouer l’effet ».",
+      "texte": "Chaque prof a un effet, une fois par partie, même depuis la salle des profs. Touche Bouchelaghem, puis « Jouer l’effet » sur sa carte, là où son effet est écrit.",
       "action": { "type": "effet", "carte": "bouchelaghem" }
     },
     {
@@ -84,11 +84,11 @@
       "ordinateur": [{ "type": "finir_tour" }]
     },
     {
-      "texte": "Sa salle de classe est vide : touche Kamp, « Attaquer », puis la moyenne adverse.",
+      "texte": "Sa salle de classe est vide : touche Kamp, puis la moyenne adverse.",
       "action": { "type": "attaquer", "carte": "kamp", "cible": "moyenne" }
     },
     {
-      "texte": "Les sorts se jouent depuis la main. Touche « Lendemain de soirée », puis « Jouer le sort » : -2 de moyenne adverse.",
+      "texte": "Les sorts se jouent depuis la main. Touche « Lendemain de soirée », puis « Jouer le sort » sur sa carte : -2 de moyenne adverse.",
       "action": { "type": "sort", "carte": "lendemain-de-soiree" }
     }
   ],

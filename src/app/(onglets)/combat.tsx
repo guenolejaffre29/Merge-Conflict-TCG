@@ -36,7 +36,7 @@ import {
   Trajet,
 } from '../../components/combat/Animations';
 import { ApercuSurvol } from '../../components/combat/ApercuSurvol';
-import { CarteJeu, etatsDeCarte, PlaceVide, Surbrillance, Survol, SurvolCarte } from '../../components/combat/CarteJeu';
+import { CarteJeu, PlaceVide, Surbrillance, Survol, SurvolCarte } from '../../components/combat/CarteJeu';
 import { CLE_MOYENNE, clePlace } from '../../components/combat/cibles';
 import {
   centre,
@@ -48,7 +48,7 @@ import {
 } from '../../components/combat/disposition';
 import { FORMAT_CARTE_JEU } from '../../components/combat/formats';
 import { actionsDuGeste, Geste, gestesPossibles, LIBELLES_GESTES } from '../../components/combat/gestes';
-import { MenuCarte, OptionMenu } from '../../components/combat/MenuCarte';
+import { MenuCarte } from '../../components/combat/MenuCarte';
 import { AvertissementEffet } from '../../components/combat/AvertissementEffet';
 import { FriseSemaines } from '../../components/combat/FriseSemaines';
 import { Journal } from '../../components/combat/Journal';
@@ -840,8 +840,8 @@ export default function Combat() {
   };
 
   const choisir = (uid: string | null) => {
-    // Toucher la carte choisie après un geste rouvre son menu ; sinon elle est lâchée.
-    setSelection(uid === selection && geste === null ? null : uid);
+    // Toucher de nouveau la carte choisie la lâche.
+    setSelection(uid === selection ? null : uid);
     setGeste(null);
   };
 
@@ -928,7 +928,13 @@ export default function Combat() {
         ? `${nomJoueur(partie.actif)} joue…`
         : pose
           ? ''
-          : posable
+          : carteChoisie && aMoiCarte && peutChoisir && actionsCarte.length === 0
+            ? guide
+              ? 'Pas maintenant : suis la consigne'
+              : dansMain
+                ? (raisonInterdite(partie, { type: carteChoisie.genre === 'sort' ? 'sort' : 'poser', carte: carteChoisie.uid }) ?? '').replace(/\.$/, '')
+                : 'Rien à faire avec cette carte pour l’instant'
+            : posable
             ? 'Choisis une place en salle des profs'
             : parCible.size > 0
               ? 'Touche une cible'
@@ -973,12 +979,28 @@ export default function Combat() {
       return null;
     };
 
+    // Bouton posé sur la zone de l'effet de la carte choisie : jouer son effet, ou son sort quand
+    // il n'a pas de cible à toucher.
+    const boutonEffet =
+      !carteChoisie || !aMoiCarte || !peutChoisir || pose || fin
+        ? undefined
+        : dansMain
+          ? gesteActif === 'sort' && parCible.size === 0 && enBoutons.length === 1
+            ? { libelle: LIBELLES_GESTES.sort, onPress: () => faire(enBoutons[0]) }
+            : undefined
+          : gestesPossibles(actionsCarte).includes('effet')
+            ? {
+                libelle: geste === 'effet' ? 'Annuler' : LIBELLES_GESTES.effet,
+                actif: geste === 'effet',
+                onPress: () => choisirGeste('effet'),
+              }
+            : undefined;
+
     const carte = (c: CarteEnJeu, indice: 0 | 1, largeur: number, choisissable: boolean) => {
       const cible = parCible.has(c.uid);
       const surbrillance: Surbrillance =
         cible ? 'cible' : selection === c.uid ? 'selection' : carteGuidee === c.uid ? 'cible' : null;
-      // On peut aussi toucher une carte adverse pour lire son effet.
-      const onPress = cible ? () => viser(c.uid) : choisissable || indice !== moi ? () => choisir(c.uid) : undefined;
+      const onPress = cible ? () => viser(c.uid) : choisissable ? () => choisir(c.uid) : undefined;
       return (
         <CarteAnimee scene={scene} uid={c.uid} vers={vers(indice)} largeur={largeur}>
           <CarteJeu
@@ -989,6 +1011,7 @@ export default function Combat() {
             surbrillance={surbrillance}
             attenuee={selection !== null && parCible.size > 0 && !cible && selection !== c.uid}
             onPress={onPress}
+            boutonEffet={selection === c.uid ? boutonEffet : undefined}
           />
         </CarteAnimee>
       );
@@ -1210,70 +1233,13 @@ export default function Combat() {
       );
     };
 
-    // Menu de la carte choisie : son nom, son effet, et ce qu'elle peut faire.
+    // Plus de menu au clic : la carte choisie montre ses cibles (déplacement, attaque) et, si elle a
+    // un effet ou un sort à jouer, un bouton sur la zone de son effet. Le menu ne s'ouvre que pour
+    // choisir entre plusieurs options d'un effet ou d'un sort.
     let menu = null;
-    // Une fois le geste choisi, le menu se range pour laisser voir les cibles (toucher la carte le rouvre).
-    const menuRange = geste !== null && parCible.size > 0 && !dansMain;
-    const rectChoisie =
-      carteChoisie && !pose && !fin && !menuRange && !(aMoi && reaction) ? rectDe(carteChoisie.uid) : null;
-    if (carteChoisie && rectChoisie) {
-      const texteEffet = textes.get(carteChoisie.idCarte) ?? null;
-      const effet =
-        carteChoisie.genre === 'sort'
-          ? texteEffet
-          : carteChoisie.nomEffet
-            ? `« ${carteChoisie.nomEffet} »${texteEffet ? ` : ${texteEffet}` : ''}${!carteChoisie.regle ? ' (pas encore programmé)' : ''}`
-            : null;
-      const etats = etatsDeCarte(partie, carteChoisie);
-      const texte = [effet, etats.length > 0 ? etats.join(' · ') : null].filter(Boolean).join('\n');
-      let options: OptionMenu[] = [];
-      let note: string | null = null;
-      if (aMoiCarte && peutChoisir) {
-        if (dansMain && carteChoisie.genre === 'sort') {
-          options = enBoutons.map((a) => ({
-            libelle: enBoutons.length > 1 ? libelleAction(partie, a) : LIBELLES_GESTES.sort,
-            onPress: () => faire(a),
-          }));
-          note =
-            parCible.size > 0
-              ? 'Touche une cible en surbrillance.'
-              : enBoutons.length === 0
-                ? raisonInterdite(partie, {
-                    type: 'sort',
-                    carte: carteChoisie.uid,
-                  })
-                : null;
-        } else if (dansMain) {
-          note = posable
-            ? `Touche une place libre de ta salle des profs${partie.joueurs[moi].premierePoseGratuite ? ' (pose gratuite)' : ''}.`
-            : raisonInterdite(partie, {
-                type: 'poser',
-                carte: carteChoisie.uid,
-              });
-        } else {
-          const gestes = gestesPossibles(actionsCarte);
-          options = gestes.map((g) => ({
-            libelle: LIBELLES_GESTES[g],
-            actif: geste === g,
-            onPress: () => choisirGeste(g),
-          }));
-          if (geste === 'effet' && enBoutons.length > 1) {
-            options.push(
-              ...enBoutons.map((a) => ({
-                libelle: libelleAction(partie, a),
-                onPress: () => faire(a),
-              })),
-            );
-          }
-          note =
-            gestes.length === 0
-              ? 'Rien à faire pour l’instant.'
-              : parCible.size > 0
-                ? 'Touche une cible en surbrillance.'
-                : null;
-        }
-      }
-      if (guide && aMoiCarte && peutChoisir && actionsCarte.length === 0) note = 'Pas maintenant : suis la consigne.';
+    const rectChoisie = carteChoisie && !pose && !fin && !(aMoi && reaction) ? rectDe(carteChoisie.uid) : null;
+    const optionsEnMenu = aMoiCarte && peutChoisir && enBoutons.length > 1 && (gesteActif === 'effet' || gesteActif === 'sort');
+    if (carteChoisie && rectChoisie && optionsEnMenu) {
       menu = (
         <MenuCarte
           carte={rectChoisie}
@@ -1282,9 +1248,7 @@ export default function Combat() {
           auDessus={dansMain}
           aGauche={rectChoisie.x + rectChoisie.largeur / 2 < d.largeur / 2}
           titre={carteChoisie.nom}
-          texte={texte || null}
-          note={note}
-          options={options}
+          options={enBoutons.map((a) => ({ libelle: libelleAction(partie, a), onPress: () => faire(a) }))}
         />
       );
     }

@@ -98,6 +98,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-05 · `main` · clic direct sur les cartes, bouton d'effet, marqueurs en pastilles
+- Demande de GornSoup : plus de coche ✓ sur une carte qui a attaqué. Les autres états sont des pastilles de couleur en colonne sur le bord droit de l'illustration (`MARQUEURS` dans `CarteJeu.tsx`).
+- Plus de menu de détail au clic (le survol suffit) : toucher sa carte allume ses places et cibles, on touche directement celle qu'on veut. « Jouer l'effet » (ou « Jouer le sort » sans cible) est un bouton posé sur la zone de l'effet de la carte (`boutonEffet`). `MenuCarte` ne sert plus qu'à choisir entre plusieurs options. Les cartes adverses ne se « choisissent » plus. Textes de `data/tutoriel.json` et `docs/graphisme.md` mis à jour.
+- Vérifié dans le navigateur (partie guidée, 1280 × 720) : pose, déplacement, attaque directe, effet de Bouchelaghem. Appris : Metro ne voit pas toujours les fichiers modifiés sur ce PC, relancer Expo avec `--clear` après une modification.
+
 ### 2026-10-05 · `main` · Merciol et Papa Nours, les plus fortes du jeu
 - Demande de GornSoup : leurs effets (« Il est juste costaud », « Il est encore plus costaud ») veulent dire les stats les plus hautes du jeu. Merciol 6 / 3, Papa Nours 8 / 3 (vie du document ; attaque 3 alors que le maximum des autres est 2). Écart retiré de `docs/questions-ouvertes.md`.
 - Simulé ensuite (400 parties, deck avec 2 exemplaires contre le même sans) : Merciol 6 / 3 gagnait 71 %, 6 / 2 gagne 61 % ; Papa Nours 8 / 3 gagne 76 %. Choix de GornSoup : Merciol 6 / 2 (Commune, vite en double), Papa Nours reste 8 / 3 (Alternative seulement, rare).

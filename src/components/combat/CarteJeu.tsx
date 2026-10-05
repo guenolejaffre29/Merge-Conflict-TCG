@@ -23,6 +23,8 @@ type Props = {
   // Carte grisée : elle ne peut pas servir pour ce qu'on est en train de faire.
   attenuee?: boolean;
   onPress?: () => void;
+  // Bouton posé sur la zone de l'effet (carte choisie) : jouer l'effet ou le sort.
+  boutonEffet?: { libelle: string; actif?: boolean; onPress: () => void };
 };
 
 export { FORMAT_CARTE_JEU };
@@ -74,8 +76,11 @@ export function CarteJeu({
   surbrillance = null,
   attenuee = false,
   onPress,
+  boutonEffet,
 }: Props) {
   const f = largeur / 100;
+  // Échelle du gabarit de la carte (260 de large), pour placer marqueurs et bouton sur son dessin.
+  const g = largeur / GABARIT.largeur;
   const rayon = GABARIT.rayonCarte * (largeur / GABARIT.largeur);
   // Bonus de matière : un voisin de salle de classe qui enseigne la même matière.
   const proprietaire = partie.joueurs.find((j) => j.salleDeClasse.some((c) => c?.uid === carte.uid));
@@ -119,16 +124,15 @@ export function CarteJeu({
           },
         }
       : {};
-  const icones = [
-    aEtat(partie, carte, 'endormie') && '💤',
-    aEtat(partie, carte, 'immunisee') && '🛡',
-    aEtat(partie, carte, 'sans_effet') && '⊘',
-    aEtat(partie, carte, 'condamnee') && '⚖',
-    aEtat(partie, carte, 'vol_de_vie') && '🩸',
-    attaqueAuDe(carte) !== null && '🎲',
-    bonus > 0 && '📚',
-    carte.aAttaque && '✓',
-  ].filter(Boolean);
+  // Marqueurs d'état, chacun dans une pastille de sa couleur.
+  const marqueurs = MARQUEURS.filter((m) =>
+    m.etat === 'de' ? attaqueAuDe(carte) !== null : m.etat === 'matiere' ? bonus > 0 : aEtat(partie, carte, m.etat),
+  );
+  const pastille = Math.max(13, 30 * g);
+  // Haut de l'illustration et de la zone de l'effet, d'après le gabarit.
+  const bord = (GABARIT.cadre + GABARIT.marge) * g;
+  const hautIllustration = bord + (GABARIT.entete.hauteur + GABARIT.espace) * g;
+  const hautEffet = hautIllustration + (GABARIT.illustration.hauteur + GABARIT.espace) * g;
 
   return (
     <Pressable
@@ -151,10 +155,49 @@ export function CarteJeu({
           <CarteVisuelle carte={infos} rarete={rarete} largeur={largeur} agrandissable={false} />
         </CarteInclinable>
       ) : null}
-      {icones.length > 0 ? (
-        <View style={[styles.etats, { top: largeur * 0.36, borderRadius: 6 * f, paddingHorizontal: 4 * f }]}>
-          <Text style={{ fontSize: Math.max(8, 11 * f) }}>{icones.join(' ')}</Text>
+      {marqueurs.length > 0 ? (
+        <View style={[styles.etats, { top: hautIllustration + 4 * g, right: bord + 4 * g, gap: 4 * g }]}>
+          {marqueurs.map((m) => (
+            <View
+              key={m.etat}
+              style={[
+                styles.marqueur,
+                { width: pastille, height: pastille, borderRadius: pastille / 2, backgroundColor: m.couleur },
+              ]}
+            >
+              <Text style={[styles.marqueurTexte, { fontSize: pastille * 0.58 }]}>{m.symbole}</Text>
+            </View>
+          ))}
         </View>
+      ) : null}
+      {boutonEffet ? (
+        <Pressable
+          onPress={boutonEffet.onPress}
+          accessibilityRole="button"
+          accessibilityLabel={boutonEffet.libelle}
+          style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+            styles.zoneEffet,
+            {
+              top: hautEffet,
+              left: bord,
+              right: bord,
+              bottom: bord + (GABARIT.pied.hauteur + GABARIT.espace) * g,
+              borderRadius: GABARIT.effet.rayon * g,
+            },
+            boutonEffet.actif && styles.zoneEffetActive,
+            (pressed || hovered) && styles.zoneEffetSurvolee,
+          ]}
+        >
+          <View style={[styles.boutonEffet, boutonEffet.actif && styles.boutonEffetActif]}>
+            <Text
+              style={[styles.boutonEffetTexte, boutonEffet.actif && styles.boutonEffetTexteActif, { fontSize: Math.max(9, 13 * g) }]}
+              numberOfLines={1}
+            >
+              {boutonEffet.actif ? '' : '▶ '}
+              {boutonEffet.libelle}
+            </Text>
+          </View>
+        </Pressable>
       ) : null}
       {/* En dessous de 80 de large, la carte de la Collection n'a plus son en-tête : on garde
           l'attaque et la vie lisibles en bas. */}
@@ -175,6 +218,17 @@ export function CarteJeu({
     </Pressable>
   );
 }
+
+// Marqueurs d'état affichés sur le bord droit de l'illustration.
+const MARQUEURS: { etat: Parameters<typeof aEtat>[2] | 'de' | 'matiere'; symbole: string; couleur: string }[] = [
+  { etat: 'endormie', symbole: 'z', couleur: '#4C6FD6' },
+  { etat: 'immunisee', symbole: '🛡', couleur: '#2FA98C' },
+  { etat: 'sans_effet', symbole: '⊘', couleur: '#7A7488' },
+  { etat: 'condamnee', symbole: '⚖', couleur: '#C2412D' },
+  { etat: 'vol_de_vie', symbole: '🩸', couleur: '#8E1F4A' },
+  { etat: 'de', symbole: '🎲', couleur: '#D99A2B' },
+  { etat: 'matiere', symbole: '📚', couleur: '#8A5BD6' },
+];
 
 // Place libre de la salle de classe ; en surbrillance quand on peut y envoyer la carte choisie.
 export function PlaceVide({
@@ -223,12 +277,51 @@ const styles = StyleSheet.create({
   },
   etats: {
     position: 'absolute',
-    alignSelf: 'center',
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    backgroundColor: 'rgba(20,8,28,0.78)',
     pointerEvents: 'none',
+  },
+  marqueur: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.85)',
+    boxShadow: '0px 1px 4px rgba(0,0,0,0.6)',
+  },
+  marqueurTexte: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    textAlign: 'center',
+  },
+  zoneEffet: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: couleurs.orClair,
+    backgroundColor: 'rgba(20,8,28,0.35)',
+  },
+  zoneEffetActive: {
+    borderColor: couleurs.rouge,
+  },
+  zoneEffetSurvolee: {
+    backgroundColor: 'rgba(216,169,59,0.25)',
+  },
+  boutonEffet: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: couleurs.or,
+    boxShadow: '0px 2px 8px rgba(0,0,0,0.5)',
+  },
+  boutonEffetActif: {
+    backgroundColor: couleurs.rouge,
+  },
+  boutonEffetTexte: {
+    color: couleurs.encre,
+    fontWeight: '900',
+  },
+  boutonEffetTexteActif: {
+    color: '#FFFFFF',
   },
   stats: {
     position: 'absolute',
