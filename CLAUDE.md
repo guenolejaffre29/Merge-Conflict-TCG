@@ -98,6 +98,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-06 · `claude/project-thread-wyirza` · decks avec des cartes qu'on n'a plus
+- Signalé par GornSoup : « Fleurquin : le deck en demande 1, tu en possèdes 0 ». Les decks ont été gardés à la remise à zéro du 2026-10-05, mais l'éditeur n'affichait que les cartes possédées : impossible de retirer celles perdues. Elles restent maintenant affichées dans la grille (avec −), et un bouton « Retirer les cartes que tu n'as plus » (`garderLesCartesPossedees()` de `src/decks/decks.ts`, testé) ramène le deck à la collection.
+
 ### 2026-10-06 · `claude/project-thread-wyirza` · cartes entières dans l'éditeur de deck
 - Signalé par GornSoup : dans la sélection des cartes d'un deck (`decks.tsx`), les cartes étaient en `miniature` (illustration qui remplit tout, pas d'effet). Elles sont maintenant dessinées comme dans la Collection (cadre, illustration, effet, pied), 5 par ligne sur PC au lieu de 6. L'aperçu en éventail de la liste des decks reste en miniature (48 de large).
 - Vérifié dans le navigateur (1280 × 800 et iPhone 13) avec une collection d'essai. La source des images n'est pas touchée (fil des illustrations Figma).
