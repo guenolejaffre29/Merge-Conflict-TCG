@@ -160,7 +160,7 @@ export default function Collection() {
                 // Carte pas encore découverte dans cette rareté : floutée.
                 <View style={[styles.absente, Platform.OS === 'android' && styles.floueAndroid]}>
                   <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
-                  <BlurView intensity={28} tint="dark" style={styles.flou} />
+                  <BlurView intensity={60} tint="dark" style={styles.flou} />
                 </View>
               )}
               {exemplaires > 0 ? (
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   },
   // Sur Android, le flou de BlurView demande une vue cible : le filtre de style fait le travail.
   floueAndroid: {
-    filter: 'blur(6px)',
+    filter: 'blur(12px)',
   },
   possedee: {
     borderRadius: 8,

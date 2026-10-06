@@ -6,12 +6,14 @@ Lancer : python3 outils/illustrations-figma.py DOSSIER_DES_IMAGES_BRUTES
 Le dossier contient les images d'origine posées dans Figma (calque « Illustration – image »),
 chacune nommée par son empreinte SHA-1 : c'est l'« imageHash » de Figma. Pour chaque carte,
 outils/illustrations-figma.txt donne le cadrage relevé dans Figma :
-- forme `commune` : l'arche ou le cadre de la Commune (546 × 370), repris tel quel en Holographique ;
-- forme `plein` : la Full Art (594 × 844), image sur toute la carte ;
+- forme `commune` : le cadre de l'illustration (546 × 370, ou l'arche des sorts) : Commune et
+  Holographique (même cadrage), ou Alternative ;
+- forme `plein` : image sur toute la carte (594 × 844) : Full Art, Alternative Full Art, Secrète
+  et Légendaire (une carte n'a jamais deux de ces raretés à la fois) ;
 - mode FILL (l'image couvre le calque, centrée) ou CROP (`a`, `tx`, `d`, `ty` : partie de l'image
   montrée, en fraction de sa largeur et de sa hauteur) ;
 - position et taille du calque (x, y, w, h) dans son cadre (pw, ph), qui coupe ce qui dépasse.
-Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg, puis
+Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg (plein), puis
 src/components/carte/illustrationsFigma.ts. Après une modification dans Figma : relever le
 nouveau cadrage (use_figma, `imageTransform` du calque), mettre à jour le .txt et relancer.
 """
@@ -96,13 +98,13 @@ def main():
         '// Fichier écrit par outils/illustrations-figma.py : ne pas modifier à la main.\n'
         '// Illustrations du fichier Figma des cartes (calque « Illustration – image »).\n\n'
         "import type { ImageSourcePropType } from 'react-native';\n\n"
-        '// Cadrage de la Commune, repris en Holographique.\n'
+        '// Illustration dans un cadre : Commune, Holographique (même cadrage) et Alternative.\n'
         + table('ILLUSTRATIONS_COMMUNE', faites['commune'], '')
-        + '\n// Cadrage de la Full Art (toute la carte).\n'
+        + '\n// Illustration sur toute la carte : Full Art, Alternative Full Art, Secrète et Légendaire.\n'
         + table('ILLUSTRATIONS_FULL_ART', faites['plein'], '-full-art'),
         encoding='utf-8',
     )
-    print(f"{len(faites['commune'])} communes, {len(faites['plein'])} full art.")
+    print(f"{len(faites['commune'])} dans un cadre, {len(faites['plein'])} pleines.")
 
 
 if __name__ == '__main__':

@@ -123,7 +123,8 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
       ) : (
         <Ciel largeur={largeurCiel} hauteur={hauteurCiel} points={pts} halo={{ x: etoile.x + etoile.t / 2, y: etoile.y + etoile.t / 2 }} />
       )}
-      {holo ? <Holo opacite={plein ? 0.5 : 0.55} /> : null}
+      {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup). */}
+      {holo ? <Holo opacite={(plein ? 0.5 : 0.55) * (enLigne || image ? 0.35 : 1)} /> : null}
       {!enLigne && !image ? (
         <View style={{ position: 'absolute', left: s(etoile.x), top: s(etoile.y) }}>
           <Etincelle taille={s(etoile.t)} couleur="#FFFFFF" opacite={0.75} />

@@ -395,7 +395,10 @@ function Illustration({
           ) : null}
         </>
       )}
-      {style.holo ? <Holo couleurs={style.holo} opacite={style.opaciteHolo} /> : null}
+      {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup). */}
+      {style.holo ? (
+        <Holo couleurs={style.holo} opacite={enLigne || image ? style.opaciteHolo * 0.35 : style.opaciteHolo} />
+      ) : null}
     </View>
   );
 }
