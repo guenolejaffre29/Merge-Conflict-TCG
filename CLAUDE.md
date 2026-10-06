@@ -98,6 +98,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-06 · `claude/project-thread-wyirza` · cartes entières dans l'éditeur de deck
+- Signalé par GornSoup : dans la sélection des cartes d'un deck (`decks.tsx`), les cartes étaient en `miniature` (illustration qui remplit tout, pas d'effet). Elles sont maintenant dessinées comme dans la Collection (cadre, illustration, effet, pied), 5 par ligne sur PC au lieu de 6. L'aperçu en éventail de la liste des decks reste en miniature (48 de large).
+- Vérifié dans le navigateur (1280 × 800 et iPhone 13) avec une collection d'essai. La source des images n'est pas touchée (fil des illustrations Figma).
+
 ### 2026-10-06 · `claude/project-thread-1z0r38` · illustrations des communes sur holo et full art (Figma)
 - Demande de GornSoup : chaque commune illustrée dans Figma (calque « Illustration – image ») a maintenant la même image en Holographique (copie exacte, même cadrage) et en Full Art (recadrée pour remplir 594 × 844 sans déformer : même centre que la commune, environ 1,4 fois plus grand pour les profs, comme le Staddon Full Art fait à la main ; à l'échelle de la commune pour les sorts). 14 profs et 29 sorts ; Kamp et Staddon déjà faits à la main laissés tels quels. Alternatives et secrètes pas touchées.
 - Restent sans illustration : profs Tonin, Godin, Roirand, Tuffigo, Fleurquin, Lemaître, Lamari, Ndreveloarisoa, Lelain, Quilan ; sorts Absence injustifiée, Absence justifiée, Intervenant de com, Kiosque pour Florence Henry. L'instance Kamp (Holographique) est cachée et vide.

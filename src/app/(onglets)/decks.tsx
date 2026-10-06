@@ -161,7 +161,7 @@ export default function Decks() {
   const possedees = [...personnages, ...sorts].filter((c) => nombreExemplaires(collection, c.id) > 0);
   const trouvees = chercherCartes(possedees, recherche);
   const largeurUtile = Math.min(width, 900) - 32;
-  const parLigne = largeurUtile > 700 ? 6 : largeurUtile > 480 ? 4 : 3;
+  const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 480 ? 4 : 3;
   const largeurTuile = (largeurUtile - (parLigne - 1) * 10) / parLigne;
 
   return (
@@ -241,7 +241,6 @@ export default function Decks() {
                     carte={infos}
                     rarete={plusHauteRarete(collection, carte.id, ordreRaretes) ?? 'Commune'}
                     largeur={largeurTuile}
-                    miniature
                   />
                 ) : null}
                 {dansLeDeck > 0 ? (
