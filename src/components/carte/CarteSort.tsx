@@ -3,10 +3,10 @@
 // et effet centré. Trois versions : Commune, Holographique (reflet sur l'arche) et Full Art
 // (l'illustration couvre toute la carte).
 
-import { Image as ImageEnLigne } from 'expo-image';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useId } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient as Degrade, Polygon, RadialGradient, Stop } from 'react-native-svg';
 
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
@@ -14,7 +14,7 @@ import { STYLES_TYPE_SORT } from '../../theme/theme';
 import { avecOpacite } from './decor';
 import { Etincelle, IconeCategorie } from './dessins';
 import { GABARIT } from './gabarit';
-import { illustrationDe } from './illustrations';
+import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { EFFET_A_ECRIRE, InfosCarte } from './infosCarte';
 
 type Props = {
@@ -92,7 +92,7 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
   const s = (v: number) => v * f;
   // Illustration envoyée depuis l'éditeur de cartes, sinon celle d'assets/, sinon l'étoile.
   const enLigne = useIllustrationEnLigne(carte.id);
-  const image = illustrationDe(carte.id);
+  const image = illustrationDe(carte.id, rarete);
 
   const [tNom, lNom] = tailleNomSort(carte.nom);
   const nomTaille = Math.max(petit ? 4 : 5, Math.min(tNom * f, (426 * f * 2) / (carte.nom.length * 0.64)));
@@ -112,14 +112,14 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
     <>
       <LinearGradient colors={CIEL} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
       {enLigne ? (
-        <ImageEnLigne
+        <Image
           source={{ uri: enLigne.image }}
           contentFit="cover"
           contentPosition={{ top: `${enLigne.haut}%`, left: '50%' }}
-          style={StyleSheet.absoluteFill}
+          style={IMAGE_PLEINE}
         />
       ) : image ? (
-        <Image source={image} resizeMode="cover" style={StyleSheet.absoluteFill} />
+        <Image source={image} contentFit="cover" style={IMAGE_PLEINE} />
       ) : (
         <Ciel largeur={largeurCiel} hauteur={hauteurCiel} points={pts} halo={{ x: etoile.x + etoile.t / 2, y: etoile.y + etoile.t / 2 }} />
       )}

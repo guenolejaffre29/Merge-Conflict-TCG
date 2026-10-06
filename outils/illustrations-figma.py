@@ -1,0 +1,109 @@
+"""Recadre les illustrations du fichier Figma des cartes pour le jeu (assets/cartes/).
+
+Lancer : python3 outils/illustrations-figma.py DOSSIER_DES_IMAGES_BRUTES
+(Pillow nécessaire : python3 -m pip install pillow)
+
+Le dossier contient les images d'origine posées dans Figma (calque « Illustration – image »),
+chacune nommée par son empreinte SHA-1 : c'est l'« imageHash » de Figma. Pour chaque carte,
+outils/illustrations-figma.txt donne le cadrage relevé dans Figma :
+- forme `commune` : l'arche ou le cadre de la Commune (546 × 370), repris tel quel en Holographique ;
+- forme `plein` : la Full Art (594 × 844), image sur toute la carte ;
+- mode FILL (l'image couvre le calque, centrée) ou CROP (`a`, `tx`, `d`, `ty` : partie de l'image
+  montrée, en fraction de sa largeur et de sa hauteur) ;
+- position et taille du calque (x, y, w, h) dans son cadre (pw, ph), qui coupe ce qui dépasse.
+Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg, puis
+src/components/carte/illustrationsFigma.ts. Après une modification dans Figma : relever le
+nouveau cadrage (use_figma, `imageTransform` du calque), mettre à jour le .txt et relancer.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+RACINE = Path(__file__).resolve().parent.parent
+SORTIE = RACINE / 'assets' / 'cartes'
+CODE = RACINE / 'src' / 'components' / 'carte' / 'illustrationsFigma.ts'
+QUALITE = 80
+
+
+def lire_manifeste():
+    lignes = (RACINE / 'outils' / 'illustrations-figma.txt').read_text(encoding='utf-8').splitlines()
+    for ligne in lignes:
+        if not ligne.strip() or ligne.startswith('#'):
+            continue
+        id_, forme, empreinte, mode, *nombres = ligne.split('|')
+        a, tx, d, ty, x, y, w, h, pw, ph = (float(n) for n in nombres)
+        yield dict(id=id_, forme=forme, empreinte=empreinte, mode=mode,
+                   a=a, tx=tx, d=d, ty=ty, x=x, y=y, w=w, h=h, pw=pw, ph=ph)
+
+
+def visible(c):
+    """Partie du calque visible dans son cadre, en fraction du calque (gauche, haut, droite, bas)."""
+    return (
+        max(0, -c['x']) / c['w'],
+        max(0, -c['y']) / c['h'],
+        min(c['w'], c['pw'] - c['x']) / c['w'],
+        min(c['h'], c['ph'] - c['y']) / c['h'],
+    )
+
+
+def recadrer(image, c, echelle=1.5):
+    """L'illustration telle que Figma la montre dans son cadre, à `echelle` fois sa taille."""
+    image = image.convert('RGB')
+    W, H = image.size
+    g, t, d, b = visible(c)
+    taille = (round((d - g) * c['w'] * echelle), round((b - t) * c['h'] * echelle))
+    if c['mode'] == 'FILL':
+        # L'image couvre le calque, centrée.
+        k = max(c['w'] / W, c['h'] / H)
+        a, d_ = c['w'] / (W * k), c['h'] / (H * k)
+        tx, ty = (1 - a) / 2, (1 - d_) / 2
+    else:
+        a, d_, tx, ty = c['a'], c['d'], c['tx'], c['ty']
+    boite = [(tx + g * a) * W, (ty + t * d_) * H, (tx + d * a) * W, (ty + b * d_) * H]
+    # Figma laisse vide ce qui sort de l'image (quelques pixels au plus ici) : on reste dedans.
+    boite = [min(max(v, 0), m) for v, m in zip(boite, (W, H, W, H))]
+    return image.resize(taille, Image.LANCZOS, box=tuple(boite))
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    brutes = {f.name: f for f in Path(sys.argv[1]).iterdir() if f.is_file()}
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    faites = {'commune': [], 'plein': []}
+    for c in lire_manifeste():
+        trouvees = [f for nom, f in brutes.items() if nom.startswith(c['empreinte'])]
+        if not trouvees:
+            print(f"Image absente pour {c['id']} ({c['forme']}) : {c['empreinte']}…")
+            continue
+        image = Image.open(trouvees[0])
+        nom = c['id'] + ('-full-art' if c['forme'] == 'plein' else '') + '.jpg'
+        recadrer(image, c).save(SORTIE / nom, quality=QUALITE, optimize=True, progressive=True)
+        faites[c['forme']].append(c['id'])
+        print(f"{nom} ← {image.size[0]} × {image.size[1]}")
+
+    def table(nom, ids, suffixe):
+        def cle(i):
+            return i if re.fullmatch(r'[A-Za-z_$][\w$]*', i) else f"'{i}'"
+
+        lignes = [f"  {cle(i)}: require('../../../assets/cartes/{i}{suffixe}.jpg')," for i in sorted(ids)]
+        return f'export const {nom}: Record<string, ImageSourcePropType> = {{\n' + '\n'.join(lignes) + '\n};\n'
+
+    CODE.write_text(
+        '// Fichier écrit par outils/illustrations-figma.py : ne pas modifier à la main.\n'
+        '// Illustrations du fichier Figma des cartes (calque « Illustration – image »).\n\n'
+        "import type { ImageSourcePropType } from 'react-native';\n\n"
+        '// Cadrage de la Commune, repris en Holographique.\n'
+        + table('ILLUSTRATIONS_COMMUNE', faites['commune'], '')
+        + '\n// Cadrage de la Full Art (toute la carte).\n'
+        + table('ILLUSTRATIONS_FULL_ART', faites['plein'], '-full-art'),
+        encoding='utf-8',
+    )
+    print(f"{len(faites['commune'])} communes, {len(faites['plein'])} full art.")
+
+
+if __name__ == '__main__':
+    main()

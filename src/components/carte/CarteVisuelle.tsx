@@ -1,7 +1,7 @@
-import { Image as ImageEnLigne } from 'expo-image';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
-import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
@@ -10,7 +10,7 @@ import { useCarteEnGrand } from './contexteCarteEnGrand';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
-import { illustrationDe } from './illustrations';
+import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { initiales, InfosCarte } from './infosCarte';
 
 type Props = {
@@ -244,7 +244,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
       accessibilityLabel={`${carte.nom}, ${rarete}`}
     >
       <LinearGradient colors={style.corps} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.interieur, { borderRadius: rayon }]}>
-        {plein ? <Illustration carte={carte} style={style} f={f} plein /> : <FondDecor style={style} />}
+        {plein ? <Illustration carte={carte} rarete={rarete} style={style} f={f} plein /> : <FondDecor style={style} />}
         {plein && style.voile ? <Voiles couleur={style.voile} /> : null}
         <View style={[styles.contenu, { padding: (petit ? 4 : G.marge) * f, gap: G.espace * f }]}>
           {!petit ? entete : null}
@@ -262,7 +262,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
                 },
               ]}
             >
-              <Illustration carte={carte} style={style} f={f} />
+              <Illustration carte={carte} rarete={rarete} style={style} f={f} />
             </View>
           )}
           {effet}
@@ -329,17 +329,19 @@ function Holo({ couleurs: degrade, opacite }: { couleurs: NonNullable<StyleRaret
 // Illustration de la carte, ou sa place réservée : silhouette de prof (ou étincelle de sort) et initiales.
 function Illustration({
   carte,
+  rarete,
   style,
   f,
   plein = false,
 }: {
   carte: InfosCarte;
+  rarete: string;
   style: StyleRarete;
   f: number;
   plein?: boolean;
 }) {
   const sort = carte.genre === 'sort';
-  const image = illustrationDe(carte.id);
+  const image = illustrationDe(carte.id, rarete);
   // Image envoyée par un admin depuis l'éditeur de cartes : elle passe avant celle d'assets/.
   const enLigne = useIllustrationEnLigne(carte.id);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';
@@ -351,14 +353,14 @@ function Illustration({
       <LinearGradient colors={fond} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
       {plein ? <FondDecor style={style} /> : null}
       {enLigne ? (
-        <ImageEnLigne
+        <Image
           source={{ uri: enLigne.image }}
           contentFit="cover"
           contentPosition={{ top: `${enLigne.haut}%`, left: '50%' }}
-          style={StyleSheet.absoluteFill}
+          style={IMAGE_PLEINE}
         />
       ) : image ? (
-        <Image source={image} resizeMode="cover" style={StyleSheet.absoluteFill} />
+        <Image source={image} contentFit="cover" style={IMAGE_PLEINE} />
       ) : (
         <>
           {!etoile ? <Points couleur={encre} ecart={Math.max(6, 11 * f)} opacite={0.14} /> : null}

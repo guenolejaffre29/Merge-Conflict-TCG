@@ -58,6 +58,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-10-02 (provisoire, étape 11 choisie par Mity) : parties en ligne sans serveur (pas de Cloud Functions sur le forfait gratuit) : chaque appareil rejoue la partie avec le moteur et vérifie les coups de l'autre, les règles Firestore font respecter le tour et le classement (+30 / −20). Le code passe par `src/partiesEnLigne/` ; deux jeux dont les cartes ou `data/regles.json` diffèrent ne sont pas jumelés (`versionDuJeu()`). Limites et option Blaze dans `docs/questions-ouvertes.md`.
 - 2026-10-03 (GornSoup) : la version web est en ligne sur Firebase Hosting (https://merge-conflict-tcg.web.app), publiée automatiquement à chaque push sur `main` par `.github/workflows/firebase-hosting-merge.yml`. Pas GitHub Pages : le dépôt est privé. Secret à créer une fois, voir `docs/publier.md`.
 - 2026-10-05 (Mity) : collections de tout le monde remises à zéro avant l'ouverture aux invités, et un booster gratuit par jour partout, même avec `expo start` (boosters illimités seulement avec `EXPO_PUBLIC_BOOSTERS_ILLIMITES=1`, jamais dans la version publiée). La collection et la réserve de boosters sont sauvegardées, sur l'appareil et en ligne, avec la marque `REMISE_A_ZERO` de `src/collection/remiseAZero.ts` ; une sauvegarde sans elle est relue vide. Changer la marque refait une remise à zéro.
+- 2026-10-06 (GornSoup) : les illustrations des cartes Commune, Holographique et Full Art viennent du Figma (calque « Illustration – image », même cadrage) : images dans `assets/cartes/<id>.jpg` (Commune et Holographique) et `<id>-full-art.jpg`, branchées par `illustrationDe(id, rarete)` de `src/components/carte/illustrations.ts`. Alternatives, secrètes et légendaires gardent leur dessin. Pour une image ratée, un admin la remplace dans l'éditeur de cartes (l'image en ligne passe avant). Le reflet holo reste à sa force normale sur les photos (GornSoup).
 
 ## Conventions
 
@@ -97,6 +98,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-10-06 · `claude/project-thread-d51gxs` · illustrations du Figma dans le jeu
+- Demande de GornSoup : les 16 profs et 29 sorts illustrés dans Figma ont leur image dans le jeu en Commune, Holographique et Full Art (90 fichiers, 6,7 Mo dans `assets/cartes/`). Recadrage refait d'après le calque Figma par `outils/illustrations-figma.py` (manifeste `outils/illustrations-figma.txt` : hash, mode, transformation et taille du calque), qui écrit aussi `src/components/carte/illustrationsFigma.ts`. Cartes sans illustration inchangées.
+- Appris : `www.figma.com` est bloqué par le proxy du conteneur ; les images brutes ont été téléchargées par le PC de GornSoup (Remote Control). L'`imageHash` de Figma est le SHA-1 de l'image ; en `CROP`, la partie visible est x ∈ [tx, tx + a], y ∈ [ty, ty + d] de l'image. Sur le web, une image en `absoluteFill` garde sa taille d'origine : `IMAGE_PLEINE` (100 % en largeur et hauteur).
+- Vérifié dans le navigateur : Collection (Staddon et Twix en Commune, Holographique, Full Art) et combat (main, défausse). Playwright : éloigner la souris avant la capture, sinon l'irisation au survol de `CarteInclinable` couvre tout.
+- Reste : profs Tonin, Godin, Roirand, Tuffigo, Fleurquin, Lemaître, Lamari, Ndreveloarisoa, Lelain, Quilan et 4 sorts sans illustration dans Figma ; relancer le script après de nouvelles images (il faut les images brutes, voir sa docstring).
 
 ### 2026-10-06 · `claude/project-thread-55ji96` · carte en grand qui suit le doigt
 - Signalé par GornSoup : sur téléphone (site web), la carte en grand ne suivait pas le doigt ; à la souris tout allait bien. Cause : le navigateur reprenait le doigt pour faire défiler, envoyait `pointercancel`, et la carte retombait à plat.
