@@ -98,6 +98,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-06 · `claude/project-thread-55ji96` · carte en grand qui suit le doigt
+- Signalé par GornSoup : sur téléphone (site web), la carte en grand ne suivait pas le doigt ; à la souris tout allait bien. Cause : le navigateur reprenait le doigt pour faire défiler, envoyait `pointercancel`, et la carte retombait à plat.
+- `CarteInclinable` a une prop `suivreLeDoigt` (passée seulement par `CarteEnGrand`) : `touch-action: none`, capture du doigt au contact, relâche au lever. Souris inchangée ; les cartes de la grille de la Collection et du combat gardent le défilement.
+- Vérifié avec Playwright (iPhone 13, vrais événements tactiles) : avant, inclinaison qui retombait vers 0 ; après, 14° vers le coin touché et retour à plat au lever. Souris à 1280 × 800 identique avant et après.
+
 ### 2026-10-06 · `claude/project-thread-wyirza` · decks avec des cartes qu'on n'a plus
 - Signalé par GornSoup : « Fleurquin : le deck en demande 1, tu en possèdes 0 ». Les decks ont été gardés à la remise à zéro du 2026-10-05, mais l'éditeur n'affichait que les cartes possédées : impossible de retirer celles perdues. Elles restent maintenant affichées dans la grille (avec −), et un bouton « Retirer les cartes que tu n'as plus » (`garderLesCartesPossedees()` de `src/decks/decks.ts`, testé) ramène le deck à la collection.
 

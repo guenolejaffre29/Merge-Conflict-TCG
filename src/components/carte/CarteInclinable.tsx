@@ -14,6 +14,9 @@ type Props = {
   children: ReactNode;
   // Inclinaison maximale, en degrés.
   angle?: number;
+  // Sur le web au doigt, la carte garde le geste pour elle (pas de défilement de la page) pour
+  // que l'inclinaison suive le doigt. À réserver aux cartes seules à l'écran (carte en grand).
+  suivreLeDoigt?: boolean;
 };
 
 // L'arc-en-ciel revient trois fois : on en voit toujours plusieurs couleurs à la fois.
@@ -24,7 +27,7 @@ const web = Platform.OS === 'web';
 // Carte qui s'incline sous la souris (web) ou sous le doigt (téléphone), comme une vraie carte
 // qu'on tourne dans la lumière : un reflet suit le pointeur et, sur les cartes brillantes,
 // l'irisation arc-en-ciel glisse dans l'autre sens.
-export function CarteInclinable({ rarete, largeur, children, angle = 14 }: Props) {
+export function CarteInclinable({ rarete, largeur, children, angle = 14, suivreLeDoigt = false }: Props) {
   const style = styleRarete(rarete);
   const hauteur = largeur * FORMAT_CARTE;
   const [x] = useState(() => new Animated.Value(0));
@@ -48,16 +51,36 @@ export function CarteInclinable({ rarete, largeur, children, angle = 14 }: Props
     ]).start();
   };
 
-  // Souris (web) : position dans la carte.
+  // Souris ou doigt sur le web : position dans la carte.
+  type EvenementPointeur = {
+    nativeEvent: { clientX?: number; clientY?: number; pointerType?: string; pointerId?: number };
+    currentTarget: unknown;
+  };
+  type Cible = {
+    getBoundingClientRect?: () => { left: number; top: number };
+    setPointerCapture?: (id: number) => void;
+  };
+  const suivre = (e: EvenementPointeur) => {
+    const boite = (e.currentTarget as Cible).getBoundingClientRect?.();
+    if (!boite || e.nativeEvent.clientX === undefined || e.nativeEvent.clientY === undefined) return;
+    viser(e.nativeEvent.clientX - boite.left, e.nativeEvent.clientY - boite.top);
+  };
+  const auDoigt = (e: EvenementPointeur) => e.nativeEvent.pointerType !== 'mouse';
   const pointeur = {
     onPointerEnter: allumer,
     onPointerLeave: relacher,
-    onPointerMove: (e: { nativeEvent: { clientX?: number; clientY?: number }; currentTarget: unknown }) => {
-      const cible = e.currentTarget as { getBoundingClientRect?: () => { left: number; top: number } };
-      const boite = cible.getBoundingClientRect?.();
-      if (!boite || e.nativeEvent.clientX === undefined || e.nativeEvent.clientY === undefined) return;
-      viser(e.nativeEvent.clientX - boite.left, e.nativeEvent.clientY - boite.top);
+    onPointerMove: suivre,
+    // Au doigt, la carte garde le doigt même s'il sort de son cadre, et se penche dès le contact.
+    onPointerDown: (e: EvenementPointeur) => {
+      if (!suivreLeDoigt || !auDoigt(e)) return;
+      if (e.nativeEvent.pointerId !== undefined) (e.currentTarget as Cible).setPointerCapture?.(e.nativeEvent.pointerId);
+      allumer();
+      suivre(e);
     },
+    onPointerUp: (e: EvenementPointeur) => {
+      if (suivreLeDoigt && auDoigt(e)) relacher();
+    },
+    onPointerCancel: relacher,
   };
   // Doigt (téléphone) : on mesure la carte au premier contact.
   const toucher = {
@@ -81,7 +104,11 @@ export function CarteInclinable({ rarete, largeur, children, angle = 14 }: Props
   const rayon = GABARIT.rayonCarte * (largeur / GABARIT.largeur);
 
   return (
-    <View ref={cadre} style={{ width: largeur, height: hauteur }} {...(web ? pointeur : toucher)}>
+    <View
+      ref={cadre}
+      style={[{ width: largeur, height: hauteur }, web && suivreLeDoigt ? styles.sansGesteNavigateur : null]}
+      {...(web ? pointeur : toucher)}
+    >
       <Animated.View
         style={{
           width: largeur,
@@ -152,6 +179,10 @@ export function CarteInclinable({ rarete, largeur, children, angle = 14 }: Props
 }
 
 const styles = StyleSheet.create({
+  // Sans ça, le navigateur prend le doigt pour faire défiler et coupe l'inclinaison.
+  sansGesteNavigateur: {
+    touchAction: 'none',
+  } as object,
   calque: {
     overflow: 'hidden',
   },

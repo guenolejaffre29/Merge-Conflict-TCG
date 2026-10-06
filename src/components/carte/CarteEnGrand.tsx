@@ -35,7 +35,7 @@ export function CarteEnGrandProvider({ children }: { children: ReactNode }) {
             <View style={styles.zoom}>
               {/* La carte garde le toucher pour elle : la toucher l'incline sans fermer le zoom. */}
               <View onStartShouldSetResponder={() => true}>
-                <CarteInclinable rarete={montree.rarete} largeur={largeur} angle={18}>
+                <CarteInclinable rarete={montree.rarete} largeur={largeur} angle={18} suivreLeDoigt>
                   <CarteVisuelle carte={montree.carte} rarete={montree.rarete} largeur={largeur} agrandissable={false} />
                 </CarteInclinable>
               </View>
