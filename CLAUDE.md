@@ -98,6 +98,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-10-06 · `claude/project-thread-1z0r38` · illustrations des communes sur holo et full art (Figma)
+- Demande de GornSoup : chaque commune illustrée dans Figma (calque « Illustration – image ») a maintenant la même image en Holographique (copie exacte, même cadrage) et en Full Art (recadrée pour remplir 594 × 844 sans déformer : même centre que la commune, environ 1,4 fois plus grand pour les profs, comme le Staddon Full Art fait à la main ; à l'échelle de la commune pour les sorts). 14 profs et 29 sorts ; Kamp et Staddon déjà faits à la main laissés tels quels. Alternatives et secrètes pas touchées.
+- Restent sans illustration : profs Tonin, Godin, Roirand, Tuffigo, Fleurquin, Lemaître, Lamari, Ndreveloarisoa, Lelain, Quilan ; sorts Absence injustifiée, Absence justifiée, Intervenant de com, Kiosque pour Florence Henry. L'instance Kamp (Holographique) est cachée et vide.
+- Appris : l'image transparente par défaut des modèles a le hash `356c3df5…` ; plusieurs photos sont petites (moins de 300 px) et floues en Full Art.
+
 ### 2026-10-05 · `main` · clic direct sur les cartes, bouton d'effet, marqueurs en pastilles
 - Demande de GornSoup : plus de coche ✓ sur une carte qui a attaqué. Les autres états sont des pastilles de couleur en colonne sur le bord droit de l'illustration (`MARQUEURS` dans `CarteJeu.tsx`).
 - Plus de menu de détail au clic (le survol suffit) : toucher sa carte allume ses places et cibles, on touche directement celle qu'on veut. « Jouer l'effet » (ou « Jouer le sort » sans cible) est un bouton posé sur la zone de l'effet de la carte (`boutonEffet`). `MenuCarte` ne sert plus qu'à choisir entre plusieurs options. Les cartes adverses ne se « choisissent » plus. Textes de `data/tutoriel.json` et `docs/graphisme.md` mis à jour.
