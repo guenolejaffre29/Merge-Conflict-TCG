@@ -1,25 +1,21 @@
 import { donnees } from '../../../donnees';
-import { dispositionEffet } from '../dispositionsFigma';
+import { BLOC_EFFET_MODELE, blocEffetLegendaire } from '../dispositionsFigma';
 
-describe('dispositionEffet', () => {
-  it('donne la disposition des légendaires déplacées dans Figma', () => {
-    expect(dispositionEffet('heteroouieau', 'Légendaire')?.titreACote).toBeDefined();
-    expect(dispositionEffet('mathis', 'Légendaire')?.titreADroite).toBe(29);
+describe('blocEffetLegendaire', () => {
+  it('reprend les blocs déplacés à la main dans Figma', () => {
+    expect(blocEffetLegendaire('mathis').titre).toEqual({ x: 318, y: 30 });
+    expect(blocEffetLegendaire('heteroouieau')).toMatchObject({ haut: 634, voileBas: false });
+    expect(blocEffetLegendaire('heteroouieau').texte.x).toBe(177);
   });
 
-  it("ne change rien aux autres cartes ni aux autres raretés", () => {
-    expect(dispositionEffet('etanyahou', 'Légendaire')).toBeNull();
-    expect(dispositionEffet('mathis', 'Commune')).toBeNull();
+  it('suit le modèle pour les autres cartes', () => {
+    expect(blocEffetLegendaire('etanyahou')).toEqual(BLOC_EFFET_MODELE);
   });
 
-  it('ne vise que des cartes qui existent dans cette rareté', () => {
+  it('ne vise que des Légendaires qui existent', () => {
     const { personnages } = donnees();
-    for (const [id, rarete] of [
-      ['mathis', 'Légendaire'],
-      ['sixteven', 'Légendaire'],
-      ['heteroouieau', 'Légendaire'],
-    ]) {
-      expect(personnages.find((p) => p.id === id)?.raretes).toContain(rarete);
+    for (const id of ['mathis', 'sixteven', 'heteroouieau']) {
+      expect(personnages.find((p) => p.id === id)?.raretes).toContain('Légendaire');
     }
   });
 });

@@ -113,6 +113,8 @@ export type StyleRarete = {
   // Reflet arc-en-ciel sur l'illustration, et son opacité.
   holo: Degrade | null;
   opaciteHolo: number;
+  // Le reflet garde toute sa force sur une photo (Légendaire, comme dans le Figma).
+  holoPleinSurPhoto?: boolean;
   // Décor du fond : formes rondes, ou ciel étoilé avec éclats (raretés secrètes).
   decor: 'formes' | 'formesOr' | 'etoiles' | 'etoilesLegendaire' | null;
   // Halo autour de la carte.
@@ -257,6 +259,10 @@ export const STYLES_RARETE: Record<string, StyleRarete> = {
     coeurContour: '#FBE7A1',
     initiales: 'rgba(255,241,179,0.75)',
     voile: '#07020F',
+    // Comme le Figma : irisation à 38,5 % même sur une photo, pas de bande de lumière sur toute la carte.
+    opaciteHolo: 0.385,
+    holoPleinSurPhoto: true,
+    brillance: false,
     decor: 'etoilesLegendaire',
     lueur: '-6px 0px 16px rgba(255,111,216,0.7), 6px 0px 16px rgba(111,200,255,0.7)',
     symbole: '♛+',

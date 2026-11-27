@@ -10,7 +10,9 @@ import { useCarteEnGrand } from './contexteCarteEnGrand';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
-import { dispositionEffet, LARGEUR_FIGMA } from './dispositionsFigma';
+import { BlocEffetLegendaire } from './BlocEffetLegendaire';
+import { CalqueMelange } from './CalqueMelange';
+import { blocEffetLegendaire, LARGEUR_FIGMA, TEXTES_FIGMA } from './dispositionsFigma';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { initiales, InfosCarte, texteNumero } from './infosCarte';
 import { SymboleRarete } from './SymboleRarete';
@@ -80,6 +82,12 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
     : nomCalcule;
   const legendaire = style.decor === 'etoilesLegendaire';
   const ombreTexte = plein || style.or;
+  // Une Légendaire assez grande pour qu'on la lise suit le fichier Figma au pixel près : nom et
+  // bloc de l'effet aux tailles et aux places de la page « Légendaire » (dispositionsFigma.ts).
+  const commeFigma = legendaire && !miniature && largeur >= 200;
+  const kFigma = largeur / LARGEUR_FIGMA;
+  const tailleNomFigma = Math.min(TEXTES_FIGMA.nom * kFigma, Math.max(0, placeNom) / (carte.nom.length * 0.74));
+  const nomAffiche = commeFigma ? { taille: tailleNomFigma, lignes: 1 } : nom;
 
   const entete = (
     <View style={[styles.ligne, { height: G.entete.hauteur * fb, gap: 5 * f }]}>
@@ -94,15 +102,15 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
         style={[
           styles.nom,
           {
-            fontSize: nom.taille,
-            lineHeight: nom.taille * 1.08,
+            fontSize: nomAffiche.taille,
+            lineHeight: nomAffiche.taille * 1.08,
             letterSpacing: 0.6 * f,
             color: style.titre,
           },
           ombreTexte && styles.ombre,
           legendaire && styles.ombreLegendaire,
         ]}
-        numberOfLines={nom.lignes}
+        numberOfLines={nomAffiche.lignes}
       >
         {carte.nom.toUpperCase()}
       </Text>
@@ -125,15 +133,11 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
     </View>
   );
 
-  // Bloc de l'effet déplacé à la main dans Figma pour cette carte (dispositionsFigma.ts).
-  const disposition = miniature ? null : dispositionEffet(carte.id, rarete);
-  const fFigma = largeur / LARGEUR_FIGMA;
-  const titreSerre = disposition?.titreADroite !== undefined || disposition?.titreACote !== undefined;
   const texteEffet = carte.texte ?? '';
   const long = texteEffet.length > 100;
   const separateur = style.or ? avecOpacite('#E3B347', 0.45) : plein ? 'rgba(255,255,255,0.35)' : style.effetBord;
   const effet =
-    !miniature && (carte.texte || carte.description) ? (
+    !miniature && !commeFigma && (carte.texte || carte.description) ? (
       <View
         style={[
           styles.effet,
@@ -146,9 +150,6 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
             borderColor: style.effetBord,
             backgroundColor: style.effet,
           },
-          disposition ? { transform: [{ translateY: disposition.descente * fFigma }] } : null,
-          // Titre et texte côte à côte : le bloc colle au bas, pour laisser voir la photo au-dessus.
-          disposition?.titreACote ? { paddingTop: 0 } : null,
         ]}
       >
         {/* Filigrane de l'emblème, comme sur les cartes imprimées. */}
@@ -158,27 +159,8 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
           </View>
         ) : null}
         {carte.texte ? (
-          <View
-            style={
-              disposition?.titreACote
-                ? [styles.ligne, { alignItems: 'flex-start', gap: disposition.titreACote.espace * fFigma }]
-                : { gap: 4 * f }
-            }
-          >
-            <View
-              style={[
-                styles.ligne,
-                { gap: 6 * f },
-                disposition?.titreADroite !== undefined && {
-                  justifyContent: 'flex-end',
-                  paddingRight: disposition.titreADroite * fFigma,
-                },
-                disposition?.titreACote && {
-                  marginLeft: -disposition.titreACote.gauche * fFigma,
-                  marginTop: disposition.titreACote.bas * fFigma,
-                },
-              ]}
-            >
+          <>
+            <View style={[styles.ligne, { gap: 6 * f }]}>
               <LinearGradient
                 colors={style.or ? OR_PASTILLE : [style.accent, style.accent]}
                 style={[styles.pastille, { borderRadius: 4 * f, paddingHorizontal: 5 * f, paddingVertical: 1.5 * f }]}
@@ -196,7 +178,6 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
                 <Text
                   style={[
                     styles.effetNom,
-                    titreSerre && styles.effetNomSerre,
                     { fontSize: G.effet.titre * f, color: style.or ? couleurs.orClair : style.titre },
                     ombreTexte && styles.ombre,
                   ]}
@@ -214,17 +195,12 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
                   color: style.texte,
                 },
                 plein && styles.ombre,
-                // À côté du titre, le texte reprend la taille du Figma pour tenir dans sa colonne.
-                disposition?.titreACote && [
-                  styles.remplissage,
-                  { fontSize: 19 * 1.1 * fFigma, lineHeight: 19 * 1.1 * 1.4 * fFigma },
-                ],
               ]}
               numberOfLines={long ? 6 : 5}
             >
               {texteEffet}
             </Text>
-          </View>
+          </>
         ) : null}
         {carte.description ? (
           <View style={[!plein && carte.texte ? styles.enBas : null, { gap: 4 * f }]}>
@@ -285,7 +261,9 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
     >
       <LinearGradient colors={style.corps} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.interieur, { borderRadius: rayon }]}>
         {plein ? <Illustration carte={carte} rarete={rarete} style={style} f={f} plein /> : <FondDecor style={style} />}
-        {plein && style.voile ? <Voiles couleur={style.voile} sansBas={dispositionEffet(carte.id, rarete)?.sansVoileBas} /> : null}
+        {plein && style.voile ? (
+          <Voiles couleur={style.voile} sansBas={commeFigma && !blocEffetLegendaire(carte.id).voileBas} />
+        ) : null}
         <View style={[styles.contenu, { padding: (petit ? 4 : G.marge) * f, gap: G.espace * f }]}>
           {!petit ? entete : null}
           {plein ? (
@@ -310,6 +288,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
         </View>
         <ContourCorps style={style} epaisseur={style.decor === 'etoiles' || legendaire ? 4 : 2} />
         <Eclats style={style} />
+        {commeFigma ? <BlocEffetLegendaire carte={carte} largeur={largeur} /> : null}
       </LinearGradient>
       {style.brillance ? (
         <LinearGradient
@@ -348,7 +327,37 @@ function Voiles({ couleur, sansBas = false }: { couleur: string; sansBas?: boole
 
 // Reflet arc-en-ciel et bande de lumière des raretés brillantes, sur l'illustration seulement
 // (demande de GornSoup du 1er octobre).
-function Holo({ couleurs: degrade, opacite }: { couleurs: NonNullable<StyleRarete['holo']>; opacite: number }) {
+function Holo({
+  couleurs: degrade,
+  opacite,
+  commeFigma = false,
+}: {
+  couleurs: NonNullable<StyleRarete['holo']>;
+  opacite: number;
+  // Légendaire : vrais mélanges de Figma (incrustation à `opacite`, lumière tamisée à 70 %), dans
+  // le sens du dégradé de Figma.
+  commeFigma?: boolean;
+}) {
+  if (commeFigma) {
+    // Sans conteneur : sur le web, chaque View fait un groupe à part (z-index 0) et le mélange ne
+    // verrait plus la photo dessous.
+    return (
+      <>
+        <CalqueMelange mode="overlay" opacite={opacite}>
+          <LinearGradient colors={degrade} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
+        </CalqueMelange>
+        <CalqueMelange mode="soft-light" opacite={0.7}>
+          <LinearGradient
+            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']}
+            locations={[0.38, 0.5, 0.62]}
+            start={{ x: 0.1, y: 0 }}
+            end={{ x: 0.9, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </CalqueMelange>
+      </>
+    );
+  }
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <LinearGradient
@@ -437,9 +446,14 @@ function Illustration({
           ) : null}
         </>
       )}
-      {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup). */}
+      {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup), sauf sur une
+          Légendaire, teintée comme dans le Figma (irisation à 38,5 %). */}
       {style.holo ? (
-        <Holo couleurs={style.holo} opacite={enLigne || image ? style.opaciteHolo * 0.35 : style.opaciteHolo} />
+        <Holo
+          couleurs={style.holo}
+          opacite={(enLigne || image) && !style.holoPleinSurPhoto ? style.opaciteHolo * 0.35 : style.opaciteHolo}
+          commeFigma={style.holoPleinSurPhoto}
+        />
       ) : null}
     </View>
   );
@@ -617,11 +631,6 @@ const styles = StyleSheet.create({
   effetNom: {
     flex: 1,
     fontWeight: '800',
-  },
-  effetNomSerre: {
-    flexGrow: 0,
-    flexShrink: 0,
-    flexBasis: 'auto',
   },
   enBas: {
     marginTop: 'auto',
