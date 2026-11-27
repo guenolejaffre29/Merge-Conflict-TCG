@@ -20,8 +20,17 @@ describe('retourDeCarte', () => {
 
 describe('lireReglages', () => {
   it('garde le son et les vibrations sauf s’ils sont coupés', () => {
-    expect(lireReglages(null)).toEqual({ son: true, vibrations: true });
-    expect(lireReglages({ son: false })).toEqual({ son: false, vibrations: true });
-    expect(lireReglages({ son: 'non', vibrations: false })).toEqual({ son: true, vibrations: false });
+    expect(lireReglages(null)).toEqual({ son: true, vibrations: true, boostersIllimites: false });
+    expect(lireReglages({ son: false })).toEqual({ son: false, vibrations: true, boostersIllimites: false });
+    expect(lireReglages({ son: 'non', vibrations: false })).toEqual({
+      son: true,
+      vibrations: false,
+      boostersIllimites: false,
+    });
+  });
+
+  it('n’allume les boosters illimités que s’ils l’ont été explicitement', () => {
+    expect(lireReglages({ boostersIllimites: true }).boostersIllimites).toBe(true);
+    expect(lireReglages({ boostersIllimites: 'oui' }).boostersIllimites).toBe(false);
   });
 });

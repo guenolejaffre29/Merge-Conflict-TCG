@@ -221,7 +221,7 @@ export default function Compte() {
         </View>
       ) : null}
 
-      <Reglages />
+      <Reglages admin={admin} />
 
       <Surtitre>Amis</Surtitre>
       {utilisateur ? <Amis /> : <Texte doux>Connecte-toi pour ajouter des amis, voir leur vitrine et échanger des cartes.</Texte>}
@@ -393,8 +393,8 @@ function Combats({ ids }: { ids: string[] }) {
   );
 }
 
-// Son et vibrations, réglés pour cet appareil.
-function Reglages() {
+// Son et vibrations, réglés pour cet appareil ; boosters illimités pour les admins (test).
+function Reglages({ admin }: { admin: boolean }) {
   const { reglages, changer } = useReglages();
   return (
     <>
@@ -420,6 +420,18 @@ function Reglages() {
             accessibilityLabel="Vibrations"
           />
         </View>
+        {admin ? (
+          <View style={styles.ligne}>
+            <Texte style={styles.flexible}>Boosters illimités (test, admins)</Texte>
+            <Switch
+              value={reglages.boostersIllimites}
+              onValueChange={(boostersIllimites) => changer({ boostersIllimites })}
+              trackColor={{ true: couleurs.or, false: couleurs.panneauClair }}
+              thumbColor={couleurs.lavandeClaire}
+              accessibilityLabel="Boosters illimités"
+            />
+          </View>
+        ) : null}
       </Panneau>
     </>
   );

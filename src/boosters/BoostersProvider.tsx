@@ -3,6 +3,8 @@ import { createContext, ReactNode, useContext, useEffect, useMemo, useState } fr
 import { marquer } from '../collection/remiseAZero';
 import { donnees } from '../donnees';
 import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
+import { useEstAdmin } from '../retours/useEstAdmin';
+import { useReglages } from '../sons/ReglagesProvider';
 import {
   ajouterBonus,
   AUCUN_BOOSTER_OUVERT,
@@ -45,6 +47,11 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
   const parJour = config.boosters_gratuits_par_jour;
   const [etat, setEtat] = useState<BoostersDuJour>(AUCUN_BOOSTER_OUVERT);
   const [charge, setCharge] = useState(false);
+  // Boosters illimités : en développement avec EXPO_PUBLIC_BOOSTERS_ILLIMITES=1, ou pour un admin
+  // qui a allumé « Boosters illimités (test) » dans le Compte (aussi sur le site publié).
+  const admin = useEstAdmin();
+  const { reglages } = useReglages();
+  const illimite = BOOSTERS_ILLIMITES || (admin && reglages.boostersIllimites);
 
   useEffect(() => {
     chargerBoostersDuJour()
@@ -73,7 +80,7 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
 
   const consommer = () => {
     if (!charge) return false;
-    if (BOOSTERS_ILLIMITES) return true;
+    if (illimite) return true;
     if (disponibles === 0) return false;
     setEtat(noterOuverture(etat, aujourdhui, parJour));
     return true;
@@ -93,8 +100,8 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
         charge,
         gratuits: gratuitsRestants(etat, aujourdhui, parJour),
         bonus: etat.bonus,
-        disponibles: BOOSTERS_ILLIMITES ? Number.POSITIVE_INFINITY : disponibles,
-        illimite: BOOSTERS_ILLIMITES,
+        disponibles: illimite ? Number.POSITIVE_INFINITY : disponibles,
+        illimite,
         consommer,
         gagnerBonus,
         garanti: prochainBoosterGaranti(etat.sansRare, config),
