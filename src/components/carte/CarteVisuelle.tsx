@@ -82,9 +82,9 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
     : nomCalcule;
   const legendaire = style.decor === 'etoilesLegendaire';
   const ombreTexte = plein || style.or;
-  // Une Légendaire assez grande pour qu'on la lise suit le fichier Figma au pixel près : nom et
+  // Une Légendaire (en grand comme dans la grille) suit le fichier Figma au pixel près : nom et
   // bloc de l'effet aux tailles et aux places de la page « Légendaire » (dispositionsFigma.ts).
-  const commeFigma = legendaire && !miniature && largeur >= 200;
+  const commeFigma = legendaire && !miniature;
   const kFigma = largeur / LARGEUR_FIGMA;
   const tailleNomFigma = Math.min(TEXTES_FIGMA.nom * kFigma, Math.max(0, placeNom) / (carte.nom.length * 0.74));
   const nomAffiche = commeFigma ? { taille: tailleNomFigma, lignes: 1 } : nom;
