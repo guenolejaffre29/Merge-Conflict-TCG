@@ -104,6 +104,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-11-27 · `claude/project-thread-211zaz` · texte de l'effet des légendaires placé comme dans Figma
+- Signalé par GornSoup (« la disposition du texte de l'effet a changé ») : sur la page Figma « Légendaire », il a déplacé à la main le bloc de l'effet de trois cartes. Mathis : bloc 27 plus bas, titre (EFFET Jalousie) à droite ; Sixteven : 26 plus bas ; Gaynolé : titre à gauche du texte sur la même ligne, bloc plus bas, plus de voile sombre en bas (la légende de la photo reste visible). Etanyahou suit le modèle. Images, textes, numéros et logo étaient déjà en ligne.
+- `src/components/carte/dispositionsFigma.ts` (`dispositionEffet(id, rarete)`, cotes en pixels Figma sur 630 de large), lu par `CarteVisuelle` ; testé. Gaynolé descend de 46 au lieu de 30 : les textes du jeu sont plus grands que dans Figma.
+- Appris : le site est bloqué depuis le conteneur et depuis la VM du PC (proxy) ; pour comparer, rendre le jeu en local avec une collection d'essai dans `localStorage` (`merge-conflict/collection/v2`, marque `REMISE_A_ZERO`). Captures dans `captures/legendaires-effet/` des fichiers du projet.
+
 ### 2026-11-27 · `claude/project-thread-spnipg` · god packs
 - Demande de GornSoup : 20 boosters de suite sans Alternative ou plus (sur 24 h) donnent un god pack (0 % Commune à Alternative, 90 % Alternative Full Art ou Secrète, 10 % Légendaire). Lu comme les chances de chaque carte du pack ; 90 % partagés comme d'habitude entre AFA et Secrète (75 / 15). Bouton admin « Déclencher » dans Compte > Réglages : un seul god pack, au booster suivant, recliquable ensuite.
 - `src/boosters/godPack.ts` (testé, simulation comprise) ; `BoostersDuJour` a `sansAlternative` (dates) et `godPackDemande`, relus vides dans les anciennes sauvegardes ; `noterBooster(booster, etaitGodPack)` et `estGodPack()` dans `useBoosters()`. Validation de `god_pack` dans `valider.ts`.

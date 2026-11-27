@@ -10,6 +10,7 @@ import { useCarteEnGrand } from './contexteCarteEnGrand';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
+import { dispositionEffet, LARGEUR_FIGMA } from './dispositionsFigma';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { initiales, InfosCarte, texteNumero } from './infosCarte';
 import { SymboleRarete } from './SymboleRarete';
@@ -124,6 +125,10 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
     </View>
   );
 
+  // Bloc de l'effet déplacé à la main dans Figma pour cette carte (dispositionsFigma.ts).
+  const disposition = miniature ? null : dispositionEffet(carte.id, rarete);
+  const fFigma = largeur / LARGEUR_FIGMA;
+  const titreSerre = disposition?.titreADroite !== undefined || disposition?.titreACote !== undefined;
   const texteEffet = carte.texte ?? '';
   const long = texteEffet.length > 100;
   const separateur = style.or ? avecOpacite('#E3B347', 0.45) : plein ? 'rgba(255,255,255,0.35)' : style.effetBord;
@@ -141,6 +146,9 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
             borderColor: style.effetBord,
             backgroundColor: style.effet,
           },
+          disposition ? { transform: [{ translateY: disposition.descente * fFigma }] } : null,
+          // Titre et texte côte à côte : le bloc colle au bas, pour laisser voir la photo au-dessus.
+          disposition?.titreACote ? { paddingTop: 0 } : null,
         ]}
       >
         {/* Filigrane de l'emblème, comme sur les cartes imprimées. */}
@@ -150,8 +158,27 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
           </View>
         ) : null}
         {carte.texte ? (
-          <>
-            <View style={[styles.ligne, { gap: 6 * f }]}>
+          <View
+            style={
+              disposition?.titreACote
+                ? [styles.ligne, { alignItems: 'flex-start', gap: disposition.titreACote.espace * fFigma }]
+                : { gap: 4 * f }
+            }
+          >
+            <View
+              style={[
+                styles.ligne,
+                { gap: 6 * f },
+                disposition?.titreADroite !== undefined && {
+                  justifyContent: 'flex-end',
+                  paddingRight: disposition.titreADroite * fFigma,
+                },
+                disposition?.titreACote && {
+                  marginLeft: -disposition.titreACote.gauche * fFigma,
+                  marginTop: disposition.titreACote.bas * fFigma,
+                },
+              ]}
+            >
               <LinearGradient
                 colors={style.or ? OR_PASTILLE : [style.accent, style.accent]}
                 style={[styles.pastille, { borderRadius: 4 * f, paddingHorizontal: 5 * f, paddingVertical: 1.5 * f }]}
@@ -169,6 +196,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
                 <Text
                   style={[
                     styles.effetNom,
+                    titreSerre && styles.effetNomSerre,
                     { fontSize: G.effet.titre * f, color: style.or ? couleurs.orClair : style.titre },
                     ombreTexte && styles.ombre,
                   ]}
@@ -186,12 +214,17 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
                   color: style.texte,
                 },
                 plein && styles.ombre,
+                // À côté du titre, le texte reprend la taille du Figma pour tenir dans sa colonne.
+                disposition?.titreACote && [
+                  styles.remplissage,
+                  { fontSize: 19 * 1.1 * fFigma, lineHeight: 19 * 1.1 * 1.4 * fFigma },
+                ],
               ]}
               numberOfLines={long ? 6 : 5}
             >
               {texteEffet}
             </Text>
-          </>
+          </View>
         ) : null}
         {carte.description ? (
           <View style={[!plein && carte.texte ? styles.enBas : null, { gap: 4 * f }]}>
@@ -252,7 +285,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
     >
       <LinearGradient colors={style.corps} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.interieur, { borderRadius: rayon }]}>
         {plein ? <Illustration carte={carte} rarete={rarete} style={style} f={f} plein /> : <FondDecor style={style} />}
-        {plein && style.voile ? <Voiles couleur={style.voile} /> : null}
+        {plein && style.voile ? <Voiles couleur={style.voile} sansBas={dispositionEffet(carte.id, rarete)?.sansVoileBas} /> : null}
         <View style={[styles.contenu, { padding: (petit ? 4 : G.marge) * f, gap: G.espace * f }]}>
           {!petit ? entete : null}
           {plein ? (
@@ -293,7 +326,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
 }
 
 // Voiles sombres des cartes à illustration pleine : juste ce qu'il faut pour lire le nom et l'effet.
-function Voiles({ couleur }: { couleur: string }) {
+function Voiles({ couleur, sansBas = false }: { couleur: string; sansBas?: boolean }) {
   return (
     <>
       <LinearGradient
@@ -301,12 +334,14 @@ function Voiles({ couleur }: { couleur: string }) {
         colors={[avecOpacite(couleur, 0.5), avecOpacite(couleur, 0)]}
         style={[styles.voile, { top: 0, height: '18%' }]}
       />
-      <LinearGradient
-        pointerEvents="none"
-        colors={[avecOpacite(couleur, 0), avecOpacite(couleur, 0.62), avecOpacite(couleur, 0.82)]}
-        locations={[0, 0.3, 1]}
-        style={[styles.voile, { bottom: 0, height: '36%' }]}
-      />
+      {!sansBas ? (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[avecOpacite(couleur, 0), avecOpacite(couleur, 0.62), avecOpacite(couleur, 0.82)]}
+          locations={[0, 0.3, 1]}
+          style={[styles.voile, { bottom: 0, height: '36%' }]}
+        />
+      ) : null}
     </>
   );
 }
@@ -582,6 +617,11 @@ const styles = StyleSheet.create({
   effetNom: {
     flex: 1,
     fontWeight: '800',
+  },
+  effetNomSerre: {
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   enBas: {
     marginTop: 'auto',
