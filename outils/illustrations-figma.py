@@ -14,7 +14,8 @@ outils/illustrations-figma.txt donne le cadrage relevé dans Figma :
   montrée, en fraction de sa largeur et de sa hauteur) ;
 - position et taille du calque (x, y, w, h) dans son cadre (pw, ph), qui coupe ce qui dépasse.
 Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg (plein), puis
-src/components/carte/illustrationsFigma.ts. Après une modification dans Figma : relever le
+src/components/carte/illustrationsFigma.ts. Une carte dont l'image brute manque garde son image
+déjà recadrée dans assets/cartes/ : il suffit de fournir les images nouvelles. Après une modification dans Figma : relever le
 nouveau cadrage (use_figma, `imageTransform` du calque), mettre à jour le .txt et relancer.
 """
 
@@ -78,11 +79,15 @@ def main():
     faites = {'commune': [], 'plein': []}
     for c in lire_manifeste():
         trouvees = [f for nom, f in brutes.items() if nom.startswith(c['empreinte'])]
+        nom = c['id'] + ('-full-art' if c['forme'] == 'plein' else '') + '.jpg'
         if not trouvees:
-            print(f"Image absente pour {c['id']} ({c['forme']}) : {c['empreinte']}…")
+            if (SORTIE / nom).exists():
+                # Image déjà recadrée lors d'un passage précédent : on la garde.
+                faites[c['forme']].append(c['id'])
+            else:
+                print(f"Image absente pour {c['id']} ({c['forme']}) : {c['empreinte']}…")
             continue
         image = Image.open(trouvees[0])
-        nom = c['id'] + ('-full-art' if c['forme'] == 'plein' else '') + '.jpg'
         recadrer(image, c).save(SORTIE / nom, quality=QUALITE, optimize=True, progressive=True)
         faites[c['forme']].append(c['id'])
         print(f"{nom} ← {image.size[0]} × {image.size[1]}")
