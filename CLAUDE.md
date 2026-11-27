@@ -75,6 +75,8 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 
 Demande de GornSoup (2026-10-05) : Mathis a le compte Google qui gère le projet Firebase `merge-conflict-tcg`, c'est donc sa session Claude, sur son PC, qui doit brancher la publication du site. But : le jeu s'ouvre sur un téléphone à l'adresse https://merge-conflict-tcg.web.app, sans PC allumé, et se met à jour à chaque push sur `main`.
 
+**Mise à jour 2026-11-27 : le secret `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` a été ajouté par GornSoup (clé de compte de service créée dans la console Firebase, collée dans GitHub) ; la publication automatique marche (run 33 de « Publication web »). Les étapes 1 à 3 et 5 ci-dessous ne servent plus.**
+
 Déjà fait : le workflow `.github/workflows/firebase-hosting-merge.yml` (vérification, export web, publication) tourne à chaque push sur `main`, mais il saute la publication tant que le secret GitHub `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` manque. Le site n'a encore jamais été publié (404 le 2026-10-03). Rien ne peut créer ce secret depuis un conteneur cloud : il faut la connexion Google de Mathis.
 
 Étapes, dans le dossier du dépôt, sur le PC de Mathis (il doit valider lui-même les connexions dans son navigateur) :
@@ -99,6 +101,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-11-27 · `claude/project-thread-06bhhw` · publication automatique du site
+- GornSoup a ajouté le secret Firebase dans GitHub (clé générée dans la console Firebase > Comptes de service, collée telle quelle). Premier essai refusé (JSON abîmé au collage : il faut copier le `.json` depuis un éditeur de texte), second réussi : chaque push sur `main` publie maintenant https://merge-conflict-tcg.web.app (environ 3 min).
 
 ### 2026-11-27 · `claude/project-thread-06bhhw` · jeu aligné sur le Figma : numéros, logos, Le Hockeyeur, Roussas
 - Demande de GornSoup (après le travail Figma ci-dessous) : `le-hockeyeur` ajouté (secrète, vie, attaque, effet et description vides : joue avec `partie_essai`) ; `roussas` passe en Commune / Holographique / Full Art. Les exemplaires de Roussas Alternative déjà obtenus restent dans les sauvegardes mais ne s'affichent plus.
