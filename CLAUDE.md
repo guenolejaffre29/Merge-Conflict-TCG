@@ -102,6 +102,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-11-27 · `claude/project-thread-06bhhw` · nouvelles illustrations du Figma dans le jeu
+- Signalé par GornSoup (« les images dans ma collection n'ont pas changé ») : 7 images ajoutées ou changées dans Figma importées. Nouvelles : Tonin (Commune, Holographique, Full Art), Tonin DE, Le Hockeyeur ; remplacées : Tonin Aviateur, Tonin Conteur, Mathis, Etanyahou, Gaynolé. Manifeste `outils/illustrations-figma.txt` mis à jour.
+- `outils/illustrations-figma.py` garde maintenant les images déjà recadrées quand leur image brute manque : il suffit de fournir les images nouvelles.
+- Appris : `download_assets` du connecteur Figma donne l'URL de chaque image brute (par `imageHash`), mais sur figma.com, bloqué ici (403) ; le PC de GornSoup les a téléchargées (Remote Control) sur la branche temporaire `claude/images-brutes-tmp`. Les URL expirent vite.
+
 ### 2026-11-27 · `claude/project-thread-06bhhw` · publication automatique du site
 - GornSoup a ajouté le secret Firebase dans GitHub (clé générée dans la console Firebase > Comptes de service, collée telle quelle). Premier essai refusé (JSON abîmé au collage : il faut copier le `.json` depuis un éditeur de texte), second réussi : chaque push sur `main` publie maintenant https://merge-conflict-tcg.web.app (environ 3 min).
 
