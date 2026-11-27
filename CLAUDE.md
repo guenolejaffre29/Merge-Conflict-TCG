@@ -103,6 +103,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-11-27 · `claude/project-thread-rjxqw8` · suspense des cartes secrètes à l'ouverture
+- Demande de GornSoup (les animations jusqu'à Full Art lui vont, pas celles des secrètes) : avant de se retourner, une Secrète ou une Légendaire tremble de plus en plus fort, grossit un peu et une lumière de sa couleur monte autour d'elle ; vibrations de plus en plus rapprochées sur téléphone. Rien de changé jusqu'à Alternative Full Art.
+- `dureeDeTremblement()` (Secrète 1,1 s, Légendaire 1,5 s) et `secousses()` dans `src/boosters/ouverture.ts`, testés ; valeur animée `tremble` par carte dans `OuvertureBooster.tsx` (tourne hors du fil JavaScript sur téléphone).
+- Vérifié avec Playwright (1280 × 800 et iPhone 13) en forçant le temps de l'essai une Secrète en dernière carte dans `data/boosters.json` (remis ensuite). Vidéos dans les fichiers du projet, `captures/ouverture-secrete/`.
+- Reste : d'autres renforts pour les secrètes si GornSoup en veut (son, fond qui s'assombrit, Légendaire à part).
+
 ### 2026-11-27 · `claude/project-thread-adqeh7` · boosters illimités pour les admins
 - Demande de GornSoup (« ouvrir des boosters à l'infini, pour du test », sur son compte du site publié) : un admin a l'interrupteur « Boosters illimités (test, admins) » dans Compte > Réglages ; allumé, `BoostersProvider` ne décompte plus (∞ sur l'accueil). Réglage de l'appareil, sans effet pour un compte non admin, éteint par défaut.
 - Pas de liste d'e-mails dans le code : on passe par `admins/{uid}` (Firestore), déjà utilisé pour l'éditeur. Pour donner le mode à quelqu'un, le faire admin dans la console.

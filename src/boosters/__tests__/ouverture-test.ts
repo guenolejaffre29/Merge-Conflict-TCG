@@ -6,9 +6,12 @@ import {
   cranDeDecoupe,
   decoupeFinie,
   dureeDeLancer,
+  dureeDeTremblement,
   LANCER_MAX,
   LANCER_MIN,
   ordreDeRevelation,
+  secousses,
+  TREMBLEMENT,
 } from '../ouverture';
 
 const RARETES = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Légendaire'];
@@ -90,5 +93,30 @@ describe('actionDePile', () => {
     expect(actionDePile(4, 5, true)).toBe('retourner');
     expect(actionDePile(0, 5, false)).toBe('suivante');
     expect(actionDePile(4, 5, false)).toBe('voir');
+  });
+});
+
+describe('tremblement des cartes secrètes', () => {
+  const R = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Légendaire'];
+
+  it('ne fait trembler que Secrète et plus rare, Légendaire plus longtemps', () => {
+    expect(dureeDeTremblement('Full Art', R)).toBe(0);
+    expect(dureeDeTremblement('Alternative Full Art', R)).toBe(0);
+    expect(dureeDeTremblement('Secrète', R)).toBe(TREMBLEMENT);
+    expect(dureeDeTremblement('Légendaire', R)).toBeGreaterThan(TREMBLEMENT);
+    expect(dureeDeTremblement('Secrète', ['Commune'])).toBe(0);
+  });
+
+  it('secoue de plus en plus fort, d’un côté puis de l’autre, et finit au centre', () => {
+    const { entree, sortie } = secousses(10, 8);
+    expect(entree[0]).toBe(0);
+    expect(entree[10]).toBe(1);
+    expect(sortie[0]).toBe(0);
+    expect(sortie[10]).toBe(0);
+    for (let k = 1; k < 9; k++) {
+      expect(Math.sign(sortie[k])).toBe(-Math.sign(sortie[k + 1]));
+      expect(Math.abs(sortie[k + 1])).toBeGreaterThan(Math.abs(sortie[k]));
+    }
+    expect(Math.max(...sortie.map(Math.abs))).toBeLessThanOrEqual(8);
   });
 });

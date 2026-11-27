@@ -76,3 +76,31 @@ export function actionDePile(indice: number, total: number, cachee: boolean): Ac
   if (cachee) return 'retourner';
   return indice >= total - 1 ? 'voir' : 'suivante';
 }
+
+// Suspense des cartes secrètes : à partir de Secrète, la carte tremble de plus en plus fort
+// avant de se retourner. Durée du tremblement en ms (0 : la carte se retourne tout de suite).
+// Chaque rareté au-dessus de Secrète (Légendaire) tremble un peu plus longtemps.
+export const RARETE_SUSPENSE = 'Secrète';
+export const TREMBLEMENT = 1100;
+export const TREMBLEMENT_EN_PLUS = 400;
+
+export function dureeDeTremblement(rarete: string, raretes: string[]): number {
+  const seuil = raretes.indexOf(RARETE_SUSPENSE);
+  const rang = raretes.indexOf(rarete);
+  if (seuil < 0 || rang < seuil) return 0;
+  return TREMBLEMENT + (rang - seuil) * TREMBLEMENT_EN_PLUS;
+}
+
+// Secousses du tremblement, pour une valeur animée qui va de 0 à 1 : à gauche, à droite, de plus
+// en plus loin (jusqu'à `amplitude`), puis retour au centre pile au moment du retournement.
+// `allers` : nombre de changements de côté.
+export function secousses(allers: number, amplitude: number): { entree: number[]; sortie: number[] } {
+  const entree: number[] = [];
+  const sortie: number[] = [];
+  for (let k = 0; k <= allers; k++) {
+    const t = k / allers;
+    entree.push(t);
+    sortie.push(k === 0 || k === allers ? 0 : (k % 2 ? 1 : -1) * amplitude * Math.pow(t, 1.4));
+  }
+  return { entree, sortie };
+}

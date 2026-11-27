@@ -22,7 +22,9 @@ import {
   Decoupe,
   decoupeFinie,
   dureeDeLancer,
+  dureeDeTremblement,
   ordreDeRevelation,
+  secousses,
 } from '../../boosters/ouverture';
 import { retourDeCarte } from '../../sons/retours';
 import { jouerSon, vibrer } from '../../sons/sons';
@@ -53,7 +55,7 @@ type Props = {
 // 3. « pile » : on lance les cartes une à une d'un glissement (elles gardent l'élan du doigt), d'un toucher
 //    ou avec le bouton du bas ;
 //    la suivante est déjà visible dessous et remonte en place. À partir de Full Art, la carte arrive face cachée
-//    et se retourne en 3D avec un éclat ;
+//    et se retourne en 3D avec un éclat ; à partir de Secrète, elle tremble d'abord de plus en plus fort ;
 // 4. « resume » : les cartes obtenues, 3 en haut et 2 en bas, avec « Nouvelle » sur les nouvelles.
 type Phase = 'dechirer' | 'sortie' | 'pile' | 'resume';
 
@@ -78,6 +80,8 @@ type Animations = {
   profondeur: Animated.Value;
   prise: Animated.Value;
   lueur: Animated.Value;
+  // Tremblement d'une carte secrète avant son retournement, de 0 à 1 (0 : immobile).
+  tremble: Animated.Value;
 };
 
 // Web : le navigateur ne doit ni faire défiler la page ni lancer un geste à lui (retour, rafraîchir)
@@ -225,6 +229,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       profondeur: new Animated.Value(i),
       prise: new Animated.Value(0),
       lueur: new Animated.Value(0),
+      tremble: new Animated.Value(0),
     }));
     setPile(ordre);
     setAnimations(anims);
@@ -352,20 +357,41 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const cachee = dessus ? arriveCachee(dessus.rarete, raretes) && !retournees.includes(indice) : false;
 
   // Retourne en 3D la carte cachée du dessus, avec l'éclat de sa rareté.
+  // Une carte secrète (ou plus rare) tremble d'abord de plus en plus fort, pour le suspense.
   const retourner = () => {
     if (!animDessus || occupe.current) return;
     occupe.current = true;
     const i = indice;
     const anim = animDessus;
-    vibrer('legere');
-    plusTard(() => {
-      annoncer(pile[i]);
-      allumer(pile[i], anim);
-    }, 220);
-    ressort(animDessus.face, 1, 45, 8).start(() => {
-      occupe.current = false;
+    const suspense = dureeDeTremblement(pile[i].rarete, raretes);
+    const retournerVraiment = () => {
+      vibrer('legere');
+      plusTard(() => {
+        annoncer(pile[i]);
+        allumer(pile[i], anim);
+      }, 220);
+      ressort(anim.face, 1, 45, 8).start(() => {
+        occupe.current = false;
+      });
+      setRetournees((r) => [...r, i]);
+    };
+    if (suspense === 0) {
+      retournerVraiment();
+      return;
+    }
+    // Petits coups au doigt de plus en plus rapprochés pendant le tremblement (téléphone).
+    [0, 0.35, 0.6, 0.78, 0.9].forEach((t) => plusTard(() => vibrer(t < 0.7 ? 'legere' : 'moyenne'), suspense * t));
+    anim.tremble.setValue(0);
+    Animated.timing(anim.tremble, {
+      toValue: 1,
+      duration: suspense,
+      easing: Easing.linear,
+      useNativeDriver: NATIF,
+    }).start(({ finished }) => {
+      anim.tremble.setValue(0);
+      if (finished) retournerVraiment();
+      else occupe.current = false;
     });
-    setRetournees((r) => [...r, i]);
   };
 
   // Lance la carte du dessus en gardant l'élan du doigt ; la suivante remonte aussitôt en place.
@@ -754,8 +780,12 @@ const CarteDePile = memo(function CarteDePile({
 }) {
   const infos = infosCarte(carte.carte.id);
   const hauteur = largeur * FORMAT_CARTE;
-  const { glisse, face, profondeur, prise, lueur } = anim;
+  const { glisse, face, profondeur, prise, lueur, tremble } = anim;
   const rayon = largeur * 0.08;
+  // Tremblement d'une carte secrète : environ 13 secousses par seconde, toujours plus loin.
+  const allers = 30;
+  const decalage = secousses(allers, largeur * 0.035);
+  const penche = secousses(allers, 3.5);
   return (
     <Animated.View
       {...geste}
@@ -780,6 +810,14 @@ const CarteDePile = memo(function CarteDePile({
             },
             { scale: prise.interpolate({ inputRange: [0, 1], outputRange: [1, 1.05] }) },
             { rotate: glisse.x.interpolate({ inputRange: [-W, 0, W], outputRange: ['-22deg', '0deg', '22deg'] }) },
+            { translateX: tremble.interpolate({ inputRange: decalage.entree, outputRange: decalage.sortie }) },
+            {
+              rotate: tremble.interpolate({
+                inputRange: penche.entree,
+                outputRange: penche.sortie.map((d) => `${-d}deg`),
+              }),
+            },
+            { scale: tremble.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1, 1.07, 1.07] }) },
           ],
         },
       ]}
@@ -811,6 +849,23 @@ const CarteDePile = memo(function CarteDePile({
               backgroundColor: couleur,
               boxShadow: `0px 0px 40px 14px ${couleur}`,
               opacity: aura.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.85] }),
+            },
+          ]}
+        />
+      ) : null}
+      {/* Lumière qui monte pendant le tremblement d'une carte secrète */}
+      {cachee ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.aura,
+            {
+              width: largeur,
+              height: hauteur,
+              borderRadius: rayon,
+              backgroundColor: couleur,
+              boxShadow: `0px 0px 70px 26px ${couleur}`,
+              opacity: tremble.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0.2, 1] }),
             },
           ]}
         />
