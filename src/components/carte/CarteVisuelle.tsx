@@ -11,7 +11,8 @@ import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
 import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
-import { initiales, InfosCarte } from './infosCarte';
+import { initiales, InfosCarte, texteNumero } from './infosCarte';
+import { SymboleRarete } from './SymboleRarete';
 
 type Props = {
   carte: InfosCarte;
@@ -60,7 +61,7 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
   const rayon = G.rayon * f;
   const plein = style.pleineIllustration;
   const sort = carte.genre === 'sort';
-  const numero = `${String(carte.numero).padStart(3, '0')}/${carte.total}`;
+  const numero = texteNumero(carte, rarete);
   const fb = Math.max(f, miniature ? 0.42 : 0.6);
   const typeSort = carte.typeSort ? STYLES_TYPE_SORT[carte.typeSort] : null;
   const petit = largeur < 80;
@@ -217,10 +218,16 @@ function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false
 
   const pied = !miniature ? (
     <View style={[styles.pied, { height: G.pied.hauteur * f }]}>
-      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>
-        <Text style={{ color: style.or ? couleurs.orClair : style.accent }}>{style.symbole} </Text>
-        {rarete.toUpperCase()}
-      </Text>
+      <View style={styles.piedRarete}>
+        <SymboleRarete
+          rarete={rarete}
+          taille={G.pied.texte * f * 1.15}
+          couleur={style.or ? couleurs.orClair : style.accent}
+        />
+        <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied, marginLeft: G.pied.texte * f * 0.45 }]}>
+          {rarete.toUpperCase()}
+        </Text>
+      </View>
       <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>{numero}</Text>
       <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>MERGE CONFLICT TCG</Text>
     </View>
@@ -593,6 +600,10 @@ const styles = StyleSheet.create({
   pied: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  piedRarete: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
   piedTexte: {

@@ -15,7 +15,8 @@ import { avecOpacite } from './decor';
 import { Etincelle, IconeCategorie } from './dessins';
 import { GABARIT } from './gabarit';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
-import { EFFET_A_ECRIRE, InfosCarte } from './infosCarte';
+import { EFFET_A_ECRIRE, InfosCarte, texteNumero } from './infosCarte';
+import { SymboleRarete } from './SymboleRarete';
 
 type Props = {
   carte: InfosCarte;
@@ -99,7 +100,7 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
   const aEcrire = !carte.texte || carte.texte === EFFET_A_ECRIRE;
   const texte = aEcrire ? 'Effet à écrire' : carte.texte!;
   const [tEffet, lEffet] = tailleEffet(texte);
-  const numero = `${String(carte.numero).padStart(3, '0')}/${carte.total}`;
+  const numero = texteNumero(carte, rarete);
 
   // Bas de l'arche, du ruban et du bloc effet (la miniature n'a que le nom et l'illustration).
   const basArche = miniature ? H - 52 : 528;
@@ -335,10 +336,17 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
       {/* Pied de carte. */}
       {!miniature && !petit ? (
         <View style={[styles.abs, styles.pied, { left: s(47), right: s(47), top: s(H - 48 - 8), height: s(16) }]}>
-          <Text style={[styles.piedTexte, { fontSize: s(11), letterSpacing: s(11 * 0.14), color: plein ? '#E3E9F8' : '#3A4A78' }]}>
-            <Text style={{ color: teinte.c1 }}>◆ </Text>
-            {libelleRarete}
-          </Text>
+          <View style={styles.piedRarete}>
+            <SymboleRarete rarete={rarete} taille={s(12)} couleur={teinte.c1} />
+            <Text
+              style={[
+                styles.piedTexte,
+                { fontSize: s(11), letterSpacing: s(11 * 0.14), color: plein ? '#E3E9F8' : '#3A4A78', marginLeft: s(7) },
+              ]}
+            >
+              {libelleRarete}
+            </Text>
+          </View>
           <Text style={[styles.piedTexte, { fontSize: s(11), letterSpacing: s(11 * 0.14), color: plein ? '#E3E9F8' : '#3A4A78' }]}>
             {numero}
           </Text>
@@ -523,6 +531,10 @@ const styles = StyleSheet.create({
   pied: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  piedRarete: {
+    flexDirection: 'row',
     alignItems: 'center',
   },
   piedTexte: {

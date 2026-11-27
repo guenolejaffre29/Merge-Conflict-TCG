@@ -17,9 +17,9 @@ Chaque prof n'existe que dans certaines raretés :
 
 | Raretés | Cartes |
 | --- | --- |
-| Commune, Holographique, Full Art | Les profs « de base » : Kamp, Staddon, Le Sommer, Baudont, Lolive, Tonin, Godin, Naert, Roirand, Bouchelaghem, Kerbellec, Tuffigo, Raut, Tibermacine, Evenas, Fleurquin, Lalande, Lemonnier, Lemaître, Lamari, Munoz, Ndreveloarisoa, Merciol, Lelain, Quilan, Pham |
-| Alternative, Alternative Full Art | Les versions alternatives : Le Sommier, Maire de ScrumCity, Roussas, Tonin Aviateur, Tonin Conteur, Godeux, Kerballec, Raut en CDI, Lalande DE, Papa Nours, Pham à Chypre |
-| Secrète (toujours Full Art) | Général Kamp, Edward Torvalds, Reda, Tonin DE, T-shirt de Roirand, Tuffigo en arrêt, C'est trivial, LA Maître, Samuel |
+| Commune, Holographique, Full Art | Les profs « de base » : Kamp, Staddon, Le Sommer, Baudont, Lolive, Tonin, Godin, Naert, Roirand, Bouchelaghem, Kerbellec, Tuffigo, Raut, Tibermacine, Evenas, Fleurquin, Lalande, Lemonnier, Lemaître, Lamari, Munoz, Ndreveloarisoa, Merciol, Lelain, Quilan, Pham, Roussas |
+| Alternative, Alternative Full Art | Les versions alternatives : Le Sommier, Maire de ScrumCity, Tonin Aviateur, Tonin Conteur, Godeux, Kerballec, Raut en CDI, Lalande DE, Papa Nours, Pham à Chypre |
+| Secrète (toujours Full Art) | Général Kamp, Edward Torvalds, Reda, Tonin DE, T-shirt de Roirand, Tuffigo en arrêt, C'est trivial, LA Maître, Samuel, Le Hockeyeur |
 | Légendaire (Full Art, plus rare que Secrète) | Les quatre créateurs : Mathis, Etanyahou, Sixteven, Gaynolé |
 
 Une carte secrète est une carte qui n'existe qu'en Secrète ou Légendaire.

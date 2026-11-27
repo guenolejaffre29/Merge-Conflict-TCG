@@ -180,21 +180,6 @@
     "description": "On se demande s’il bosse plus que ses étudiants."
   },
   {
-    "id": "roussas",
-    "nom": "Roussas",
-    "vie": 4,
-    "attaque": 2,
-    "effet": {
-      "nom": "Semi-Gentil",
-      "texte": "(constant) La carte a une partie gentille (beaucoup de vie et peu d’attaque) et une partie méchante (beaucoup d’attaque et peu de vie) ; elle se retourne au début de chacun de nos tours"
-    },
-    "raretes": [
-      "Alternative",
-      "Alternative Full Art"
-    ],
-    "description": "Il nous revient du Brésil."
-  },
-  {
     "id": "reda",
     "nom": "Reda",
     "vie": 4,
@@ -911,6 +896,33 @@
       "Alternative Full Art"
     ],
     "description": "Plus à l’étranger qu’à l’IUT."
+  },
+  {
+    "id": "roussas",
+    "nom": "Roussas",
+    "vie": 4,
+    "attaque": 2,
+    "effet": {
+      "nom": "Semi-Gentil",
+      "texte": "(constant) La carte a une partie gentille (beaucoup de vie et peu d’attaque) et une partie méchante (beaucoup d’attaque et peu de vie) ; elle se retourne au début de chacun de nos tours"
+    },
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Il nous revient du Brésil."
+  },
+  {
+    "id": "le-hockeyeur",
+    "nom": "Le Hockeyeur",
+    "vie": null,
+    "attaque": null,
+    "effet": null,
+    "raretes": [
+      "Secrète"
+    ],
+    "description": null
   },
   {
     "id": "mathis",

@@ -39,7 +39,7 @@ Points que le document de départ ne tranche pas encore.
 - Effets dont le document ne donne que le nom, sans texte (rien à jouer pour l'instant) : Tibermacine (Choco Petit Beurre), Munoz (Coup de Pouce), Ndreveloarisoa (Bienveillance), Merciol (Il est juste costaud), Papa Nours (Il est encore plus costaud), Lelain (Paresse). C'est trivial « peut-être une carte sort (à ignorer pour le moment) » : laissée telle quelle.
 - Roirand garde 0 d'attaque comme dans le document (son attaque est un dé à 4 faces), avec 3 de vie.
 - Samuel : « dans quelles circonstances ? » reste ouvert.
-- Roussas : le document dit « Alternative FullArt » ; lu comme les deux raretés alternatives (Alternative et Alternative Full Art), comme les autres versions alternatives.
+- Roussas : carte de base (Commune, Holographique, Full Art) depuis le 2026-11-27, choix de GornSoup ; le document disait « Alternative FullArt ».
 - Chances de Full Art, Alternative et Alternative Full Art divisées par deux le 2026-10-02 (GornSoup), le reste reporté sur Commune : à revoir si Commune devient trop fréquente.
 - Légendaire : pas de chance propre dans le document ; 0,1 % (0,2 % en dernière carte) pris sur Secrète pour l'instant.
 - Interprétations provisoires des effets programmés, et liste des effets pas encore programmés : voir [effets.md](effets.md).
