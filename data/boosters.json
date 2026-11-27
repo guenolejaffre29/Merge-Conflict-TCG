@@ -42,5 +42,24 @@
     "Commune",
     "Holographique",
     "Full Art"
-  ]
+  ],
+  "god_pack": {
+    "boosters_sans_rare": 20,
+    "heures": 24,
+    "rarete_min": "Alternative",
+    "raretes": [
+      {
+        "nom": "Alternative Full Art",
+        "chance": 75
+      },
+      {
+        "nom": "Secrète",
+        "chance": 15
+      },
+      {
+        "nom": "Légendaire",
+        "chance": 10
+      }
+    ]
+  }
 }

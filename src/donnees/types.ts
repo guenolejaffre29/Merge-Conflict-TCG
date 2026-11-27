@@ -123,6 +123,17 @@ export type Boosters = {
   // Au plus tard tous les `tous_les` boosters, un booster contient une carte de rareté
   // `rarete_min` ou plus rare (ordre de `raretes`). Absent : pas de garantie.
   garantie?: { rarete_min: string; tous_les: number };
+  // God pack (GornSoup, 2026-11-27) : après `boosters_sans_rare` boosters d'affilée sans carte
+  // `rarete_min` ou plus rare, tous ouverts dans les `heures` dernières heures, le booster suivant
+  // tire chacune de ses cartes avec les chances de `raretes` (total 100). Absent : pas de god pack.
+  god_pack?: GodPack;
+};
+
+export type GodPack = {
+  boosters_sans_rare: number;
+  heures: number;
+  rarete_min: string;
+  raretes: { nom: string; chance: number }[];
 };
 
 export type Donnees = {

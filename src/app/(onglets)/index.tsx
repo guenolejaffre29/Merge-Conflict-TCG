@@ -4,7 +4,8 @@ import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, Vie
 
 import { useBoosters } from '../../boosters/BoostersProvider';
 import { cartesNouvelles } from '../../boosters/ouverture';
-import { CarteTirable, contientRareteGarantie, tirerBooster } from '../../boosters/tirage';
+import { tirerGodPack } from '../../boosters/godPack';
+import { CarteTirable, tirerBooster } from '../../boosters/tirage';
 import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
 import { Paquet } from '../../components/carte/Paquet';
 import { PART_DU_SACHET, SceneBooster } from '../../components/accueil/SceneBooster';
@@ -21,7 +22,7 @@ const anime = (valeur: Animated.Value, vers: number, duree: number, easing = Eas
 export default function Boosters() {
   const { boosters, personnages, sorts } = donnees();
   const { collection, ajouter } = useCollection();
-  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster } =
+  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster, estGodPack } =
     useBoosters();
   const { signaler } = useQuetes();
   const { width } = useWindowDimensions();
@@ -71,14 +72,19 @@ export default function Boosters() {
   };
 
   // Appelé quand le sachet est découpé : le booster est alors vraiment ouvert.
-  const tirer = (): CarteOuverte[] | null => {
+  // Après 20 boosters sans Alternative ou plus (ou à la demande d'un admin), c'est un god pack.
+  const tirer = (): { cartes: CarteOuverte[]; godPack: boolean } | null => {
+    const godPack = estGodPack();
     if (!consommer()) return null;
-    const tire = tirerBooster(cartes, boosters, Math.random, garanti);
+    const tire = godPack ? tirerGodPack(cartes, boosters) : tirerBooster(cartes, boosters, Math.random, garanti);
     const nouvelles = cartesNouvelles(tire, collection);
     ajouter(tire);
-    noterBooster(contientRareteGarantie(tire, boosters));
+    noterBooster(tire, godPack);
     signaler({ type: 'ouvrir_boosters' });
-    return tire.map((t, i) => ({ carte: { id: t.carte.id }, rarete: t.rarete, nouvelle: nouvelles[i] }));
+    return {
+      cartes: tire.map((t, i) => ({ carte: { id: t.carte.id }, rarete: t.rarete, nouvelle: nouvelles[i] })),
+      godPack,
+    };
   };
 
   const indications = !charge

@@ -189,6 +189,20 @@ describe('validerBoosters', () => {
     expect(validerBoosters(boosters).ok).toBe(true);
   });
 
+  it('vérifie le god pack', () => {
+    const godPack = {
+      boosters_sans_rare: 20,
+      heures: 24,
+      rarete_min: 'Commune',
+      raretes: [{ nom: 'Secrète', chance: 100 }],
+    };
+    expect(validerBoosters({ ...boosters, god_pack: godPack }).ok).toBe(true);
+    expect(
+      erreurs(validerBoosters({ ...boosters, god_pack: { ...godPack, raretes: [{ nom: 'Secrète', chance: 90 }] } })),
+    ).toEqual(['data/boosters.json, "god_pack" : "raretes" doit avoir des chances qui totalisent 100 (total actuel : 90) (reçu : [{"nom":"Secrète","chance":90}]).']);
+    expect(erreurs(validerBoosters({ ...boosters, god_pack: { ...godPack, rarete_min: 'Full Art' } }))).toHaveLength(1);
+  });
+
   it('vérifie la garantie de rareté', () => {
     expect(validerBoosters({ ...boosters, garantie: { rarete_min: 'Secrète', tous_les: 10 } }).ok).toBe(true);
     expect(erreurs(validerBoosters({ ...boosters, garantie: { rarete_min: 'Full Art', tous_les: 0 } }))).toEqual([

@@ -4,6 +4,8 @@
 
 Boosters de 5 cartes tirées complètement au hasard. Les probabilités de chaque rareté sont dans [data/boosters.json](../data/boosters.json) ; la dernière carte du booster a de meilleures chances de tomber sur une carte rare. Une garantie de rareté existe (réglage `garantie` du même fichier) mais elle est désactivée pour l'instant.
 
+God pack : après 20 boosters de suite sans carte Alternative ou plus rare, ouverts dans les dernières 24 heures, le booster suivant ne contient que des Alternative Full Art (75 %), Secrètes (15 %) et Légendaires (10 %) (réglage `god_pack`). Un admin peut en déclencher un dans Compte > Réglages.
+
 C'est la page principale, qui tient sans défiler : les chiffres du joueur (boosters, collection, quêtes, succès) puis le sachet. On ouvre un booster en touchant le sachet. Les chiffres de combat sont dans le Compte.
 
 ## Collection

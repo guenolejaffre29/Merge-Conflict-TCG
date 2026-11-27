@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Switch, Text, TextInput, useWindowDimensions, Vi
 
 import { nomJoueur } from '../../amis/amis';
 import { useAmis } from '../../amis/AmisProvider';
+import { useBoosters } from '../../boosters/BoostersProvider';
 import { lignesParRarete } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { Avatar } from '../../components/Avatar';
@@ -396,6 +397,7 @@ function Combats({ ids }: { ids: string[] }) {
 // Son et vibrations, réglés pour cet appareil ; boosters illimités pour les admins (test).
 function Reglages({ admin }: { admin: boolean }) {
   const { reglages, changer } = useReglages();
+  const { godPackDemande, demanderGodPack } = useBoosters();
   return (
     <>
       <Surtitre>Réglages</Surtitre>
@@ -429,6 +431,20 @@ function Reglages({ admin }: { admin: boolean }) {
               trackColor={{ true: couleurs.or, false: couleurs.panneauClair }}
               thumbColor={couleurs.lavandeClaire}
               accessibilityLabel="Boosters illimités"
+            />
+          </View>
+        ) : null}
+        {admin && donnees().boosters.god_pack ? (
+          <View style={styles.ligne}>
+            <Texte style={styles.flexible}>
+              {godPackDemande ? 'God pack prêt : ton prochain booster en est un' : 'God pack (test, admins)'}
+            </Texte>
+            <Bouton
+              titre={godPackDemande ? 'Prêt' : 'Déclencher'}
+              petit
+              variante="or"
+              desactive={godPackDemande}
+              onPress={demanderGodPack}
             />
           </View>
         ) : null}

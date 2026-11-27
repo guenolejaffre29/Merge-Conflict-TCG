@@ -329,7 +329,7 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Regles };
 }
 
-const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'garantie', 'raretes', 'raretes_des_sorts'] as const;
+const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'garantie', 'god_pack', 'raretes', 'raretes_des_sorts'] as const;
 const CHAMPS_RARETE = ['nom', 'chance', 'chance_derniere_carte'] as const;
 
 export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'): Resultat<Boosters> {
@@ -369,6 +369,7 @@ export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'
     }
   }
   if (donnees.garantie !== undefined) validerGarantie(fichier, donnees.garantie, raretes, erreurs);
+  if (donnees.god_pack !== undefined) validerGodPack(fichier, donnees.god_pack, raretes, erreurs);
   if (donnees.raretes_des_sorts !== undefined) {
     const noms = raretes.map((r) => (estObjet(r) ? r.nom : null));
     const sorts = donnees.raretes_des_sorts;
@@ -377,6 +378,40 @@ export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'
     }
   }
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Boosters };
+}
+
+function validerGodPack(fichier: string, godPack: unknown, raretes: unknown[], erreurs: string[]) {
+  if (!estObjet(godPack)) {
+    erreurs.push(
+      `${fichier} : "god_pack" doit être un objet { "boosters_sans_rare", "heures", "rarete_min", "raretes" } (${decrire(godPack)}).`,
+    );
+    return;
+  }
+  const controle = new Controle(`${fichier}, "god_pack"`, godPack, erreurs);
+  controle.entier('boosters_sans_rare', 1);
+  if (typeof godPack.heures !== 'number' || !(godPack.heures > 0)) {
+    controle.erreur('heures', 'doit être un nombre plus grand que 0');
+  }
+  controle.champsConnus(['boosters_sans_rare', 'heures', 'rarete_min', 'raretes']);
+  const noms = raretes.map((r) => (estObjet(r) ? r.nom : null));
+  const liste = noms.filter(estTexte).join(', ');
+  if (!noms.includes(godPack.rarete_min)) {
+    controle.erreur('rarete_min', `doit être le nom d'une rareté de la liste (${liste})`);
+  }
+  const tirable = (r: unknown) =>
+    estObjet(r) &&
+    noms.includes(r.nom) &&
+    typeof r.chance === 'number' &&
+    r.chance >= 0 &&
+    Object.keys(r).every((champ) => champ === 'nom' || champ === 'chance');
+  if (!Array.isArray(godPack.raretes) || godPack.raretes.length === 0 || !godPack.raretes.every(tirable)) {
+    controle.erreur('raretes', `doit être une liste de { "nom", "chance" } avec des raretés de la liste (${liste})`);
+    return;
+  }
+  const total = (godPack.raretes as { chance: number }[]).reduce((somme, r) => somme + r.chance, 0);
+  if (Math.abs(total - 100) > 0.001) {
+    controle.erreur('raretes', `doit avoir des chances qui totalisent 100 (total actuel : ${total})`);
+  }
 }
 
 function validerGarantie(fichier: string, garantie: unknown, raretes: unknown[], erreurs: string[]) {

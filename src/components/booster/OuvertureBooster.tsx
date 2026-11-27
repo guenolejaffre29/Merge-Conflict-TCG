@@ -42,7 +42,8 @@ type Props = {
   // Raretés de data/boosters.json, de la plus commune à la plus rare.
   raretes: string[];
   // Ouvre vraiment le booster (compteur, collection, quêtes) ; null s'il n'y en a plus.
-  tirer: () => CarteOuverte[] | null;
+  // `godPack` : le booster était un god pack (annoncé en haut de l'écran).
+  tirer: () => { cartes: CarteOuverte[]; godPack: boolean } | null;
   // Encore un booster à ouvrir après celui-ci ?
   encore: boolean;
   onFermer: () => void;
@@ -104,6 +105,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   // Cartes cachées déjà retournées.
   const [retournees, setRetournees] = useState<number[]>([]);
   const [apparitions, setApparitions] = useState<Animated.Value[]>([]);
+  const [godPack, setGodPack] = useState(false);
 
   // Place laissée en bas pour la consigne et le bouton.
   const largeurPaquet = Math.min(280, W * 0.7, (H - 320) / FORMAT_PAQUET);
@@ -154,6 +156,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     setIndice(0);
     setEnvol([]);
     setRetournees([]);
+    setGodPack(false);
     decoupe.current = null;
     occupe.current = false;
     coupe.current = false;
@@ -216,12 +219,14 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     if (coupe.current) return;
     coupe.current = true;
     occupe.current = true;
-    const cartes = tirer();
-    if (!cartes) {
+    const ouvert = tirer();
+    if (!ouvert) {
       occupe.current = false;
       onFermer();
       return;
     }
+    const cartes = ouvert.cartes;
+    setGodPack(ouvert.godPack);
     const ordre = ordreDeRevelation(cartes, raretes);
     const anims = ordre.map((c, i) => ({
       glisse: new Animated.ValueXY({ x: 0, y: 0 }),
@@ -544,6 +549,11 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
         ) : (
           <View />
         )}
+        {godPack ? (
+          <View pointerEvents="none" style={styles.godPack}>
+            <Text style={styles.godPackTexte}>✦ GOD PACK ✦</Text>
+          </View>
+        ) : null}
         {phase === 'pile' ? (
           <Pressable onPress={montrerResume} accessibilityLabel="Passer" hitSlop={12} style={styles.passer}>
             <Text style={styles.passerTexte}>Passer ›</Text>
@@ -1074,6 +1084,21 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  // Annonce discrète d'un god pack, centrée dans la barre du haut.
+  godPack: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  godPackTexte: {
+    color: couleurs.orClair,
+    fontSize: 13,
+    fontWeight: '900',
+    letterSpacing: 3,
+    textShadowColor: 'rgba(216,169,59,0.8)',
+    textShadowRadius: 10,
   },
   passerTexte: {
     color: couleurs.texte,

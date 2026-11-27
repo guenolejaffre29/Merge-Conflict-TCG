@@ -18,7 +18,8 @@ import {
 } from './boostersDuJour';
 import { BOOSTERS_ILLIMITES } from './modeTest';
 import { chargerBoostersDuJour, sauvegarderBoostersDuJour } from './stockage';
-import { prochainBoosterGaranti } from './tirage';
+import { noterPourGodPack, prochainEstGodPack } from './godPack';
+import { contientRareteGarantie, prochainBoosterGaranti } from './tirage';
 
 type ContexteBoosters = {
   // Faux tant que l'état sauvegardé n'est pas relu.
@@ -35,8 +36,13 @@ type ContexteBoosters = {
   // (null sans garantie dans data/boosters.json).
   garanti: boolean;
   avantGarantie: number | null;
-  // Après une ouverture : le booster contenait-il la rareté garantie ?
-  noterBooster: (contientRare: boolean) => void;
+  // Après une ouverture : compte le booster pour la garantie et pour les god packs.
+  noterBooster: (booster: { rarete: string }[], etaitGodPack: boolean) => void;
+  // Le prochain booster est-il un god pack (src/boosters/godPack.ts) ? À demander au moment d'ouvrir.
+  estGodPack: () => boolean;
+  // Admins : un god pack demandé attend le prochain booster ; demanderGodPack en demande un.
+  godPackDemande: boolean;
+  demanderGodPack: () => void;
 };
 
 const Contexte = createContext<ContexteBoosters | null>(null);
@@ -90,8 +96,17 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
     setEtat((actuel) => ajouterBonus(actuel, nombre));
   };
 
-  const noterBooster = (contientRare: boolean) => {
-    setEtat((actuel) => noterRarete(actuel, contientRare));
+  const noterBooster = (booster: { rarete: string }[], etaitGodPack: boolean) => {
+    const maintenant = new Date().getTime();
+    setEtat((actuel) => ({
+      ...noterRarete(actuel, contientRareteGarantie(booster, config)),
+      sansAlternative: noterPourGodPack(actuel.sansAlternative, booster, maintenant, config),
+      godPackDemande: etaitGodPack ? false : actuel.godPackDemande,
+    }));
+  };
+
+  const demanderGodPack = () => {
+    if (admin) setEtat((actuel) => ({ ...actuel, godPackDemande: true }));
   };
 
   return (
@@ -107,6 +122,9 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
         garanti: prochainBoosterGaranti(etat.sansRare, config),
         avantGarantie: config.garantie ? Math.max(1, config.garantie.tous_les - etat.sansRare) : null,
         noterBooster,
+        estGodPack: () => prochainEstGodPack(etat, new Date().getTime(), config),
+        godPackDemande: etat.godPackDemande,
+        demanderGodPack,
       }}
     >
       {children}
