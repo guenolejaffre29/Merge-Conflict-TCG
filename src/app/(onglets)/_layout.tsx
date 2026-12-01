@@ -11,6 +11,7 @@ import { CollectionProvider } from '../../collection/CollectionProvider';
 import { BandeauJeu } from '../../components/BandeauJeu';
 import { BarreOnglets } from '../../components/BarreOnglets';
 import { PleinEcranProvider } from '../../components/PleinEcran';
+import { PrechargementOnglets } from '../../components/PrechargementOnglets';
 import { SuccesAutomatiques } from '../../components/Succes';
 import { FondEtoile } from '../../components/ui';
 import { DecksProvider } from '../../decks/DecksProvider';
@@ -90,6 +91,7 @@ function Onglets() {
   const insets = useSafeAreaInsets();
   return (
     <FondEtoile>
+      <PrechargementOnglets />
       <BandeauJeu />
       {/* Le bandeau prend déjà la place de l'encoche : les écrans n'ont plus à la laisser. */}
       <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
@@ -133,10 +135,12 @@ const styles = StyleSheet.create({
   scene: {
     flex: 1,
   },
+  // visibility plutôt qu'opacity: 0 : le navigateur ne peint plus du tout l'onglet caché (une
+  // Collection de 60 cartes derrière l'accueil coûtait à chaque image), il garde sa place.
   sceneCachee: {
-    opacity: 0,
+    visibility: 'hidden',
     pointerEvents: 'none',
-  },
+  } as object,
   iconeActive: {
     textShadowColor: 'rgba(245,217,138,0.45)',
     textShadowRadius: 4,

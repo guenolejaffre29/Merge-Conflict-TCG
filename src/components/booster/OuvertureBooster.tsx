@@ -33,6 +33,8 @@ import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../carte/CarteVisuelle'
 import { Rayons } from '../carte/dessins';
 import { infosCarte } from '../carte/infosCarte';
 import { FORMAT_PAQUET, LIGNE_OUVERTURE, Paquet } from '../carte/Paquet';
+import { boucleVaEtVient } from '../boucles';
+import { Tournant } from '../Tournant';
 import { Bouton } from '../ui';
 
 export type CarteOuverte = { carte: { id: string }; rarete: string; nouvelle: boolean };
@@ -128,7 +130,6 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const [gerbe] = useState(() => new Animated.Value(0));
   const [couleurGerbe, setCouleurGerbe] = useState<string>(couleurs.orClair);
   const [aura] = useState(() => new Animated.Value(0));
-  const [tour] = useState(() => new Animated.Value(0));
   // Lus par les gestes, changés sans redessiner l'écran : découpe en cours, animation en cours, doigt.
   const decoupe = useRef<Decoupe | null>(null);
   const occupe = useRef(false);
@@ -167,12 +168,16 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     montee.setValue(2);
   };
 
-  // Animations en boucle : le sachet qui flotte, le doigt qui montre la ligne, l'aura des cartes cachées, les rayons.
+  // Animations en boucle : le sachet qui flotte, le doigt qui montre la ligne, l'aura des cartes cachées
+  // (les rayons tournent dans `Tournant`). Sur le web, les va-et-vient avancent à 30 images par
+  // seconde (src/components/boucles.ts) : moins de travail pendant l'ouverture.
   useEffect(() => {
     const vague = (v: Animated.Value, duree: number) =>
-      Animated.loop(
-        Animated.sequence([anime(v, 1, duree, Easing.inOut(Easing.sin)), anime(v, 0, duree, Easing.inOut(Easing.sin))]),
-      );
+      Platform.OS === 'web'
+        ? boucleVaEtVient(v, duree)
+        : Animated.loop(
+            Animated.sequence([anime(v, 1, duree, Easing.inOut(Easing.sin)), anime(v, 0, duree, Easing.inOut(Easing.sin))]),
+          );
     const boucles = [
       vague(flotte, 1800),
       vague(aura, 900),
@@ -184,11 +189,10 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
           Animated.timing(guide, { toValue: 0, duration: 0, useNativeDriver: NATIF }),
         ]),
       ),
-      Animated.loop(Animated.timing(tour, { toValue: 1, duration: 16000, easing: Easing.linear, useNativeDriver: NATIF })),
     ];
     boucles.forEach((b) => b.start());
     return () => boucles.forEach((b) => b.stop());
-  }, [flotte, guide, aura, tour]);
+  }, [flotte, guide, aura]);
 
   // Son et vibration quand une carte se montre face visible.
   const annoncer = (carte: CarteOuverte | undefined) => {
@@ -570,11 +574,13 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
               styles.absolu,
               {
                 opacity: eclat.interpolate({ inputRange: [0, 1], outputRange: [0.25, brille || rare ? 1 : 0.25] }),
-                transform: [{ rotate: tour.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
               },
             ]}
           >
-            <Rayons taille={Math.max(W, H) * 1.1} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
+            {/* Rotation confiée à la carte graphique sur le web (Tournant). */}
+            <Tournant duree={16000}>
+              <Rayons taille={Math.max(W, H) * 1.1} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
+            </Tournant>
           </Animated.View>
 
           {/* Pile de cartes : sort du sachet, puis les cartes partent une à une */}

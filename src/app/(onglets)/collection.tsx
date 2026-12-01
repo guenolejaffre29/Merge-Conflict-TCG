@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
@@ -73,7 +73,7 @@ export default function Collection() {
     .filter((id) => filtre === 'secretes' || raretesDeCarte(id).includes(rarete));
 
   // Grille dessinée par paquets : l'onglet s'affiche sans attendre toutes les cartes.
-  const affichees = useAffichageProgressif(ids.length, `${filtre}/${rarete}`);
+  const affichees = useAffichageProgressif(ids.length, `${filtre}/${rarete}`, useIsFocused());
 
   const exemplairesDans = (id: string, r: string) => collection[id]?.[r] ?? 0;
   const tousLesIds = [...personnages, ...sorts].map((c) => c.id);
