@@ -24,13 +24,9 @@ export const couleurs = {
   bordOr: 'rgba(216,169,59,0.55)',
 } as const;
 
-// Titres en Playfair Display, comme dans le fichier Figma (chargée au lancement par `src/app/_layout.tsx`).
+// Titres en Playfair Display (fichiers dans polices.ts, ou polices.web.ts pour le site).
 // Une police par graisse : ne pas lui ajouter de `fontWeight`, le navigateur la grossirait encore.
-export const POLICES_A_CHARGER = {
-  'Playfair-SemiBold': require('@expo-google-fonts/playfair-display/600SemiBold/PlayfairDisplay_600SemiBold.ttf'),
-  'Playfair-Bold': require('@expo-google-fonts/playfair-display/700Bold/PlayfairDisplay_700Bold.ttf'),
-  'Playfair-BoldItalic': require('@expo-google-fonts/playfair-display/700Bold_Italic/PlayfairDisplay_700Bold_Italic.ttf'),
-};
+export { POLICES_A_CHARGER } from './polices';
 
 export const polices = {
   titre: 'Playfair-SemiBold',

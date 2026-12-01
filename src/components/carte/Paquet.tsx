@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Animated, Easing, GestureResponderEvent, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, GestureResponderEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, {
   Circle,
   ClipPath,
@@ -15,6 +15,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
+import { boucleBalayage, boucleVaEtVient } from '../boucles';
 type Props = {
   largeur?: number;
   // De 0 à 1 : la bande du haut se détache quand on déchire le sachet.
@@ -22,6 +23,8 @@ type Props = {
   // Inclinaison maximale, en degrés : le sachet se balance tout seul et penche sous la souris ou le doigt.
   // 0 pour un sachet à plat.
   angle?: number;
+  // false : le sachet ne bouge plus tout seul (onglet caché derrière un autre, rien à animer).
+  anime?: boolean;
 };
 
 const web = Platform.OS === 'web';
@@ -167,7 +170,7 @@ function Sachet() {
 
 // Sachet de booster, d'après la maquette Figma : aluminium violet, sertissages striés, bandes en
 // diagonale, logo au centre. La bande du haut part quand on déchire le sachet.
-export function Paquet({ largeur = 220, dechirure, angle = 16 }: Props) {
+export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: Props) {
   const f = largeur / L;
   const hauteur = largeur * FORMAT_PAQUET;
   const [reflet] = useState(() => new Animated.Value(0));
@@ -185,16 +188,11 @@ export function Paquet({ largeur = 220, dechirure, angle = 16 }: Props) {
   const origine = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    if (angle === 0) return;
-    const boucle = Animated.loop(
-      Animated.sequence([
-        Animated.timing(balance, { toValue: 1, duration: 3200, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-        Animated.timing(balance, { toValue: 0, duration: 3200, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-      ]),
-    );
+    if (angle === 0 || !anime) return;
+    const boucle = boucleVaEtVient(balance, 3200);
     boucle.start();
     return () => boucle.stop();
-  }, [balance, angle]);
+  }, [balance, angle, anime]);
 
   const libre = Animated.subtract(1, actif);
   const X = Animated.add(
@@ -249,16 +247,11 @@ export function Paquet({ largeur = 220, dechirure, angle = 16 }: Props) {
 
   // Reflet de lumière qui balaie le sachet.
   useEffect(() => {
-    const boucle = Animated.loop(
-      Animated.sequence([
-        Animated.timing(reflet, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
-        Animated.delay(1400),
-        Animated.timing(reflet, { toValue: 0, duration: 0, useNativeDriver: false }),
-      ]),
-    );
+    if (!anime) return;
+    const boucle = boucleBalayage(reflet, 2200, 1400);
     boucle.start();
     return () => boucle.stop();
-  }, [reflet]);
+  }, [reflet, anime]);
 
   const bandeStyle = {
     opacity: tirage.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),

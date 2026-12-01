@@ -19,6 +19,7 @@ import {
   CarteVisuelle,
   DosDeCarte,
 } from "../../components/carte/CarteVisuelle";
+import { ParPaquets } from "../../components/affichageProgressif";
 import { infosCarte } from "../../components/carte/infosCarte";
 import {
   BarreProgression,
@@ -300,69 +301,73 @@ export default function Decks() {
         <Texte doux>Aucune carte de ta collection ne s’appelle comme ça.</Texte>
       ) : null}
       <View style={styles.grille}>
-        {trouvees.map((carte) => {
-          const dansLeDeck = deck.cartes[carte.id] ?? 0;
-          const sansStats = "vie" in carte && !estJouable(carte);
-          const infos = infosCarte(carte.id);
-          const permis = exemplairesPermis(collection, regles, carte.id);
-          const ajouter = () =>
-            enregistrer(ajouterCarte(deck, carte.id, permis));
-          return (
-            <View
-              key={carte.id}
-              style={[styles.tuile, { width: largeurTuile }]}
-            >
-              <Pressable
-                onPress={ajouter}
-                accessibilityLabel={`Ajouter ${carte.nom}`}
-                style={dansLeDeck === 0 && styles.horsDeck}
+        <ParPaquets
+          elements={trouvees}
+          cle={recherche}
+          rendu={(carte) => {
+            const dansLeDeck = deck.cartes[carte.id] ?? 0;
+            const sansStats = "vie" in carte && !estJouable(carte);
+            const infos = infosCarte(carte.id);
+            const permis = exemplairesPermis(collection, regles, carte.id);
+            const ajouter = () =>
+              enregistrer(ajouterCarte(deck, carte.id, permis));
+            return (
+              <View
+                key={carte.id}
+                style={[styles.tuile, { width: largeurTuile }]}
               >
-                {infos ? (
-                  <CarteVisuelle
-                    carte={infos}
-                    rarete={
-                      plusHauteRarete(collection, carte.id, ordreRaretes) ??
-                      "Commune"
-                    }
-                    largeur={largeurTuile}
-                  />
-                ) : null}
-                {dansLeDeck > 0 ? (
-                  <View style={styles.dansLeDeck}>
-                    <Text style={styles.dansLeDeckTexte}>×{dansLeDeck}</Text>
-                  </View>
-                ) : null}
-                {sansStats ? (
-                  <View style={styles.essai}>
-                    <Text style={styles.essaiTexte}>
-                      essai {regles.partie_essai.attaque}/
-                      {regles.partie_essai.vie}
-                    </Text>
-                  </View>
-                ) : null}
-              </Pressable>
-              <View style={styles.reglage}>
-                <Bouton
-                  titre="−"
-                  variante="violet"
-                  onPress={() => enregistrer(retirerCarte(deck, carte.id))}
-                  desactive={dansLeDeck === 0}
-                  style={styles.petit}
-                />
-                <Text style={styles.possede}>
-                  {dansLeDeck}/{permis}
-                </Text>
-                <Bouton
-                  titre="+"
-                  variante="violet"
+                <Pressable
                   onPress={ajouter}
-                  desactive={dansLeDeck >= permis}
-                  style={styles.petit}
-                />
+                  accessibilityLabel={`Ajouter ${carte.nom}`}
+                  style={dansLeDeck === 0 && styles.horsDeck}
+                >
+                  {infos ? (
+                    <CarteVisuelle
+                      carte={infos}
+                      rarete={
+                        plusHauteRarete(collection, carte.id, ordreRaretes) ??
+                        "Commune"
+                      }
+                      largeur={largeurTuile}
+                    />
+                  ) : null}
+                  {dansLeDeck > 0 ? (
+                    <View style={styles.dansLeDeck}>
+                      <Text style={styles.dansLeDeckTexte}>×{dansLeDeck}</Text>
+                    </View>
+                  ) : null}
+                  {sansStats ? (
+                    <View style={styles.essai}>
+                      <Text style={styles.essaiTexte}>
+                        essai {regles.partie_essai.attaque}/
+                        {regles.partie_essai.vie}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+                <View style={styles.reglage}>
+                  <Bouton
+                    titre="−"
+                    variante="violet"
+                    onPress={() => enregistrer(retirerCarte(deck, carte.id))}
+                    desactive={dansLeDeck === 0}
+                    style={styles.petit}
+                  />
+                  <Text style={styles.possede}>
+                    {dansLeDeck}/{permis}
+                  </Text>
+                  <Bouton
+                    titre="+"
+                    variante="violet"
+                    onPress={ajouter}
+                    desactive={dansLeDeck >= permis}
+                    style={styles.petit}
+                  />
+                </View>
               </View>
-            </View>
-          );
-        })}
+            );
+          }}
+        />
       </View>
     </EcranDefilant>
   );

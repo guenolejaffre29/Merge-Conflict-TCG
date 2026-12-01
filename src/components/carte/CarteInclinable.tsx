@@ -24,6 +24,20 @@ const ARC = ['#FF4FD8', '#6A5BFF', '#3FE0FF', '#7CFF8A', '#FFE45C'] as const;
 const IRISATION = [...ARC, ...ARC, ...ARC, '#FF4FD8'] as const;
 const web = Platform.OS === 'web';
 
+// Dernière position de la souris dans la page. Quand on fait défiler à la molette, les cartes
+// passent sous une souris immobile et le navigateur envoie quand même des événements d'entrée,
+// de mouvement et de sortie : chaque carte croisée s'inclinait puis revenait en ressort, et la
+// Collection tombait à 20 images par seconde. Une souris qui n'a pas bougé n'allume plus rien.
+const derniereSouris = { x: NaN, y: NaN };
+function sourisImmobile(e: { nativeEvent: { clientX?: number; clientY?: number; pointerType?: string } }) {
+  const { clientX, clientY, pointerType } = e.nativeEvent;
+  if (pointerType !== 'mouse' || clientX === undefined || clientY === undefined) return false;
+  const immobile = clientX === derniereSouris.x && clientY === derniereSouris.y;
+  derniereSouris.x = clientX;
+  derniereSouris.y = clientY;
+  return immobile;
+}
+
 // Carte qui s'incline sous la souris (web) ou sous le doigt (téléphone), comme une vraie carte
 // qu'on tourne dans la lumière : un reflet suit le pointeur et, sur les cartes brillantes,
 // l'irisation arc-en-ciel glisse dans l'autre sens.
@@ -35,6 +49,8 @@ export function CarteInclinable({ rarete, largeur, children, angle = 14, suivreL
   const [actif] = useState(() => new Animated.Value(0));
   const cadre = useRef<View>(null);
   const origine = useRef({ x: 0, y: 0 });
+  // La carte est allumée (inclinée sous le pointeur) : seule une carte allumée revient en ressort.
+  const allumee = useRef(false);
   const id = 'reflet' + useId().replace(/[^a-zA-Z0-9]/g, '');
 
   const viser = (px: number, py: number) => {
@@ -42,8 +58,13 @@ export function CarteInclinable({ rarete, largeur, children, angle = 14, suivreL
     x.setValue(p.x);
     y.setValue(p.y);
   };
-  const allumer = () => Animated.timing(actif, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+  const allumer = () => {
+    allumee.current = true;
+    Animated.timing(actif, { toValue: 1, duration: 150, useNativeDriver: false }).start();
+  };
   const relacher = () => {
+    if (!allumee.current) return;
+    allumee.current = false;
     Animated.parallel([
       Animated.spring(x, { toValue: 0, useNativeDriver: false, friction: 6 }),
       Animated.spring(y, { toValue: 0, useNativeDriver: false, friction: 6 }),
@@ -67,9 +88,15 @@ export function CarteInclinable({ rarete, largeur, children, angle = 14, suivreL
   };
   const auDoigt = (e: EvenementPointeur) => e.nativeEvent.pointerType !== 'mouse';
   const pointeur = {
-    onPointerEnter: allumer,
+    onPointerEnter: (e: EvenementPointeur) => {
+      if (!sourisImmobile(e)) allumer();
+    },
     onPointerLeave: relacher,
-    onPointerMove: suivre,
+    onPointerMove: (e: EvenementPointeur) => {
+      if (sourisImmobile(e)) return;
+      if (!allumee.current) allumer();
+      suivre(e);
+    },
     // Au doigt, la carte garde le doigt même s'il sort de son cadre, et se penche dès le contact.
     onPointerDown: (e: EvenementPointeur) => {
       if (!suivreLeDoigt || !auDoigt(e)) return;

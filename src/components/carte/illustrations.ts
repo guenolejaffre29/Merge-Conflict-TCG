@@ -8,15 +8,39 @@
 // à illustration pleine (Full Art, Alternative Full Art, Secrète, Légendaire) l'image de toute la
 // carte. Une carte n'existe jamais dans deux raretés pleines, d'où une seule image pleine par carte.
 
-import type { ImageSourcePropType } from 'react-native';
+import { type ImageSourcePropType, PixelRatio } from 'react-native';
 
 import { STYLES_RARETE } from '../../theme/theme';
-import { ILLUSTRATIONS_COMMUNE, ILLUSTRATIONS_FULL_ART } from './illustrationsFigma';
+import {
+  ILLUSTRATIONS_COMMUNE,
+  ILLUSTRATIONS_COMMUNE_MINI,
+  ILLUSTRATIONS_FULL_ART,
+  ILLUSTRATIONS_FULL_ART_MINI,
+} from './illustrationsFigma';
 
-export function illustrationDe(idCarte: string, rarete: string): ImageSourcePropType | null {
+// Largeur, en pixels de l'écran, jusqu'à laquelle une carte prend la miniature de son illustration
+// (446 px de large pour une image pleine, la moitié de l'image entière) : grilles de la Collection,
+// combat, decks. Plus grande (carte en grand, ouverture des boosters), elle prend l'image entière.
+// Quatre fois moins à télécharger et à garder en mémoire pour une grille de 80 cartes.
+export const LARGEUR_MAX_MINIATURE = 446;
+
+export function miniatureSuffit(largeurCarte: number, densite = PixelRatio.get()): boolean {
+  return largeurCarte * densite <= LARGEUR_MAX_MINIATURE;
+}
+
+// `largeurCarte` : largeur de la carte à l'écran (points), pour choisir la miniature si elle suffit.
+export function illustrationDe(idCarte: string, rarete: string, largeurCarte?: number): ImageSourcePropType | null {
   const style = STYLES_RARETE[rarete];
   if (!style) return null;
-  return (style.pleineIllustration ? ILLUSTRATIONS_FULL_ART : ILLUSTRATIONS_COMMUNE)[idCarte] ?? null;
+  const mini = largeurCarte !== undefined && miniatureSuffit(largeurCarte);
+  const table = style.pleineIllustration
+    ? mini
+      ? ILLUSTRATIONS_FULL_ART_MINI
+      : ILLUSTRATIONS_FULL_ART
+    : mini
+      ? ILLUSTRATIONS_COMMUNE_MINI
+      : ILLUSTRATIONS_COMMUNE;
+  return table[idCarte] ?? null;
 }
 
 // Style d'une illustration qui remplit sa place. Sur le web, une image en `absoluteFill` garde sa

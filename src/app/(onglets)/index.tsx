@@ -1,12 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useBoosters } from '../../boosters/BoostersProvider';
 import { cartesNouvelles } from '../../boosters/ouverture';
 import { tirerGodPack } from '../../boosters/godPack';
 import { CarteTirable, tirerBooster } from '../../boosters/tirage';
 import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
+import { boucleVaEtVient } from '../../components/boucles';
 import { Paquet } from '../../components/carte/Paquet';
 import { PART_DU_SACHET, SceneBooster } from '../../components/accueil/SceneBooster';
 import { StatsPrincipales } from '../../components/BandeauStats';
@@ -15,9 +17,6 @@ import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/theme';
-
-const anime = (valeur: Animated.Value, vers: number, duree: number, easing = Easing.out(Easing.cubic)) =>
-  Animated.timing(valeur, { toValue: vers, duration: duree, easing, useNativeDriver: false });
 
 export default function Boosters() {
   const { boosters, personnages, sorts } = donnees();
@@ -31,17 +30,16 @@ export default function Boosters() {
   const [ouverture, setOuverture] = useState(false);
   const [flotte] = useState(() => new Animated.Value(0));
 
-  // Le sachet flotte doucement en attendant qu'on l'ouvre.
+  // Le sachet flotte doucement en attendant qu'on l'ouvre. Sur le web, l'onglet reste dans la page
+  // quand on en choisit un autre : ses boucles s'arrêtent alors (elles prenaient un quart du
+  // processeur partout dans le jeu).
+  const visible = useIsFocused();
   useEffect(() => {
-    const boucle = Animated.loop(
-      Animated.sequence([
-        anime(flotte, 1, 2600, Easing.inOut(Easing.sin)),
-        anime(flotte, 0, 2600, Easing.inOut(Easing.sin)),
-      ]),
-    );
+    if (!visible) return;
+    const boucle = boucleVaEtVient(flotte, 2600);
     boucle.start();
     return () => boucle.stop();
-  }, [flotte]);
+  }, [flotte, visible]);
 
   // Chaque carte avec les raretés dans lesquelles elle existe.
   const cartes: CarteTirable[] = [...personnages, ...sorts].map(({ id, nom }) => ({ id, nom, raretes: raretesDeCarte(id) }));
@@ -106,7 +104,7 @@ export default function Boosters() {
         accessibilityLabel="Ouvrir le booster"
         style={disponibles === 0 && charge ? styles.eteint : null}
       >
-        <Paquet largeur={largeurPaquet} />
+        <Paquet largeur={largeurPaquet} anime={visible && !ouverture} />
       </Pressable>
     </Animated.View>
   );

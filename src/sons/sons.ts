@@ -8,15 +8,15 @@ import { Platform } from 'react-native';
 import type { NomSon, Vibration } from './retours';
 
 const FICHIERS: Record<NomSon, number> = {
-  dechirure: require('../../assets/sons/dechirure.wav'),
-  retourne: require('../../assets/sons/retourne.wav'),
-  rare: require('../../assets/sons/rare.wav'),
-  'tres-rare': require('../../assets/sons/tres-rare.wav'),
-  secrete: require('../../assets/sons/secrete.wav'),
-  pose: require('../../assets/sons/pose.wav'),
-  coup: require('../../assets/sons/coup.wav'),
-  victoire: require('../../assets/sons/victoire.wav'),
-  defaite: require('../../assets/sons/defaite.wav'),
+  dechirure: require('../../assets/sons/dechirure.mp3'),
+  retourne: require('../../assets/sons/retourne.mp3'),
+  rare: require('../../assets/sons/rare.mp3'),
+  'tres-rare': require('../../assets/sons/tres-rare.mp3'),
+  secrete: require('../../assets/sons/secrete.mp3'),
+  pose: require('../../assets/sons/pose.mp3'),
+  coup: require('../../assets/sons/coup.mp3'),
+  victoire: require('../../assets/sons/victoire.mp3'),
+  defaite: require('../../assets/sons/defaite.mp3'),
 };
 
 let sonActif = true;

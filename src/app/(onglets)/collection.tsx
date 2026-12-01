@@ -8,6 +8,7 @@ import { nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { CarteInclinable } from '../../components/carte/CarteInclinable';
 import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
+import { useAffichageProgressif } from '../../components/affichageProgressif';
 import { useCarteEnGrand } from '../../components/carte/contexteCarteEnGrand';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { BarreProgression, Bouton, EcranDefilant, Panneau, Puce, RangeeDefilante, Texte, Titre } from '../../components/ui';
@@ -70,6 +71,9 @@ export default function Collection() {
   ]
     .map((c) => c.id)
     .filter((id) => filtre === 'secretes' || raretesDeCarte(id).includes(rarete));
+
+  // Grille dessinée par paquets : l'onglet s'affiche sans attendre toutes les cartes.
+  const affichees = useAffichageProgressif(ids.length, `${filtre}/${rarete}`);
 
   const exemplairesDans = (id: string, r: string) => collection[id]?.[r] ?? 0;
   const tousLesIds = [...personnages, ...sorts].map((c) => c.id);
@@ -137,7 +141,7 @@ export default function Collection() {
         </Texte>
       ) : null}
       <View style={[styles.grille, { gap: ecart }]}>
-        {ids.map((id) => {
+        {ids.slice(0, affichees).map((id) => {
           const infos = infosCarte(id);
           if (!infos) return null;
           const r = rareteDe(id);

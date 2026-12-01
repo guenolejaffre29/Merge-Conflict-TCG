@@ -93,7 +93,7 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
   const s = (v: number) => v * f;
   // Illustration envoyée depuis l'éditeur de cartes, sinon celle d'assets/, sinon l'étoile.
   const enLigne = useIllustrationEnLigne(carte.id);
-  const image = illustrationDe(carte.id, rarete);
+  const image = illustrationDe(carte.id, rarete, largeur);
 
   const [tNom, lNom] = tailleNomSort(carte.nom);
   const nomTaille = Math.max(petit ? 4 : 5, Math.min(tNom * f, (426 * f * 2) / (carte.nom.length * 0.64)));

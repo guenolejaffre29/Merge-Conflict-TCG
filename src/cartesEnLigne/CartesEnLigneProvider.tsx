@@ -11,7 +11,9 @@ import { lireModifsEnLigne } from './enLigne';
 import { chargerModifs, sauvegarderModifs } from './stockage';
 
 // Temps laissé à Firestore pendant l'écran d'accueil ; au-delà, on joue avec la copie de l'appareil.
+// Avec une copie déjà sur l'appareil, on attend moins : la réponse arrivée après sert au lancement suivant.
 const DELAI_EN_LIGNE = 2500;
+const DELAI_AVEC_COPIE = 1000;
 
 type Etat = { pret: boolean; bilan: BilanModifs | null };
 
@@ -53,10 +55,14 @@ export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
     const enLigne: Promise<ModifCarte[]> = lireModifsEnLigne();
     // Gardée pour le prochain lancement, même si elle arrive après l'écran d'accueil.
     enLigne.then(sauvegarderModifs).catch(() => {});
-    Promise.all([chargerModifs(), avant(enLigne, DELAI_EN_LIGNE)]).then(([copie, recues]) => {
-      const bilan = utiliserModifs(recues ?? copie ?? []);
-      if (actif) setEtat({ pret: true, bilan });
-    });
+    chargerModifs()
+      .then((copie) =>
+        avant(enLigne, copie ? DELAI_AVEC_COPIE : DELAI_EN_LIGNE).then((recues) => recues ?? copie),
+      )
+      .then((modifs) => {
+        const bilan = utiliserModifs(modifs ?? []);
+        if (actif) setEtat({ pret: true, bilan });
+      });
     return () => {
       actif = false;
     };

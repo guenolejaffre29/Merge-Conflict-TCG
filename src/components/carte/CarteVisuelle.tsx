@@ -399,7 +399,7 @@ function Illustration({
   plein?: boolean;
 }) {
   const sort = carte.genre === 'sort';
-  const image = illustrationDe(carte.id, rarete);
+  const image = illustrationDe(carte.id, rarete, f * G.largeur);
   // Image envoyée par un admin depuis l'éditeur de cartes : elle passe avant celle d'assets/.
   const enLigne = useIllustrationEnLigne(carte.id);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';

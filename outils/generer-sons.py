@@ -1,7 +1,9 @@
-"""Fabrique les sons du jeu (assets/sons/*.wav) par synthèse, sans fichier extérieur.
+"""Fabrique les sons du jeu (assets/sons/*.mp3) par synthèse, sans fichier extérieur.
 
-Lancer : python3 outils/generer-sons.py
-Pour utiliser de vrais sons, remplacer les fichiers .wav (même nom) et ne plus lancer ce script.
+Lancer : python3 outils/generer-sons.py (ffmpeg nécessaire pour passer du WAV au MP3)
+Pour utiliser de vrais sons, remplacer les fichiers .mp3 (même nom) et ne plus lancer ce script.
+Les sons sont en MP3 (mono, 64 kbit/s) : 8 fois plus légers que le WAV, ils arrivent plus vite
+sur le site au premier son joué.
 
 Sons doux (demande de GornSoup, 2026-10-05) : sinusoïdes presque pures façon marimba ou carillon
 feutré, attaques adoucies, pas de bruit strident, volume bas.
@@ -9,7 +11,9 @@ feutré, attaques adoucies, pas de bruit strident, volume bas.
 
 import math
 import random
+import shutil
 import struct
+import subprocess
 import wave
 from pathlib import Path
 
@@ -71,11 +75,18 @@ def ecrire(nom, echantillons, volume):
         echantillons[-1 - i] *= i / fondu
     crete = max(1e-9, max(abs(v) for v in echantillons))
     DOSSIER.mkdir(parents=True, exist_ok=True)
-    with wave.open(str(DOSSIER / f'{nom}.wav'), 'wb') as fichier:
+    wav = DOSSIER / f'{nom}.wav'
+    with wave.open(str(wav), 'wb') as fichier:
         fichier.setnchannels(1)
         fichier.setsampwidth(2)
         fichier.setframerate(TAUX)
         fichier.writeframes(b''.join(struct.pack('<h', int(v / crete * volume * 32767)) for v in echantillons))
+    ffmpeg = shutil.which('ffmpeg')
+    if not ffmpeg:
+        raise SystemExit('ffmpeg introuvable : il faut ffmpeg pour écrire les MP3.')
+    subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', str(wav), '-ac', '1', '-b:a', '64k',
+                    str(DOSSIER / f'{nom}.mp3')], check=True)
+    wav.unlink()
 
 
 # Notes (Hz).
