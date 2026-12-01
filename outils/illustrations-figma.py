@@ -13,7 +13,7 @@ outils/illustrations-figma.txt donne le cadrage relevé dans Figma :
 - mode FILL (l'image couvre le calque, centrée) ou CROP (`a`, `tx`, `d`, `ty` : partie de l'image
   montrée, en fraction de sa largeur et de sa hauteur) ;
 - position et taille du calque (x, y, w, h) dans son cadre (pw, ph), qui coupe ce qui dépasse.
-Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg (plein), leurs
+Le script écrit assets/cartes/<id>.webp (commune) et assets/cartes/<id>-full-art.webp (plein), en WebP (un tiers plus léger que le JPEG), leurs
 miniatures assets/cartes/mini/<même nom>.webp (moitié de la taille, pour les cartes petites à l'écran :
 grilles, combat, decks), puis src/components/carte/illustrationsFigma.ts. Une carte dont l'image brute manque garde son image
 déjà recadrée dans assets/cartes/ : il suffit de fournir les images nouvelles. Après une modification dans Figma : relever le
@@ -29,7 +29,7 @@ from PIL import Image
 RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / 'assets' / 'cartes'
 CODE = RACINE / 'src' / 'components' / 'carte' / 'illustrationsFigma.ts'
-QUALITE = 80
+QUALITE = 82
 MINI = SORTIE / 'mini'
 # Miniature : moitié de l'image (445 px de large pour une image pleine), assez pour une carte de
 # 445 pixels d'écran ; au-delà, le jeu prend l'image entière (illustrationDe).
@@ -85,7 +85,7 @@ def main():
     faites = {'commune': [], 'plein': []}
     for c in lire_manifeste():
         trouvees = [f for nom, f in brutes.items() if nom.startswith(c['empreinte'])]
-        nom = c['id'] + ('-full-art' if c['forme'] == 'plein' else '') + '.jpg'
+        nom = c['id'] + ('-full-art' if c['forme'] == 'plein' else '') + '.webp'
         if not trouvees:
             if (SORTIE / nom).exists():
                 # Image déjà recadrée lors d'un passage précédent : on la garde.
@@ -94,7 +94,7 @@ def main():
                 print(f"Image absente pour {c['id']} ({c['forme']}) : {c['empreinte']}…")
             continue
         image = Image.open(trouvees[0])
-        recadrer(image, c).save(SORTIE / nom, quality=QUALITE, optimize=True, progressive=True)
+        recadrer(image, c).save(SORTIE / nom, quality=QUALITE, method=6)
         faites[c['forme']].append(c['id'])
         print(f"{nom} ← {image.size[0]} × {image.size[1]}")
 
@@ -103,14 +103,14 @@ def main():
     for forme, ids in faites.items():
         for i in ids:
             nom = i + ('-full-art' if forme == 'plein' else '')
-            source, mini = SORTIE / f'{nom}.jpg', MINI / f'{nom}.webp'
+            source, mini = SORTIE / f'{nom}.webp', MINI / f'{nom}.webp'
             if mini.exists() and mini.stat().st_mtime >= source.stat().st_mtime:
                 continue
             image = Image.open(source)
             taille = (round(image.size[0] * ECHELLE_MINI), round(image.size[1] * ECHELLE_MINI))
             image.resize(taille, Image.LANCZOS).save(mini, quality=QUALITE_MINI, method=6)
 
-    def table(nom, ids, suffixe, dossier='', ext='.jpg'):
+    def table(nom, ids, suffixe, dossier='', ext='.webp'):
         def cle(i):
             return i if re.fullmatch(r'[A-Za-z_$][\w$]*', i) else f"'{i}'"
 

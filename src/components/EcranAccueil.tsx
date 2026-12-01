@@ -12,7 +12,8 @@ import { Rayons } from './carte/dessins';
 // Même largeur que `imageWidth` de expo-splash-screen dans app.json, pour que le logo ne saute pas.
 const TAILLE_LOGO = 240;
 const ENTREE = 700;
-const PAUSE = 800;
+// Pause courte : le logo a fini de grandir, on passe au jeu dès que les cartes sont prêtes.
+const PAUSE = 300;
 const SORTIE = 400;
 
 const natif = Platform.OS !== 'web';
