@@ -13,8 +13,9 @@ outils/illustrations-figma.txt donne le cadrage relevé dans Figma :
 - mode FILL (l'image couvre le calque, centrée) ou CROP (`a`, `tx`, `d`, `ty` : partie de l'image
   montrée, en fraction de sa largeur et de sa hauteur) ;
 - position et taille du calque (x, y, w, h) dans son cadre (pw, ph), qui coupe ce qui dépasse.
-Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg (plein), puis
-src/components/carte/illustrationsFigma.ts. Une carte dont l'image brute manque garde son image
+Le script écrit assets/cartes/<id>.jpg (commune) et assets/cartes/<id>-full-art.jpg (plein), leurs
+miniatures assets/cartes/mini/<même nom>.webp (moitié de la taille, pour les cartes petites à l'écran :
+grilles, combat, decks), puis src/components/carte/illustrationsFigma.ts. Une carte dont l'image brute manque garde son image
 déjà recadrée dans assets/cartes/ : il suffit de fournir les images nouvelles. Après une modification dans Figma : relever le
 nouveau cadrage (use_figma, `imageTransform` du calque), mettre à jour le .txt et relancer.
 """
@@ -29,6 +30,11 @@ RACINE = Path(__file__).resolve().parent.parent
 SORTIE = RACINE / 'assets' / 'cartes'
 CODE = RACINE / 'src' / 'components' / 'carte' / 'illustrationsFigma.ts'
 QUALITE = 80
+MINI = SORTIE / 'mini'
+# Miniature : moitié de l'image (445 px de large pour une image pleine), assez pour une carte de
+# 445 pixels d'écran ; au-delà, le jeu prend l'image entière (illustrationDe).
+ECHELLE_MINI = 0.5
+QUALITE_MINI = 78
 
 
 def lire_manifeste():
@@ -92,11 +98,23 @@ def main():
         faites[c['forme']].append(c['id'])
         print(f"{nom} ← {image.size[0]} × {image.size[1]}")
 
-    def table(nom, ids, suffixe):
+    # Miniatures, refaites quand l'image entière est plus récente.
+    MINI.mkdir(parents=True, exist_ok=True)
+    for forme, ids in faites.items():
+        for i in ids:
+            nom = i + ('-full-art' if forme == 'plein' else '')
+            source, mini = SORTIE / f'{nom}.jpg', MINI / f'{nom}.webp'
+            if mini.exists() and mini.stat().st_mtime >= source.stat().st_mtime:
+                continue
+            image = Image.open(source)
+            taille = (round(image.size[0] * ECHELLE_MINI), round(image.size[1] * ECHELLE_MINI))
+            image.resize(taille, Image.LANCZOS).save(mini, quality=QUALITE_MINI, method=6)
+
+    def table(nom, ids, suffixe, dossier='', ext='.jpg'):
         def cle(i):
             return i if re.fullmatch(r'[A-Za-z_$][\w$]*', i) else f"'{i}'"
 
-        lignes = [f"  {cle(i)}: require('../../../assets/cartes/{i}{suffixe}.jpg')," for i in sorted(ids)]
+        lignes = [f"  {cle(i)}: require('../../../assets/cartes/{dossier}{i}{suffixe}{ext}')," for i in sorted(ids)]
         return f'export const {nom}: Record<string, ImageSourcePropType> = {{\n' + '\n'.join(lignes) + '\n};\n'
 
     CODE.write_text(
@@ -106,7 +124,11 @@ def main():
         '// Illustration dans un cadre : Commune, Holographique (même cadrage) et Alternative.\n'
         + table('ILLUSTRATIONS_COMMUNE', faites['commune'], '')
         + '\n// Illustration sur toute la carte : Full Art, Alternative Full Art, Secrète et Légendaire.\n'
-        + table('ILLUSTRATIONS_FULL_ART', faites['plein'], '-full-art'),
+        + table('ILLUSTRATIONS_FULL_ART', faites['plein'], '-full-art')
+        + "\n// Miniatures des mêmes images (moitié de la taille), pour les cartes petites à l'écran.\n"
+        + table('ILLUSTRATIONS_COMMUNE_MINI', faites['commune'], '', 'mini/', '.webp')
+        + '\n'
+        + table('ILLUSTRATIONS_FULL_ART_MINI', faites['plein'], '-full-art', 'mini/', '.webp'),
         encoding='utf-8',
     )
     print(f"{len(faites['commune'])} dans un cadre, {len(faites['plein'])} pleines.")

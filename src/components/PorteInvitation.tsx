@@ -68,7 +68,7 @@ function EcranInvitation({ acces }: { acces: Acces }) {
       <View style={styles.colonne}>
         {/* Le logo porte déjà le nom du jeu. */}
         <Image
-          source={require('../../assets/splash-icon.png')}
+          source={require('../../assets/logo.webp')}
           style={styles.logo}
           accessibilityLabel="Merge Conflict"
           accessibilityIgnoresInvertColors

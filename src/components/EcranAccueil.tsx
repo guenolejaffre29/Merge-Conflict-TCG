@@ -100,7 +100,8 @@ export function EcranAccueil() {
           ]}
         />
         <Animated.Image
-          source={require('../../assets/splash-icon.png')}
+          // Logo réduit (540 px, WebP) : splash-icon.png (1024 px) reste pour l'écran de démarrage.
+          source={require('../../assets/logo.webp')}
           accessibilityLabel="Merge Conflict"
           style={{
             width: TAILLE_LOGO,
