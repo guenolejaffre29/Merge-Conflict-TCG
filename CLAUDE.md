@@ -108,6 +108,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 ### 2026-12-01 · `claude/project-thread-b1r33q` · combat en rodage, cartes épurées
 - Demande de GornSoup : `Combat` (`combat.tsx`) montre `EnRodage` aux non-admins sur le site publié ; le jeu de combat est dans `CombatOuvert`. Interrupteur « Cartes épurées » dans les réglages du Compte (pour tous) : `CartePersonnage` retire `texte` et `etiquette` quand la rareté a `pleineIllustration` (la Légendaire garde ses places Figma, citation seule). Sorts pas touchés (ils n'ont pas de description).
 - Lu « effets » comme le bloc de l'effet écrit (pastille, nom, texte) ; reflets et décors restent. Badges d'attaque et de vie et pied gardés (pas « au milieu »).
+- Figma : nouvelle page « Épurées » (après « Légendaire ») avec les 51 cartes concernées (27 Full Art, 10 Alternative Full Art, 10 Secrètes, 4 Légendaires) : copies des cartes des pages de rareté, calques « Titre effet », « Effet – texte » et « Séparateur » cachés. Ce sont des copies : à refaire si les cartes changent.
 - Vérifié avec Playwright (1280 × 800) : grilles Full Art et Secrètes, Général Kamp, Mathis, Papa Nours avant / après, page de rodage. Captures dans `captures/cartes-epurees/` des fichiers du projet.
 
 ### 2026-11-27 · `claude/project-thread-211zaz` · légendaires comme dans le Figma
