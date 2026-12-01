@@ -105,6 +105,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-01 · `claude/project-thread-scg2qg` · description de Lalande DE, captures de cartes
+- Demande de GornSoup : description de Lalande DE « Comment va votre anus ? » dans `personnages.json`, comme dans le Figma (Alternative et Alternative Full Art).
+- Captures propres des cartes (rendu du jeu, coins transparents) de Lolive, Naert, Lemaître et LA Maître, Lalande et Lalande DE, Munoz, dans `captures/cartes-<prof>/` des fichiers du projet, pour les envoyer aux profs. Méthode : collection d'essai dans `localStorage`, clic droit sur la carte dans la Collection, capture Playwright de la carte en grand (×3).
+- Appris : Metro ne voit pas un changement de `data/` sans relancer `expo start --clear`.
+
 ### 2026-12-01 · `claude/project-thread-b1r33q` · combat en rodage, cartes épurées
 - Demande de GornSoup : `Combat` (`combat.tsx`) montre `EnRodage` aux non-admins sur le site publié ; le jeu de combat est dans `CombatOuvert`. Interrupteur « Cartes épurées » dans les réglages du Compte (pour tous) : `CartePersonnage` retire `texte` et `etiquette` quand la rareté a `pleineIllustration` (la Légendaire garde ses places Figma, citation seule). Sorts pas touchés (ils n'ont pas de description).
 - Lu « effets » comme le bloc de l'effet écrit (pastille, nom, texte) ; reflets et décors restent. Badges d'attaque et de vie et pied gardés (pas « au milieu »).
