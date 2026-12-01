@@ -95,6 +95,7 @@ import {
 } from '../../partiesEnLigne/partieEnLigne';
 import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { useQuetes } from '../../quetes/QuetesProvider';
+import { useEstAdmin } from '../../retours/useEstAdmin';
 import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, degrades, polices } from '../../theme/theme';
 import { actionAttendue, actionsDeLEtape, erreurDuTutoriel, partieDuTutoriel } from '../../tutoriel/tutoriel';
@@ -124,7 +125,27 @@ type Pose = {
   nombre: number;
 };
 
+// Le combat est en rodage (GornSoup, 2026-12-01) : toute la page le dit, sauf pour les admins
+// (document admins/{uid}) qui continuent à jouer. Ouvert avec `expo start` pour les essais (EXPO_PUBLIC_RODAGE=1 pour voir la page).
 export default function Combat() {
+  const admin = useEstAdmin();
+  if (!admin && (!__DEV__ || process.env.EXPO_PUBLIC_RODAGE === '1')) return <EnRodage />;
+  return <CombatOuvert />;
+}
+
+function EnRodage() {
+  return (
+    <View style={styles.rodage}>
+      <Text style={styles.rodageIcone}>🛠️</Text>
+      <Titre style={styles.rodageTitre}>En cours de rodage</Titre>
+      <Texte doux style={styles.rodageTexte}>
+        Le combat se peaufine encore. Il revient bientôt : en attendant, ouvre des boosters et complète ta collection.
+      </Texte>
+    </View>
+  );
+}
+
+function CombatOuvert() {
   const { personnages, sorts, regles, boosters, tutoriel } = donnees();
   const { collection } = useCollection();
   const { decks, choisi } = useDecks();
@@ -1833,6 +1854,24 @@ function Choix({
 }
 
 const styles = StyleSheet.create({
+  rodage: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 12,
+  },
+  rodageIcone: {
+    fontSize: 56,
+  },
+  rodageTitre: {
+    fontSize: 34,
+    textAlign: 'center',
+  },
+  rodageTexte: {
+    maxWidth: 420,
+    textAlign: 'center',
+  },
   flex: {
     flex: 1,
   },

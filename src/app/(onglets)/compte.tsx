@@ -394,7 +394,7 @@ function Combats({ ids }: { ids: string[] }) {
   );
 }
 
-// Son et vibrations, réglés pour cet appareil ; boosters illimités pour les admins (test).
+// Son, vibrations et cartes épurées, réglés pour cet appareil ; boosters illimités pour les admins (test).
 function Reglages({ admin }: { admin: boolean }) {
   const { reglages, changer } = useReglages();
   const { godPackDemande, demanderGodPack } = useBoosters();
@@ -420,6 +420,16 @@ function Reglages({ admin }: { admin: boolean }) {
             trackColor={{ true: couleurs.or, false: couleurs.panneauClair }}
             thumbColor={couleurs.lavandeClaire}
             accessibilityLabel="Vibrations"
+          />
+        </View>
+        <View style={styles.ligne}>
+          <Texte style={styles.flexible}>Cartes épurées (Full Art, Secrètes, Légendaires : nom et description seulement)</Texte>
+          <Switch
+            value={reglages.cartesEpurees}
+            onValueChange={(cartesEpurees) => changer({ cartesEpurees })}
+            trackColor={{ true: couleurs.or, false: couleurs.panneauClair }}
+            thumbColor={couleurs.lavandeClaire}
+            accessibilityLabel="Cartes épurées"
           />
         </View>
         {admin ? (

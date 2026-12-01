@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
+import { useReglagesOuDefaut } from '../../sons/ReglagesProvider';
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
 import { CarteSort } from './CarteSort';
 import { useCarteEnGrand } from './contexteCarteEnGrand';
@@ -54,8 +55,12 @@ export function CarteVisuelle({ agrandissable = true, ...props }: Props) {
   return <View {...clicDroit}>{dessin}</View>;
 }
 
-function CartePersonnage({ carte, rarete, largeur = G.largeur, miniature = false }: Props) {
+function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, miniature = false }: Props) {
   const style = styleRarete(rarete);
+  // Réglage « Cartes épurées » (Compte) : sur une carte à pleine illustration, plus d'effet écrit
+  // au milieu, seulement le nom et la description. Le jeu garde l'effet (bulle au survol en combat).
+  const epuree = useReglagesOuDefaut().cartesEpurees && style.pleineIllustration;
+  const carte = epuree ? { ...carteComplete, texte: null, etiquette: null } : carteComplete;
   const f = largeur / G.largeur;
   // En petit, les textes et badges gardent une taille lisible.
   const t = (taille: number, minimum: number) => Math.max(minimum, taille * f);

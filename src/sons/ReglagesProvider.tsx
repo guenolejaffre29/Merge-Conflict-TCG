@@ -44,3 +44,8 @@ export function useReglages(): ContexteReglages {
   }
   return contexte;
 }
+
+// Pour les cartes, qui peuvent être dessinées hors de <ReglagesProvider> (tests) : réglages par défaut.
+export function useReglagesOuDefaut(): Reglages {
+  return useContext(Contexte)?.reglages ?? PAR_DEFAUT;
+}

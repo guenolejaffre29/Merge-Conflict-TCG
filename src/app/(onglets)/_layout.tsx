@@ -21,7 +21,6 @@ import { NotificationsProvider, useNotifications } from '../../notifications/Not
 import { PartiesEnLigneProvider } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { ProfilProvider } from '../../profil/ProfilProvider';
 import { QuetesProvider } from '../../quetes/QuetesProvider';
-import { ReglagesProvider } from '../../sons/ReglagesProvider';
 import { SuccesProvider } from '../../succes/SuccesProvider';
 
 // Icône d'onglet ; l'onglet actif a son icône dorée qui brille.
@@ -41,35 +40,33 @@ export default function OngletsLayout() {
   const { pret } = useCartesEnLigne();
   if (!pret) return null;
   return (
-    <ReglagesProvider>
-      <CollectionProvider>
-        <BoostersProvider>
-          <QuetesProvider>
-            <DefiProvider>
-              <HistoriqueProvider>
-                <SuccesProvider>
-                  <DecksProvider>
-                    <ProfilProvider>
-                      <AmisProvider>
-                        <EchangesProvider>
-                          <PartiesEnLigneProvider>
-                            <NotificationsProvider>
-                              <PleinEcranProvider>
-                                <Onglets />
-                              </PleinEcranProvider>
-                            </NotificationsProvider>
-                          </PartiesEnLigneProvider>
-                        </EchangesProvider>
-                      </AmisProvider>
-                    </ProfilProvider>
-                  </DecksProvider>
-                </SuccesProvider>
-              </HistoriqueProvider>
-            </DefiProvider>
-          </QuetesProvider>
-        </BoostersProvider>
-      </CollectionProvider>
-    </ReglagesProvider>
+    <CollectionProvider>
+      <BoostersProvider>
+        <QuetesProvider>
+          <DefiProvider>
+            <HistoriqueProvider>
+              <SuccesProvider>
+                <DecksProvider>
+                  <ProfilProvider>
+                    <AmisProvider>
+                      <EchangesProvider>
+                        <PartiesEnLigneProvider>
+                          <NotificationsProvider>
+                            <PleinEcranProvider>
+                              <Onglets />
+                            </PleinEcranProvider>
+                          </NotificationsProvider>
+                        </PartiesEnLigneProvider>
+                      </EchangesProvider>
+                    </AmisProvider>
+                  </ProfilProvider>
+                </DecksProvider>
+              </SuccesProvider>
+            </HistoriqueProvider>
+          </DefiProvider>
+        </QuetesProvider>
+      </BoostersProvider>
+    </CollectionProvider>
   );
 }
 

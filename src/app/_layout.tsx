@@ -11,6 +11,7 @@ import { ErreursDonnees } from '../components/ErreursDonnees';
 import { PorteInvitation } from '../components/PorteInvitation';
 import { chargement } from '../donnees';
 import { CompteProvider } from '../enLigne/CompteProvider';
+import { ReglagesProvider } from '../sons/ReglagesProvider';
 import { couleurs, POLICES_A_CHARGER } from '../theme/theme';
 
 // L'écran de démarrage (app.json) reste affiché jusqu'au premier affichage de l'appli,
@@ -41,11 +42,14 @@ export default function RootLayout() {
           {/* Les onglets attendent les cartes modifiées en ligne, pendant l'écran d'accueil. */}
           <CartesEnLigneProvider>
             <IllustrationsProvider>
-              {/* Clic droit sur une carte, n'importe où : la carte en grand. */}
-              <CarteEnGrandProvider>
-                <Stack screenOptions={{ headerShown: false }} />
-                <EcranAccueil />
-              </CarteEnGrandProvider>
+              {/* Réglages de l'appareil ici : la carte en grand suit aussi « cartes épurées ». */}
+              <ReglagesProvider>
+                {/* Clic droit sur une carte, n'importe où : la carte en grand. */}
+                <CarteEnGrandProvider>
+                  <Stack screenOptions={{ headerShown: false }} />
+                  <EcranAccueil />
+                </CarteEnGrandProvider>
+              </ReglagesProvider>
             </IllustrationsProvider>
           </CartesEnLigneProvider>
         </PorteInvitation>
