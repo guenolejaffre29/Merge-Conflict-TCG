@@ -142,7 +142,7 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
   const long = texteEffet.length > 100;
   const separateur = style.or ? avecOpacite('#E3B347', 0.45) : plein ? 'rgba(255,255,255,0.35)' : style.effetBord;
   const effet =
-    !miniature && !commeFigma && (carte.texte || carte.description) ? (
+    !miniature && (!commeFigma || epuree) && (carte.texte || carte.description) ? (
       <View
         style={[
           styles.effet,
@@ -216,10 +216,11 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
                 {
                   fontSize: G.effet.citation * (carte.texte ? 1 : 1.25) * f,
                   lineHeight: G.effet.citation * (carte.texte ? 1.3 : 1.6) * f,
-                  color: style.citation,
+                  color: epuree ? '#FFFFFF' : style.citation,
                 },
                 !carte.texte && styles.citationSeule,
                 plein && styles.ombre,
+                epuree && styles.ombreForte,
               ]}
               numberOfLines={carte.texte ? 2 : 4}
             >
@@ -238,12 +239,12 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
           taille={G.pied.texte * f * 1.15}
           couleur={style.or ? couleurs.orClair : style.accent}
         />
-        <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied, marginLeft: G.pied.texte * f * 0.45 }]}>
+        <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied, marginLeft: G.pied.texte * f * 0.45 }, epuree && styles.ombreForte]}>
           {rarete.toUpperCase()}
         </Text>
       </View>
-      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>{numero}</Text>
-      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }]}>MERGE CONFLICT TCG</Text>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }, epuree && styles.ombreForte]}>{numero}</Text>
+      <Text style={[styles.piedTexte, { fontSize: G.pied.texte * f, color: style.pied }, epuree && styles.ombreForte]}>MERGE CONFLICT TCG</Text>
     </View>
   ) : null;
 
@@ -266,7 +267,8 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
     >
       <LinearGradient colors={style.corps} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.interieur, { borderRadius: rayon }]}>
         {plein ? <Illustration carte={carte} rarete={rarete} style={style} f={f} plein /> : <FondDecor style={style} />}
-        {plein && style.voile ? (
+        {/* Carte épurée : plus de voiles, la photo se voit en entier (GornSoup). */}
+        {plein && style.voile && !epuree ? (
           <Voiles couleur={style.voile} sansBas={commeFigma && !blocEffetLegendaire(carte.id).voileBas} />
         ) : null}
         <View style={[styles.contenu, { padding: (petit ? 4 : G.marge) * f, gap: G.espace * f }]}>
@@ -293,7 +295,7 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
         </View>
         <ContourCorps style={style} epaisseur={style.decor === 'etoiles' || legendaire ? 4 : 2} />
         <Eclats style={style} />
-        {commeFigma ? <BlocEffetLegendaire carte={carte} largeur={largeur} /> : null}
+        {commeFigma && !epuree ? <BlocEffetLegendaire carte={carte} largeur={largeur} /> : null}
       </LinearGradient>
       {style.brillance ? (
         <LinearGradient
@@ -582,6 +584,11 @@ const styles = StyleSheet.create({
   ombre: {
     textShadowColor: 'rgba(0,0,0,0.55)',
     textShadowRadius: 4,
+    textShadowOffset: { width: 0, height: 1 },
+  },
+  ombreForte: {
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowRadius: 6,
     textShadowOffset: { width: 0, height: 1 },
   },
   ombreOr: {
