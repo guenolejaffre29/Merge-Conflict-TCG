@@ -28,6 +28,7 @@ const BANDE = 100;
 export const LIGNE_OUVERTURE = 96 / H;
 
 // Image du sachet, exportée du Figma (page 1, « Booster – Face avant »), bords crantés détourés.
+// Le relief y est cuit (outils/booster-figma.py) : tranches plus sombres, ombre sous les soudures.
 const IMAGE_SACHET = require('../../../assets/booster.webp');
 
 function Sachet({ largeur, hauteur }: { largeur: number; hauteur: number }) {
@@ -143,6 +144,23 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
           },
         ]}
       >
+        {/* Ombre chaude autour du sachet et ombre portée dessous (GornSoup, 2026-12-02). Une ombre de
+            boîte sur une vue à part, pas de filtre : le sachet reste net. Elle s'efface à la déchirure. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.ombre,
+            {
+              top: 12 * f,
+              bottom: 12 * f,
+              left: 6 * f,
+              right: 6 * f,
+              borderRadius: 10 * f,
+              boxShadow: `0px ${largeur * 0.08}px ${largeur * 0.2}px rgba(10,0,14,0.65), 0px 0px ${largeur * 0.22}px ${largeur * 0.035}px rgba(240,160,70,0.5)`,
+              opacity: tirage.interpolate({ inputRange: [0, 1], outputRange: [1, 0.35] }),
+            },
+          ]}
+        />
         {/* Corps du sachet, sous la ligne d'ouverture */}
         <View style={[styles.morceau, { top: BANDE * f, height: hauteur - BANDE * f }]}>
           <View style={{ width: largeur, height: hauteur, marginTop: -BANDE * f }}>
@@ -184,6 +202,10 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
 }
 
 const styles = StyleSheet.create({
+  ombre: {
+    position: 'absolute',
+    backgroundColor: '#4A1244',
+  },
   morceau: {
     position: 'absolute',
     left: 0,

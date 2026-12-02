@@ -109,6 +109,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-02 · `main` · ombre et relief du booster
+- Demande de GornSoup (exemple : sachet de WikiMasters, halo chaud autour) : relief cuit dans `assets/booster.webp` par le nouveau `outils/booster-figma.py` (export Figma ×2 → tranches plus sombres, léger reflet, ombre sous les soudures, détourage) ; halo orangé et ombre portée en `boxShadow` sur une vue derrière le sachet dans `Paquet.tsx`, à l'échelle de sa largeur, qui s'atténue à la déchirure. Pas de `filter` ni de tache de lumière : le sachet reste net (le flou de l'accueil ne revient pas).
+
 ### 2026-12-02 · `main` · plus de boule lumineuse sur la ligne de découpe
 - Signalé par GornSoup (capture de l'ouverture) : la boule dorée qui montrait le geste le long de « Ouvrir ici » semblait bloquée sur le sachet ; elle est retirée pour de bon (`guide` et style `doigt` supprimés de `OuvertureBooster.tsx`). Le texte « Glisse le doigt le long de la ligne, ou touche le bouton » reste.
 - Le trait de découpe, sans longueur au départ, laissait aussi un point lumineux au bord gauche du sachet (sa lueur) : il est invisible tant qu'il n'a pas de longueur.
