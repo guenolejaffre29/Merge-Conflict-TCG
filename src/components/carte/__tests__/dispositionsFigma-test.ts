@@ -12,10 +12,10 @@ describe('blocEffetLegendaire', () => {
     expect(blocEffetLegendaire('etanyahou')).toEqual(BLOC_EFFET_MODELE);
   });
 
-  it('ne vise que des Légendaires qui existent', () => {
+  it('ne vise que des Créateurs qui existent', () => {
     const { personnages } = donnees();
     for (const id of ['mathis', 'sixteven', 'heteroouieau']) {
-      expect(personnages.find((p) => p.id === id)?.raretes).toContain('Légendaire');
+      expect(personnages.find((p) => p.id === id)?.raretes).toContain('Créateur');
     }
   });
 });

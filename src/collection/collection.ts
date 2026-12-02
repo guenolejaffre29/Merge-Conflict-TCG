@@ -17,8 +17,9 @@ export type CarteObtenue = {
 export const COLLECTION_VIDE: Collection = {};
 
 // Raretés renommées depuis la première version : les sauvegardes et les échanges
-// qui portent l'ancien nom sont relus avec le nouveau.
-const ANCIENS_NOMS_DE_RARETE: Record<string, string> = { 'Secrète +': 'Légendaire' };
+// qui portent l'ancien nom sont relus avec le nouveau (Secrète + puis Légendaire, devenue
+// Créateur le 2026-12-02 comme dans le Figma).
+const ANCIENS_NOMS_DE_RARETE: Record<string, string> = { 'Secrète +': 'Créateur', Légendaire: 'Créateur' };
 
 export function nomDeRarete(rarete: string): string {
   return ANCIENS_NOMS_DE_RARETE[rarete] ?? rarete;

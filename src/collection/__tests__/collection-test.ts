@@ -69,8 +69,8 @@ describe('lireCollection', () => {
     });
   });
 
-  it('relit l’ancien nom Secrète + comme Légendaire', () => {
-    expect(lireCollection({ mathis: { 'Secrète +': 1, Légendaire: 2 } })).toEqual({ mathis: { Légendaire: 3 } });
+  it('relit les anciens noms Secrète + et Légendaire comme Créateur', () => {
+    expect(lireCollection({ mathis: { 'Secrète +': 1, Légendaire: 4, Créateur: 2 } })).toEqual({ mathis: { Créateur: 7 } });
   });
 });
 

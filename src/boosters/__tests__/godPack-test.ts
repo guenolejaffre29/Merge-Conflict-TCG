@@ -28,14 +28,14 @@ const cartes: CarteTirable[] = [...personnages, ...sorts].map((c) => ({
 }));
 
 describe("god packs", () => {
-  it("sont réglés dans data/boosters.json : 20 boosters sur 24 h, 90 % AFA ou Secrète, 10 % Légendaire", () => {
+  it("sont réglés dans data/boosters.json : 20 boosters sur 24 h, 90 % AFA ou Secrète, 10 % Créateur", () => {
     expect(godPack.boosters_sans_rare).toBe(20);
     expect(godPack.heures).toBe(24);
     expect(godPack.rarete_min).toBe("Alternative");
     const chance = (nom: string) =>
       godPack.raretes.find((r) => r.nom === nom)?.chance ?? 0;
     expect(chance("Alternative Full Art") + chance("Secrète")).toBe(90);
-    expect(chance("Légendaire")).toBe(10);
+    expect(chance("Créateur")).toBe(10);
   });
 
   it("reconnaissent les cartes Alternative ou plus", () => {
@@ -44,7 +44,7 @@ describe("god packs", () => {
       "Alternative",
       "Alternative Full Art",
       "Secrète",
-      "Légendaire",
+      "Créateur",
     ]) {
       expect(
         contientAlternativeOuPlus([...sansAlt, { rarete }], boosters),
@@ -134,7 +134,7 @@ describe("god packs", () => {
     ).toBe(true);
   });
 
-  it("ne tirent que des Alternative Full Art, Secrètes et Légendaires, avec les bonnes chances", () => {
+  it("ne tirent que des Alternative Full Art, Secrètes et Créateurs, avec les bonnes chances", () => {
     const aleatoire = aleatoireAvecGraine(42);
     const compte = new Map<string, number>();
     const N = 20000;
@@ -151,12 +151,12 @@ describe("god packs", () => {
     const total = N * boosters.cartes_par_booster;
     expect([...compte.keys()].sort()).toEqual([
       "Alternative Full Art",
-      "Légendaire",
+      "Créateur",
       "Secrète",
     ]);
     const part = (nom: string) => (compte.get(nom) ?? 0) / total;
     expect(part("Alternative Full Art") + part("Secrète")).toBeCloseTo(0.9, 2);
-    expect(part("Légendaire")).toBeCloseTo(0.1, 2);
+    expect(part("Créateur")).toBeCloseTo(0.1, 2);
   });
 
   it("simulation : en ouvrant des boosters à la suite, un god pack sort dès 20 boosters sans Alternative", () => {

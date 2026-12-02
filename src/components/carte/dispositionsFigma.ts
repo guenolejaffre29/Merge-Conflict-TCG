@@ -1,5 +1,5 @@
-// Place du bloc de l'effet sur les cartes Légendaire, relevée dans le fichier Figma (page
-// « Légendaire ») : GornSoup y a déplacé ce bloc à la main sur certaines cartes, souvent pour
+// Place du bloc de l'effet sur les cartes Créateur, relevée dans le fichier Figma (page
+// « Créateur ») : GornSoup y a déplacé ce bloc à la main sur certaines cartes, souvent pour
 // laisser voir un détail de la photo (2026-11-27). Les cotes sont en pixels Figma, sur une carte
 // de 630 × 880 ; le jeu les met à l'échelle de la carte et reprend aussi les tailles de texte.
 

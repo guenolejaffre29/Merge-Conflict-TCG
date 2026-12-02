@@ -3,7 +3,7 @@
 // boostersIllimites : mode test des admins (GornSoup, 2026-11-27). Sans effet pour un compte qui
 // n'est pas admin (voir BoostersProvider).
 // cartesEpurees : sur les cartes à pleine illustration (Full Art, Alternative Full Art, Secrète,
-// Légendaire), plus d'effet écrit au milieu, seulement le nom et la description (GornSoup, 2026-12-01).
+// Créateur), plus d'effet écrit au milieu, seulement le nom et la description (GornSoup, 2026-12-01).
 export type Reglages = { son: boolean; vibrations: boolean; boostersIllimites: boolean; cartesEpurees: boolean };
 
 export const PAR_DEFAUT: Reglages = { son: true, vibrations: true, boostersIllimites: false, cartesEpurees: false };

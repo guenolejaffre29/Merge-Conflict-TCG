@@ -63,7 +63,7 @@ export const GEMMES: Record<string, { couleurs: readonly [string, string, string
   Alternative: { couleurs: ['#FFF1B5', '#E3C27A', '#8E6618'], lueur: '#E3C27A' },
   'Alternative Full Art': { couleurs: ['#FFF1B5', '#D8A93B', '#8E6618'], lueur: '#D8A93B' },
   Secrète: { couleurs: ['#FFFFFF', '#FFF1B5', '#D8A93B'], lueur: '#FFF1B5' },
-  Légendaire: { couleurs: ['#FF8FE0', '#FFE38F', '#8FD4FF'], lueur: '#FFE38F' },
+  Créateur: { couleurs: ['#FF8FE0', '#FFE38F', '#8FD4FF'], lueur: '#FFE38F' },
 };
 
 export function gemme(rarete: string) {
@@ -109,7 +109,7 @@ export type StyleRarete = {
   // Reflet arc-en-ciel sur l'illustration, et son opacité.
   holo: Degrade | null;
   opaciteHolo: number;
-  // Le reflet garde toute sa force sur une photo (Légendaire, comme dans le Figma).
+  // Le reflet garde toute sa force sur une photo (Créateur, comme dans le Figma).
   holoPleinSurPhoto?: boolean;
   // Décor du fond : formes rondes, ou ciel étoilé avec éclats (raretés secrètes).
   decor: 'formes' | 'formesOr' | 'etoiles' | 'etoilesLegendaire' | null;
@@ -241,7 +241,7 @@ export const STYLES_RARETE: Record<string, StyleRarete> = {
   },
   Secrète: secrete,
   // Plus rare que Secrète : les quatre créateurs. Style prismatique.
-  'Légendaire': {
+  'Créateur': {
     ...secrete,
     cadre: PRISME,
     corps: ['#1B0B4A', '#3A0A4F', '#07020F'],

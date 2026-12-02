@@ -87,8 +87,8 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
     : nomCalcule;
   const legendaire = style.decor === 'etoilesLegendaire';
   const ombreTexte = plein || style.or;
-  // Une Légendaire (en grand comme dans la grille) suit le fichier Figma au pixel près : nom et
-  // bloc de l'effet aux tailles et aux places de la page « Légendaire » (dispositionsFigma.ts).
+  // Un Créateur (en grand comme dans la grille) suit le fichier Figma au pixel près : nom et
+  // bloc de l'effet aux tailles et aux places de la page « Créateur » (dispositionsFigma.ts).
   const commeFigma = legendaire && !miniature;
   const kFigma = largeur / LARGEUR_FIGMA;
   const tailleNomFigma = Math.min(TEXTES_FIGMA.nom * kFigma, Math.max(0, placeNom) / (carte.nom.length * 0.74));
@@ -300,8 +300,8 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
       {style.brillance ? (
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.2)', 'rgba(255,255,255,0)']}
-          locations={[0.3, 0.45, 0.6]}
+          colors={refletDansLesCoins(0.2)}
+          locations={POSITIONS_REFLET}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[StyleSheet.absoluteFill, { borderRadius: G.rayonCarte * f }]}
@@ -332,6 +332,15 @@ function Voiles({ couleur, sansBas = false }: { couleur: string; sansBas?: boole
   );
 }
 
+// Bande de lumière du reflet, comme dans le Figma depuis le 2026-12-02 : deux bandes repoussées
+// dans les coins (en haut à gauche, plus légère en bas à droite), pour ne plus passer sur le
+// visage au milieu de l'illustration (GornSoup).
+const POSITIONS_REFLET = [0, 0.036, 0.125, 0.214, 0.787, 0.876, 0.965, 1] as const;
+function refletDansLesCoins(force: number) {
+  const blanc = (a: number) => `rgba(255,255,255,${a})`;
+  return [blanc(0), blanc(0), blanc(force), blanc(0), blanc(0), blanc(force * 0.65), blanc(0), blanc(0)] as const;
+}
+
 // Reflet arc-en-ciel et bande de lumière des raretés brillantes, sur l'illustration seulement
 // (demande de GornSoup du 1er octobre).
 function Holo({
@@ -341,7 +350,7 @@ function Holo({
 }: {
   couleurs: NonNullable<StyleRarete['holo']>;
   opacite: number;
-  // Légendaire : vrais mélanges de Figma (incrustation à `opacite`, lumière tamisée à 70 %), dans
+  // Créateur : vrais mélanges de Figma (incrustation à `opacite`, lumière tamisée à 70 %), dans
   // le sens du dégradé de Figma.
   commeFigma?: boolean;
 }) {
@@ -355,8 +364,8 @@ function Holo({
         </CalqueMelange>
         <CalqueMelange mode="soft-light" opacite={0.7}>
           <LinearGradient
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']}
-            locations={[0.38, 0.5, 0.62]}
+            colors={refletDansLesCoins(0.85)}
+            locations={POSITIONS_REFLET}
             start={{ x: 0.1, y: 0 }}
             end={{ x: 0.9, y: 1 }}
             style={StyleSheet.absoluteFill}
@@ -374,8 +383,8 @@ function Holo({
         style={[StyleSheet.absoluteFill, { opacity: opacite, mixBlendMode: 'overlay' }]}
       />
       <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
-        locations={[0.38, 0.5, 0.62]}
+        colors={refletDansLesCoins(0.55)}
+        locations={POSITIONS_REFLET}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[StyleSheet.absoluteFill, { mixBlendMode: 'soft-light' }]}
@@ -454,7 +463,7 @@ function Illustration({
         </>
       )}
       {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup), sauf sur une
-          Légendaire, teintée comme dans le Figma (irisation à 38,5 %). */}
+          Créateur, teinté comme dans le Figma (irisation à 38,5 %). */}
       {style.holo ? (
         <Holo
           couleurs={style.holo}

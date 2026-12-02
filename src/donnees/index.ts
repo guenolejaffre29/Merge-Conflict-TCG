@@ -169,7 +169,7 @@ export function avecModifs(modifs: ModifCarte[]): BilanModifs | null {
     }
     const essai: Sources =
       modif.genre === 'personnage'
-        ? { ...sources, personnages: avecCarte(sources.personnages, modif) }
+        ? { ...sources, personnages: avecCarte(sources.personnages, avecRaretesRenommees(modif)) }
         : { ...sources, sorts: avecCarte(sources.sorts, modif) };
     const valide = validerDonnees(essai);
     if (valide.ok) {
@@ -183,6 +183,15 @@ export function avecModifs(modifs: ModifCarte[]): BilanModifs | null {
   return { donnees: resultat, retenues, rejetees };
 }
 
+// Une carte modifiée en ligne avant le renommage de la rareté Légendaire (Créateur depuis le
+// 2026-12-02) est relue avec le nouveau nom.
+function avecRaretesRenommees(modif: ModifCarte): ModifCarte {
+  const carte = modif.carte as { raretes?: unknown };
+  if (!Array.isArray(carte.raretes)) return modif;
+  const raretes = carte.raretes.map((r) => (r === 'Légendaire' || r === 'Secrète +' ? 'Créateur' : r));
+  return { ...modif, carte: { ...(modif.carte as object), raretes } };
+}
+
 // Le jeu prend les cartes modifiées en ligne. Appelé au lancement, avant d'afficher les onglets :
 // les écrans lisent donnees() sans s'attendre à ce qu'elles changent pendant qu'ils sont affichés.
 export function utiliserModifs(modifs: ModifCarte[]): BilanModifs | null {
@@ -192,11 +201,11 @@ export function utiliserModifs(modifs: ModifCarte[]): BilanModifs | null {
 }
 
 // Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
-export const RARETES_SECRETES = ['Secrète', 'Légendaire'];
+export const RARETES_SECRETES = ['Secrète', 'Créateur'];
 
 // Raretés gardées secrètes à l'écran (tableau des chances) : leurs chances sont comptées
 // avec la rareté juste avant elles dans data/boosters.json.
-export const RARETES_CACHEES = ['Légendaire'];
+export const RARETES_CACHEES = ['Créateur'];
 
 // Chances affichées dans l'onglet Boosters, sans les raretés cachées.
 export function chancesAffichees(raretes: Rarete[]): Rarete[] {

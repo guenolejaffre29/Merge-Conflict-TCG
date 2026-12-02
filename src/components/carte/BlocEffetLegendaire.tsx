@@ -9,8 +9,8 @@ const CADRE = 18;
 const OR_PASTILLE = ['#FFF3C2', '#F0C75A', '#B88322'] as const;
 const OMBRE = { textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 };
 
-// Bloc de l'effet d'une carte Légendaire, placé et écrit comme dans le fichier Figma (page
-// « Légendaire », dispositionsFigma.ts), par-dessus l'illustration : ces cartes n'ont pas de
+// Bloc de l'effet d'une carte Créateur, placé et écrit comme dans le fichier Figma (page
+// « Créateur », dispositionsFigma.ts), par-dessus l'illustration : ces cartes n'ont pas de
 // cadre d'effet, et GornSoup en a déplacé certaines à la main.
 export function BlocEffetLegendaire({ carte, largeur }: { carte: InfosCarte; largeur: number }) {
   const k = largeur / LARGEUR_FIGMA;

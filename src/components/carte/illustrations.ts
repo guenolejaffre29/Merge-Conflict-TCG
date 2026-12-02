@@ -5,7 +5,7 @@
 // Les images viennent du fichier Figma des cartes (calque « Illustration – image »), recadrées comme
 // dans Figma par outils/illustrations-figma.py, qui écrit illustrationsFigma.ts : les raretés à
 // illustration dans un cadre (Commune, Holographique, Alternative) prennent l'image cadrée, celles
-// à illustration pleine (Full Art, Alternative Full Art, Secrète, Légendaire) l'image de toute la
+// à illustration pleine (Full Art, Alternative Full Art, Secrète, Créateur) l'image de toute la
 // carte. Une carte n'existe jamais dans deux raretés pleines, d'où une seule image pleine par carte.
 
 import { type ImageSourcePropType, PixelRatio } from 'react-native';

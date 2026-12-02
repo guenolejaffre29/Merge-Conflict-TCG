@@ -14,7 +14,7 @@ import {
   TREMBLEMENT,
 } from '../ouverture';
 
-const RARETES = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Légendaire'];
+const RARETES = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Créateur'];
 const t = (id: string, rarete: string) => ({ carte: { id }, rarete });
 
 describe('ordreDeRevelation', () => {
@@ -32,7 +32,7 @@ describe('arriveCachee', () => {
     expect(arriveCachee('Commune', RARETES)).toBe(false);
     expect(arriveCachee('Holographique', RARETES)).toBe(false);
     expect(arriveCachee('Full Art', RARETES)).toBe(true);
-    expect(arriveCachee('Légendaire', RARETES)).toBe(true);
+    expect(arriveCachee('Créateur', RARETES)).toBe(true);
   });
 });
 
@@ -97,13 +97,13 @@ describe('actionDePile', () => {
 });
 
 describe('tremblement des cartes secrètes', () => {
-  const R = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Légendaire'];
+  const R = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Créateur'];
 
-  it('ne fait trembler que Secrète et plus rare, Légendaire plus longtemps', () => {
+  it('ne fait trembler que Secrète et plus rare, Créateur plus longtemps', () => {
     expect(dureeDeTremblement('Full Art', R)).toBe(0);
     expect(dureeDeTremblement('Alternative Full Art', R)).toBe(0);
     expect(dureeDeTremblement('Secrète', R)).toBe(TREMBLEMENT);
-    expect(dureeDeTremblement('Légendaire', R)).toBeGreaterThan(TREMBLEMENT);
+    expect(dureeDeTremblement('Créateur', R)).toBeGreaterThan(TREMBLEMENT);
     expect(dureeDeTremblement('Secrète', ['Commune'])).toBe(0);
   });
 

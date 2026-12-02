@@ -6,7 +6,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Tu parles trop !",
-      "texte": "Déplace une carte adverse de la salle de classe à la salle des profs (peut inverser 2 cartes)",
+      "texte": "Déplace une carte adverse (inversion de 2 cartes)",
       "regle": {
         "type": "echanger",
         "cible": "carte_adverse_classe"
@@ -26,7 +26,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Au front !",
-      "texte": "Si la salle de classe subit un sort (sur n’importe quelle carte du banc), au prochain tour, si le lanceur est attaqué (le lanceur d’un sort, c’est le joueur), il meurt instantanément.",
+      "texte": "Si la salle de classe subit un sort, le prochain tour si le lanceur est attaqué il meurt instantanément.",
       "regle": {
         "type": "condamner_lanceur",
         "tours": 1
@@ -44,7 +44,7 @@
     "attaque": 0,
     "effet": {
       "nom": "sudo rm -rf /",
-      "texte": "Licencie une carte prof adverse instantanément",
+      "texte": "Tue une carte adverse instantanément",
       "regle": {
         "type": "tuer",
         "cible": "carte_adverse"
@@ -64,7 +64,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Kernel Panic !",
-      "texte": "-3 de moyenne adverse",
+      "texte": "-3 de moyenne",
       "regle": {
         "type": "moyenne",
         "valeur": -3,
@@ -83,7 +83,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Début d’amphi",
-      "texte": "Attaque augmentée de 2 sur les cartes isolées",
+      "texte": "Attaque +2 sur une carte isolée",
       "regle": {
         "type": "stats",
         "vie": 0,
@@ -96,7 +96,7 @@
       "Holographique",
       "Full Art"
     ],
-    "description": "Avec lui on bosse pareil que sans."
+    "description": "PTSD du web"
   },
   {
     "id": "le-sommier",
@@ -105,7 +105,7 @@
     "attaque": 2,
     "effet": {
       "nom": "3 h de TD ou 1h30 d’amphi",
-      "texte": "Endort une carte pour 2 tours (elle ne peut pas attaquer, mais se réveille si on l’attaque)",
+      "texte": "Endort une carte pour 2 tours",
       "regle": {
         "type": "endormir",
         "tours": 2,
@@ -306,7 +306,7 @@
     "attaque": 1,
     "effet": {
       "nom": "Paf Paf Paf",
-      "texte": "Duplique une carte de notre banc (impossible s’il n’y a pas de place)",
+      "texte": "Duplique une carte",
       "regle": {
         "type": "copier",
         "cible": "carte_alliee"
@@ -356,7 +356,7 @@
     "attaque": 0,
     "effet": {
       "nom": "Wooclap secret",
-      "texte": "(utilisable à chaque tour) L’attaque de base de cette carte : lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
+      "texte": "(utilisable à chaque tour) Lance un dé 4 et fait le nombre de dégâts indiqué sur le dé",
       "regle": {
         "type": "attaque_de",
         "faces": 4
@@ -474,7 +474,7 @@
     "attaque": 0,
     "effet": {
       "nom": "BurnOut",
-      "texte": "Tue n’importe quelle carte du plateau et meurt instantanément",
+      "texte": "Attaque n’importe quelle carte du plateau et meurt instantanément",
       "regle": {
         "type": "tuer",
         "cible": "carte_adverse",
@@ -493,7 +493,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Pas plus de 15 !",
-      "texte": "Choisis un joueur (toi ou l’adversaire) : sa moyenne se rapproche de 15, il gagne ou perd la moitié de l’écart entre sa moyenne et 15, arrondie à l’inférieur",
+      "texte": "Rapproche la moyenne de l’adversaire ou de nous même à 15",
       "regle": {
         "type": "choix",
         "options": [
@@ -542,7 +542,7 @@
     "vie": 5,
     "attaque": 2,
     "effet": {
-      "nom": "Choco Petit Beurre",
+      "nom": "Toujours calme",
       "texte": null
     },
     "raretes": [
@@ -636,7 +636,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Questionnaire buggé",
-      "texte": "-1 action à l’adversaire pour le prochain tour",
+      "texte": "-1 action à l’adversaire",
       "regle": {
         "type": "actions",
         "valeur": -1,
@@ -657,7 +657,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Désordonné",
-      "texte": "Ramène 1 ou 2 cartes de votre salle des profs dans la main",
+      "texte": "Ramène 1 ou 2 cartes de la salle des profs dans la main",
       "regle": {
         "type": "retour_main",
         "cible": "carte_alliee_profs"
@@ -806,11 +806,11 @@
   },
   {
     "id": "lelain",
-    "nom": "Lelain",
+    "nom": "Le Lain",
     "vie": 4,
     "attaque": 2,
     "effet": {
-      "nom": "Paresse",
+      "nom": "Efficient",
       "texte": null
     },
     "raretes": [
@@ -827,7 +827,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Aveugle",
-      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe pendant 1 tour (s’il échange des cartes entre les salles, celle-ci pourra attaquer)",
+      "texte": "L’adversaire ne peut pas attaquer avec ses cartes de la salle de classe (s’il échange des cartes entre les salles, celle-ci pourra attaquer)",
       "regle": {
         "type": "bloquer_attaque",
         "tours": 1,
@@ -934,7 +934,7 @@
       "texte": "Élimine toutes les femmes du plateau adverse si cette carte est seule en salle de classe."
     },
     "raretes": [
-      "Légendaire"
+      "Créateur"
     ],
     "description": "Le seul créateur qui a une meuf."
   },
@@ -948,7 +948,7 @@
       "texte": "L’adversaire ne peut plus jouer que des sorts ou attaquer avec un autre personnage qu’un prof."
     },
     "raretes": [
-      "Légendaire"
+      "Créateur"
     ],
     "description": "Le créateur le plus politique."
   },
@@ -968,7 +968,7 @@
       }
     },
     "raretes": [
-      "Légendaire"
+      "Créateur"
     ],
     "description": "Le créateur le plus moustachu."
   },
@@ -987,7 +987,7 @@
       }
     },
     "raretes": [
-      "Légendaire"
+      "Créateur"
     ],
     "description": "Le créateur le plus problématique."
   }

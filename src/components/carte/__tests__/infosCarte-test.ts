@@ -14,7 +14,7 @@ describe('infosCarte', () => {
   it('marque les cartes secrètes et donne les raretés de chaque carte', () => {
     expect(infosCarte('general-kamp')?.secrete).toBe(true);
     expect(infosCarte('general-kamp')?.raretes).toEqual(['Secrète']);
-    expect(infosCarte('mathis')?.raretes).toEqual(['Légendaire']);
+    expect(infosCarte('mathis')?.raretes).toEqual(['Créateur']);
     expect(infosCarte('kamp')?.secrete).toBe(false);
     expect(infosCarte('kamp')?.raretes).toEqual(['Commune', 'Holographique', 'Full Art']);
     expect(infosCarte('le-sommier')?.raretes).toEqual(['Alternative', 'Alternative Full Art']);
@@ -44,8 +44,8 @@ describe('numéros des cartes', () => {
     expect(n('pham-a-chypre', 'Alternative Full Art')).toBe('37/37');
     expect(n('general-kamp', 'Secrète')).toBe('38/37');
     expect(n('le-hockeyeur', 'Secrète')).toBe('47/37');
-    expect(n('mathis', 'Légendaire')).toBe('0/37');
-    expect(n('heteroouieau', 'Légendaire')).toBe('-3/37');
+    expect(n('mathis', 'Créateur')).toBe('0/37');
+    expect(n('heteroouieau', 'Créateur')).toBe('-3/37');
     expect(n(donnees().sorts[0].id, 'Holographique')).toBe('S1/33');
   });
 });

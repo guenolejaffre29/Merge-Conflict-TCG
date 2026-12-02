@@ -1,7 +1,7 @@
 // Logo de rareté, en bas à gauche des cartes, comme dans le Figma (choix de GornSoup, 2026-11-27) :
 // rond (Commune), losange (Holographique), triangle (Full Art), étoile à cinq branches
 // (Alternative), deux étoiles (Alternative Full Art), trois petites étoiles dorées en pyramide
-// (Secrète), petit dragon enroulé (Légendaire).
+// (Secrète), petit dragon enroulé (Créateur).
 
 import Svg, { Circle, G, Path, Polygon } from 'react-native-svg';
 
@@ -63,7 +63,7 @@ export function SymboleRarete({ rarete, taille, couleur }: { rarete: string; tai
         </>
       );
       break;
-    case 'Légendaire':
+    case 'Créateur':
       dessin = (
         <G transform="scale(0.24)">
           <Path d={DRAGON_CORPS} fill="none" stroke={OR} strokeWidth={11} strokeLinecap="round" />

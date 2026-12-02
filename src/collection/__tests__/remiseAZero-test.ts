@@ -1,7 +1,7 @@
 import { lireCollection, lireCollectionSauvegardee } from '../collection';
 import { lireMarquee, marquer, REMISE_A_ZERO } from '../remiseAZero';
 
-const collection = { kamp: { Commune: 2 }, mathis: { Légendaire: 1 } };
+const collection = { kamp: { Commune: 2 }, mathis: { Créateur: 1 } };
 
 describe('remise à zéro', () => {
   it('relit une sauvegarde marquée de la remise en cours', () => {

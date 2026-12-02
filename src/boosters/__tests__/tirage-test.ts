@@ -21,7 +21,7 @@ const cartes: CarteTirable[] = [
   { id: 'le-sommier', nom: 'Le Sommier', raretes: ALTERNATIVES },
   { id: 'alternance', nom: 'Alternance', raretes: [...CLASSIQUES, ...ALTERNATIVES] },
   { id: 'general-kamp', nom: 'Général Kamp', raretes: [RARETE_SECRETE] },
-  { id: 'mathis', nom: 'Mathis', raretes: ['Légendaire'] },
+  { id: 'mathis', nom: 'Mathis', raretes: ['Créateur'] },
 ];
 
 describe('tirerRarete', () => {
@@ -31,7 +31,7 @@ describe('tirerRarete', () => {
     expect(tirerRarete(boosters.raretes, false, () => 0.6249)).toBe('Commune');
     expect(tirerRarete(boosters.raretes, false, () => 0.625)).toBe('Holographique');
     expect(tirerRarete(boosters.raretes, false, () => 0.9985)).toBe(RARETE_SECRETE);
-    expect(tirerRarete(boosters.raretes, false, () => 0.9999)).toBe('Légendaire');
+    expect(tirerRarete(boosters.raretes, false, () => 0.9999)).toBe('Créateur');
   });
 
   it('retrouve les probabilités du fichier sur un grand nombre de tirages', () => {
@@ -69,13 +69,13 @@ describe('tirerBooster', () => {
 
   it('ne tire jamais une rareté sans carte', () => {
     const aleatoire = aleatoireAvecGraine(9);
-    const sansSecretes = cartes.filter((c) => !c.raretes.includes(RARETE_SECRETE) && !c.raretes.includes('Légendaire'));
+    const sansSecretes = cartes.filter((c) => !c.raretes.includes(RARETE_SECRETE) && !c.raretes.includes('Créateur'));
     for (let i = 0; i < 5_000; i++) {
       for (const { rarete } of tirerBooster(sansSecretes, boosters, aleatoire)) {
         expect([...CLASSIQUES, ...ALTERNATIVES]).toContain(rarete);
       }
     }
-    // Rien en Légendaire : la dernière place des raretés retombe sur Secrète.
+    // Rien en Créateur : la dernière place des raretés retombe sur Secrète.
     const [derniere] = tirerBooster(cartes.slice(0, 5), { ...boosters, cartes_par_booster: 1 }, () => 0.9999);
     expect(derniere).toEqual({ carte: cartes[4], rarete: RARETE_SECRETE });
   });
@@ -102,7 +102,7 @@ describe('tirerBooster', () => {
 describe('garantie de rareté', () => {
   const garantie = { rarete_min: 'Alternative Full Art', tous_les: 10 };
   const config = { ...boosters, garantie };
-  const rares = ['Alternative Full Art', RARETE_SECRETE, 'Légendaire'];
+  const rares = ['Alternative Full Art', RARETE_SECRETE, 'Créateur'];
 
   it('reconnaît un booster qui contient la rareté garantie ou mieux', () => {
     expect(contientRareteGarantie([{ rarete: 'Commune' }, { rarete: 'Holographique' }], config)).toBe(false);

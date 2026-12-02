@@ -33,7 +33,7 @@
       "chance_derniere_carte": 0.8
     },
     {
-      "nom": "Légendaire",
+      "nom": "Créateur",
       "chance": 0.1,
       "chance_derniere_carte": 0.2
     }
@@ -57,7 +57,7 @@
         "chance": 15
       },
       {
-        "nom": "Légendaire",
+        "nom": "Créateur",
         "chance": 10
       }
     ]

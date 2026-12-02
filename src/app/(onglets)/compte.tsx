@@ -423,7 +423,7 @@ function Reglages({ admin }: { admin: boolean }) {
           />
         </View>
         <View style={styles.ligne}>
-          <Texte style={styles.flexible}>Cartes épurées (Full Art, Secrètes, Légendaires : nom et description seulement)</Texte>
+          <Texte style={styles.flexible}>Cartes épurées (Full Art, Secrètes, Créateurs : nom et description seulement)</Texte>
           <Switch
             value={reglages.cartesEpurees}
             onValueChange={(cartesEpurees) => changer({ cartesEpurees })}

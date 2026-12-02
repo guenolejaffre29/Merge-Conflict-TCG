@@ -1,5 +1,5 @@
 // Décors des cartes, d'après les modèles du fichier Figma (page Modèles) : formes rondes des
-// communes et alternatives, ciel étoilé et éclats des secrètes et légendaires, reflets.
+// communes et alternatives, ciel étoilé et éclats des secrètes et créateurs, reflets.
 // Tout est dessiné dans le repère du fond de la carte Figma (594 × 844) et étiré à la taille voulue.
 
 import { useId } from 'react';
@@ -123,9 +123,11 @@ export function Eclats({ style }: { style: StyleRarete }) {
           <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
         </LinearGradient>
       </Defs>
-      <G transform={`rotate(-32 ${L / 2} ${H / 2})`}>
-        <Rect x={130} y={-400} width={150} height={1700} fill={`url(#${id}r)`} />
-        {legendaire ? <Rect x={330} y={-400} width={70} height={1700} fill={`url(#${id}r)`} /> : null}
+      {/* Reflets en diagonale placés comme dans le Figma (« Rare – reflet diagonal ») : dans le
+          coin en haut à gauche, hors du visage (GornSoup, 2026-12-02). */}
+      <G transform={`rotate(32 ${L / 2} ${H / 2})`}>
+        <Rect x={-153} y={-400} width={150} height={1700} fill={`url(#${id}r)`} />
+        {legendaire ? <Rect x={-68} y={-400} width={70} height={1700} fill={`url(#${id}r)`} /> : null}
       </G>
       {eclats.map(([x, y, t], i) => (
         <Path key={i} d={cheminEclat(x, y, t)} fill={teintes[i % teintes.length]} opacity={0.9} />
@@ -134,7 +136,7 @@ export function Eclats({ style }: { style: StyleRarete }) {
   );
 }
 
-// Liseré du fond (or, ou prismatique pour les légendaires).
+// Liseré du fond (or, ou prismatique pour les créateurs).
 export function ContourCorps({ style, epaisseur }: { style: StyleRarete; epaisseur: number }) {
   const id = useIdSvg('contour');
   if (!style.contourCorps) return null;

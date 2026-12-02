@@ -1,10 +1,10 @@
 // God packs (GornSoup, 2026-11-27), en logique pure.
 //
 // Après `boosters_sans_rare` boosters d'affilée sans aucune carte `rarete_min` ou plus rare
-// (Alternative, Alternative Full Art, Secrète, Légendaire), tous ouverts dans les `heures`
+// (Alternative, Alternative Full Art, Secrète, Créateur), tous ouverts dans les `heures`
 // dernières heures, le booster suivant est un god pack : chacune de ses cartes est tirée avec
 // les chances de `god_pack.raretes` de data/boosters.json (Alternative Full Art 75 %, Secrète 15 %,
-// Légendaire 10 %). Un admin peut aussi en demander un (Compte > Réglages) : il sort au booster suivant.
+// Créateur 10 %). Un admin peut aussi en demander un (Compte > Réglages) : il sort au booster suivant.
 
 import type { Boosters, GodPack } from "../donnees";
 import { Aleatoire, CarteTirable, CarteTiree, tirerRarete } from "./tirage";

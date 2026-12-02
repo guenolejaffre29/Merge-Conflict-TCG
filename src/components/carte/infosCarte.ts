@@ -28,7 +28,7 @@ export type InfosCarte = {
 // Numérotation du Figma (choix de GornSoup, 2026-11-27). Une carte et ses versions portent le
 // même numéro : chaque personnage en Commune (Holographique et Full Art reprennent son numéro),
 // puis chaque personnage en Alternative (Alternative Full Art pareil). t, le total, compte ces
-// cartes de base. Les Secrètes suivent (t + 1, t + 2…), les Légendaires descendent depuis 0
+// cartes de base. Les Secrètes suivent (t + 1, t + 2…), les Créateurs descendent depuis 0
 // (0, −1, −2…). Les sorts ont leur propre série, « S1/33 ». Un logo dans le pied dit la rareté.
 type Numerotation = { numeros: Map<string, Record<string, number>>; total: number; totalSorts: number };
 const numerotations = new WeakMap<Donnees, Numerotation>();
@@ -56,7 +56,7 @@ export function numerotation(d: Donnees = donnees()): Numerotation {
   let legendaires = 1;
   for (const c of personnages) {
     if (c.raretes.includes('Secrète')) noter(c.id, ['Secrète'], ++secretes);
-    if (c.raretes.includes('Légendaire')) noter(c.id, ['Légendaire'], --legendaires);
+    if (c.raretes.includes('Créateur')) noter(c.id, ['Créateur'], --legendaires);
   }
   d.sorts.forEach((s, i) => noter(s.id, raretesDeCarte(s.id, d), i + 1));
   const resultat = { numeros, total, totalSorts: d.sorts.length };

@@ -79,7 +79,7 @@ export function actionDePile(indice: number, total: number, cachee: boolean): Ac
 
 // Suspense des cartes secrètes : à partir de Secrète, la carte tremble de plus en plus fort
 // avant de se retourner. Durée du tremblement en ms (0 : la carte se retourne tout de suite).
-// Chaque rareté au-dessus de Secrète (Légendaire) tremble un peu plus longtemps.
+// Chaque rareté au-dessus de Secrète (Créateur) tremble un peu plus longtemps.
 export const RARETE_SUSPENSE = 'Secrète';
 export const TREMBLEMENT = 1100;
 export const TREMBLEMENT_EN_PLUS = 400;
