@@ -141,39 +141,46 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
   const texteEffet = carte.texte ?? '';
   const long = texteEffet.length > 100;
   const separateur = style.or ? avecOpacite('#E3B347', 0.45) : plein ? 'rgba(255,255,255,0.35)' : style.effetBord;
+  // Bloc de l'effet tel que dans les modèles Figma (calque « Texte », carte de 630 de large) :
+  // contenu centré en hauteur, marges 20 / 26, 14 entre les lignes, pastille « EFFET » (11, gras),
+  // nom de l'effet (24, gras), texte (19, interligne 1,4), trait de 2, citation (17, italique).
+  // Pas de filigrane. En petit, les textes gardent une taille lisible.
+  const k = largeur / LARGEUR_FIGMA;
+  const tf = (taille: number, minimum: number) => Math.max(minimum, taille * k);
   const effet =
     !miniature && (!commeFigma || epuree) && (carte.texte || carte.description) ? (
       <View
         style={[
           styles.effet,
           !plein && styles.remplissage,
-          !carte.texte && styles.centreVertical,
           {
-            borderRadius: G.effet.rayon * f,
-            padding: G.effet.marge * f,
-            gap: 4 * f,
+            borderRadius: 18 * k,
+            borderWidth: plein ? 0 : Math.max(1, 2 * k),
+            paddingVertical: 20 * k,
+            paddingHorizontal: 26 * k,
+            gap: 14 * k,
             borderColor: style.effetBord,
             backgroundColor: style.effet,
           },
+          !plein && { boxShadow: `0px ${4 * k}px ${12 * k}px rgba(0,0,0,${style.or ? 0.45 : 0.22})` },
         ]}
       >
-        {/* Filigrane de l'emblème, comme sur les cartes imprimées. */}
-        {!plein ? (
-          <View pointerEvents="none" style={[styles.filigrane, { right: 4 * f, bottom: 2 * f }]}>
-            <IconeMerge taille={64 * f} couleur={style.or ? couleurs.orClair : style.accent} />
-          </View>
-        ) : null}
         {carte.texte ? (
           <>
-            <View style={[styles.ligne, { gap: 6 * f }]}>
+            <View style={[styles.ligne, { gap: 12 * k }]}>
               <LinearGradient
                 colors={style.or ? OR_PASTILLE : [style.accent, style.accent]}
-                style={[styles.pastille, { borderRadius: 4 * f, paddingHorizontal: 5 * f, paddingVertical: 1.5 * f }]}
+                style={[styles.pastille, { borderRadius: 8 * k, paddingHorizontal: 10 * k, paddingVertical: 4 * k }]}
               >
                 <Text
                   style={[
                     styles.pastilleTexte,
-                    { fontSize: t(G.effet.pastille, 5.5), color: style.or ? '#2E0A2A' : '#FFFFFF' },
+                    {
+                      fontSize: tf(11, 5),
+                      lineHeight: tf(13, 6),
+                      letterSpacing: tf(11, 5) * 0.18,
+                      color: style.or ? '#2E0A2A' : '#FFFFFF',
+                    },
                   ]}
                 >
                   {sort ? 'SORT' : 'EFFET'}
@@ -183,7 +190,7 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
                 <Text
                   style={[
                     styles.effetNom,
-                    { fontSize: G.effet.titre * f, color: style.or ? couleurs.orClair : style.titre },
+                    { fontSize: tf(24, 7), lineHeight: tf(29, 8.5), color: style.or ? couleurs.orClair : style.titre },
                     ombreTexte && styles.ombre,
                   ]}
                   numberOfLines={1}
@@ -195,8 +202,8 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
             <Text
               style={[
                 {
-                  fontSize: (long ? G.effet.texte - 1 : G.effet.texte) * f,
-                  lineHeight: (long ? G.effet.interligne - 1.5 : G.effet.interligne) * f,
+                  fontSize: tf(long ? 17 : 19, 6),
+                  lineHeight: tf(long ? 17 : 19, 6) * 1.4,
                   color: style.texte,
                 },
                 plein && styles.ombre,
@@ -207,26 +214,26 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
             </Text>
           </>
         ) : null}
+        {carte.description && carte.texte ? (
+          <View style={[styles.separateur, { height: Math.max(1, 2 * k), backgroundColor: separateur }]} />
+        ) : null}
         {carte.description ? (
-          <View style={[!plein && carte.texte ? styles.enBas : null, { gap: 4 * f }]}>
-            {carte.texte ? <View style={[styles.separateur, { backgroundColor: separateur }]} /> : null}
-            <Text
-              style={[
-                styles.citation,
-                {
-                  fontSize: G.effet.citation * (carte.texte ? 1 : 1.25) * f,
-                  lineHeight: G.effet.citation * (carte.texte ? 1.3 : 1.6) * f,
-                  color: epuree ? '#FFFFFF' : style.citation,
-                },
-                !carte.texte && styles.citationSeule,
-                plein && styles.ombre,
-                epuree && styles.ombreForte,
-              ]}
-              numberOfLines={carte.texte ? 2 : 4}
-            >
-              « {carte.description} »
-            </Text>
-          </View>
+          <Text
+            style={[
+              styles.citation,
+              {
+                fontSize: tf(17, 5.5) * (carte.texte ? 1 : 1.2),
+                lineHeight: tf(17, 5.5) * (carte.texte ? 1.21 : 1.5),
+                color: epuree ? '#FFFFFF' : style.citation,
+              },
+              !carte.texte && styles.citationSeule,
+              plein && styles.ombre,
+              epuree && styles.ombreForte,
+            ]}
+            numberOfLines={carte.texte ? 2 : 4}
+          >
+            « {carte.description} »
+          </Text>
         ) : null}
       </View>
     ) : null;
@@ -574,9 +581,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  centreVertical: {
-    justifyContent: 'center',
-  },
   basCentre: {
     alignItems: 'center',
     justifyContent: 'flex-end',
@@ -635,34 +639,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   effet: {
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  filigrane: {
-    position: 'absolute',
-    opacity: 0.06,
+    justifyContent: 'center',
   },
   pastille: {
     alignSelf: 'center',
   },
   pastilleTexte: {
-    fontWeight: '900',
-    letterSpacing: 0.6,
+    fontWeight: '700',
   },
   effetNom: {
     flex: 1,
-    fontWeight: '800',
-  },
-  enBas: {
-    marginTop: 'auto',
+    fontWeight: '700',
   },
   separateur: {
-    height: StyleSheet.hairlineWidth,
-    opacity: 0.5,
+    borderRadius: 1,
   },
   citation: {
     fontStyle: 'italic',
-    opacity: 0.85,
   },
   citationSeule: {
     textAlign: 'center',

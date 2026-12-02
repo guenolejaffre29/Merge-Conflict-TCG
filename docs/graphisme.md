@@ -35,7 +35,7 @@ Depuis le 2026-10-01, chaque rareté reprend son modèle du fichier Figma « Mer
 | Secrète | ♛ | or irisé, halo doré | nuit étoilée, nébuleuse, éclats | toute la carte |
 | Créateur | ♛+ | prismatique, halo rose et bleu | nuit étoilée, deux nébuleuses, éclats colorés | toute la carte |
 
-Les textes restent un peu plus grands que dans Figma pour être lisibles sur téléphone. Le nom, l'attaque, la vie et l'effet viennent toujours de `data/cartes/`.
+Le bloc de l'effet reprend les tailles du Figma (calque « Texte » des modèles), avec des tailles minimales sur les petites cartes ; le nom et le pied gardent des textes un peu plus grands. Le nom, l'attaque, la vie et l'effet viennent toujours de `data/cartes/`.
 
 ### Cartes inclinables
 

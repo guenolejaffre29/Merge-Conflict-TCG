@@ -1,7 +1,7 @@
 // Gabarit des cartes, comme une maquette : toutes les cotes sont en pixels pour une carte
 // de 260 × 364 (format 1,4). CarteVisuelle les met à l'échelle de la largeur demandée.
 // Les cotes suivent les modèles Figma (carte de 630 × 880, réduite à 260 de large) ; les textes
-// sont un peu plus grands que dans Figma pour rester lisibles sur un téléphone.
+// du nom et du pied sont un peu plus grands que dans Figma ; le bloc de l'effet suit le Figma (CarteVisuelle).
 
 export const GABARIT = {
   largeur: 260,

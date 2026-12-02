@@ -107,6 +107,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-02 · `main` · bloc de l'effet comme dans le Figma
+- Signalé par GornSoup (capture Godin, jeu à côté du Figma) : le bloc de l'effet des cartes personnages (`CarteVisuelle.tsx`) suit maintenant le calque « Texte » des modèles Figma, à l'échelle de la carte (630 de large) : contenu centré en hauteur, marges 20 / 26, 14 entre les lignes, pastille 11 gras, nom de l'effet 24 gras, texte 19 (interligne 1,4), trait de 2, citation 17 italique juste sous le trait, bord de 2 et ombre ; plus de filigrane. Les textes ne sont plus agrandis pour le téléphone, sauf des tailles minimales sur les petites cartes. Les Créateurs gardent `BlocEffetLegendaire`, les sorts `CarteSort`.
+- Police : le Figma est en Inter, le jeu garde la police du système (pas chargée).
+- GornSoup ne veut plus de captures jointes : il vérifie lui-même sur le site.
+
 ### 2026-12-02 · `main` · cartes du jeu alignées sur le Figma, Légendaire devient Créateur
 - Demande de GornSoup. Figma : bande de brillance (« Holo – reflet ») repoussée dans les coins sur les 5 modèles, les Créateurs, la page Épurées, la page 1 et les 72 sorts ; ligne diagonale des Créateurs décalée. Jeu : 51 cartes comparées une à une (Commune, Holographique, Full Art, Alternative, Alternative Full Art, Secrète, Créateur, Épurées) : 15 textes repris du Figma dans `personnages.json` (Le Lain et « Efficient », Tibermacine « Toujours calme », Le Sommer « PTSD du web », textes d'effet raccourcis…), numéros déjà identiques (1 à 47/37, 0 à −3/37).
 - Images : Godin (Commune et Full Art) et Godeux nouvelles, Tibermacine remplacée (`outils/illustrations-figma.txt`, script relancé ; les miniatures inchangées remises comme avant, le script les refait toutes quand les dates de fichiers changent). Reflet du jeu (`POSITIONS_REFLET` de `CarteVisuelle.tsx`) et reflets diagonaux des Secrètes / Créateurs (`Eclats` de `decor.tsx`, sens corrigé : ils allaient dans l'autre sens que le Figma) déplacés comme dans le Figma.
