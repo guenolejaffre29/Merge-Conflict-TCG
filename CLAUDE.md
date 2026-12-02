@@ -109,6 +109,9 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-02 · `main` · rayons de l'ouverture qui dépassent l'écran
+- Demande de GornSoup : les rayons de lumière qui tournent derrière le sachet et la pile (`OuvertureBooster.tsx`) s'arrêtaient avant les coins de l'écran (taille 1,1 × le plus grand côté). Ils font maintenant 2,2 × la diagonale de l'écran : leur bout n'est jamais visible, sur PC comme sur téléphone, même si le centre n'est pas au milieu de l'écran. Les rayons de l'écran de démarrage (`EcranAccueil.tsx`) ne sont pas touchés.
+
 ### 2026-12-02 · `main` · ombre et relief du booster
 - Demande de GornSoup (exemple : sachet de WikiMasters, halo chaud autour) : relief cuit dans `assets/booster.webp` par le nouveau `outils/booster-figma.py` (export Figma ×2 → tranches plus sombres, léger reflet, ombre sous les soudures, détourage) ; halo orangé et ombre portée en `boxShadow` sur une vue derrière le sachet dans `Paquet.tsx`, à l'échelle de sa largeur, qui s'atténue à la déchirure. Pas de `filter` ni de tache de lumière : le sachet reste net (le flou de l'accueil ne revient pas).
 

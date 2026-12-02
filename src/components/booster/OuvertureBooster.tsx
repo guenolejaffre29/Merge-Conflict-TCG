@@ -568,9 +568,10 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
               },
             ]}
           >
-            {/* Rotation confiée à la carte graphique sur le web (Tournant). */}
+            {/* Rotation confiée à la carte graphique sur le web (Tournant). Rayons deux fois plus
+                longs que la diagonale de l'écran : leur bout n'est jamais visible, d'où que parte le centre. */}
             <Tournant duree={16000}>
-              <Rayons taille={Math.max(W, H) * 1.1} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
+              <Rayons taille={Math.hypot(W, H) * 2.2} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
             </Tournant>
           </Animated.View>
 
