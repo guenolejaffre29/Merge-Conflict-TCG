@@ -16,13 +16,15 @@ import { donnees, estSecrete, RARETES_SECRETES, raretesDeCarte } from '../../don
 import { useNotifications } from '../../notifications/NotificationsProvider';
 import { couleurs, estRareteOr, polices } from '../../theme/theme';
 
-type Filtre = 'tout' | 'profs' | 'sorts' | 'secretes';
+type Filtre = 'tout' | 'profs' | 'sorts';
+
+// Rareté des quatre créateurs du jeu, cachée dans la Collection tant qu'on n'en a aucune.
+const CREATEUR = 'Créateur';
 
 const FILTRES: { id: Filtre; titre: string }[] = [
   { id: 'tout', titre: 'Tout' },
   { id: 'profs', titre: 'Profs' },
   { id: 'sorts', titre: 'Sorts' },
-  { id: 'secretes', titre: 'Secrètes' },
 ];
 
 // Page principale de la Collection : le catalogue de toutes les cartes du jeu, dans la rareté
@@ -53,24 +55,21 @@ export default function Collection() {
   );
 
   // Chaque carte n'existe que dans certaines raretés : on montre celles de la rareté choisie.
-  // Le filtre « Secrètes » montre les cartes secrètes, chacune dans sa rareté.
+  // Secrète est une rareté comme les autres ; Créateur n'apparaît qu'une fois une carte Créateur
+  // obtenue (GornSoup, 2026-12-02).
   // Les sorts n'existent qu'en Commune, Holographique et Full Art (`raretes_des_sorts`) : le filtre
   // « Sorts » ne propose que ces raretés.
+  const createurObtenu = personnages.some((p) => (collection[p.id]?.[CREATEUR] ?? 0) > 0);
   const raretes = boosters.raretes
     .map((r) => r.nom)
-    .filter((r) => !RARETES_SECRETES.includes(r))
+    .filter((r) => r !== CREATEUR || createurObtenu)
     .filter((r) => filtre !== 'sorts' || (boosters.raretes_des_sorts ?? [r]).includes(r));
   const rarete = raretes.includes(rareteChoisie) ? rareteChoisie : (raretes[0] ?? rareteChoisie);
   // Une carte secrète n'apparaît qu'une fois obtenue.
   const visible = (p: (typeof personnages)[number]) => !estSecrete(p) || nombreExemplaires(collection, p.id) > 0;
-  const ids = [
-    ...(filtre === 'sorts'
-      ? []
-      : personnages.filter(visible).filter((p) => (filtre === 'secretes' ? estSecrete(p) : true))),
-    ...(filtre === 'profs' || filtre === 'secretes' ? [] : sorts),
-  ]
+  const ids = [...(filtre === 'sorts' ? [] : personnages.filter(visible)), ...(filtre === 'profs' ? [] : sorts)]
     .map((c) => c.id)
-    .filter((id) => filtre === 'secretes' || raretesDeCarte(id).includes(rarete));
+    .filter((id) => raretesDeCarte(id).includes(rarete));
 
   // Grille dessinée par paquets : l'onglet s'affiche sans attendre toutes les cartes.
   const affichees = useAffichageProgressif(ids.length, `${filtre}/${rarete}`, useIsFocused());
@@ -78,7 +77,6 @@ export default function Collection() {
   const exemplairesDans = (id: string, r: string) => collection[id]?.[r] ?? 0;
   const tousLesIds = [...personnages, ...sorts].map((c) => c.id);
   const possedees = tousLesIds.filter((id) => nombreExemplaires(collection, id) > 0).length;
-  const rareteDe = (id: string) => (filtre === 'secretes' ? (raretesDeCarte(id).at(-1) ?? rarete) : rarete);
 
   const largeurUtile = Math.min(width, 892) - 32;
   // Comme dans Figma : 5 cartes par ligne sur grand écran, 3 sur téléphone ; toucher une carte l'agrandit.
@@ -89,7 +87,7 @@ export default function Collection() {
   const agrandir = (id: string) => {
     const infos = infosCarte(id);
     if (!infos) return;
-    const r = rareteDe(id);
+    const r = rarete;
     const n = exemplairesDans(id, r);
     enGrand?.montrer({ carte: infos, rarete: r, legende: `${r} · ${n || 'aucun'} exemplaire${n > 1 ? 's' : ''}` });
   };
@@ -131,24 +129,24 @@ export default function Collection() {
           <Puce key={f.id} titre={f.titre} choisie={filtre === f.id} onPress={() => setFiltre(f.id)} />
         ))}
       </RangeeDefilante>
-      {filtre !== 'secretes' ? (
-        <RangeeDefilante>
-          {raretes.map((r) => (
-            <Puce key={r} titre={r} or={estRareteOr(r)} choisie={rarete === r} onPress={() => setRarete(r)} />
-          ))}
-        </RangeeDefilante>
-      ) : null}
+      <RangeeDefilante>
+        {raretes.map((r) => (
+          <Puce key={r} titre={r} or={estRareteOr(r)} choisie={rarete === r} onPress={() => setRarete(r)} />
+        ))}
+      </RangeeDefilante>
 
       {ids.length === 0 ? (
         <Texte doux>
-          {filtre === 'secretes' ? 'Aucune carte secrète obtenue pour l’instant.' : 'Aucune carte dans cette rareté.'}
+          {RARETES_SECRETES.includes(rarete)
+            ? 'Aucune carte de cette rareté obtenue pour l’instant.'
+            : 'Aucune carte dans cette rareté.'}
         </Texte>
       ) : null}
       <View style={[styles.grille, { gap: ecart }]}>
         {ids.slice(0, affichees).map((id) => {
           const infos = infosCarte(id);
           if (!infos) return null;
-          const r = rareteDe(id);
+          const r = rarete;
           const exemplaires = exemplairesDans(id, r);
           const nouvelle = marquees.includes(`${id}/${r}`);
           return (

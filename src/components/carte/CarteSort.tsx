@@ -378,7 +378,7 @@ function useIdSvg(prefixe: string): string {
 // Cercles fins du fond, comme un tracé de compas.
 function Cercles() {
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox="0 0 594 844" preserveAspectRatio="none" pointerEvents="none">
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox="0 0 594 844" preserveAspectRatio="none" pointerEvents="none">
       <G fill="none" stroke="#1F3561" strokeOpacity={0.1} strokeWidth={2}>
         <Circle cx={297} cy={300} r={290} />
         <Circle cx={297} cy={300} r={250} strokeDasharray="4 10" />

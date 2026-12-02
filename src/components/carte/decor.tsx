@@ -69,7 +69,7 @@ export function FondDecor({ style }: { style: StyleRarete }) {
   if (!decor) return null;
   const legendaire = decor === 'etoilesLegendaire';
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="none" pointerEvents="none">
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="none" pointerEvents="none">
       <Defs>
         <RadialGradient id={`${id}n1`} cx="0.5" cy="0.5" r="0.5">
           <Stop offset="0" stopColor={legendaire ? '#FF4FC8' : '#7B2FA0'} stopOpacity={legendaire ? 0.5 : 0.55} />
@@ -115,7 +115,7 @@ export function Eclats({ style }: { style: StyleRarete }) {
   const eclats = legendaire ? ECLATS_LEGENDAIRE : ECLATS_SECRETE;
   const teintes = legendaire ? COULEURS_ECLATS_LEGENDAIRE : COULEURS_ECLATS_SECRETE;
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="none" pointerEvents="none">
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="none" pointerEvents="none">
       <Defs>
         <LinearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="0">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0} />
@@ -141,7 +141,7 @@ export function ContourCorps({ style, epaisseur }: { style: StyleRarete; epaisse
   const id = useIdSvg('contour');
   if (!style.contourCorps) return null;
   return (
-    <Svg style={StyleSheet.absoluteFill} viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="none" pointerEvents="none">
+    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox={`0 0 ${L} ${H}`} preserveAspectRatio="none" pointerEvents="none">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           {style.contourCorps.map((c, i, tout) => (
