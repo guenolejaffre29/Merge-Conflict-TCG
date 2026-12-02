@@ -47,7 +47,7 @@ Dans la Collection et le catalogue, les cartes sont enveloppées dans `CarteIncl
 
 ### Booster
 
-Le sachet ([src/components/carte/Paquet.tsx](../src/components/carte/Paquet.tsx)) reprend « Booster – Face avant » du Figma : aluminium prune, sertissages striés, bandes en diagonale, logo, pastilles « 5 CARTES » et « ÉDITION 1 ». La bande au-dessus de « Ouvrir ici » part quand on déchire le sachet. Il a du volume : aluminium plus clair au milieu et sombre sur les tranches, ombre sous les soudures, soudures en métal brossé, plis. Il se balance lentement en 3D et penche sous la souris ou le doigt (prop `angle`, 16° par défaut, 0 pour un sachet à plat) ; le côté qui s'éloigne passe dans l'ombre et une tache de lumière suit l'inclinaison.
+Le sachet ([src/components/carte/Paquet.tsx](../src/components/carte/Paquet.tsx)) est l'image de « Booster – Face avant » (page 1 du Figma), exportée dans `assets/booster.webp` avec les bords crantés détourés : aluminium prune, sertissages striés, bandes en diagonale, logo, pastilles « 5 CARTES » et « ÉDITION 1 ». Pour changer le sachet, on le modifie dans le Figma et on réexporte l'image (même cadrage, 640 × 1080). La bande au-dessus de « Ouvrir ici » part quand on déchire le sachet. Il se balance lentement en 3D et penche sous la souris ou le doigt (prop `angle`, 16° par défaut, 0 pour un sachet à plat), avec un reflet qui le balaie ; plus de tache de lumière ni d'ombre floue par-dessus (retirées le 2026-12-02, elles rendaient le sachet flou sur l'accueil).
 
 ### Catalogue
 
