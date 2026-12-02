@@ -39,9 +39,7 @@ const OR_PASTILLE = ['#FFF3C2', '#F0C75A', '#B88322'] as const;
 // (illustrations.ts), sa place est réservée par une silhouette et les initiales.
 export function CarteVisuelle({ agrandissable = true, ...props }: Props) {
   const enGrand = useCarteEnGrand();
-  // Les sorts ont leur propre dessin (page « Sorts » du fichier Figma).
-  const dessin =
-    props.carte.genre === 'sort' ? <CarteSort largeur={G.largeur} {...props} /> : <CartePersonnage {...props} />;
+  const dessin = <CarteAEchelle {...props} />;
   if (Platform.OS !== 'web' || !agrandissable || !enGrand) return dessin;
   // Le clic droit n'est pas un geste du jeu : il ne fait qu'agrandir la carte, à la place du menu
   // du navigateur (react-native-web transmet `onContextMenu` à la balise).
@@ -53,6 +51,43 @@ export function CarteVisuelle({ agrandissable = true, ...props }: Props) {
     },
   };
   return <View {...clicDroit}>{dessin}</View>;
+}
+
+// Largeur à laquelle une petite carte est dessinée avant d'être réduite. Au-dessus, aucune taille
+// minimale (textes, bords, badges) ne joue : la carte en petit est la carte en grand, en plus petit.
+const LARGEUR_DE_DESSIN = 400;
+
+// Les sorts ont leur propre dessin (page « Sorts » du fichier Figma). Une carte plus petite que
+// LARGEUR_DE_DESSIN est dessinée à cette largeur puis réduite d'un bloc (GornSoup, 2026-12-02) ;
+// la miniature (nom, badges et illustration) garde son dessin à elle.
+function CarteAEchelle(props: Props) {
+  const largeur = props.largeur ?? G.largeur;
+  const dessiner = (l: number) =>
+    props.carte.genre === 'sort' ? (
+      <CarteSort {...props} largeur={l} />
+    ) : (
+      <CartePersonnage {...props} largeur={l} />
+    );
+  if (props.miniature || largeur >= LARGEUR_DE_DESSIN) return dessiner(largeur);
+  const echelle = largeur / LARGEUR_DE_DESSIN;
+  const hauteur = largeur * G.format;
+  const hauteurDessin = LARGEUR_DE_DESSIN * G.format;
+  return (
+    <View style={{ width: largeur, height: hauteur }}>
+      <View
+        style={{
+          position: 'absolute',
+          width: LARGEUR_DE_DESSIN,
+          height: hauteurDessin,
+          left: (largeur - LARGEUR_DE_DESSIN) / 2,
+          top: (hauteur - hauteurDessin) / 2,
+          transform: [{ scale: echelle }],
+        }}
+      >
+        {dessiner(LARGEUR_DE_DESSIN)}
+      </View>
+    </View>
+  );
 }
 
 function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, miniature = false }: Props) {

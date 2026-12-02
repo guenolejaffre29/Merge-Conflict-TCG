@@ -93,6 +93,10 @@ export default function Collection() {
     const n = exemplairesDans(id, r);
     enGrand?.montrer({ carte: infos, rarete: r, legende: `${r} · ${n || 'aucun'} exemplaire${n > 1 ? 's' : ''}` });
   };
+  // Clic droit sur une carte pas encore obtenue : ni carte en grand, ni menu du navigateur
+  // (« Ouvrir l'image » dévoilerait l'illustration).
+  const sansMenu =
+    Platform.OS === 'web' ? { onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault() } : {};
   // Le clic droit fait comme le toucher (avec le nombre d'exemplaires), sans le menu du navigateur.
   const clicDroit = (id: string) =>
     Platform.OS === 'web'
@@ -148,11 +152,13 @@ export default function Collection() {
           const exemplaires = exemplairesDans(id, r);
           const nouvelle = marquees.includes(`${id}/${r}`);
           return (
+            // Une carte pas encore obtenue (floutée) ne s'ouvre pas : on ne doit pas voir laquelle c'est.
             <Pressable
               key={id}
-              onPress={() => agrandir(id)}
-              {...clicDroit(id)}
-              accessibilityLabel={`Agrandir ${infos.nom}`}
+              onPress={exemplaires > 0 ? () => agrandir(id) : undefined}
+              disabled={exemplaires === 0}
+              {...(exemplaires > 0 ? clicDroit(id) : sansMenu)}
+              accessibilityLabel={exemplaires > 0 ? `Agrandir ${infos.nom}` : 'Carte pas encore obtenue'}
             >
               {exemplaires > 0 ? (
                 <View style={styles.possedee}>
