@@ -106,6 +106,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-01 · `claude/lag-telephone` · lag sur téléphone (suite)
+- Signalé par Mity : lancement, première ouverture de chaque onglet et ouverture des boosters lents sur son téléphone. Onglets préchargés en arrière-plan 4 s après l'affichage du jeu, un par un quand le téléphone est libre (`PrechargementOnglets`, `router.prefetch`) ; onglets cachés en `visibility: hidden` au lieu de `opacity: 0` (plus peints) ; la Collection préchargée reste au premier paquet de cartes tant qu'elle n'est pas ouverte. Première ouverture sur PC : Collection 450 → 260 ms, Compte 380 → 195 ms, Combat 365 → 67 ms.
+- Rayons qui tournent (écran d'accueil, ouverture des boosters) : `Tournant`, animation CSS sur le web (les images clés doivent passer par `StyleSheet.create`, un style en ligne ne les crée pas), pilote natif sur téléphone. Va-et-vient de l'ouverture à 30 images/s sur le web. Gain mesuré faible sur PC ralenti.
+- Suite (Mity : « optimise encore ») : `re2js` (140 Ko, embarqué par Firestore pour ses pipelines, jamais utilisés par le jeu) remplacé par un module vide dans `metro.config.js` (`outils/vide/re2js.js`) : −146 Ko de JavaScript au lancement, Firestore vérifié. Cartes floutées de la Collection sur le web : filtre CSS sur la carte et voile sombre (mêmes valeurs que BlurView) au lieu de `backdrop-filter`, plus léger pour les téléphones, rendu identique (captures comparées).
+- Appris : le lancement saccade surtout pendant le chargement du JavaScript et le montage des 13 fournisseurs de `(onglets)/_layout.tsx`, pas à cause des animations ; mesures très bruitées avec le processeur ralenti ×4 sur ce PC.
+
 ### 2026-12-01 · `claude/performances` · performances du site
 - Demande de Mity : rattrapé `main` (107 commits) puis allégé le site. Mesuré avec un export web servi en gzip, Edge sous Playwright, 4G et processeur ralenti ×4, 400 × 800 (porte d'invitation ouverte le temps de la mesure). Accueil : 1 093 → 824 Ko transférés, prêt en 2,3 s au lieu de 2,5 s. Collection pleine : 2 123 → 1 318 Ko, images 1 103 → 502 Ko, tas JS 42 → 32 Mo.
 - Polices 566 → 92 Ko, sons 642 → 63 Ko, logo de l'accueil 102 → 37 Ko (`assets/logo.webp`, `splash-icon.png` reste pour le démarrage), JS 2,82 → 2,70 Mo grâce au tree shaking. React Compiler déjà actif : pas de mémoïsation à ajouter à la main.

@@ -14,15 +14,16 @@ export function paquetSuivant(affichees: number, total: number, paquet = PAQUET_
 }
 
 // Nombre de cartes à dessiner maintenant. `cle` change avec le filtre ou la recherche : on repart
-// alors du premier paquet, pour que le nouveau choix s'affiche aussi vite.
-export function useAffichageProgressif(total: number, cle: string): number {
+// alors du premier paquet, pour que le nouveau choix s'affiche aussi vite. `actif` à false (onglet
+// préchargé mais pas encore ouvert) : on reste au premier paquet, la suite vient à l'ouverture.
+export function useAffichageProgressif(total: number, cle: string, actif = true): number {
   const [etat, setEtat] = useState({ cle, affichees: PREMIER_PAQUET });
   const affichees = Math.min(total, etat.cle === cle ? etat.affichees : PREMIER_PAQUET);
   useEffect(() => {
-    if (affichees >= total) return;
+    if (affichees >= total || !actif) return;
     const image = requestAnimationFrame(() => setEtat({ cle, affichees: paquetSuivant(affichees, total) }));
     return () => cancelAnimationFrame(image);
-  }, [affichees, total, cle]);
+  }, [affichees, total, cle, actif]);
   return affichees;
 }
 

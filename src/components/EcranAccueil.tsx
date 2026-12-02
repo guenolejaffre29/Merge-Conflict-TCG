@@ -8,6 +8,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions 
 import { useCartesEnLigne } from '../cartesEnLigne/CartesEnLigneProvider';
 import { couleurs } from '../theme/theme';
 import { Rayons } from './carte/dessins';
+import { Tournant } from './Tournant';
 
 // Même largeur que `imageWidth` de expo-splash-screen dans app.json, pour que le logo ne saute pas.
 const TAILLE_LOGO = 240;
@@ -23,7 +24,6 @@ export function EcranAccueil() {
   const [visible, setVisible] = useState(true);
   const [entree] = useState(() => new Animated.Value(0));
   const [sortie] = useState(() => new Animated.Value(0));
-  const [tour] = useState(() => new Animated.Value(0));
   const ferme = useRef(false);
   // L'écran reste tant que les cartes du jeu ne sont pas choisies (cartes modifiées en ligne).
   const { pret } = useCartesEnLigne();
@@ -41,10 +41,6 @@ export function EcranAccueil() {
   }, [sortie]);
 
   useEffect(() => {
-    const rotation = Animated.loop(
-      Animated.timing(tour, { toValue: 1, duration: 14000, easing: Easing.linear, useNativeDriver: natif }),
-    );
-    rotation.start();
     Animated.sequence([
       Animated.timing(entree, {
         toValue: 1,
@@ -56,8 +52,7 @@ export function EcranAccueil() {
     ]).start(({ finished }) => {
       if (finished) setAnimationFinie(true);
     });
-    return () => rotation.stop();
-  }, [entree, tour]);
+  }, [entree]);
 
   useEffect(() => {
     if (animationFinie && pret) fermer();
@@ -85,11 +80,13 @@ export function EcranAccueil() {
               width: rayons,
               height: rayons,
               opacity: entree.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' }),
-              transform: [{ rotate: tour.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
             },
           ]}
         >
-          <Rayons taille={rayons} couleur={couleurs.orClair} nombre={20} opacite={0.1} />
+          {/* Rotation confiée à la carte graphique sur le web (Tournant). */}
+          <Tournant duree={14000}>
+            <Rayons taille={rayons} couleur={couleurs.orClair} nombre={20} opacite={0.1} />
+          </Tournant>
         </Animated.View>
         <Animated.View
           style={[
