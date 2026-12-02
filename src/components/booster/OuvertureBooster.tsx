@@ -119,7 +119,6 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const [debut] = useState(() => new Animated.Value(0));
   const [fin] = useState(() => new Animated.Value(0));
   const [flash] = useState(() => new Animated.Value(0));
-  const [guide] = useState(() => new Animated.Value(0));
   const [flotte] = useState(() => new Animated.Value(0));
   const [dechirure] = useState(() => new Animated.Value(0));
   const [chute] = useState(() => new Animated.Value(0));
@@ -168,7 +167,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     montee.setValue(2);
   };
 
-  // Animations en boucle : le sachet qui flotte, le doigt qui montre la ligne, l'aura des cartes cachées
+  // Animations en boucle : le sachet qui flotte, l'aura des cartes cachées
   // (les rayons tournent dans `Tournant`). Sur le web, les va-et-vient avancent à 30 images par
   // seconde (src/components/boucles.ts) : moins de travail pendant l'ouverture.
   useEffect(() => {
@@ -181,18 +180,10 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     const boucles = [
       vague(flotte, 1800),
       vague(aura, 900),
-      Animated.loop(
-        Animated.sequence([
-          Animated.delay(400),
-          anime(guide, 1, 1300, Easing.inOut(Easing.quad)),
-          Animated.delay(300),
-          Animated.timing(guide, { toValue: 0, duration: 0, useNativeDriver: NATIF }),
-        ]),
-      ),
     ];
     boucles.forEach((b) => b.start());
     return () => boucles.forEach((b) => b.stop());
-  }, [flotte, guide, aura]);
+  }, [flotte, aura]);
 
   // Son et vibration quand une carte se montre face visible.
   const annoncer = (carte: CarteOuverte | undefined) => {
@@ -666,6 +657,12 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                         top: ligne - 2,
                         left: Animated.multiply(debut, largeurPaquet),
                         width: Animated.multiply(Animated.subtract(fin, debut), largeurPaquet),
+                        // Sans longueur, sa lueur laissait un point lumineux au bord du sachet.
+                        opacity: Animated.subtract(fin, debut).interpolate({
+                          inputRange: [0, 0.02],
+                          outputRange: [0, 1],
+                          extrapolate: 'clamp',
+                        }),
                       },
                     ]}
                   />
@@ -674,28 +671,6 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                   pointerEvents="none"
                   style={[styles.flash, { top: ligne - 30, width: largeurPaquet, opacity: flash }]}
                 />
-                {/* Doigt qui montre le geste */}
-                {phase === 'dechirer' ? (
-                  <Animated.View
-                    pointerEvents="none"
-                    style={[
-                      styles.doigt,
-                      {
-                        top: ligne - 14,
-                        opacity: guide.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [0, 1, 1, 0] }),
-                        transform: [
-                          {
-                            translateX: guide.interpolate({
-                              inputRange: [0, 1],
-                              outputRange: [largeurPaquet * 0.06, largeurPaquet * 0.9],
-                            }),
-                          },
-                          { scale: guide.interpolate({ inputRange: [0, 0.1, 0.85, 1], outputRange: [1.4, 1, 1, 0.8] }) },
-                        ],
-                      },
-                    ]}
-                  />
-                ) : null}
               </View>
             </Animated.View>
           ) : null}
@@ -1146,18 +1121,6 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     backgroundColor: 'rgba(255,255,255,0.85)',
     boxShadow: '0px 0px 40px 20px rgba(255,255,255,0.7)',
-  },
-  doigt: {
-    position: 'absolute',
-    left: 0,
-    width: 28,
-    height: 28,
-    marginLeft: -14,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.75)',
-    borderWidth: 3,
-    borderColor: couleurs.orClair,
-    boxShadow: '0px 0px 14px 4px rgba(245,217,138,0.7)',
   },
   aura: {
     position: 'absolute',
