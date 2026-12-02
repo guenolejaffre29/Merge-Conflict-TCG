@@ -161,10 +161,24 @@ export default function Collection() {
                   </CarteInclinable>
                 </View>
               ) : (
-                // Carte pas encore découverte dans cette rareté : floutée.
+                // Carte pas encore découverte dans cette rareté : floutée. Sur le web, un filtre sur la
+                // carte et un voile sombre, comme BlurView (intensité 60, teinte sombre) le rendait,
+                // sans `backdrop-filter` : 50 cartes floutées à recalculer à chaque image faisaient
+                // saccader le défilement sur téléphone.
                 <View style={[styles.absente, Platform.OS === 'android' && styles.floueAndroid]}>
-                  <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
-                  <BlurView intensity={60} tint="dark" style={styles.flou} />
+                  {Platform.OS === 'web' ? (
+                    <>
+                      <View style={styles.floueWeb}>
+                        <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
+                      </View>
+                      <View style={[styles.flou, styles.voileWeb]} />
+                    </>
+                  ) : (
+                    <>
+                      <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
+                      <BlurView intensity={60} tint="dark" style={styles.flou} />
+                    </>
+                  )}
                 </View>
               )}
               {exemplaires > 0 ? (
@@ -204,6 +218,13 @@ const styles = StyleSheet.create({
   },
   flou: {
     ...StyleSheet.absoluteFill,
+  },
+  // Mêmes valeurs que BlurView sur le web (expo-blur) : flou de 12 px saturé, voile sombre à 47 %.
+  floueWeb: {
+    filter: 'saturate(180%) blur(12px)',
+  },
+  voileWeb: {
+    backgroundColor: 'rgba(25,25,25,0.468)',
   },
   // Sur Android, le flou de BlurView demande une vue cible : le filtre de style fait le travail.
   floueAndroid: {
