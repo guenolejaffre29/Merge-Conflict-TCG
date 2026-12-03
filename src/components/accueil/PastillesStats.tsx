@@ -3,8 +3,19 @@ import Svg, { Circle, Defs, LinearGradient as DegradeSvg, Path, Rect, Stop } fro
 
 import { couleurs } from '../../theme/theme';
 
-export type IconeStat = 'booster' | 'cartes' | 'exemplaires' | 'quetes' | 'succes';
-// Petits logos en couleur des chiffres de l'accueil, à la manière d'Hémicycle.
+export type IconeStat =
+  | 'booster'
+  | 'cartes'
+  | 'exemplaires'
+  | 'quetes'
+  | 'succes'
+  | 'parties'
+  | 'victoires'
+  | 'record'
+  | 'defis'
+  | 'serie'
+  | 'decks';
+// Petits logos en couleur des chiffres de l'accueil et du Compte, à la manière d'Hémicycle.
 export function LogoStat({ icone, taille = 26 }: { icone: IconeStat; taille?: number }) {
   return (
     <Svg width={taille} height={taille} viewBox="0 0 24 24">
@@ -74,6 +85,69 @@ function Dessin({ icone }: { icone: IconeStat }) {
           <Circle cx="12" cy="8.5" r="2" fill="#FFFBEA" opacity={0.85} />
         </>
       );
+    case 'parties':
+      return (
+        <>
+          <Path d="M4 3 L6.5 3 L15 11.5 L13.5 13 L4 4.5 Z" fill="#E6DCEE" />
+          <Path d="M20 3 L17.5 3 L9 11.5 L10.5 13 L20 4.5 Z" fill="#C9B8DA" />
+          <Path d="M11.5 14.5 L14 12 L16 14 L13.5 16.5 Z" fill="#8B3FB2" />
+          <Path d="M12.5 14.5 L10 12 L8 14 L10.5 16.5 Z" fill="#8B3FB2" />
+          <Path d="M14.5 16 L18.5 20 L20 18.5 L16 14.5 Z" fill="#D8A93B" />
+          <Path d="M9.5 16 L5.5 20 L4 18.5 L8 14.5 Z" fill="#D8A93B" />
+        </>
+      );
+    case 'victoires':
+      return (
+        <>
+          <Defs>
+            <DegradeSvg id="couronne" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#FFF1B5" />
+              <Stop offset="1" stopColor="#D8A93B" />
+            </DegradeSvg>
+          </Defs>
+          <Path d="M3 8 L7.5 12 L12 4.5 L16.5 12 L21 8 L19 18 H5 Z" fill="url(#couronne)" />
+          <Rect x="5" y="18.5" width="14" height="2.5" rx="1" fill="#8E6618" />
+          <Circle cx="12" cy="14" r="1.6" fill="#D0445C" />
+          <Circle cx="8" cy="15" r="1.1" fill="#8B3FB2" />
+          <Circle cx="16" cy="15" r="1.1" fill="#8B3FB2" />
+        </>
+      );
+    case 'record':
+      return (
+        <>
+          <Path d="M12 2 C13 6 18 8 18 14 A6 6 0 0 1 6 14 C6 10.5 8.5 9 9 6 C10.5 7.5 11 9 11 10 C12.5 8 12.5 5 12 2 Z" fill="#E8743B" />
+          <Path d="M12 11 C13 13 15 14 15 16.5 A3 3 0 0 1 9 16.5 C9 14.5 10.5 13.5 12 11 Z" fill="#F5D98A" />
+        </>
+      );
+    case 'defis':
+      return (
+        <>
+          <Circle cx="12" cy="12" r="9.5" fill="#E6DCEE" />
+          <Circle cx="12" cy="12" r="6.5" fill="#8B3FB2" />
+          <Circle cx="12" cy="12" r="3.5" fill="#E6DCEE" />
+          <Circle cx="12" cy="12" r="1.5" fill="#D0445C" />
+        </>
+      );
+    case 'serie':
+      return (
+        <>
+          <Rect x="3" y="4.5" width="18" height="17" rx="2.5" fill="#E6DCEE" />
+          <Rect x="3" y="4.5" width="18" height="5" rx="2.5" fill="#8B3FB2" />
+          <Rect x="3" y="7.5" width="18" height="2" fill="#8B3FB2" />
+          <Rect x="7" y="2.5" width="2" height="4" rx="1" fill="#5A3C78" />
+          <Rect x="15" y="2.5" width="2" height="4" rx="1" fill="#5A3C78" />
+          <Path d="M12 11 C12.6 13 15 14 15 16.3 A3 3 0 0 1 9 16.3 C9 14.8 10.3 14 10.6 12.6 C11.3 13.4 11.6 14 11.6 14.5 C12.4 13.5 12.4 12.3 12 11 Z" fill="#E8743B" />
+        </>
+      );
+    case 'decks':
+      return (
+        <>
+          <Rect x="4" y="6" width="16" height="15.5" rx="2" fill="#5A3C78" />
+          <Rect x="6.5" y="2.5" width="11" height="6" rx="1.2" fill="#E6DCEE" />
+          <Rect x="4" y="9" width="16" height="12.5" rx="2" fill="#8B3FB2" />
+          <Path d="M12 11.5 L13.1 13.8 L15.6 14.1 L13.8 15.8 L14.2 18.3 L12 17.1 L9.8 18.3 L10.2 15.8 L8.4 14.1 L10.9 13.8 Z" fill="#F5D98A" />
+        </>
+      );
   }
 }
 
@@ -103,9 +177,10 @@ export function PastilleStat({ chiffre }: { chiffre: PastilleChiffre }) {
   );
 }
 
-export function RangeePastilles({ chiffres }: { chiffres: PastilleChiffre[] }) {
+// `aGauche` : rangée alignée à gauche, sous un titre de section (Compte) ; centrée sinon (accueil).
+export function RangeePastilles({ chiffres, aGauche = false }: { chiffres: PastilleChiffre[]; aGauche?: boolean }) {
   return (
-    <View style={styles.rangee}>
+    <View style={[styles.rangee, aGauche && styles.rangeeAGauche]}>
       {chiffres.map((c) => (
         <PastilleStat key={c.titre} chiffre={c} />
       ))}
@@ -119,6 +194,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: 10,
+  },
+  rangeeAGauche: {
+    justifyContent: 'flex-start',
   },
   pastille: {
     flexDirection: 'row',

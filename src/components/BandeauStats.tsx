@@ -1,5 +1,3 @@
-import { StyleSheet, useWindowDimensions, View } from "react-native";
-
 import { useBoosters } from "../boosters/BoostersProvider";
 import { useCollection } from "../collection/CollectionProvider";
 import { useDecks } from "../decks/DecksProvider";
@@ -11,14 +9,6 @@ import { estActive, estTerminee } from "../quetes/progression";
 import { useQuetes } from "../quetes/QuetesProvider";
 import { useSucces } from "../succes/SuccesProvider";
 import { RangeePastilles } from "./accueil/PastillesStats";
-import { TuileStat } from "./ui";
-
-type Tuile = {
-  valeur: string | number;
-  titre: string;
-  icone?: string;
-  or?: boolean;
-};
 
 function useCartes() {
   const { personnages, sorts } = donnees();
@@ -77,77 +67,44 @@ export function StatsPrincipales() {
   );
 }
 
-// Chiffres du joueur dans l'onglet Compte : collection, combats, défi du jour, decks.
+// Chiffres du joueur dans l'onglet Compte, dans les mêmes pastilles que l'accueil :
+// collection, combats, défi du jour, decks.
 export function StatsDuJoueur() {
   const { historique } = useHistorique();
   const { serie: serieDefi, gagnes: defisGagnes } = useDefi();
   const { decks } = useDecks();
   const { cartesDifferentes, cartesExistantes, exemplaires } = useCartes();
   return (
-    <Tuiles
-      tuiles={[
+    <RangeePastilles
+      aGauche
+      chiffres={[
         {
-          valeur: `${cartesDifferentes}/${cartesExistantes}`,
+          icone: "cartes",
+          valeur: cartesDifferentes,
+          total: cartesExistantes,
           titre: "Cartes",
-          icone: "▦",
         },
-        { valeur: exemplaires, titre: "Exemplaires", icone: "❏" },
+        { icone: "exemplaires", valeur: exemplaires, titre: "Exemplaires" },
         {
+          icone: "parties",
           valeur: historique.victoires + historique.defaites + historique.aDeux,
           titre: "Parties",
-          icone: "⚔",
         },
         {
+          icone: "victoires",
           valeur: historique.victoires,
           titre: "Victoires",
-          icone: "♛",
           or: true,
         },
         {
+          icone: "record",
           valeur: historique.meilleureSerie,
           titre: "Record de série",
-          icone: "↗",
         },
-        { valeur: defisGagnes, titre: "Défis gagnés", icone: "✦" },
-        { valeur: serieDefi, titre: "Série du défi", icone: "☀" },
-        { valeur: decks.length, titre: "Decks", icone: "☰" },
+        { icone: "defis", valeur: defisGagnes, titre: "Défis gagnés" },
+        { icone: "serie", valeur: serieDefi, titre: "Série du défi" },
+        { icone: "decks", valeur: decks.length, titre: "Decks" },
       ]}
     />
   );
 }
-
-// Chiffres du Compte : 8 tuiles, 4 par ligne sur grand écran, 2 par ligne sur téléphone ;
-// aucun texte coupé, les intitulés longs passent sur deux lignes.
-function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
-  const { width } = useWindowDimensions();
-  const parLigne = width < 640 ? 2 : 4;
-  return (
-    <View style={styles.tuiles}>
-      {tuiles.map((t) => (
-        <TuileStat
-          key={t.titre}
-          valeur={t.valeur}
-          titre={t.titre}
-          icone={t.icone}
-          or={t.or}
-          style={[
-            styles.tuile,
-            { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
-          ]}
-        />
-      ))}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  tuiles: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    columnGap: 12,
-    rowGap: 12,
-  },
-  tuile: {
-    minWidth: 0,
-  },
-});
