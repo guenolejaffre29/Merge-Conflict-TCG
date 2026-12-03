@@ -112,6 +112,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-03 · `main` · ouverture des boosters sur téléphone : vraie cause, les rayons géants
+- Le correctif précédent (pile sans changement de taille) ne suffisait pas. Mesuré sur le téléphone de GornSoup (Samsung, Chrome Android, écran 3,75 px par px CSS) branché en USB, trace Chrome par adb : des zones pas encore peintes (checkerboarding) vers 430 et 1 220 ms après le bouton, à chaque ouverture ; pas de tâche JavaScript en cause.
+- Cause : les rayons qui tournent (`Rayons` dans `OuvertureBooster.tsx`), agrandis le 2026-12-02 à 2,2 × la diagonale, faisaient un calque d'environ 6 500 px réels ; les ombres du sachet aggravaient. Rayons maintenant juste assez grands pour couvrir l'écran (`tailleRayons`, du centre de la zone du milieu au coin le plus loin), sachet en calque à part (`CALQUE_A_PART`, `willChange: transform`) et halo de `Paquet.tsx` aussi (`willChange: opacity`, web seulement).
+- Vérifié sur le téléphone (4 ouvertures par version) : avant 2 à 3 images trouées par ouverture et sachet disparu 2 fois sur 4 ; après 0 et 0. Rendu inchangé (rayons jusqu'aux bords, sachet net).
+- Appris : l'émulation Playwright ne reproduit pas ces trous (dessin logiciel) ; pour tester sur un vrai Android : `adb forward tcp:9222 localabstract:chrome_devtools_remote`, CDP (`Tracing`, `Page.startScreencast`), `adb reverse tcp:8081` pour une version locale. Scripts et rapports dans `~/Merge Conflict/debug-telephone` sur le PC de GornSoup.
+
 ### 2026-12-03 · `main` · ouverture des boosters sur téléphone : carte du dessus qui disparaissait
 - Signalé par GornSoup (vidéo, son téléphone et ceux de ses collègues ; pas sur PC ni en émulation) : à la fin de la sortie des cartes, pendant une image, la carte du dessus disparaissait et on voyait celle d'en dessous, penchée et à moitié dessinée ; le haut de la carte sortait aussi de l'écran au plus haut de la montée.
 - Cause probable (pas reproductible sans vrai téléphone) : Chrome Android redessine les cartes quand la pile passe de 82 à 100 % (`scale`) et affiche une image avant la fin du dessin. La pile garde maintenant toujours sa taille ; c'est le sachet qui gonfle (`gonfle`, `sachetGonfle` dans `OuvertureBooster.tsx`) pour la contenir. La montée (`sortieHaut`) est limitée pour que la carte reste dans l'écran (barre d'adresse comprise).

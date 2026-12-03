@@ -113,6 +113,9 @@ type Animations = {
 // pendant qu'on glisse sur le sachet ou une carte, sinon il interrompt le geste en cours.
 const SANS_GESTE_NAVIGATEUR = Platform.OS === 'web' ? ({ touchAction: 'none' } as object) : null;
 
+// Sur le web, garde une vue dans son propre calque (sans effet sur téléphone natif).
+const CALQUE_A_PART = (Platform.OS === 'web' ? { willChange: 'transform' } : {}) as object;
+
 // Nombre de cartes dessinées sous celle du dessus (les autres sont cachées dessous).
 const DESSOUS = 2;
 
@@ -666,6 +669,15 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   // C'est donc le sachet qui gonfle pour les contenir pendant qu'elles en sortent.
   const sachetGonfle = Math.max(1, (largeurCarte * 1.08) / largeurPaquet, (hauteurCarte * 1.04) / (largeurPaquet * FORMAT_PAQUET));
   // Hauteur de la sortie, sans que le haut de la carte quitte l'écran quand il est bas (barre d'adresse).
+  // Rayons juste assez grands pour couvrir l'écran en tournant : du centre de la zone du milieu
+  // jusqu'au coin le plus loin. Deux fois la diagonale (avant) faisait un calque d'environ
+  // 6 500 px sur un téléphone (écran très dense) : Chrome ne finissait pas de le peindre à temps
+  // et laissait des trous pendant la sortie des cartes (mesuré sur le téléphone de GornSoup).
+  const centreMilieu = marges.top + 52 + hauteurMilieu / 2;
+  const tailleRayons =
+    hauteurMilieu > 0
+      ? 2 * Math.hypot(W / 2, Math.max(centreMilieu, H - centreMilieu)) + 24
+      : Math.hypot(W, H) * 1.3;
   const sortieHaut = Math.max(hauteurCarte * 0.15, Math.min(hauteurCarte * 0.42, (hauteurMilieu - hauteurCarte) / 2 + marges.top + 4));
 
   // Cartes dessinées, du fond vers le dessus : quelques cartes dessous, celle du dessus, puis celles en vol.
@@ -735,7 +747,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
             {/* Cachés derrière la couronne d'une carte Créateur, dès l'éclair : pas dessinés. */}
             {etapeGloire === 'eclat' || etapeGloire === 'gloire' ? null : (
               <Tournant duree={16000}>
-                <Rayons taille={Math.hypot(W, H) * 2.2} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
+                <Rayons taille={tailleRayons} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
               </Tournant>
             )}
           </Animated.View>
@@ -806,6 +818,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
             <Animated.View
               style={[
                 styles.absolu,
+                // Calque à part dès le départ : quand il gonfle, la carte graphique l'agrandit sans le repeindre.
+                CALQUE_A_PART,
                 {
                   opacity: chute.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
                   transform: [
