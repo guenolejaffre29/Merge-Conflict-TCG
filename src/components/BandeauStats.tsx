@@ -10,6 +10,7 @@ import { statistiques } from "../profil/profil";
 import { estActive, estTerminee } from "../quetes/progression";
 import { useQuetes } from "../quetes/QuetesProvider";
 import { useSucces } from "../succes/SuccesProvider";
+import { RangeePastilles } from "./accueil/PastillesStats";
 import { TuileStat } from "./ui";
 
 type Tuile = {
@@ -29,7 +30,8 @@ function useCartes() {
   );
 }
 
-// Chiffres de la page principale, à la manière d'Hémicycle : boosters, collection, quêtes, succès.
+// Chiffres de la page principale (PC), en pastilles à la manière d'Hémicycle : petit logo
+// en couleur, chiffre et intitulé.
 export function StatsPrincipales() {
   const { quetes, succes: listeSucces } = donnees();
   const { disponibles, illimite } = useBoosters();
@@ -43,29 +45,32 @@ export function StatsPrincipales() {
   ).length;
 
   return (
-    <Tuiles
-      tuiles={[
+    <RangeePastilles
+      chiffres={[
         {
+          icone: "booster",
           valeur: illimite ? "∞" : disponibles,
           titre: "Boosters",
-          icone: "✦",
           or: true,
         },
         {
-          valeur: `${cartesDifferentes}/${cartesExistantes}`,
+          icone: "cartes",
+          valeur: cartesDifferentes,
+          total: cartesExistantes,
           titre: "Cartes",
-          icone: "▦",
         },
-        { valeur: exemplaires, titre: "Exemplaires", icone: "❏" },
+        { icone: "exemplaires", valeur: exemplaires, titre: "Exemplaires" },
         {
-          valeur: `${terminees}/${actives.length}`,
+          icone: "quetes",
+          valeur: terminees,
+          total: actives.length,
           titre: "Quêtes faites",
-          icone: "★",
         },
         {
-          valeur: `${succes.debloques.length}/${listeSucces.length}`,
+          icone: "succes",
+          valeur: succes.debloques.length,
+          total: listeSucces.length,
           titre: "Succès",
-          icone: "♛",
         },
       ]}
     />
@@ -111,32 +116,13 @@ export function StatsDuJoueur() {
   );
 }
 
-// Page principale (PC seulement, le téléphone n'a pas de chiffres) : 5 tuiles sur une ligne
-// (elles se partagent la largeur, et passent à la ligne sous 132 px chacune) ; aucun texte
-// coupé, les intitulés longs passent sur deux lignes ;
-// 8 tuiles : 4 par ligne sur grand écran, 2 par ligne sur téléphone.
-function Tuiles({
-  tuiles,
-}: {
-  tuiles: Tuile[];
-}) {
+// Chiffres du Compte : 8 tuiles, 4 par ligne sur grand écran, 2 par ligne sur téléphone ;
+// aucun texte coupé, les intitulés longs passent sur deux lignes.
+function Tuiles({ tuiles }: { tuiles: Tuile[] }) {
   const { width } = useWindowDimensions();
-  const telephone = width < 640;
-  const parLigne =
-    tuiles.length % 4 === 0
-      ? telephone
-        ? 2
-        : 4
-      : telephone
-        ? 3
-        : tuiles.length;
+  const parLigne = width < 640 ? 2 : 4;
   return (
-    <View
-      style={[
-        styles.tuiles,
-        tuiles.length === 5 && width >= 1100 && styles.tuilesLarges,
-      ]}
-    >
+    <View style={styles.tuiles}>
       {tuiles.map((t) => (
         <TuileStat
           key={t.titre}
@@ -144,12 +130,9 @@ function Tuiles({
           titre={t.titre}
           icone={t.icone}
           or={t.or}
-          compact={telephone && parLigne === 3}
           style={[
             styles.tuile,
-            parLigne === tuiles.length
-              ? styles.tuileSurUneLigne
-              : { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
+            { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
           ]}
         />
       ))}
@@ -164,18 +147,7 @@ const styles = StyleSheet.create({
     columnGap: 12,
     rowGap: 12,
   },
-  // Sur un grand écran, les 5 chiffres de la page principale débordent un peu de la colonne (Figma).
-  tuilesLarges: {
-    marginHorizontal: -80,
-  },
   tuile: {
     minWidth: 0,
-  },
-  // Toutes les tuiles sur une ligne : parts égales de la largeur, sans trou à droite.
-  tuileSurUneLigne: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    minWidth: 132,
   },
 });
