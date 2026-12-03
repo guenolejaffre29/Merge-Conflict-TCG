@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as DegradeSvg, Path, Rect, Stop } from 'react-native-svg';
 
 import { couleurs } from '../../theme/theme';
@@ -161,24 +161,34 @@ export type PastilleChiffre = {
 
 // Chiffre en pilule (Hémicycle) : petit logo, chiffre en gras, total plus pâle, intitulé
 // en petites capitales sous le chiffre.
-// `petite` : version téléphone, plus basse, pour que le sachet reste l'élément principal.
-export function PastilleStat({ chiffre, petite = false }: { chiffre: PastilleChiffre; petite?: boolean }) {
+// `petite` : version téléphone, sans intitulé (le nom reste pour les lecteurs d'écran), pour
+// que toutes tiennent sur une ligne et que le sachet reste l'élément principal.
+// `serree` : encore plus petite, pour les téléphones de moins de 380 px de large.
+export function PastilleStat({
+  chiffre,
+  petite = false,
+  serree = false,
+}: {
+  chiffre: PastilleChiffre;
+  petite?: boolean;
+  serree?: boolean;
+}) {
   const texte = `${chiffre.titre} : ${chiffre.valeur}${chiffre.total !== undefined ? ` sur ${chiffre.total}` : ''}`;
   return (
     <View
-      style={[styles.pastille, petite && styles.pastillePetite, chiffre.or && styles.pastilleOr]}
+      style={[styles.pastille, petite && styles.pastillePetite, serree && styles.pastilleSerree, chiffre.or && styles.pastilleOr]}
       accessible
       accessibilityLabel={texte}
     >
-      <LogoStat icone={chiffre.icone} taille={petite ? 20 : 28} />
+      <LogoStat icone={chiffre.icone} taille={serree ? 15 : petite ? 18 : 28} />
       <View>
         <Text>
-          <Text style={[styles.valeur, petite && styles.valeurPetite, chiffre.or && styles.valeurOr]}>{chiffre.valeur}</Text>
+          <Text style={[styles.valeur, petite && styles.valeurPetite, serree && styles.valeurSerree, chiffre.or && styles.valeurOr]}>{chiffre.valeur}</Text>
           {chiffre.total !== undefined ? (
-            <Text style={[styles.total, petite && styles.totalPetit]}> / {chiffre.total}</Text>
+            <Text style={[styles.total, petite && styles.totalPetit, serree && styles.totalSerre]}> / {chiffre.total}</Text>
           ) : null}
         </Text>
-        <Text style={[styles.titre, petite && styles.titrePetit]}>{chiffre.titre}</Text>
+        {petite ? null : <Text style={styles.titre}>{chiffre.titre}</Text>}
       </View>
     </View>
   );
@@ -194,10 +204,12 @@ export function RangeePastilles({
   aGauche?: boolean;
   petites?: boolean;
 }) {
+  const { width } = useWindowDimensions();
+  const serrees = petites && width < 380;
   return (
     <View style={[styles.rangee, petites && styles.rangeePetite, aGauche && styles.rangeeAGauche]}>
       {chiffres.map((c) => (
-        <PastilleStat key={c.titre} chiffre={c} petite={petites} />
+        <PastilleStat key={c.titre} chiffre={c} petite={petites} serree={serrees} />
       ))}
     </View>
   );
@@ -212,6 +224,7 @@ const styles = StyleSheet.create({
   },
   rangeePetite: {
     gap: 6,
+    flexWrap: 'nowrap',
   },
   rangeeAGauche: {
     justifyContent: 'flex-start',
@@ -229,9 +242,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(22,9,32,0.72)',
   },
   pastillePetite: {
-    gap: 6,
-    paddingLeft: 9,
-    paddingRight: 12,
+    gap: 5,
+    paddingLeft: 8,
+    paddingRight: 10,
+    paddingVertical: 5,
+  },
+  pastilleSerree: {
+    gap: 4,
+    paddingLeft: 6,
+    paddingRight: 8,
     paddingVertical: 4,
   },
   pastilleOr: {
@@ -244,7 +263,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   valeurPetite: {
-    fontSize: 15,
+    fontSize: 14,
+  },
+  valeurSerree: {
+    fontSize: 12,
   },
   valeurOr: {
     color: couleurs.orClair,
@@ -256,7 +278,10 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   totalPetit: {
-    fontSize: 12,
+    fontSize: 11,
+  },
+  totalSerre: {
+    fontSize: 9,
   },
   titre: {
     color: couleurs.texteDoux,
@@ -265,10 +290,5 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginTop: -1,
-  },
-  titrePetit: {
-    fontSize: 8,
-    letterSpacing: 0.8,
-    marginTop: -2,
   },
 });
