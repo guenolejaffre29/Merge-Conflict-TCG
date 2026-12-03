@@ -114,7 +114,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 
 ### 2026-12-03 · `main` · chiffres de l'accueil en pastilles avec petits logos
 - Demande de GornSoup (capture d'Hémicycle) : sur PC, les 5 tuiles de l'accueil deviennent des pastilles arrondies (`RangeePastilles` de `src/components/accueil/PastillesStats.tsx`), centrées : petit logo en couleur dessiné en SVG (sachet, cartes en éventail, pile, liste cochée, coupe), chiffre en gras, total plus pâle, intitulé en petites capitales ; Boosters bordée d'or. Choisi parmi 3 propositions (couleur sans intitulé, trait, couleur avec intitulé : la dernière).
-- `Tuiles` de `BandeauStats.tsx` ne sert plus qu'aux 8 chiffres du Compte (4 par ligne, 2 sur téléphone). Captures dans `captures/accueil-stats/` (`pastilles-*`).
+- Puis (GornSoup) les 8 chiffres du Compte (`StatsDuJoueur`) passent aussi en pastilles, alignées à gauche (`aGauche`), avec 6 nouveaux logos (épées, couronne dorée pour Victoires, flamme, cible, calendrier, boîte de deck) ; `Tuiles` est supprimé. Captures dans `captures/accueil-stats/` (`pastilles-*`, `compte-pastilles-*`).
 
 ### 2026-12-03 · `main` (PC de GornSoup) · dos de carte : doc du graphisme
 - Même demande que l'entrée suivante, faite en parallèle depuis le PC ; l'autre session a poussé la première, son code est gardé tel quel. Seule la section « Le dos des cartes » de `docs/graphisme.md` est ajoutée (elle décrivait encore les rayures).
