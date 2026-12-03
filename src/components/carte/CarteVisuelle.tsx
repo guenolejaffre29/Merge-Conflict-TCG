@@ -9,7 +9,7 @@ import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SO
 import { CarteSort } from './CarteSort';
 import { useCarteEnGrand } from './contexteCarteEnGrand';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
-import { Coeur, Etincelle, IconeCategorie, IconeMerge, Points, Rayures, Silhouette } from './dessins';
+import { Coeur, Etincelle, IconeCategorie, Points, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
 import { BlocEffetLegendaire } from './BlocEffetLegendaire';
 import { CalqueMelange } from './CalqueMelange';
@@ -559,45 +559,26 @@ function BadgeCoeur({ f, style, children }: { f: number; style: StyleRarete; chi
   );
 }
 
-// Dos de carte : violet à rayures, emblème rond au centre (d'après la maquette de Mity).
+// Dos de carte : le dos du Figma (page 1), colonnes de code sur fond violet et logo C au centre.
+// Image 630 × 880 (assets/dos-de-carte.webp) et sa miniature, d'après l'export du Figma.
+const DOS = require('../../../assets/dos-de-carte.webp');
+const DOS_MINI = require('../../../assets/dos-de-carte-mini.webp');
+
 export function DosDeCarte({ largeur = 260 }: { largeur?: number }) {
-  const f = largeur / 260;
-  const rond = 150 * f;
   return (
-    <LinearGradient
-      colors={['#5C1F73', '#2A0E38', '#4A1860']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[styles.carte, { width: largeur, height: largeur * FORMAT_CARTE, borderRadius: 20 * f, padding: 8 * f }]}
+    <View
+      style={[
+        styles.carte,
+        { width: largeur, height: largeur * FORMAT_CARTE, borderRadius: (largeur * 30) / 630 },
+      ]}
     >
-      <LinearGradient
-        colors={['#7B2FA0', '#4A1860', '#6A2590']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.interieur, styles.centre, { borderRadius: 13 * f }]}
-      >
-        <Rayures couleur="#FFFFFF" ecart={16 * f} opacite={0.07} />
-        <View
-          style={[
-            styles.centre,
-            styles.embleme,
-            { width: rond, height: rond, borderRadius: rond / 2, borderWidth: Math.max(2, 4 * f), gap: 2 * f },
-          ]}
-        >
-          <IconeMerge taille={46 * f} couleur="#FFFFFF" />
-          <Text style={[styles.dosTitre, { fontSize: 17 * f, lineHeight: 18 * f }]}>MERGE</Text>
-          <Text style={[styles.dosTitre, { fontSize: 17 * f, lineHeight: 18 * f }]}>CONFLICT</Text>
-          <Text style={[styles.dosSous, { fontSize: 8 * f }]}>TCG</Text>
-        </View>
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { borderRadius: 13 * f, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
-          ]}
-        />
-      </LinearGradient>
-    </LinearGradient>
+      <Image
+        source={largeur <= 210 ? DOS_MINI : DOS}
+        contentFit="fill"
+        style={StyleSheet.absoluteFill}
+        accessibilityIgnoresInvertColors
+      />
+    </View>
   );
 }
 
@@ -707,19 +688,5 @@ const styles = StyleSheet.create({
   piedTexte: {
     fontWeight: '700',
     letterSpacing: 0.4,
-  },
-  embleme: {
-    backgroundColor: '#1E0A28',
-    borderColor: '#FFFFFF',
-  },
-  dosTitre: {
-    color: '#FFFFFF',
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  },
-  dosSous: {
-    color: couleurs.lavande,
-    fontWeight: '700',
-    letterSpacing: 4,
   },
 });

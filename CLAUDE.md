@@ -69,6 +69,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-12-02 (GornSoup) : dans la Collection, plus de filtre « Secrètes » à côté de Tout / Profs / Sorts : Secrète est une puce de rareté comme les autres (seules les secrètes obtenues s'y montrent), et la puce Créateur n'apparaît qu'une fois une carte Créateur obtenue.
 - 2026-12-03 (GornSoup) : le compteur de la Collection compte chaque version (carte × rareté où elle existe, 214), plus les cartes différentes (84).
 - 2026-12-03 (GornSoup) : god packs sans condition : chaque booster a 0,1 % de chances d'en être un (`god_pack.chance` de `data/boosters.json`) ; la règle des 20 boosters sans Alternative est abandonnée (`sansAlternative` n'est plus sauvegardé, ignoré dans les anciennes sauvegardes). Contenu du pack et bouton admin inchangés.
+- 2026-12-03 (GornSoup) : dos de carte du Figma (page 1) : colonnes de code drôles sur violet foncé, logo C au centre. `DosDeCarte` de `src/components/carte/CarteVisuelle.tsx` affiche l'image `assets/dos-de-carte.webp` (630 × 880, et `dos-de-carte-mini.webp` sous 210 de large), exportée du Figma sans l'ombre ; il sert partout (sachet de l'accueil, ouverture des boosters, combat, decks). Le logo du jeu (bandeau, accueil, icônes) n'a pas changé.
 
 ## Conventions
 
@@ -110,6 +111,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-12-03 · `main` · dos de carte du Figma dans le jeu
+- Demande de GornSoup, après plusieurs propositions de fonds de dos faites dans le Figma (page « Dos (propositions de fond) ») : le dos de la Page 1 (16:2, fond « colonnes de code drôles » + logo C) remplace l'ancien dos dessiné en code. `DosDeCarte` n'est plus qu'une image : `assets/dos-de-carte.webp` et `dos-de-carte-mini.webp`, exportées du Figma en SVG puis rendues sans l'ombre (coins arrondis transparents). Un seul composant sert partout, donc rien d'autre à changer.
+- Les images ne se régénèrent pas par script : si le dos change dans le Figma, exporter le cadre 16:2 en SVG, retirer le filtre d'ombre, rendre en 1260 × 1760 puis convertir en WebP.
+- Vérifié dans le navigateur : l'éventail de dos de l'accueil. Combat et ouverture des boosters utilisent le même composant (non rejoués).
 
 ### 2026-12-03 · `claude/project-thread-rjxqw8` · révélation grandiose des cartes Créateur
 - Demande de GornSoup (« l'animation la plus grandiose » pour les Créateur, validée sur vidéo puis « optimise au max ») : `GloireCreateur.tsx` monté par `OuvertureBooster.tsx` en trois étapes (`aspiration` pendant le tremblement, `eclat` au retournement, `gloire` tant que la carte est sur la pile) ; sons `createur-montee` et `createur` (`outils/generer-sons.py`), `revelationGrandiose()` dans `ouverture.ts` (testé). Décrit dans `docs/graphisme.md`.
