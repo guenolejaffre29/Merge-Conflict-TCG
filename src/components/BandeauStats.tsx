@@ -6,7 +6,6 @@ import { useDecks } from "../decks/DecksProvider";
 import { useDefi } from "../defi/DefiProvider";
 import { donnees } from "../donnees";
 import { useHistorique } from "../historique/HistoriqueProvider";
-import { useNotifications } from "../notifications/NotificationsProvider";
 import { statistiques } from "../profil/profil";
 import { estActive, estTerminee } from "../quetes/progression";
 import { useQuetes } from "../quetes/QuetesProvider";
@@ -36,7 +35,6 @@ export function StatsPrincipales() {
   const { disponibles, illimite } = useBoosters();
   const { suivi } = useQuetes();
   const { etat: succes } = useSucces();
-  const { cartesNouvelles } = useNotifications();
   const { cartesDifferentes, cartesExistantes, exemplaires } = useCartes();
   const maintenant = new Date();
   const actives = quetes.filter((q) => estActive(q, maintenant));
@@ -60,12 +58,6 @@ export function StatsPrincipales() {
           icone: "▦",
         },
         { valeur: exemplaires, titre: "Exemplaires", icone: "❏" },
-        {
-          valeur: cartesNouvelles.length,
-          titre: "Nouvelles",
-          icone: "✷",
-          or: cartesNouvelles.length > 0,
-        },
         {
           valeur: `${terminees}/${actives.length}`,
           titre: telephone ? "Quêtes" : "Quêtes faites",
@@ -121,7 +113,8 @@ export function StatsDuJoueur() {
   );
 }
 
-// Comme dans Figma : 6 tuiles sur une ligne sur grand écran, 3 par ligne sur téléphone ;
+// Page principale : 5 tuiles sur une ligne sur grand écran (elles se partagent la largeur), 3 par
+// ligne sur téléphone ;
 // 8 tuiles : 4 par ligne sur grand écran, 2 par ligne sur téléphone.
 // `enLigne` : une seule rangée qui défile de côté (page principale sur téléphone, qui tient sans
 // défiler vers le bas).
@@ -163,7 +156,7 @@ function Tuiles({
     <View
       style={[
         styles.tuiles,
-        tuiles.length === 6 && width >= 1100 && styles.tuilesLarges,
+        tuiles.length === 5 && width >= 1100 && styles.tuilesLarges,
       ]}
     >
       {tuiles.map((t) => (
@@ -176,7 +169,9 @@ function Tuiles({
           compact={telephone && parLigne === 3}
           style={[
             styles.tuile,
-            { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
+            parLigne === tuiles.length
+              ? styles.tuileSurUneLigne
+              : { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
           ]}
         />
       ))}
@@ -191,12 +186,18 @@ const styles = StyleSheet.create({
     columnGap: 12,
     rowGap: 12,
   },
-  // Sur un grand écran, les 6 chiffres de la page principale débordent un peu de la colonne (Figma).
+  // Sur un grand écran, les 5 chiffres de la page principale débordent un peu de la colonne (Figma).
   tuilesLarges: {
     marginHorizontal: -80,
   },
   tuile: {
     minWidth: 0,
+  },
+  // Toutes les tuiles sur une ligne : parts égales de la largeur, sans trou à droite.
+  tuileSurUneLigne: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
   },
   tuileEnLigne: {
     width: 116,
