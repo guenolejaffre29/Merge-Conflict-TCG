@@ -160,7 +160,7 @@ export default function Boosters() {
                       <Text style={[styles.ligneNom, or && styles.or]} numberOfLines={1}>
                         {r.nom}
                       </Text>
-                      <Text style={styles.ligneDerniere}>↑ {r.chance_derniere_carte} %</Text>
+                      <Text style={styles.ligneDerniere}>{fleche(r)} {r.chance_derniere_carte} %</Text>
                       <Text style={[styles.ligneValeur, or && styles.or]}>{r.chance} %</Text>
                     </View>
                     <View style={styles.jauge}>
@@ -174,7 +174,7 @@ export default function Boosters() {
                   </View>
                 );
               })}
-              <Text style={styles.legende}>↑ : chances de la dernière carte, la plus rare du booster.</Text>
+              <Text style={styles.legende}>↑ ↓ : chances de la dernière carte, la plus rare du booster.</Text>
             </Panneau>
           )}
         </View>
@@ -184,7 +184,7 @@ export default function Boosters() {
         <View style={styles.bande}>
           <View style={styles.bandeTitre}>
             <Surtitre style={styles.bandeSurtitre}>Chances par carte</Surtitre>
-            <Text style={styles.bandeLegende}>· ↑ dernière carte</Text>
+            <Text style={styles.bandeLegende}>· ↑ ↓ dernière carte</Text>
           </View>
           <RangeeDefilante>
             {chances.map((r) => {
@@ -200,7 +200,7 @@ export default function Boosters() {
                   </View>
                   <View style={styles.puceChiffres}>
                     <Text style={[styles.ligneValeur, or && styles.or]}>{r.chance} %</Text>
-                    <Text style={styles.ligneDerniere}>↑ {r.chance_derniere_carte} %</Text>
+                    <Text style={styles.ligneDerniere}>{fleche(r)} {r.chance_derniere_carte} %</Text>
                   </View>
                 </View>
               );
@@ -232,6 +232,12 @@ export default function Boosters() {
 }
 
 const LARGEUR_CHANCES = 308;
+// Flèche devant les chances de la dernière carte : vers le bas quand elles sont plus faibles
+// que pour les autres cartes (Commune, Holographique), vers le haut sinon.
+function fleche(r: { chance: number; chance_derniere_carte: number }) {
+  return r.chance_derniere_carte < r.chance ? '↓' : '↑';
+}
+
 // Hauteur du panneau des chances (6 raretés), un peu de marge comprise.
 const HAUTEUR_CHANCES = 370;
 
