@@ -118,6 +118,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 
 ### 2026-12-03 · `main` · plus de ligne « Booster de la rentrée » sur l'accueil
 - Demande de GornSoup : la ligne d'ornement « ◆ Booster de la rentrée · 5 cartes ◆ » (filets dorés) au-dessus de « Touche le sachet pour l'ouvrir » est retirée, PC et téléphone (`index.tsx`, composant `Filet` et ses styles supprimés). Le titre d'appel monte juste sous les pastilles.
+- Puis (GornSoup) « Touche le sachet pour l'ouvrir » plus grand et plus visible sur PC seulement (`appelPc` : 44 au lieu de 32, blanc pur, ombre plus nette et halo doré) ; téléphone inchangé. Captures dans `captures/accueil-appel-pc/`.
 - Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) : rien ne défile, rien ne se chevauche. Captures dans `captures/accueil-sans-rentree/` des fichiers du projet.
 
 ### 2026-12-03 · `main` · chiffres de l'accueil en pastilles avec petits logos

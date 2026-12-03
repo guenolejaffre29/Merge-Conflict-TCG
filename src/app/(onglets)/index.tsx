@@ -120,7 +120,7 @@ export default function Boosters() {
 
       <View style={styles.entete}>
         {charge && disponibles > 0 ? (
-          <Text style={[styles.appel, telephone && styles.appelTelephone]}>
+          <Text style={[styles.appel, telephone ? styles.appelTelephone : styles.appelPc]}>
             Touche le <Text style={styles.appelOr}>sachet</Text> pour l’ouvrir
           </Text>
         ) : (
@@ -356,6 +356,13 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 12,
+  },
+  // Sur PC, plus grand et plus visible (GornSoup) : blanc pur, ombre plus nette et halo doré.
+  appelPc: {
+    fontSize: 44,
+    lineHeight: 58,
+    color: '#ffffff',
+    textShadow: '0px 2px 6px rgba(0,0,0,0.85), 0px 0px 22px rgba(216,169,59,0.45)',
   },
   appelTelephone: {
     fontSize: 24,
