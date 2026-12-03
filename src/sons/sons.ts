@@ -13,6 +13,8 @@ const FICHIERS: Record<NomSon, number> = {
   rare: require('../../assets/sons/rare.mp3'),
   'tres-rare': require('../../assets/sons/tres-rare.mp3'),
   secrete: require('../../assets/sons/secrete.mp3'),
+  'createur-montee': require('../../assets/sons/createur-montee.mp3'),
+  createur: require('../../assets/sons/createur.mp3'),
   pose: require('../../assets/sons/pose.mp3'),
   coup: require('../../assets/sons/coup.mp3'),
   victoire: require('../../assets/sons/victoire.mp3'),

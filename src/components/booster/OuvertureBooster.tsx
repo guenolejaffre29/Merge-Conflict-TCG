@@ -24,6 +24,7 @@ import {
   dureeDeLancer,
   dureeDeTremblement,
   ordreDeRevelation,
+  revelationGrandiose,
   secousses,
 } from '../../boosters/ouverture';
 import { retourDeCarte } from '../../sons/retours';
@@ -31,6 +32,17 @@ import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, styleRarete } from '../../theme/theme';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../carte/CarteVisuelle';
 import { Rayons } from '../carte/dessins';
+import {
+  DUREE_FLASH,
+  DUREE_ONDE,
+  DUREE_POUSSIERE,
+  EtapeGloire,
+  FlashCreateur,
+  GloireDerriere,
+  GloireDevant,
+  TitreCreateur,
+  ValeursGloire,
+} from './GloireCreateur';
 import { infosCarte } from '../carte/infosCarte';
 import { FORMAT_PAQUET, LIGNE_OUVERTURE, Paquet } from '../carte/Paquet';
 import { boucleVaEtVient } from '../boucles';
@@ -72,6 +84,16 @@ const ressort = (valeur: Animated.Value, vers: number, tension = 70, friction = 
   Animated.spring(valeur, { toValue: vers, tension, friction, useNativeDriver: NATIF });
 const apres = (delai: number, animation: Animated.CompositeAnimation) =>
   Animated.sequence([Animated.delay(delai), animation]);
+
+// Secousse de tout l'écran à l'explosion d'une carte Créateur (de fort à rien, d'où le retournement).
+const SECOUSSE_X = (() => {
+  const { entree, sortie } = secousses(16, 14);
+  return { entree, sortie: sortie.slice().reverse() };
+})();
+const SECOUSSE_Y = (() => {
+  const { entree, sortie } = secousses(13, 9);
+  return { entree, sortie: sortie.slice().reverse() };
+})();
 
 const couleurDe = (rarete: string) => (styleRarete(rarete).or ? couleurs.orClair : '#D9A8F5');
 
@@ -129,6 +151,35 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const [gerbe] = useState(() => new Animated.Value(0));
   const [couleurGerbe, setCouleurGerbe] = useState<string>(couleurs.orClair);
   const [aura] = useState(() => new Animated.Value(0));
+  // Révélation d'une carte Créateur (GloireCreateur.tsx) : montée seulement quand il y en a une.
+  const [gloire] = useState<ValeursGloire>(() => ({
+    voile: new Animated.Value(0),
+    aspiration: new Animated.Value(0),
+    flash: new Animated.Value(0),
+    onde: new Animated.Value(0),
+    gloire: new Animated.Value(0),
+    poussiere: new Animated.Value(0),
+  }));
+  // Étape de la révélation (null : pas de carte Créateur à l'écran) et durée de l'aspiration.
+  const [etapeGloire, setEtapeGloire] = useState<EtapeGloire | null>(null);
+  const [dureeAspiration, setDureeAspiration] = useState(0);
+  const gloireActive = etapeGloire !== null;
+  const [secousse] = useState(() => new Animated.Value(0));
+  const [hauteurMilieu, setHauteurMilieu] = useState(0);
+  // Animations de la révélation en cours (arrêtées d'un coup si la carte part ou si on passe),
+  // et numéro de la révélation : une extinction en retard ne coupe pas la révélation suivante
+  // (god pack avec plusieurs cartes Créateur à la suite).
+  const animsGloire = useRef<Animated.CompositeAnimation[]>([]);
+  const numeroGloire = useRef(0);
+  const gloireAllumee = useRef(false);
+  const lancerGloire = (a: Animated.CompositeAnimation) => {
+    animsGloire.current.push(a);
+    a.start();
+  };
+  const arreterGloire = () => {
+    animsGloire.current.forEach((a) => a.stop());
+    animsGloire.current = [];
+  };
   // Lus par les gestes, changés sans redessiner l'écran : découpe en cours, animation en cours, doigt.
   const decoupe = useRef<Decoupe | null>(null);
   const occupe = useRef(false);
@@ -146,7 +197,13 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     minuteurs.current.forEach(clearTimeout);
     minuteurs.current = [];
   };
-  useEffect(() => () => arreterMinuteurs(), []);
+  useEffect(
+    () => () => {
+      arreterMinuteurs();
+      arreterGloire();
+    },
+    [],
+  );
 
   // Remise à zéro à chaque nouveau sachet.
   const preparer = () => {
@@ -163,6 +220,9 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     resumeMontre.current = false;
     cran.current = 0;
     arreterMinuteurs();
+    arreterGloire();
+    gloireAllumee.current = false;
+    setEtapeGloire(null);
     [debut, fin, flash, dechirure, chute, eclat, gerbe].forEach((v) => v.setValue(0));
     montee.setValue(2);
   };
@@ -356,6 +416,82 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const animDessus = animations[indice];
   const cachee = dessus ? arriveCachee(dessus.rarete, raretes) && !retournees.includes(indice) : false;
 
+  // Carte Créateur, avant le retournement : l'écran s'assombrit, anneaux et grains de lumière
+  // sont aspirés vers la carte pendant qu'elle tremble, un son monte.
+  const aspirer = (duree: number) => {
+    arreterGloire();
+    numeroGloire.current += 1;
+    gloireAllumee.current = true;
+    setDureeAspiration(duree);
+    setEtapeGloire('aspiration');
+    jouerSon('createur-montee');
+    Object.values(gloire).forEach((v) => v.setValue(0));
+    secousse.setValue(0);
+    lancerGloire(anime(gloire.voile, 0.9, duree * 0.8, Easing.inOut(Easing.quad)));
+    // Anneaux et grains : valeur animée sur téléphone seulement (animations CSS sur le web).
+    if (NATIF) {
+      lancerGloire(Animated.timing(gloire.aspiration, { toValue: 1, duration: duree, easing: Easing.in(Easing.quad), useNativeDriver: true }));
+    }
+  };
+
+  // Carte Créateur, au retournement : éclair blanc, onde de choc, l'écran tremble, puis la couronne
+  // de rayons, le titre et la poussière d'or restent tant que la carte est sur la pile.
+  const exploser = () => {
+    arreterGloire();
+    const numero = numeroGloire.current;
+    gloireAllumee.current = true;
+    setEtapeGloire('eclat');
+    gloire.aspiration.setValue(0);
+    secousse.setValue(0);
+    lancerGloire(Animated.timing(secousse, { toValue: 1, duration: 650, easing: Easing.linear, useNativeDriver: NATIF }));
+    lancerGloire(anime(gloire.voile, 0.72, 900));
+    lancerGloire(apres(180, ressort(gloire.gloire, 1, 40, 7)));
+    // Éclair, onde et poussière : valeurs animées sur téléphone seulement (CSS sur le web).
+    if (NATIF) {
+      gloire.flash.setValue(0);
+      gloire.onde.setValue(0);
+      gloire.poussiere.setValue(0);
+      lancerGloire(
+        Animated.sequence([
+          anime(gloire.flash, 1, DUREE_FLASH.montee, Easing.linear),
+          anime(gloire.flash, 0, DUREE_FLASH.descente, Easing.out(Easing.quad)),
+        ]),
+      );
+      lancerGloire(anime(gloire.onde, 1, DUREE_ONDE, Easing.out(Easing.cubic)));
+      lancerGloire(
+        Animated.loop(Animated.timing(gloire.poussiere, { toValue: 1, duration: DUREE_POUSSIERE, easing: Easing.linear, useNativeDriver: true })),
+      );
+    }
+    // L'éclair et l'onde finis, on les démonte.
+    plusTard(() => {
+      if (numeroGloire.current === numero && gloireAllumee.current) setEtapeGloire('gloire');
+    }, DUREE_ONDE + 50);
+    // Deuxième gerbe d'étincelles, plus large, un peu après la première.
+    plusTard(() => {
+      gerbe.stopAnimation();
+      gerbe.setValue(0);
+      anime(gerbe, 1, 1300, Easing.out(Easing.cubic)).start();
+    }, 650);
+    [0, 140, 320].forEach((t) => plusTard(() => vibrer('forte'), t));
+  };
+
+  // La carte Créateur quitte la pile : tout s'éteint.
+  const eteindreGloire = () => {
+    if (!gloireAllumee.current) return;
+    gloireAllumee.current = false;
+    const numero = numeroGloire.current;
+    arreterGloire();
+    secousse.setValue(0);
+    gloire.flash.setValue(0);
+    lancerGloire(
+      Animated.parallel([anime(gloire.gloire, 0, 350), anime(gloire.voile, 0, 450)]),
+    );
+    // Démontée à la fin du fondu, sauf si une autre carte Créateur a pris la suite entre-temps.
+    plusTard(() => {
+      if (numeroGloire.current === numero && !gloireAllumee.current) setEtapeGloire(null);
+    }, 460);
+  };
+
   // Retourne en 3D la carte cachée du dessus, avec l'éclat de sa rareté.
   // Une carte secrète (ou plus rare) tremble d'abord de plus en plus fort, pour le suspense.
   const retourner = () => {
@@ -364,8 +500,10 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     const i = indice;
     const anim = animDessus;
     const suspense = dureeDeTremblement(pile[i].rarete, raretes);
+    const grandiose = revelationGrandiose(pile[i].rarete, raretes);
     const retournerVraiment = () => {
-      vibrer('legere');
+      vibrer(grandiose ? 'forte' : 'legere');
+      if (grandiose) exploser();
       plusTard(() => {
         annoncer(pile[i]);
         allumer(pile[i], anim);
@@ -379,6 +517,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       retournerVraiment();
       return;
     }
+    if (grandiose) aspirer(suspense);
     // Petits coups au doigt de plus en plus rapprochés pendant le tremblement (téléphone).
     [0, 0.35, 0.6, 0.78, 0.9].forEach((t) => plusTard(() => vibrer(t < 0.7 ? 'legere' : 'moyenne'), suspense * t));
     anim.tremble.setValue(0);
@@ -389,7 +528,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       useNativeDriver: NATIF,
     }).start(({ finished }) => {
       anim.tremble.setValue(0);
-      if (finished) retournerVraiment();
+      // « Passer » pendant le tremblement : le récapitulatif est là, plus rien à révéler.
+      if (finished && !resumeMontre.current) retournerVraiment();
       else occupe.current = false;
     });
   };
@@ -418,6 +558,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     const suivante = i + 1;
     setEnvol((e) => [...e, i]);
     setIndice(suivante);
+    eteindreGloire();
     vibrer('legere');
     ressort(anim.prise, 0).start();
     Animated.parallel([
@@ -451,6 +592,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     if (resumeMontre.current) return;
     resumeMontre.current = true;
     arreterMinuteurs();
+    eteindreGloire();
     occupe.current = false;
     const valeurs = pile.map(() => new Animated.Value(0));
     setApparitions(valeurs);
@@ -557,7 +699,18 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       </View>
 
       {phase !== 'resume' ? (
-        <View style={styles.milieu}>
+        <Animated.View
+          onLayout={(e) => setHauteurMilieu(e.nativeEvent.layout.height)}
+          style={[
+            styles.milieu,
+            gloireActive && {
+              transform: [
+                { translateX: secousse.interpolate({ inputRange: SECOUSSE_X.entree, outputRange: SECOUSSE_X.sortie }) },
+                { translateY: secousse.interpolate({ inputRange: SECOUSSE_Y.entree, outputRange: SECOUSSE_Y.sortie }) },
+              ],
+            },
+          ]}
+        >
           {/* Lumière derrière le sachet ou la carte */}
           <Animated.View
             pointerEvents="none"
@@ -570,10 +723,17 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
           >
             {/* Rotation confiée à la carte graphique sur le web (Tournant). Rayons deux fois plus
                 longs que la diagonale de l'écran : leur bout n'est jamais visible, d'où que parte le centre. */}
-            <Tournant duree={16000}>
-              <Rayons taille={Math.hypot(W, H) * 2.2} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
-            </Tournant>
+            {/* Cachés derrière la couronne d'une carte Créateur, dès l'éclair : pas dessinés. */}
+            {etapeGloire === 'eclat' || etapeGloire === 'gloire' ? null : (
+              <Tournant duree={16000}>
+                <Rayons taille={Math.hypot(W, H) * 2.2} couleur={phase === 'pile' ? couleur : '#B46BDB'} nombre={18} opacite={0.16} />
+              </Tournant>
+            )}
           </Animated.View>
+
+          {etapeGloire ? (
+            <GloireDerriere v={gloire} etape={etapeGloire} duree={dureeAspiration} largeur={largeurCarte} W={W} H={H} />
+          ) : null}
 
           {/* Pile de cartes : sort du sachet, puis les cartes partent une à une */}
           {phase !== 'dechirer' ? (
@@ -623,7 +783,15 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
           ) : null}
 
           {/* Étincelles qui jaillissent quand une carte rare se retourne */}
-          {phase === 'pile' ? <Gerbe valeur={gerbe} couleur={couleurGerbe} rayon={largeurCarte * 0.95} /> : null}
+          {etapeGloire ? (
+            <GloireDevant v={gloire} etape={etapeGloire} largeur={largeurCarte} hauteur={hauteurCarte} W={W} H={H} />
+          ) : null}
+          {phase === 'pile' ? (
+            <Gerbe valeur={gerbe} couleur={couleurGerbe} rayon={largeurCarte * (gloireActive ? 1.7 : 0.95)} />
+          ) : null}
+          {etapeGloire && etapeGloire !== 'aspiration' ? (
+            <TitreCreateur v={gloire} place={(hauteurMilieu - hauteurCarte) / 2} />
+          ) : null}
 
           {/* Le sachet, par-dessus la pile tant qu'il n'est pas tombé */}
           {phase === 'dechirer' || phase === 'sortie' ? (
@@ -675,7 +843,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
               </View>
             </Animated.View>
           ) : null}
-        </View>
+        </Animated.View>
       ) : (
         <Resume
           pile={pile}
@@ -738,6 +906,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   return (
     <Modal visible animationType="fade" onRequestClose={onFermer} statusBarTranslucent>
       {scene}
+      {etapeGloire === 'eclat' ? <FlashCreateur v={gloire} /> : null}
     </Modal>
   );
 }

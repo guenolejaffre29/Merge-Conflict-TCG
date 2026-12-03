@@ -11,6 +11,7 @@ describe('retourDeCarte', () => {
     expect(retourDeCarte('Alternative', raretes)).toEqual({ son: 'rare', vibration: 'moyenne' });
     expect(retourDeCarte('Alternative Full Art', raretes)).toEqual({ son: 'tres-rare', vibration: 'forte' });
     expect(retourDeCarte('Secrète', raretes)).toEqual({ son: 'secrete', vibration: 'succes' });
+    expect(retourDeCarte('Créateur', raretes)).toEqual({ son: 'createur', vibration: 'succes' });
   });
 
   it('traite une rareté inconnue comme une commune', () => {

@@ -111,6 +111,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-03 · `claude/project-thread-rjxqw8` · révélation grandiose des cartes Créateur
+- Demande de GornSoup (« l'animation la plus grandiose » pour les Créateur, validée sur vidéo puis « optimise au max ») : `GloireCreateur.tsx` monté par `OuvertureBooster.tsx` en trois étapes (`aspiration` pendant le tremblement, `eclat` au retournement, `gloire` tant que la carte est sur la pile) ; sons `createur-montee` et `createur` (`outils/generer-sons.py`), `revelationGrandiose()` dans `ouverture.ts` (testé). Décrit dans `docs/graphisme.md`.
+- Optimisé : calques montés seulement pendant leur étape, `memo`, sur le web tout le décor animé en CSS (seuls voile, opacité de la couronne et du titre passent par Animated), voile à la taille de l'écran, rayons de fond retirés sous la couronne. PC ralenti ×4 : explosion 8 → 20 images/s (une Secrète reste à 60) ; le reste est le dessin logiciel des grands rayons qui tournent dans Chromium sans carte graphique.
+- Bugs évités : « Passer » pendant le tremblement ne relance plus la révélation sur le récapitulatif ; deux Créateur à la suite (god pack) : l'extinction de la première ne coupe plus la seconde (`numeroGloire`) ; animations arrêtées à la fermeture.
+- Vidéos dans `captures/ouverture-createur/` des fichiers du projet. Pour essayer : `chance_derniere_carte` du Créateur à 100 dans `data/boosters.json` le temps de l'essai.
+
 ### 2026-12-03 · `main` · accueil sur téléphone : sachet seul, étiquette de boosters, chances dans une fenêtre
 - Demande de GornSoup : sur téléphone (moins de 640 px), plus aucune case de chiffres sur l'accueil (`StatsPrincipales` seulement sur PC). Sous le sachet, étiquette dorée « ✦ N booster(s) » (∞ en mode illimité) ; juste au-dessus de la barre d'onglets, « Chances d'obtention ▴ » ouvre une fenêtre opaque (`Modal`) avec les chances (`ListeChances` de `index.tsx`, partagée avec le panneau du PC).
 - Les tuiles `petite` et la grille 2 × 2 du passage précédent sont retirées. PC inchangé ; le demi-écran (bande des chances quand la zone est trop basse) reste à retravailler avec GornSoup.

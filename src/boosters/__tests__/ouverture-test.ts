@@ -10,6 +10,7 @@ import {
   LANCER_MAX,
   LANCER_MIN,
   ordreDeRevelation,
+  revelationGrandiose,
   secousses,
   TREMBLEMENT,
 } from '../ouverture';
@@ -118,5 +119,15 @@ describe('tremblement des cartes secrètes', () => {
       expect(Math.abs(sortie[k + 1])).toBeGreaterThan(Math.abs(sortie[k]));
     }
     expect(Math.max(...sortie.map(Math.abs))).toBeLessThanOrEqual(8);
+  });
+});
+
+describe('révélation des cartes Créateur', () => {
+  const R = ['Commune', 'Holographique', 'Full Art', 'Alternative', 'Alternative Full Art', 'Secrète', 'Créateur'];
+  it('seulement pour la rareté la plus haute', () => {
+    expect(revelationGrandiose('Créateur', R)).toBe(true);
+    expect(revelationGrandiose('Secrète', R)).toBe(false);
+    expect(revelationGrandiose('Commune', R)).toBe(false);
+    expect(revelationGrandiose('Commune', ['Commune'])).toBe(false);
   });
 });

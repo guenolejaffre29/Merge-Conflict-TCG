@@ -114,6 +114,22 @@ ecrire('secrete', melanger((note(DO5, 1.6, attaque=0.08, declin=2.2), 0, 1), (no
                            (note(SOL5, 1.4, attaque=0.08, declin=2.2), 0.16, 0.7), (note(DO6, 1.3, attaque=0.08, declin=2.4), 0.24, 0.5),
                            *clochettes), volume=0.34)
 
+# Carte Créateur, pendant qu'elle tremble (1,5 s) : un souffle qui monte et une note grave qui glisse
+# vers l'aigu, de plus en plus fort, coupé net au retournement.
+montee = melanger((souffle(1.5, 250, 2600, attaque=1.45, declin=0), 0, 0.9),
+                  (note(DO4 / 2, 1.5, attaque=1.4, declin=0, harmoniques=((1, 1.0), (2, 0.3), (3, 0.12)), glisse=4.0), 0, 0.7),
+                  (note(SOL4 / 2, 1.5, attaque=1.4, declin=0, harmoniques=((1, 1.0), (2, 0.2)), glisse=4.0), 0, 0.4))
+ecrire('createur-montee', montee, volume=0.3)
+
+# Carte Créateur retournée : grand accord de do majeur sur trois octaves qui s'ouvre, puis une cascade
+# de clochettes qui descend et remonte.
+cascade = [(note([DO6, SOL6, MI6, DO6, SOL5, MI6, SOL6, DO6 * 2][i % 8], 0.7, attaque=0.008, declin=6, harmoniques=((1, 1.0),)),
+            0.12 + 0.085 * i, 0.22) for i in range(16)]
+ecrire('createur', melanger((note(DO4, 3.0, attaque=0.03, declin=1.1), 0, 1), (note(SOL4, 2.9, attaque=0.03, declin=1.2), 0.02, 0.8),
+                            (note(DO5, 2.8, attaque=0.04, declin=1.3), 0.04, 0.8), (note(MI5, 2.7, attaque=0.05, declin=1.4), 0.07, 0.7),
+                            (note(SOL5, 2.6, attaque=0.06, declin=1.5), 0.1, 0.6), (note(DO6, 2.5, attaque=0.07, declin=1.6), 0.13, 0.45),
+                            (souffle(0.6, 3000, 600, attaque=0.004, declin=6), 0, 0.5), *cascade), volume=0.38)
+
 # Combat : carte posée (petit toc grave), coup porté (choc sourd), victoire et défaite.
 ecrire('pose', note(196.0, 0.18, attaque=0.006, declin=22, harmoniques=((1, 1.0), (2, 0.25)), glisse=0.85), volume=0.26)
 ecrire('coup', melanger((note(130.8, 0.26, attaque=0.004, declin=16, harmoniques=((1, 1.0), (2, 0.2)), glisse=0.7), 0, 1),

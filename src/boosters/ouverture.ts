@@ -104,3 +104,10 @@ export function secousses(allers: number, amplitude: number): { entree: number[]
   }
   return { entree, sortie };
 }
+
+// La rareté la plus haute (Créateur) a sa propre révélation, la plus grandiose du jeu :
+// écran qui s'assombrit, anneaux aspirés, explosion de lumière, onde de choc, couronne de rayons
+// et titre (src/components/booster/GloireCreateur.tsx).
+export function revelationGrandiose(rarete: string, raretes: string[]): boolean {
+  return raretes.length > 1 && rarete === raretes[raretes.length - 1] && dureeDeTremblement(rarete, raretes) > 0;
+}
