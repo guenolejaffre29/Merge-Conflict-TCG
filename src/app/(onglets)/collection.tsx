@@ -4,7 +4,7 @@ import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { nombreExemplaires } from '../../collection/collection';
+import { compterVersions, nombreExemplaires } from '../../collection/collection';
 import { useCollection } from '../../collection/CollectionProvider';
 import { CarteInclinable } from '../../components/carte/CarteInclinable';
 import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
@@ -77,9 +77,11 @@ export default function Collection() {
   const exemplairesDans = (id: string, r: string) => collection[id]?.[r] ?? 0;
   // Le compteur compte chaque version (carte × rareté où elle existe), pas seulement les cartes
   // différentes : une Commune ne coche plus sa Full Art (GornSoup, 2026-12-03).
-  const versions = [...personnages, ...sorts].flatMap((c) => raretesDeCarte(c.id).map((r) => [c.id, r] as const));
-  const totalVersions = versions.length;
-  const possedees = versions.filter(([id, r]) => exemplairesDans(id, r) > 0).length;
+  const { possedees, total: totalVersions } = compterVersions(
+    collection,
+    [...personnages, ...sorts].map((c) => c.id),
+    raretesDeCarte,
+  );
 
   const largeurUtile = Math.min(width, 892) - 32;
   // Comme dans Figma : 5 cartes par ligne sur grand écran, 3 sur téléphone ; toucher une carte l'agrandit.

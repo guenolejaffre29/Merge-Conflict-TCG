@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   ajouterCartes,
   COLLECTION_VIDE,
+  compterVersions,
   lignesParRarete,
   lireCollection,
   nombreExemplaires,
@@ -127,5 +128,14 @@ describe('retirerCarte', () => {
   it('refuse une carte que le joueur n’a pas dans cette rareté', () => {
     expect(retirerCarte(collection, 'kamp', 'Secrète')).toBeNull();
     expect(retirerCarte(collection, 'inconnue', 'Commune')).toBeNull();
+  });
+});
+
+describe('compterVersions', () => {
+  it('compte chaque carte dans chaque rareté où elle existe', () => {
+    const raretes: Record<string, string[]> = { kamp: ['Commune', 'Holographique', 'Full Art'], staddon: ['Commune'] };
+    const collection = { kamp: { Commune: 3, Alternative: 1 }, staddon: { Commune: 1 } };
+    expect(compterVersions(collection, ['kamp', 'staddon'], (id) => raretes[id])).toEqual({ possedees: 2, total: 4 });
+    expect(compterVersions({}, ['kamp'], (id) => raretes[id])).toEqual({ possedees: 0, total: 3 });
   });
 });

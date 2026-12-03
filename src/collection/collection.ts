@@ -108,3 +108,22 @@ export function plusHauteRarete(collection: Collection, idCarte: string, ordre: 
   if (possedees.length === 0) return null;
   return possedees.reduce((m, r) => (ordre.indexOf(r) > ordre.indexOf(m) ? r : m));
 }
+
+// Versions possédées et existantes : une version est une carte dans une rareté où elle existe
+// (`raretesDe`, en pratique `raretesDeCarte()`). Les exemplaires d'une rareté qui n'existe plus
+// pour la carte ne comptent pas. Même compte dans la Collection, l'accueil et le Compte.
+export function compterVersions(
+  collection: Collection,
+  idsCartes: string[],
+  raretesDe: (idCarte: string) => string[],
+): { possedees: number; total: number } {
+  let possedees = 0;
+  let total = 0;
+  for (const id of idsCartes) {
+    for (const rarete of raretesDe(id)) {
+      total += 1;
+      if ((collection[id]?.[rarete] ?? 0) > 0) possedees += 1;
+    }
+  }
+  return { possedees, total };
+}

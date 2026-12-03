@@ -2,7 +2,8 @@ import { useBoosters } from "../boosters/BoostersProvider";
 import { useCollection } from "../collection/CollectionProvider";
 import { useDecks } from "../decks/DecksProvider";
 import { useDefi } from "../defi/DefiProvider";
-import { donnees } from "../donnees";
+import { compterVersions } from "../collection/collection";
+import { donnees, raretesDeCarte } from "../donnees";
 import { useHistorique } from "../historique/HistoriqueProvider";
 import { statistiques } from "../profil/profil";
 import { estActive, estTerminee } from "../quetes/progression";
@@ -15,11 +16,14 @@ import { RangeePastilles } from "./accueil/PastillesStats";
 function useCartes() {
   const { personnages, sorts } = donnees();
   const { collection } = useCollection();
-  return statistiques(
-    collection,
-    [],
-    [...personnages, ...sorts].map((c) => c.id),
-  );
+  const ids = [...personnages, ...sorts].map((c) => c.id);
+  // « Cartes » compte les versions (carte × rareté), comme le compteur de la Collection.
+  const { possedees, total } = compterVersions(collection, ids, raretesDeCarte);
+  return {
+    ...statistiques(collection, [], ids),
+    versionsPossedees: possedees,
+    versionsTotal: total,
+  };
 }
 
 // Chiffres de la page principale, en pastilles (plus petites sur téléphone) à la manière d'Hémicycle : petit logo
@@ -29,7 +33,7 @@ export function StatsPrincipales() {
   const { disponibles, illimite } = useBoosters();
   const { suivi } = useQuetes();
   const { etat: succes } = useSucces();
-  const { cartesDifferentes, cartesExistantes, exemplaires } = useCartes();
+  const { versionsPossedees, versionsTotal, exemplaires } = useCartes();
   const maintenant = new Date();
   const actives = quetes.filter((q) => estActive(q, maintenant));
   const terminees = actives.filter((q) =>
@@ -54,8 +58,8 @@ export function StatsPrincipales() {
             ]),
         {
           icone: "cartes",
-          valeur: cartesDifferentes,
-          total: cartesExistantes,
+          valeur: versionsPossedees,
+          total: versionsTotal,
           titre: "Cartes",
         },
         { icone: "exemplaires", valeur: exemplaires, titre: "Exemplaires" },
@@ -82,15 +86,15 @@ export function StatsDuJoueur() {
   const { historique } = useHistorique();
   const { serie: serieDefi, gagnes: defisGagnes } = useDefi();
   const { decks } = useDecks();
-  const { cartesDifferentes, cartesExistantes, exemplaires } = useCartes();
+  const { versionsPossedees, versionsTotal, exemplaires } = useCartes();
   return (
     <RangeePastilles
       aGauche
       chiffres={[
         {
           icone: "cartes",
-          valeur: cartesDifferentes,
-          total: cartesExistantes,
+          valeur: versionsPossedees,
+          total: versionsTotal,
           titre: "Cartes",
         },
         { icone: "exemplaires", valeur: exemplaires, titre: "Exemplaires" },
