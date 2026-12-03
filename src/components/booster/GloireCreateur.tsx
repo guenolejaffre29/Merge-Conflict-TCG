@@ -411,7 +411,8 @@ function Poussiere({ v, largeur, hauteur, H }: { v: ValeursGloire; largeur: numb
 export const TitreCreateur = memo(function TitreCreateur({ v, place }: { v: ValeursGloire; place: number }) {
   const complet = place >= 84;
   const taille = complet ? 40 : Math.max(16, Math.min(36, place * 0.62));
-  const haut = Math.max(0, place - (complet ? 80 : taille * 1.3));
+  // Assez haut pour laisser un vrai jour entre le titre et la carte (GornSoup).
+  const haut = Math.max(0, place - (complet ? 112 : taille * 1.3 + 16));
   return (
     <Animated.View
       pointerEvents="none"
