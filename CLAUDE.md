@@ -112,6 +112,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-03 · `main` (PC de GornSoup) · dos de carte : doc du graphisme
+- Même demande que l'entrée suivante, faite en parallèle depuis le PC ; l'autre session a poussé la première, son code est gardé tel quel. Seule la section « Le dos des cartes » de `docs/graphisme.md` est ajoutée (elle décrivait encore les rayures).
+- Vérifié aussi l'ouverture d'un booster dans le navigateur avec le nouveau dos : rien de cassé. Pages Figma créées par ce fil : « Logo (propositions) » et « Dos (propositions de fond) ».
+- Reste : le logo du bandeau, de l'écran de connexion (`assets/logo.webp`) et du sachet n'est pas encore le médaillon C.
+
 ### 2026-12-03 · `main` · dos de carte du Figma dans le jeu
 - Demande de GornSoup, après plusieurs propositions de fonds de dos faites dans le Figma (page « Dos (propositions de fond) ») : le dos de la Page 1 (16:2, fond « colonnes de code drôles » + logo C) remplace l'ancien dos dessiné en code. `DosDeCarte` n'est plus qu'une image : `assets/dos-de-carte.webp` et `dos-de-carte-mini.webp`, exportées du Figma en SVG puis rendues sans l'ombre (coins arrondis transparents). Un seul composant sert partout, donc rien d'autre à changer.
 - Les images ne se régénèrent pas par script : si le dos change dans le Figma, exporter le cadre 16:2 en SVG, retirer le filtre d'ombre, rendre en 1260 × 1760 puis convertir en WebP.

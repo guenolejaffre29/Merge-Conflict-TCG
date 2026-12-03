@@ -55,7 +55,7 @@ L'écran Cartes ([src/app/(onglets)/cartes.tsx](../src/app/(onglets)/cartes.tsx)
 
 ## Le dos des cartes
 
-`DosDeCarte` reprend le dos montré par Mity : fond violet à rayures diagonales, rond sombre cerclé de blanc au centre avec l'icône de merge git, « MERGE CONFLICT » et « TCG ». Les dessins (cœur, icône merge, rayures, bords crantés) sont dans [src/components/carte/dessins.tsx](../src/components/carte/dessins.tsx), avec `react-native-svg`.
+Depuis le 2026-12-03 (GornSoup), le dos est le cadre « Dos de carte » de la page 1 du Figma : fond violet-indigo foncé couvert de colonnes de code verticales (git merge, `<<<<<<< HEAD`, CONFLICT…, avec quelques vannes : `if (wifi.down()) { prier(); }`, `const deadline = () => { return hier; };`…) et, au centre, le médaillon doré du logo (branche git, « MERGE CONFLICT », « TCG »). `DosDeCarte` affiche l'export de ce cadre, `assets/dos-de-carte.webp` (630 × 880, sans l'ombre, coins transparents), ou `dos-de-carte-mini.webp` sous 210 de large ; c'est le seul dos du jeu (accueil, ouverture des boosters, combat, decks). Pour le changer : modifier le cadre dans le Figma et refaire les deux images (marche à suivre dans le journal de `CLAUDE.md`, 2026-12-03). Les dessins de l'ancien dos (icône merge, rayures) restent dans [src/components/carte/dessins.tsx](../src/components/carte/dessins.tsx).
 
 ## Le booster
 
