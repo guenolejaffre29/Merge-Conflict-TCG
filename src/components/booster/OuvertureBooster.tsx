@@ -146,6 +146,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const [chute] = useState(() => new Animated.Value(0));
   // 2 : pile dans le sachet, 1 : sortie par le haut, 0 : au centre.
   const [montee] = useState(() => new Animated.Value(2));
+  // 0 → 1 : le sachet gonfle au moment où il s'ouvre, assez pour cacher les cartes à leur vraie taille.
+  const [gonfle] = useState(() => new Animated.Value(0));
   // Éclat des cartes brillantes (rayons, nom de la rareté), aura des cartes cachées, rayons, gerbe d'étincelles.
   const [eclat] = useState(() => new Animated.Value(0));
   const [gerbe] = useState(() => new Animated.Value(0));
@@ -223,7 +225,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     arreterGloire();
     gloireAllumee.current = false;
     setEtapeGloire(null);
-    [debut, fin, flash, dechirure, chute, eclat, gerbe].forEach((v) => v.setValue(0));
+    [debut, fin, flash, dechirure, chute, eclat, gerbe, gonfle].forEach((v) => v.setValue(0));
     montee.setValue(2);
   };
 
@@ -306,6 +308,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     Animated.parallel([
       Animated.sequence([anime(flash, 1, 90, Easing.linear), anime(flash, 0, 380)]),
       ressort(dechirure, 1, 40, 8),
+      anime(gonfle, 1, 140, Easing.out(Easing.quad)),
       apres(160, anime(montee, 1, 420, Easing.out(Easing.quad))),
       apres(380, anime(chute, 1, 440, Easing.in(Easing.quad))),
       // La pile ne grandit qu'une fois le sachet parti, pour ne pas déborder sur ses côtés.
@@ -658,6 +661,12 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   const rare = dessus ? arriveCachee(dessus.rarete, raretes) : false;
   const hauteurCarte = largeurCarte * FORMAT_CARTE;
   const ligne = largeurPaquet * FORMAT_PAQUET * LIGNE_OUVERTURE;
+  // La pile garde toujours sa taille : sur les téléphones, Chrome redessinait les cartes quand elle
+  // grandissait de 82 à 100 %, et pendant une image la carte du dessus disparaissait (GornSoup).
+  // C'est donc le sachet qui gonfle pour les contenir pendant qu'elles en sortent.
+  const sachetGonfle = Math.max(1, (largeurCarte * 1.08) / largeurPaquet, (hauteurCarte * 1.04) / (largeurPaquet * FORMAT_PAQUET));
+  // Hauteur de la sortie, sans que le haut de la carte quitte l'écran quand il est bas (barre d'adresse).
+  const sortieHaut = Math.max(hauteurCarte * 0.15, Math.min(hauteurCarte * 0.42, (hauteurMilieu - hauteurCarte) / 2 + marges.top + 4));
 
   // Cartes dessinées, du fond vers le dessus : quelques cartes dessous, celle du dessus, puis celles en vol.
   const dessinees = [
@@ -745,10 +754,9 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                     {
                       translateY: montee.interpolate({
                         inputRange: [0, 1, 2],
-                        outputRange: [0, -hauteurCarte * 0.42, hauteurCarte * 0.06],
+                        outputRange: [0, -sortieHaut, 0],
                       }),
                     },
-                    { scale: montee.interpolate({ inputRange: [0, 1, 2], outputRange: [1, 0.82, 0.82] }) },
                   ],
                 },
               ]}
@@ -805,6 +813,7 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                     { translateY: chute.interpolate({ inputRange: [0, 1], outputRange: [0, H * 0.85] }) },
                     { rotate: chute.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-10deg'] }) },
                     { rotate: flotte.interpolate({ inputRange: [0, 1], outputRange: ['-0.6deg', '0.6deg'] }) },
+                    { scale: gonfle.interpolate({ inputRange: [0, 1], outputRange: [1, sachetGonfle] }) },
                   ],
                 },
               ]}

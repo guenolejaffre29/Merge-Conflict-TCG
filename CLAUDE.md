@@ -112,6 +112,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-03 · `main` · ouverture des boosters sur téléphone : carte du dessus qui disparaissait
+- Signalé par GornSoup (vidéo, son téléphone et ceux de ses collègues ; pas sur PC ni en émulation) : à la fin de la sortie des cartes, pendant une image, la carte du dessus disparaissait et on voyait celle d'en dessous, penchée et à moitié dessinée ; le haut de la carte sortait aussi de l'écran au plus haut de la montée.
+- Cause probable (pas reproductible sans vrai téléphone) : Chrome Android redessine les cartes quand la pile passe de 82 à 100 % (`scale`) et affiche une image avant la fin du dessin. La pile garde maintenant toujours sa taille ; c'est le sachet qui gonfle (`gonfle`, `sachetGonfle` dans `OuvertureBooster.tsx`) pour la contenir. La montée (`sortieHaut`) est limitée pour que la carte reste dans l'écran (barre d'adresse comprise).
+- Vérifié avec Playwright (Pixel 7, 839, 730 et 640 de haut). À confirmer par GornSoup sur téléphone.
+
 ### 2026-12-03 · `main` · pastille « Cartes » comptée par version
 - Signalé par GornSoup : la pastille « Cartes » de l'accueil (PC et téléphone) et du Compte affichait encore les cartes différentes (/84) alors que la Collection compte les versions (/214). Les trois passent par `compterVersions()` de `src/collection/collection.ts` (testé) : même chiffre partout.
 - Consigne de GornSoup : un changement général vaut pour le PC et le téléphone sans qu'il ait à le demander ; vérifier les deux à chaque fois.
