@@ -75,8 +75,11 @@ export default function Collection() {
   const affichees = useAffichageProgressif(ids.length, `${filtre}/${rarete}`, useIsFocused());
 
   const exemplairesDans = (id: string, r: string) => collection[id]?.[r] ?? 0;
-  const tousLesIds = [...personnages, ...sorts].map((c) => c.id);
-  const possedees = tousLesIds.filter((id) => nombreExemplaires(collection, id) > 0).length;
+  // Le compteur compte chaque version (carte × rareté où elle existe), pas seulement les cartes
+  // différentes : une Commune ne coche plus sa Full Art (GornSoup, 2026-12-03).
+  const versions = [...personnages, ...sorts].flatMap((c) => raretesDeCarte(c.id).map((r) => [c.id, r] as const));
+  const totalVersions = versions.length;
+  const possedees = versions.filter(([id, r]) => exemplairesDans(id, r) > 0).length;
 
   const largeurUtile = Math.min(width, 892) - 32;
   // Comme dans Figma : 5 cartes par ligne sur grand écran, 3 sur téléphone ; toucher une carte l'agrandit.
@@ -116,11 +119,11 @@ export default function Collection() {
         <View style={styles.ligneProgression}>
           <View style={styles.compteurLigne}>
             <Text style={[styles.compteur, width < 640 && styles.compteurPetit]}>{possedees}</Text>
-            <Text style={styles.compteurTotal}>/ {tousLesIds.length} cartes</Text>
+            <Text style={styles.compteurTotal}>/ {totalVersions} cartes</Text>
           </View>
-          <Text style={styles.pourcentage}>{Math.round((possedees / Math.max(1, tousLesIds.length)) * 100)} %</Text>
+          <Text style={styles.pourcentage}>{Math.round((possedees / Math.max(1, totalVersions)) * 100)} %</Text>
         </View>
-        <BarreProgression valeur={possedees} max={tousLesIds.length} />
+        <BarreProgression valeur={possedees} max={totalVersions} />
       </Panneau>
 
       {/* Filtres sur une ligne chacun, qui défilent de côté sur téléphone. */}
