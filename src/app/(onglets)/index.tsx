@@ -357,12 +357,14 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 12,
   },
-  // Sur PC, plus grand et plus visible (GornSoup) : blanc pur, ombre plus nette et halo doré.
+  // Sur PC, plus grand et plus visible (GornSoup) : blanc pur, ombre plus nette et plus sombre.
   appelPc: {
     fontSize: 44,
     lineHeight: 58,
     color: '#ffffff',
-    textShadow: '0px 2px 6px rgba(0,0,0,0.85), 0px 0px 22px rgba(216,169,59,0.45)',
+    textShadowColor: 'rgba(0,0,0,0.9)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
   },
   appelTelephone: {
     fontSize: 24,
