@@ -44,9 +44,7 @@
     "Full Art"
   ],
   "god_pack": {
-    "boosters_sans_rare": 20,
-    "heures": 24,
-    "rarete_min": "Alternative",
+    "chance": 0.1,
     "raretes": [
       {
         "nom": "Alternative Full Art",

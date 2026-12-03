@@ -383,21 +383,17 @@ export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'
 function validerGodPack(fichier: string, godPack: unknown, raretes: unknown[], erreurs: string[]) {
   if (!estObjet(godPack)) {
     erreurs.push(
-      `${fichier} : "god_pack" doit être un objet { "boosters_sans_rare", "heures", "rarete_min", "raretes" } (${decrire(godPack)}).`,
+      `${fichier} : "god_pack" doit être un objet { "chance", "raretes" } (${decrire(godPack)}).`,
     );
     return;
   }
   const controle = new Controle(`${fichier}, "god_pack"`, godPack, erreurs);
-  controle.entier('boosters_sans_rare', 1);
-  if (typeof godPack.heures !== 'number' || !(godPack.heures > 0)) {
-    controle.erreur('heures', 'doit être un nombre plus grand que 0');
+  if (typeof godPack.chance !== 'number' || godPack.chance < 0 || godPack.chance > 100) {
+    controle.erreur('chance', 'doit être un nombre entre 0 et 100');
   }
-  controle.champsConnus(['boosters_sans_rare', 'heures', 'rarete_min', 'raretes']);
+  controle.champsConnus(['chance', 'raretes']);
   const noms = raretes.map((r) => (estObjet(r) ? r.nom : null));
   const liste = noms.filter(estTexte).join(', ');
-  if (!noms.includes(godPack.rarete_min)) {
-    controle.erreur('rarete_min', `doit être le nom d'une rareté de la liste (${liste})`);
-  }
   const tirable = (r: unknown) =>
     estObjet(r) &&
     noms.includes(r.nom) &&

@@ -18,7 +18,7 @@ import {
 } from './boostersDuJour';
 import { BOOSTERS_ILLIMITES } from './modeTest';
 import { chargerBoostersDuJour, sauvegarderBoostersDuJour } from './stockage';
-import { noterPourGodPack, prochainEstGodPack } from './godPack';
+import { prochainEstGodPack } from './godPack';
 import { contientRareteGarantie, prochainBoosterGaranti } from './tirage';
 
 type ContexteBoosters = {
@@ -97,10 +97,8 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
   };
 
   const noterBooster = (booster: { rarete: string }[], etaitGodPack: boolean) => {
-    const maintenant = new Date().getTime();
     setEtat((actuel) => ({
       ...noterRarete(actuel, contientRareteGarantie(booster, config)),
-      sansAlternative: noterPourGodPack(actuel.sansAlternative, booster, maintenant, config),
       godPackDemande: etaitGodPack ? false : actuel.godPackDemande,
     }));
   };
@@ -122,7 +120,7 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
         garanti: prochainBoosterGaranti(etat.sansRare, config),
         avantGarantie: config.garantie ? Math.max(1, config.garantie.tous_les - etat.sansRare) : null,
         noterBooster,
-        estGodPack: () => prochainEstGodPack(etat, new Date().getTime(), config),
+        estGodPack: () => prochainEstGodPack(etat, config),
         godPackDemande: etat.godPackDemande,
         demanderGodPack,
       }}

@@ -75,7 +75,7 @@ export default function Boosters() {
   };
 
   // Appelé quand le sachet est découpé : le booster est alors vraiment ouvert.
-  // Après 20 boosters sans Alternative ou plus (ou à la demande d'un admin), c'est un god pack.
+  // 0,1 % de chances d'un god pack à chaque booster (ou à coup sûr si un admin en a demandé un).
   const tirer = (): { cartes: CarteOuverte[]; godPack: boolean } | null => {
     const godPack = estGodPack();
     if (!consommer()) return null;

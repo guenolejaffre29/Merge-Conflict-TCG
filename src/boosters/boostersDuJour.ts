@@ -13,9 +13,7 @@ export type BoostersDuJour = {
   bonus: number;
   // Boosters ouverts d'affilée sans la rareté garantie (data/boosters.json, "garantie").
   sansRare: number;
-  // God packs (src/boosters/godPack.ts) : dates (ms) des boosters ouverts d'affilée sans carte
-  // Alternative ou plus, et god pack demandé par un admin pour le prochain booster.
-  sansAlternative: number[];
+  // God pack demandé par un admin pour le prochain booster (src/boosters/godPack.ts).
   godPackDemande: boolean;
 };
 
@@ -24,7 +22,6 @@ export const AUCUN_BOOSTER_OUVERT: BoostersDuJour = {
   ouverts: 0,
   bonus: 0,
   sansRare: 0,
-  sansAlternative: [],
   godPackDemande: false,
 };
 
@@ -64,7 +61,7 @@ export function ajouterBonus(etat: BoostersDuJour, nombre: number): BoostersDuJo
 // Les sauvegardes d'avant les boosters bonus n'ont pas de champ `bonus` : il vaut 0.
 export function lireBoostersDuJour(brut: unknown): BoostersDuJour {
   if (typeof brut !== 'object' || brut === null) return AUCUN_BOOSTER_OUVERT;
-  const { jour, ouverts, bonus = 0, sansRare = 0, sansAlternative, godPackDemande } = brut as Record<string, unknown>;
+  const { jour, ouverts, bonus = 0, sansRare = 0, godPackDemande } = brut as Record<string, unknown>;
   const entierPositif = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0;
   if (typeof jour !== 'string' || !entierPositif(ouverts) || !entierPositif(bonus)) {
     return AUCUN_BOOSTER_OUVERT;
@@ -74,7 +71,6 @@ export function lireBoostersDuJour(brut: unknown): BoostersDuJour {
     ouverts,
     bonus,
     sansRare: entierPositif(sansRare) ? sansRare : 0,
-    sansAlternative: Array.isArray(sansAlternative) ? sansAlternative.filter(entierPositif) : [],
     godPackDemande: godPackDemande === true,
   };
 }
