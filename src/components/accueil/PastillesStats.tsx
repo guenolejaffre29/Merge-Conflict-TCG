@@ -161,28 +161,43 @@ export type PastilleChiffre = {
 
 // Chiffre en pilule (Hémicycle) : petit logo, chiffre en gras, total plus pâle, intitulé
 // en petites capitales sous le chiffre.
-export function PastilleStat({ chiffre }: { chiffre: PastilleChiffre }) {
+// `petite` : version téléphone, plus basse, pour que le sachet reste l'élément principal.
+export function PastilleStat({ chiffre, petite = false }: { chiffre: PastilleChiffre; petite?: boolean }) {
   const texte = `${chiffre.titre} : ${chiffre.valeur}${chiffre.total !== undefined ? ` sur ${chiffre.total}` : ''}`;
   return (
-    <View style={[styles.pastille, chiffre.or && styles.pastilleOr]} accessible accessibilityLabel={texte}>
-      <LogoStat icone={chiffre.icone} taille={28} />
+    <View
+      style={[styles.pastille, petite && styles.pastillePetite, chiffre.or && styles.pastilleOr]}
+      accessible
+      accessibilityLabel={texte}
+    >
+      <LogoStat icone={chiffre.icone} taille={petite ? 20 : 28} />
       <View>
         <Text>
-          <Text style={[styles.valeur, chiffre.or && styles.valeurOr]}>{chiffre.valeur}</Text>
-          {chiffre.total !== undefined ? <Text style={styles.total}> / {chiffre.total}</Text> : null}
+          <Text style={[styles.valeur, petite && styles.valeurPetite, chiffre.or && styles.valeurOr]}>{chiffre.valeur}</Text>
+          {chiffre.total !== undefined ? (
+            <Text style={[styles.total, petite && styles.totalPetit]}> / {chiffre.total}</Text>
+          ) : null}
         </Text>
-        <Text style={styles.titre}>{chiffre.titre}</Text>
+        <Text style={[styles.titre, petite && styles.titrePetit]}>{chiffre.titre}</Text>
       </View>
     </View>
   );
 }
 
 // `aGauche` : rangée alignée à gauche, sous un titre de section (Compte) ; centrée sinon (accueil).
-export function RangeePastilles({ chiffres, aGauche = false }: { chiffres: PastilleChiffre[]; aGauche?: boolean }) {
+export function RangeePastilles({
+  chiffres,
+  aGauche = false,
+  petites = false,
+}: {
+  chiffres: PastilleChiffre[];
+  aGauche?: boolean;
+  petites?: boolean;
+}) {
   return (
-    <View style={[styles.rangee, aGauche && styles.rangeeAGauche]}>
+    <View style={[styles.rangee, petites && styles.rangeePetite, aGauche && styles.rangeeAGauche]}>
       {chiffres.map((c) => (
-        <PastilleStat key={c.titre} chiffre={c} />
+        <PastilleStat key={c.titre} chiffre={c} petite={petites} />
       ))}
     </View>
   );
@@ -194,6 +209,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: 10,
+  },
+  rangeePetite: {
+    gap: 6,
   },
   rangeeAGauche: {
     justifyContent: 'flex-start',
@@ -210,6 +228,12 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(230,220,238,0.16)',
     backgroundColor: 'rgba(22,9,32,0.72)',
   },
+  pastillePetite: {
+    gap: 6,
+    paddingLeft: 9,
+    paddingRight: 12,
+    paddingVertical: 4,
+  },
   pastilleOr: {
     borderColor: couleurs.bordOr,
     backgroundColor: 'rgba(42,20,36,0.85)',
@@ -218,6 +242,9 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontSize: 22,
     fontWeight: '800',
+  },
+  valeurPetite: {
+    fontSize: 15,
   },
   valeurOr: {
     color: couleurs.orClair,
@@ -228,6 +255,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     opacity: 0.7,
   },
+  totalPetit: {
+    fontSize: 12,
+  },
   titre: {
     color: couleurs.texteDoux,
     fontSize: 10,
@@ -235,5 +265,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginTop: -1,
+  },
+  titrePetit: {
+    fontSize: 8,
+    letterSpacing: 0.8,
+    marginTop: -2,
   },
 });

@@ -116,7 +116,7 @@ export default function Boosters() {
 
   return (
     <EcranDefilant remplir gap={telephone ? 12 : 18}>
-      {telephone ? null : <StatsPrincipales />}
+      <StatsPrincipales />
 
       <View style={styles.entete}>
         <View style={styles.ornement}>

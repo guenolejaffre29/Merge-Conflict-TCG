@@ -8,6 +8,8 @@ import { statistiques } from "../profil/profil";
 import { estActive, estTerminee } from "../quetes/progression";
 import { useQuetes } from "../quetes/QuetesProvider";
 import { useSucces } from "../succes/SuccesProvider";
+import { useWindowDimensions } from "react-native";
+
 import { RangeePastilles } from "./accueil/PastillesStats";
 
 function useCartes() {
@@ -20,7 +22,7 @@ function useCartes() {
   );
 }
 
-// Chiffres de la page principale (PC), en pastilles à la manière d'Hémicycle : petit logo
+// Chiffres de la page principale, en pastilles (plus petites sur téléphone) à la manière d'Hémicycle : petit logo
 // en couleur, chiffre et intitulé.
 export function StatsPrincipales() {
   const { quetes, succes: listeSucces } = donnees();
@@ -34,15 +36,22 @@ export function StatsPrincipales() {
     estTerminee(suivi, q, maintenant),
   ).length;
 
+  const petites = useWindowDimensions().width < 640;
   return (
     <RangeePastilles
+      petites={petites}
       chiffres={[
-        {
-          icone: "booster",
-          valeur: illimite ? "∞" : disponibles,
-          titre: "Boosters",
-          or: true,
-        },
+        // Sur téléphone, le nombre de boosters est déjà dans l'étiquette dorée sous le sachet.
+        ...(petites
+          ? []
+          : [
+              {
+                icone: "booster" as const,
+                valeur: illimite ? "∞" : disponibles,
+                titre: "Boosters",
+                or: true,
+              },
+            ]),
         {
           icone: "cartes",
           valeur: cartesDifferentes,
