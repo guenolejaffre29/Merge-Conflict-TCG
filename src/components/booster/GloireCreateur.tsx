@@ -140,9 +140,12 @@ function Couronne({ v, largeur, diagonale }: { v: ValeursGloire; largeur: number
         style={[
           styles.halo,
           {
-            width: largeur * 1.5,
-            height: largeur * 1.5,
-            borderRadius: largeur * 0.75,
+            // Caché derrière la carte, seule sa lueur dépasse : une vue vide avec une ombre laissait
+            // voir un disque sombre (le voile) autour de la carte.
+            width: largeur * 0.9,
+            height: largeur * 1.25,
+            borderRadius: largeur * 0.1,
+            backgroundColor: 'rgba(255,214,120,0.45)',
             boxShadow: `0px 0px ${largeur * 0.6}px ${largeur * 0.2}px rgba(255,214,120,0.45)`,
           },
         ]}
