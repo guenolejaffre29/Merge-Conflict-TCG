@@ -150,6 +150,9 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
           pointerEvents="none"
           style={[
             styles.ombre,
+            // Sur le web, calque à part : son fondu à la déchirure ne fait pas repeindre tout le sachet
+            // (sur téléphone, ce grand flou repeint à chaque image laissait des trous à l'écran).
+            web ? ({ willChange: 'opacity' } as object) : null,
             {
               top: 12 * f,
               bottom: 12 * f,
