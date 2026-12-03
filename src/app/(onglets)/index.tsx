@@ -119,15 +119,6 @@ export default function Boosters() {
       <StatsPrincipales />
 
       <View style={styles.entete}>
-        <View style={styles.ornement}>
-          <Filet sens="gauche" largeur={telephone ? 24 : 120} />
-          <Text style={styles.losange}>◆</Text>
-          <Text style={[styles.surtitre, telephone && styles.surtitreTelephone]}>
-            Booster de la rentrée · {boosters.cartes_par_booster} cartes
-          </Text>
-          <Text style={styles.losange}>◆</Text>
-          <Filet sens="droite" largeur={telephone ? 24 : 120} />
-        </View>
         {charge && disponibles > 0 ? (
           <Text style={[styles.appel, telephone && styles.appelTelephone]}>
             Touche le <Text style={styles.appelOr}>sachet</Text> pour l’ouvrir
@@ -297,15 +288,6 @@ function ListeChances({ chances }: { chances: Chance[] }) {
 // Hauteur du panneau des chances (6 raretés), un peu de marge comprise.
 const HAUTEUR_CHANCES = 370;
 
-// Filet doré qui s'efface vers l'extérieur.
-function Filet({ sens, largeur }: { sens: 'gauche' | 'droite'; largeur: number }) {
-  const teintes =
-    sens === 'gauche'
-      ? (['rgba(216,169,59,0)', 'rgba(216,169,59,0.8)'] as const)
-      : (['rgba(216,169,59,0.8)', 'rgba(216,169,59,0)'] as const);
-  return <LinearGradient colors={teintes} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: largeur, height: 1 }} />;
-}
-
 const styles = StyleSheet.create({
   etiquetteBoosters: {
     alignSelf: 'center',
@@ -364,27 +346,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 4,
-  },
-  ornement: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  losange: {
-    color: couleurs.or,
-    fontSize: 7,
-    fontWeight: '700',
-  },
-  surtitre: {
-    color: couleurs.orClair,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 2.2,
-    textTransform: 'uppercase',
-  },
-  surtitreTelephone: {
-    fontSize: 9,
-    letterSpacing: 1.2,
   },
   appel: {
     color: couleurs.texte,

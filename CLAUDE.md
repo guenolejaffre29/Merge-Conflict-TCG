@@ -112,6 +112,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-03 · `main` · plus de ligne « Booster de la rentrée » sur l'accueil
+- Demande de GornSoup : la ligne d'ornement « ◆ Booster de la rentrée · 5 cartes ◆ » (filets dorés) au-dessus de « Touche le sachet pour l'ouvrir » est retirée, PC et téléphone (`index.tsx`, composant `Filet` et ses styles supprimés). Le titre d'appel monte juste sous les pastilles.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) : rien ne défile, rien ne se chevauche. Captures dans `captures/accueil-sans-rentree/` des fichiers du projet.
+
 ### 2026-12-03 · `main` · chiffres de l'accueil en pastilles avec petits logos
 - Demande de GornSoup (capture d'Hémicycle) : sur PC, les 5 tuiles de l'accueil deviennent des pastilles arrondies (`RangeePastilles` de `src/components/accueil/PastillesStats.tsx`), centrées : petit logo en couleur dessiné en SVG (sachet, cartes en éventail, pile, liste cochée, coupe), chiffre en gras, total plus pâle, intitulé en petites capitales ; Boosters bordée d'or. Choisi parmi 3 propositions (couleur sans intitulé, trait, couleur avec intitulé : la dernière).
 - Puis (GornSoup) les 8 chiffres du Compte (`StatsDuJoueur`) passent aussi en pastilles, alignées à gauche (`aGauche`), avec 6 nouveaux logos (épées, couronne dorée pour Victoires, flamme, cible, calendrier, boîte de deck) ; `Tuiles` est supprimé.
