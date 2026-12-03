@@ -135,7 +135,6 @@ export function TuileStat({
   icone,
   or = false,
   compact = false,
-  petite = false,
   style,
 }: {
   valeur: string | number;
@@ -143,22 +142,19 @@ export function TuileStat({
   icone?: string;
   or?: boolean;
   compact?: boolean;
-  // Encore plus basse que `compact`, chiffre et intitulé côte à côte : chiffres de la page
-  // principale sur téléphone, pour laisser la place au sachet.
-  petite?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={[styles.tuile, compact && styles.tuileCompacte, petite && styles.tuilePetite, or && styles.tuileOr, style]}>
+    <View style={[styles.tuile, compact && styles.tuileCompacte, or && styles.tuileOr, style]}>
       <LinearGradient
         colors={or ? degrades.tuileOr : degrades.tuile}
-        style={[StyleSheet.absoluteFill, { borderRadius: compact || petite ? 9 : 11 }]}
+        style={[StyleSheet.absoluteFill, { borderRadius: compact ? 9 : 11 }]}
         pointerEvents="none"
       />
-      {icone ? <PastilleIcone icone={icone} or={or} taille={petite ? 22 : 34} /> : null}
-      <View style={[styles.tuileTextes, petite && styles.tuileTextesPetite]}>
+      {icone ? <PastilleIcone icone={icone} or={or} taille={34} /> : null}
+      <View style={styles.tuileTextes}>
         <Text
-          style={[styles.tuileValeur, (compact || petite) && styles.tuileValeurCompacte, or && styles.tuileValeurOr]}
+          style={[styles.tuileValeur, compact && styles.tuileValeurCompacte, or && styles.tuileValeurOr]}
           // Jamais de « … » : sur téléphone le chiffre rétrécit pour tenir, sur le web la tuile
           // est assez large ; l'intitulé passe sur deux lignes s'il le faut.
           numberOfLines={Platform.OS === 'web' ? undefined : 1}
@@ -166,7 +162,7 @@ export function TuileStat({
         >
           {valeur}
         </Text>
-        <Text style={[styles.tuileTitre, compact && styles.tuileTitreCompact, petite && styles.tuileTitrePetit, or && styles.tuileTitreOr]}>
+        <Text style={[styles.tuileTitre, compact && styles.tuileTitreCompact, or && styles.tuileTitreOr]}>
           {titre}
         </Text>
       </View>
@@ -465,23 +461,6 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
     paddingRight: 6,
     borderRadius: 10,
-  },
-  tuilePetite: {
-    height: 38,
-    gap: 8,
-    paddingLeft: 8,
-    paddingRight: 8,
-    borderRadius: 10,
-  },
-  tuileTextesPetite: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    flexWrap: 'wrap',
-    columnGap: 6,
-  },
-  tuileTitrePetit: {
-    fontSize: 8,
-    letterSpacing: 0.8,
   },
   tuileOr: {
     borderTopColor: couleurs.orClair,

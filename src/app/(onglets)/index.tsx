@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useBoosters } from '../../boosters/BoostersProvider';
 import { cartesNouvelles } from '../../boosters/ouverture';
@@ -29,6 +29,8 @@ export default function Boosters() {
   // L'ouverture se joue en plein écran (OuvertureBooster) ; ici, le sachet attend.
   const [ouverture, setOuverture] = useState(false);
   const [flotte] = useState(() => new Animated.Value(0));
+  // Téléphone : les chances s'ouvrent dans une fenêtre, au toucher de « Chances d'obtention ».
+  const [chancesOuvertes, setChancesOuvertes] = useState(false);
 
   // Le sachet flotte doucement en attendant qu'on l'ouvre. Sur le web, l'onglet reste dans la page
   // quand on en choisit un autre : ses boucles s'arrêtent alors (elles prenaient un quart du
@@ -45,22 +47,25 @@ export default function Boosters() {
   const cartes: CarteTirable[] = [...personnages, ...sorts].map(({ id, nom }) => ({ id, nom, raretes: raretesDeCarte(id) }));
   const ordreRaretes = boosters.raretes.map((r) => r.nom);
 
-  // Comme dans Figma : sur grand écran, le panneau des chances est à droite du sachet ; sur
-  // téléphone, les chances passent dans une bande qui défile sous le sachet.
+  // Comme dans Figma : sur grand écran, le panneau des chances est à droite du sachet. Sur
+  // téléphone (GornSoup, 2026-12-03), pas de chiffres en haut : le sachet est seul en scène, le
+  // nombre de boosters dans une étiquette dorée dessous, et les chances dans une fenêtre qu'ouvre
+  // « Chances d'obtention », juste au-dessus de la barre d'onglets.
   const telephone = width < 640;
   // Tout tient sans défiler : la scène du sachet prend la place qui reste sous les chiffres.
   const [{ largeur: largeurZone, hauteur: hauteurZone }, setZone] = useState({ largeur: 0, hauteur: 0 });
   // Sur un écran large mais bas (petit PC, fenêtre réduite, zoom du navigateur), le panneau des
   // chances ne tient pas en hauteur : les chances passent alors dans la bande, comme sur téléphone.
   // La bande prend de la place à la zone, qui reste donc trop basse : pas d'aller-retour.
-  const enBande = telephone || (hauteurZone > 0 && hauteurZone < HAUTEUR_CHANCES);
+  const enBande = !telephone && hauteurZone > 0 && hauteurZone < HAUTEUR_CHANCES;
+  const sansPanneau = telephone || enBande;
   // La scène ne dépasse jamais sa zone (sinon elle passe sur le titre et sous la barre d'onglets).
   const tailleScene = Math.max(
     80,
     Math.min(
       560,
       hauteurZone || 400,
-      (largeurZone || width) - (enBande ? 0 : LARGEUR_CHANCES + 24),
+      (largeurZone || width) - (sansPanneau ? 0 : LARGEUR_CHANCES + 24),
     ),
   );
   const largeurPaquet = tailleScene * PART_DU_SACHET;
@@ -111,7 +116,7 @@ export default function Boosters() {
 
   return (
     <EcranDefilant remplir gap={telephone ? 12 : 18}>
-      <StatsPrincipales />
+      {telephone ? null : <StatsPrincipales />}
 
       <View style={styles.entete}>
         <View style={styles.ornement}>
@@ -134,12 +139,12 @@ export default function Boosters() {
 
       {/* Le sachet en scène et, sur grand écran, le panneau des chances à côté. */}
       <View
-        style={[styles.place, enBande && styles.placeTelephone]}
+        style={[styles.place, sansPanneau && styles.placeTelephone]}
         onLayout={(e) => setZone({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
       >
         <View style={styles.zone}>
           <SceneBooster taille={tailleScene}>{sachet}</SceneBooster>
-          {enBande ? null : (
+          {sansPanneau ? null : (
             <Panneau style={styles.panneauChances}>
               <View style={styles.chancesTitre}>
                 <Surtitre>Chances par carte</Surtitre>
@@ -150,35 +155,50 @@ export default function Boosters() {
                   style={styles.chancesFilet}
                 />
               </View>
-              {chances.map((r) => {
-                const or = styleRarete(r.nom).or;
-                const teintes = gemme(r.nom).couleurs;
-                return (
-                  <View key={r.nom} style={styles.ligne}>
-                    <View style={styles.ligneTete}>
-                      <Gemme rarete={r.nom} />
-                      <Text style={[styles.ligneNom, or && styles.or]} numberOfLines={1}>
-                        {r.nom}
-                      </Text>
-                      <Text style={styles.ligneDerniere}>{fleche(r)} {r.chance_derniere_carte} %</Text>
-                      <Text style={[styles.ligneValeur, or && styles.or]}>{r.chance} %</Text>
-                    </View>
-                    <View style={styles.jauge}>
-                      <LinearGradient
-                        colors={[`${teintes[1]}99`, teintes[0]]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 0 }}
-                        style={[styles.jaugeRemplie, { width: `${Math.max(3, r.chance)}%` }]}
-                      />
-                    </View>
-                  </View>
-                );
-              })}
-              <Text style={styles.legende}>↑ ↓ : chances de la dernière carte, la plus rare du booster.</Text>
+              <ListeChances chances={chances} />
             </Panneau>
           )}
         </View>
       </View>
+
+      {telephone ? (
+        <>
+          <View style={styles.etiquetteBoosters}>
+            <LinearGradient colors={degrades.tuileOr} style={[StyleSheet.absoluteFill, styles.etiquetteFond]} />
+            <Text style={styles.etiquetteTexte}>
+              ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => setChancesOuvertes(true)}
+            accessibilityRole="button"
+            style={styles.lienChances}
+          >
+            <Text style={styles.lienChancesTexte}>Chances d’obtention ▴</Text>
+          </Pressable>
+          <Modal visible={chancesOuvertes} transparent animationType="fade" onRequestClose={() => setChancesOuvertes(false)}>
+            <Pressable style={styles.voile} onPress={() => setChancesOuvertes(false)}>
+              <Pressable onPress={() => {}} style={styles.fenetreChances}>
+                <Panneau>
+                  <View style={styles.chancesTitre}>
+                    <Surtitre>Chances par carte</Surtitre>
+                    <LinearGradient
+                      colors={['rgba(216,169,59,0.7)', 'rgba(216,169,59,0)']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.chancesFilet}
+                    />
+                  </View>
+                  <ListeChances chances={chances} />
+                  <Pressable onPress={() => setChancesOuvertes(false)} accessibilityRole="button" style={styles.fermer}>
+                    <Text style={styles.lienChancesTexte}>Fermer</Text>
+                  </Pressable>
+                </Panneau>
+              </Pressable>
+            </Pressable>
+          </Modal>
+        </>
+      ) : null}
 
       {enBande ? (
         <View style={styles.bande}>
@@ -238,6 +258,42 @@ function fleche(r: { chance: number; chance_derniere_carte: number }) {
   return r.chance_derniere_carte < r.chance ? '↓' : '↑';
 }
 
+type Chance = ReturnType<typeof chancesAffichees>[number];
+
+// Lignes des chances (rareté, chances de la dernière carte, chances d'une carte, jauge) et leur
+// légende : panneau à droite du sachet sur PC, fenêtre « Chances d'obtention » sur téléphone.
+function ListeChances({ chances }: { chances: Chance[] }) {
+  return (
+    <>
+      {chances.map((r) => {
+        const or = styleRarete(r.nom).or;
+        const teintes = gemme(r.nom).couleurs;
+        return (
+          <View key={r.nom} style={styles.ligne}>
+            <View style={styles.ligneTete}>
+              <Gemme rarete={r.nom} />
+              <Text style={[styles.ligneNom, or && styles.or]} numberOfLines={1}>
+                {r.nom}
+              </Text>
+              <Text style={styles.ligneDerniere}>{fleche(r)} {r.chance_derniere_carte} %</Text>
+              <Text style={[styles.ligneValeur, or && styles.or]}>{r.chance} %</Text>
+            </View>
+            <View style={styles.jauge}>
+              <LinearGradient
+                colors={[`${teintes[1]}99`, teintes[0]]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={[styles.jaugeRemplie, { width: `${Math.max(3, r.chance)}%` }]}
+              />
+            </View>
+          </View>
+        );
+      })}
+      <Text style={styles.legende}>↑ ↓ : chances de la dernière carte, la plus rare du booster.</Text>
+    </>
+  );
+}
+
 // Hauteur du panneau des chances (6 raretés), un peu de marge comprise.
 const HAUTEUR_CHANCES = 370;
 
@@ -251,6 +307,59 @@ function Filet({ sens, largeur }: { sens: 'gauche' | 'droite'; largeur: number }
 }
 
 const styles = StyleSheet.create({
+  etiquetteBoosters: {
+    alignSelf: 'center',
+    marginTop: -4,
+    paddingHorizontal: 18,
+    paddingVertical: 7,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: couleurs.or,
+    overflow: 'hidden',
+    boxShadow: '0px 6px 16px rgba(0,0,0,0.45), 0px 0px 14px rgba(216,169,59,0.35)',
+  },
+  etiquetteFond: {
+    borderRadius: 999,
+  },
+  etiquetteTexte: {
+    color: couleurs.orClair,
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+  },
+  lienChances: {
+    alignSelf: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  lienChancesTexte: {
+    color: couleurs.orClair,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textDecorationLine: 'underline',
+  },
+  voile: {
+    flex: 1,
+    backgroundColor: 'rgba(8,3,14,0.72)',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  // Fenêtre opaque : on ne voit pas le sachet au travers (GornSoup).
+  fenetreChances: {
+    width: '100%',
+    maxWidth: 420,
+    alignSelf: 'center',
+    borderRadius: 16,
+    backgroundColor: couleurs.nuit,
+  },
+  fermer: {
+    alignSelf: 'center',
+    marginTop: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
   entete: {
     alignItems: 'center',
     gap: 6,

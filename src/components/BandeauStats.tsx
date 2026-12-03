@@ -41,7 +41,6 @@ export function StatsPrincipales() {
   const terminees = actives.filter((q) =>
     estTerminee(suivi, q, maintenant),
   ).length;
-  const telephone = useWindowDimensions().width < 640;
 
   return (
     <Tuiles
@@ -69,7 +68,6 @@ export function StatsPrincipales() {
           icone: "♛",
         },
       ]}
-      colonnes={telephone ? 2 : undefined}
     />
   );
 }
@@ -113,37 +111,33 @@ export function StatsDuJoueur() {
   );
 }
 
-// Page principale : 5 tuiles sur une ligne sur grand écran (elles se partagent la largeur, et
-// passent à la ligne sous 132 px chacune), 2 par ligne sur téléphone (Boosters seule en haut sur
-// toute la largeur, puis 2 × 2) ; aucun texte coupé, les intitulés longs passent sur deux lignes ;
+// Page principale (PC seulement, le téléphone n'a pas de chiffres) : 5 tuiles sur une ligne
+// (elles se partagent la largeur, et passent à la ligne sous 132 px chacune) ; aucun texte
+// coupé, les intitulés longs passent sur deux lignes ;
 // 8 tuiles : 4 par ligne sur grand écran, 2 par ligne sur téléphone.
 function Tuiles({
   tuiles,
-  colonnes,
 }: {
   tuiles: Tuile[];
-  // Nombre de tuiles par ligne imposé (grille), sinon choisi d'après leur nombre.
-  colonnes?: number;
 }) {
   const { width } = useWindowDimensions();
   const telephone = width < 640;
   const parLigne =
-    colonnes ?? (tuiles.length % 4 === 0
+    tuiles.length % 4 === 0
       ? telephone
         ? 2
         : 4
       : telephone
         ? 3
-        : tuiles.length);
+        : tuiles.length;
   return (
     <View
       style={[
         styles.tuiles,
-        telephone && colonnes !== undefined && styles.tuilesSerrees,
         tuiles.length === 5 && width >= 1100 && styles.tuilesLarges,
       ]}
     >
-      {tuiles.map((t, i) => (
+      {tuiles.map((t) => (
         <TuileStat
           key={t.titre}
           valeur={t.valeur}
@@ -151,17 +145,11 @@ function Tuiles({
           icone={t.icone}
           or={t.or}
           compact={telephone && parLigne === 3}
-          petite={telephone && colonnes !== undefined}
           style={[
             styles.tuile,
             parLigne === tuiles.length
               ? styles.tuileSurUneLigne
               : { flexBasis: `${Math.floor(100 / parLigne) - 4}%` },
-            // Grille au nombre impair (5 tuiles sur 2 colonnes) : la première (Boosters) prend
-            // toute la largeur en haut, les autres font du 2 × 2 en dessous.
-            colonnes !== undefined &&
-              i === 0 &&
-              tuiles.length % parLigne === 1 && { flexBasis: "100%" },
           ]}
         />
       ))}
@@ -175,10 +163,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     columnGap: 12,
     rowGap: 12,
-  },
-  tuilesSerrees: {
-    columnGap: 8,
-    rowGap: 8,
   },
   // Sur un grand écran, les 5 chiffres de la page principale débordent un peu de la colonne (Figma).
   tuilesLarges: {
