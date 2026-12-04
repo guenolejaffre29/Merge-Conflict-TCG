@@ -1,6 +1,7 @@
 // Petits dessins vectoriels partagés par les cartes et le booster.
 
-import { useId } from 'react';
+import { createElement, useId } from 'react';
+import { Platform } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
 
 const CHEMIN_COEUR =
@@ -171,6 +172,7 @@ export function Rayons({ taille, couleur, nombre = 16, opacite = 0.14 }: {
   nombre?: number;
   opacite?: number;
 }) {
+  if (Platform.OS === 'web') return <RayonsCanevas taille={taille} couleur={couleur} nombre={nombre} opacite={opacite} />;
   const r = taille / 2;
   const angle = Math.PI / nombre;
   const chemins = Array.from({ length: nombre }, (_, i) => {
@@ -186,4 +188,41 @@ export function Rayons({ taille, couleur, nombre = 16, opacite = 0.14 }: {
       <Path d={chemins.join(' ')} fill={couleur} />
     </Svg>
   );
+}
+
+// Sur le web, les rayons sont peints dans un petit canevas que la carte graphique étire. En SVG,
+// Chrome peignait le calque qui tourne à la pleine définition de l'écran : sur un téléphone très
+// dense (3,75 px réels par px), 3 400 × 3 400 px, soit 45 Mo de mémoire graphique pour un seul
+// calque (environ 170 Mo pour la couronne des cartes Créateur). Au-delà de son budget (128 Mo
+// conseillés, 256 au plus), Chrome laissait des morceaux d'écran sans les peindre : bas de la carte,
+// texte et bouton qui disparaissaient une image sur deux (mesuré sur le téléphone de GornSoup).
+// Les rayons sont flous et transparents : 512 px de côté suffisent, l'image reste la même.
+const COTE_CANEVAS = 512;
+
+function RayonsCanevas({ taille, couleur, nombre, opacite }: { taille: number; couleur: string; nombre: number; opacite: number }) {
+  // Peint au montage, et de nouveau si la couleur ou le nombre de rayons change.
+  const peindre = (canevas: HTMLCanvasElement | null) => {
+    const c = canevas?.getContext('2d');
+    if (!c) return;
+    const r = COTE_CANEVAS / 2;
+    const angle = Math.PI / nombre;
+    c.clearRect(0, 0, COTE_CANEVAS, COTE_CANEVAS);
+    c.globalAlpha = opacite;
+    c.fillStyle = couleur;
+    c.beginPath();
+    for (let i = 0; i < nombre; i++) {
+      const a = (i * 2 * Math.PI) / nombre;
+      c.moveTo(r, r);
+      c.lineTo(r + r * Math.cos(a - angle / 2), r + r * Math.sin(a - angle / 2));
+      c.lineTo(r + r * Math.cos(a + angle / 2), r + r * Math.sin(a + angle / 2));
+      c.closePath();
+    }
+    c.fill();
+  };
+  return createElement('canvas', {
+    ref: peindre,
+    width: COTE_CANEVAS,
+    height: COTE_CANEVAS,
+    style: { width: taille, height: taille, display: 'block' },
+  });
 }

@@ -977,6 +977,9 @@ const CarteDePile = memo(function CarteDePile({
         styles.absoluCoin,
         styles.sansSelection,
         SANS_GESTE_NAVIGATEUR,
+        // Calque à part : quand la carte grandit en remontant dans la pile (ou qu'on la soulève),
+        // la carte graphique l'agrandit sans que Chrome la repeigne à chaque image.
+        CALQUE_A_PART,
         enVol && styles.sansToucher,
         {
           transform: [
