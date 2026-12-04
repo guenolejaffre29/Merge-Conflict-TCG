@@ -1,4 +1,5 @@
 import { avecModifs, donnees, donneesDuJeu, ModifCarte, utiliserModifs } from '..';
+import { CARTES_RETIREES } from '../cartesRetirees';
 
 const jeu = donneesDuJeu();
 const kamp = jeu.personnages.find((p) => p.id === 'kamp')!;
@@ -59,5 +60,20 @@ describe('cartes modifiées en ligne', () => {
     utiliserModifs([{ id: 'kamp', genre: 'personnage', carte: { ...kamp, nom: 'Kamp modifié' } }]);
     expect(donnees().personnages.find((p) => p.id === 'kamp')!.nom).toBe('Kamp modifié');
     expect(donneesDuJeu().personnages.find((p) => p.id === 'kamp')!.nom).toBe('Kamp');
+  });
+});
+
+describe('cartes retirées du jeu', () => {
+  it('ne reviennent pas par une carte modifiée en ligne', () => {
+    const carte = { id: 'tuffigo', nom: 'Tuffigo', vie: 3, attaque: 2, effet: null, raretes: ['Commune'], description: null };
+    const bilan = avecModifs([{ id: 'tuffigo', genre: 'personnage', carte }])!;
+    expect(bilan.retenues).toEqual([]);
+    expect(bilan.rejetees[0].id).toBe('tuffigo');
+    expect(bilan.donnees.personnages.some((p) => p.id === 'tuffigo')).toBe(false);
+  });
+
+  it('ne sont plus dans data/cartes/', () => {
+    const ids = [...donneesDuJeu().personnages, ...donneesDuJeu().sorts].map((c) => c.id);
+    for (const id of CARTES_RETIREES) expect(ids).not.toContain(id);
   });
 });

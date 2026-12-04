@@ -2,6 +2,8 @@
 // pour tous les personnages, puisque la plupart n'ont pas encore leurs valeurs).
 import { aleatoireAvecGraine } from '../../boosters/tirage';
 import { donnees } from '../../donnees';
+import type { RegleEffet } from '../../donnees/effets';
+import type { Personnage } from '../../donnees/types';
 import { carteParUid } from '../libelles';
 import { Action, actionsPossibles, CarteEnJeu, creerPartie, jouer, joueurAEtat, Partie, reglesDeBase } from '../partie';
 import { construirePlateau, CotePlateau } from '../plateauDeTest';
@@ -9,7 +11,27 @@ import { construirePlateau, CotePlateau } from '../plateauDeTest';
 // Règles de base : les nouveautés (calendrier, heures sup…) ont leurs propres tests.
 const { personnages, sorts, regles: reglesDuJeu } = donnees();
 const regles = reglesDeBase(reglesDuJeu);
-const catalogue = { personnages: personnages.map((p) => ({ ...p, vie: 3, attaque: 2 })), sorts };
+// Effets qui ne sont plus portés par aucune carte du jeu depuis le retrait de 8 cartes
+// (2026-12-04) : des cartes d'essai les gardent testés, pour l'éditeur de cartes.
+const essai = (id: string, nom: string, regle: RegleEffet): Personnage => ({
+  id,
+  nom,
+  description: null,
+  raretes: ['Commune'],
+  vie: 3,
+  attaque: 2,
+  effet: { nom, texte: nom, regle },
+});
+const CARTES_D_ESSAI: Personnage[] = [
+  essai('essai-endormir', 'Endormir', { type: 'endormir', tours: 2, cible: 'carte_adverse' }),
+  essai('essai-degats', 'Dégâts', { type: 'degats', valeur: 2, cible: 'carte_adverse' }),
+  essai('essai-tuer-puis-meurt', 'Tuer puis mourir', { type: 'tuer', cible: 'carte_adverse', puis_meurt: true }),
+  essai('essai-retour-main', 'Retour en main', { type: 'retour_main', cible: 'carte_alliee_profs' }),
+  essai('essai-copier', 'Copier', { type: 'copier', cible: 'carte_adverse' }),
+  essai('essai-tuer-au-hasard', 'Tuer au hasard', { type: 'tuer', cible: 'carte_adverse_au_hasard' }),
+  essai('essai-voir-main', 'Voir la main', { type: 'voir_main' }),
+];
+const catalogue = { personnages: [...personnages.map((p) => ({ ...p, vie: 3, attaque: 2 })), ...CARTES_D_ESSAI], sorts };
 
 function plateau(soi: CotePlateau, adverse: CotePlateau = {}): Partie {
   return construirePlateau(catalogue, regles, { pioche: ['kamp', 'staddon'], ...soi }, { pioche: ['kamp'], ...adverse });
@@ -76,8 +98,8 @@ describe('règles générales des effets', () => {
   });
 
   it('les états posés par une carte s’arrêtent quand elle part au licenciement', () => {
-    let partie = plateau({ classe: ['le-sommier', 'staddon'] }, { classe: ['kamp'] });
-    partie = effet(partie, 'le-sommier', carte(partie, 1, 'kamp'));
+    let partie = plateau({ classe: ['essai-endormir', 'staddon'] }, { classe: ['kamp'] });
+    partie = effet(partie, 'essai-endormir', carte(partie, 1, 'kamp'));
     expect(carte(partie, 1, 'kamp').etats).toHaveLength(1);
     partie.joueurs[0].salleDeClasse[0]!.vie = 0;
     partie = reussir(partie, { type: 'piocher' });
@@ -151,11 +173,11 @@ describe('effets des personnages', () => {
     expect([carte(partie, 0, 'le-sommer').attaque, carte(partie, 0, 'tonin').attaque]).toEqual([2, 2]);
   });
 
-  it('Le Sommier endort une carte adverse pendant 2 de ses tours', () => {
-    let partie = plateau({ classe: ['le-sommier'] }, { classe: ['tonin'] });
+  it('endormir : une carte adverse dort pendant 2 de ses tours', () => {
+    let partie = plateau({ classe: ['essai-endormir'] }, { classe: ['tonin'] });
     const tonin = carte(partie, 1, 'tonin').uid;
-    const attaque = (p: Partie) => jouer(p, { type: 'attaquer', carte: tonin, cible: carte(p, 0, 'le-sommier').uid });
-    partie = finirTour(effet(partie, 'le-sommier', carte(partie, 1, 'tonin')));
+    const attaque = (p: Partie) => jouer(p, { type: 'attaquer', carte: tonin, cible: carte(p, 0, 'essai-endormir').uid });
+    partie = finirTour(effet(partie, 'essai-endormir', carte(partie, 1, 'tonin')));
     expect(attaque(partie)).toMatchObject({ ok: false });
     partie = finirTour(finirTour(partie));
     expect(attaque(partie)).toMatchObject({ ok: false });
@@ -163,9 +185,9 @@ describe('effets des personnages', () => {
     expect(attaque(partie)).toMatchObject({ ok: true });
   });
 
-  it('Le Sommier : la carte endormie se réveille si on l’attaque', () => {
-    let partie = plateau({ classe: ['le-sommier', 'staddon'] }, { classe: ['tonin'] });
-    partie = effet(partie, 'le-sommier', carte(partie, 1, 'tonin'));
+  it('endormir : la carte endormie se réveille si on l’attaque', () => {
+    let partie = plateau({ classe: ['essai-endormir', 'staddon'] }, { classe: ['tonin'] });
+    partie = effet(partie, 'essai-endormir', carte(partie, 1, 'tonin'));
     partie = reussir(partie, { type: 'attaquer', carte: carte(partie, 0, 'staddon').uid, cible: carte(partie, 1, 'tonin').uid });
     partie = finirTour(partie);
     expect(jouer(partie, { type: 'attaquer', carte: carte(partie, 1, 'tonin').uid, cible: carte(partie, 0, 'staddon').uid })).toMatchObject({
@@ -306,17 +328,17 @@ describe('effets des personnages', () => {
     expect(effet(plateau({ classe: ['kerballec'] }), 'kerballec').joueurs[0].main).toHaveLength(2);
   });
 
-  it('Tuffigo : -2 de vie à une carte adverse', () => {
-    let partie = plateau({ classe: ['tuffigo'] }, { profs: ['kamp'] });
-    partie = effet(partie, 'tuffigo', carte(partie, 1, 'kamp'));
+  it('dégâts : -2 de vie à une carte adverse', () => {
+    let partie = plateau({ classe: ['essai-degats'] }, { profs: ['kamp'] });
+    partie = effet(partie, 'essai-degats', carte(partie, 1, 'kamp'));
     expect(carte(partie, 1, 'kamp').vie).toBe(1);
   });
 
-  it('Tuffigo en arrêt tue une carte adverse puis part au licenciement', () => {
-    let partie = plateau({ classe: ['tuffigo-en-arret'] }, { classe: ['kamp'] });
-    partie = effet(partie, 'tuffigo-en-arret', carte(partie, 1, 'kamp'));
+  it('tuer puis mourir : tue une carte adverse puis part au licenciement', () => {
+    let partie = plateau({ classe: ['essai-tuer-puis-meurt'] }, { classe: ['kamp'] });
+    partie = effet(partie, 'essai-tuer-puis-meurt', carte(partie, 1, 'kamp'));
     expect(partie.joueurs[1].licenciement.map((c) => c.idCarte)).toEqual(['kamp']);
-    expect(partie.joueurs[0].licenciement.map((c) => c.idCarte)).toEqual(['tuffigo-en-arret']);
+    expect(partie.joueurs[0].licenciement.map((c) => c.idCarte)).toEqual(['essai-tuer-puis-meurt']);
   });
 
   it('Raut rapproche de 15 la moyenne du joueur choisi, de la moitié de l’écart arrondie à l’inférieur', () => {
@@ -342,9 +364,9 @@ describe('effets des personnages', () => {
     expect(partie.joueurs[1].salleDeClasse.filter(Boolean).map((c) => c!.attaque)).toEqual([1, 1]);
   });
 
-  it('Lemonnier ramène une carte de la salle des profs dans la main', () => {
-    let partie = plateau({ classe: ['lemonnier'], profs: ['kamp'] });
-    partie = effet(partie, 'lemonnier', carte(partie, 0, 'kamp'));
+  it('retour en main : ramène une carte de la salle des profs dans la main', () => {
+    let partie = plateau({ classe: ['essai-retour-main'], profs: ['kamp'] });
+    partie = effet(partie, 'essai-retour-main', carte(partie, 0, 'kamp'));
     expect(partie.joueurs[0].main.map((c) => c.idCarte)).toEqual(['kamp']);
   });
 
@@ -370,9 +392,9 @@ describe('effets des personnages', () => {
     expect(actionsPossibles(partie).some((a) => a.type === 'attaquer')).toBe(false);
   });
 
-  it('Samuel copie une carte adverse dans sa salle des profs', () => {
-    let partie = plateau({ classe: ['samuel'] }, { classe: ['kamp'] });
-    partie = effet(partie, 'samuel', carte(partie, 1, 'kamp'));
+  it('copier : copie une carte adverse dans sa salle des profs', () => {
+    let partie = plateau({ classe: ['essai-copier'] }, { classe: ['kamp'] });
+    partie = effet(partie, 'essai-copier', carte(partie, 1, 'kamp'));
     expect(partie.joueurs[0].salleDesProfs.map((c) => c.idCarte)).toEqual(['kamp']);
   });
 
@@ -382,8 +404,8 @@ describe('effets des personnages', () => {
     expect(partie.joueurs[1].salleDeClasse.filter(Boolean).map((c) => c!.idCarte)).toEqual(['kamp', 'tonin']);
   });
 
-  it('Raut en CDI licencie une carte adverse au hasard', () => {
-    const partie = effet(plateau({ classe: ['raut-en-cdi'] }, { classe: ['kamp', 'tonin'], profs: ['godin'] }), 'raut-en-cdi');
+  it('tuer au hasard : licencie une carte adverse au hasard', () => {
+    const partie = effet(plateau({ classe: ['essai-tuer-au-hasard'] }, { classe: ['kamp', 'tonin'], profs: ['godin'] }), 'essai-tuer-au-hasard');
     expect(partie.joueurs[1].licenciement).toHaveLength(1);
   });
 
@@ -392,9 +414,9 @@ describe('effets des personnages', () => {
     expect(partie.actionsRestantes).toBe(regles.actions_par_tour - 1);
   });
 
-  it('Reda montre la main adverse pendant ce tour', () => {
-    let partie = plateau({ classe: ['reda'] }, { main: ['kamp', 'alternance'] });
-    partie = effet(partie, 'reda');
+  it('voir la main : montre la main adverse pendant ce tour', () => {
+    let partie = plateau({ classe: ['essai-voir-main'] }, { main: ['kamp', 'alternance'] });
+    partie = effet(partie, 'essai-voir-main');
     expect(partie.journal).toContain('Main du joueur 2 : Kamp, Alternance.');
     expect(joueurAEtat(partie, partie.joueurs[0], 'main_adverse_visible')).toBe(true);
     partie = finirTour(partie);

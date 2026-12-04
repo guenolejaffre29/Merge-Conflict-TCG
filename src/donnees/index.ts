@@ -10,6 +10,7 @@ import reglesJson from '../../data/regles.json';
 import succesJson from '../../data/succes.json';
 import tutorielJson from '../../data/tutoriel.json';
 import { DEFI_PAR_DEFAUT, validerDefi } from './defi';
+import { estRetiree } from './cartesRetirees';
 import { validerQuetes } from './quetes';
 import { validerSucces } from './succes';
 import { TUTORIEL_VIDE, validerTutoriel } from './tutoriel';
@@ -165,6 +166,10 @@ export function avecModifs(modifs: ModifCarte[]): BilanModifs | null {
     const carte = modif.carte as { id?: unknown } | null;
     if (typeof carte !== 'object' || carte === null || carte.id !== modif.id) {
       rejetees.push({ id: modif.id, erreurs: [`La carte "${modif.id}" n'a pas le bon identifiant.`] });
+      continue;
+    }
+    if (estRetiree(modif.id)) {
+      rejetees.push({ id: modif.id, erreurs: [`La carte "${modif.id}" a été retirée du jeu.`] });
       continue;
     }
     const essai: Sources =

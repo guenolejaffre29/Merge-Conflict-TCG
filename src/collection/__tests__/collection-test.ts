@@ -139,3 +139,11 @@ describe('compterVersions', () => {
     expect(compterVersions({}, ['kamp'], (id) => raretes[id])).toEqual({ possedees: 0, total: 3 });
   });
 });
+
+describe('cartes retirées du jeu', () => {
+  it('sont ignorées à la relecture et jamais ajoutées', () => {
+    const lue = lireCollection({ kamp: { Commune: 2 }, tuffigo: { 'Full Art': 1 }, reda: { Secrète: 1 } });
+    expect(lue).toEqual({ kamp: { Commune: 2 } });
+    expect(ajouterCartes(COLLECTION_VIDE, [{ carte: { id: 'samuel' }, rarete: 'Secrète' }])).toEqual({});
+  });
+});

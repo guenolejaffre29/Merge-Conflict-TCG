@@ -78,6 +78,10 @@ Exemple, Edward Torvalds :
 }
 ```
 
+## Cartes retirées
+
+Tuffigo, Tuffigo en arrêt, Lemonnier, Ndreveloarisoa, Le Sommier, Raut en CDI, Reda et Samuel ont été retirées du jeu le 2026-12-04. Leurs types d'effet (`degats`, `tuer` avec `puis_meurt` ou `carte_adverse_au_hasard`, `retour_main`, `endormir`, `copier`, `voir_main`) restent dans le moteur et dans l'éditeur de cartes, testés avec des cartes d'essai (`src/combat/__tests__/effets-test.ts`).
+
 ## Interprétations provisoires
 
 Le texte de certaines cartes laisse un choix. En attendant une décision, voici ce qui est programmé :
@@ -85,27 +89,23 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 - **Kamp** : la carte adverse visée en salle de classe échange sa place avec la première carte de la salle des profs adverse ; si cette salle est vide, elle y retourne et laisse sa place vide.
 - **Baudont** : une de ses cartes, dans n'importe quelle salle, change de salle (voir `echanger`). Depuis la salle des profs, elle prend la première place libre, sinon elle échange sa place avec la première carte de la salle de classe.
 - **Le Sommer** : +2 d'attaque, pour de bon, à ses cartes isolées (sans voisine) de la salle de classe au moment où l'effet est joué.
-- **Le Sommier** : la carte est endormie pendant 2 tours, et se réveille dès qu'elle est attaquée.
 - **Tonin** : vise une carte de la salle de classe adverse.
 - **Tonin Aviateur** : touche aussi ses propres cartes.
 - **Godin** : l'immunité dure jusqu'à la fin du tour adverse.
 - **Maire de ScrumCity** : seule la moitié « retire les malus d'une de nos cartes » est programmée ; « retire les bonus d'une carte adverse » ne l'est pas encore.
-- **Godeux, Samuel** : la copie arrive dans sa propre salle des profs ; l'effet ne se joue pas si elle est pleine.
+- **Godeux** : la copie arrive dans sa propre salle des profs ; l'effet ne se joue pas si elle est pleine.
 - **Roirand** : son attaque de base est un dé à 4 faces (effet permanent `attaque_de`) ; ses bonus d'attaque s'ajoutent au dé.
 - **T-shirt de Roirand** : l'effet tiré ne peut pas être une réaction (Fleurquin, Général Kamp) ; un effet « au choix » prend une option au hasard ; s'il faut viser une carte, elle est tirée au hasard.
-- **Raut en CDI** : la carte licenciée est tirée parmi toutes les cartes posées de l'adversaire (salle de classe et salle des profs).
 - **Lalande DE** : -1 action à l'adversaire à son prochain tour.
 - **Sixteven** : vise une de ses cartes posées.
 - **Raut** : au choix, sa moyenne ou celle de l'adversaire se rapproche de 15 de la moitié de l'écart, arrondie à l'inférieur (de 20 à 18, de 8 à 11, de 16 à 16).
-- **Reda** : la main adverse se voit pendant le tour où l'effet est joué (face visible en haut de l'écran, et écrite dans le journal).
 - **Gaynolé** : la carte désignée est une carte du plateau adverse (salle de classe ou salle des profs) ; si elle part au licenciement, les autres peuvent de nouveau attaquer.
 - **Semestre à l'étranger** : le vol de vie dure tant que la carte reste posée.
 - **Eduroam** : la prochaine attaque adverse coûte 2 actions, même plusieurs tours plus tard ; avec Godin corrige l'évaluation, elle n'en coûte qu'une.
 - **Evenas** : +1 d'attaque à toute la salle des profs, sans limite à 3 cartes.
 - **LA Maître** : le « banc » est la salle de classe.
 - **Lamari** : la carte de la main est tirée au hasard, celle du plateau est choisie.
-- **Tuffigo en arrêt** : tue une carte du plateau adverse (salle de classe ou salle des profs), puis part au licenciement.
-- **Fleurquin** : annule tout l'effet adverse, y compris un « puis meurt » (Tuffigo en arrêt reste posé).
+- **Fleurquin** : annule tout l'effet adverse, y compris un « puis meurt » (la carte reste posée).
 - **Godin corrige l'évaluation** : seulement contre un effet ou un sort (pas contre une attaque) ; -1 sur une perte de moyenne ou d'actions, -2 sur une perte de vie ou d'attaque de chaque carte.
 - **Général Kamp** : réagit aux effets de personnage comme aux sorts qui visent sa salle de classe. Le « lanceur » est la carte qui a utilisé son effet ; pour un sort, toutes les cartes de la salle de classe de celui qui l'a joué. Elles meurent à la première attaque reçue pendant le tour suivant.
 - **Barème révisé** : au choix, +1 action ce tour-ci ou -1 action à l'adversaire à son prochain tour.
@@ -113,4 +113,4 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 
 ## Pas encore programmés
 
-- **Personnages** : Roussas (carte qui se retourne : il faut la vie et l'attaque de chaque face), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou (texte à préciser), C'est trivial (« peut-être une carte sort », à ignorer pour le moment), et ceux dont le document ne donne que le nom de l'effet (Tibermacine, Munoz, Ndreveloarisoa, Merciol, Papa Nours, Lelain).
+- **Personnages** : Roussas (carte qui se retourne : il faut la vie et l'attaque de chaque face), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou (texte à préciser), C'est trivial (« peut-être une carte sort », à ignorer pour le moment), et ceux dont le document ne donne que le nom de l'effet (Tibermacine, Munoz, Merciol, Papa Nours, Lelain).

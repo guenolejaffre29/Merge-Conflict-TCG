@@ -1,6 +1,7 @@
 // Collection du joueur, en logique pure : combien d'exemplaires il possède
 // de chaque carte, dans chaque rareté.
 
+import { estRetiree } from '../donnees/cartesRetirees';
 import { lireMarquee } from './remiseAZero';
 
 // Nombre d'exemplaires par rareté, pour une carte.
@@ -25,10 +26,12 @@ export function nomDeRarete(rarete: string): string {
   return ANCIENS_NOMS_DE_RARETE[rarete] ?? rarete;
 }
 
-// Renvoie une nouvelle collection, sans modifier celle reçue.
+// Renvoie une nouvelle collection, sans modifier celle reçue. Une carte retirée du jeu
+// (cartesRetirees.ts) n'est pas ajoutée.
 export function ajouterCartes(collection: Collection, cartes: CarteObtenue[]): Collection {
   const resultat: Collection = { ...collection };
   for (const { carte, rarete } of cartes) {
+    if (estRetiree(carte.id)) continue;
     const exemplaires = { ...resultat[carte.id] };
     exemplaires[rarete] = (exemplaires[rarete] ?? 0) + 1;
     resultat[carte.id] = exemplaires;
@@ -74,13 +77,14 @@ export function lignesParRarete(
 }
 
 // Relit une collection sauvegardée. Tout ce qui n'a pas la bonne forme est ignoré,
-// pour qu'une sauvegarde abîmée ne bloque pas l'appli.
+// pour qu'une sauvegarde abîmée ne bloque pas l'appli, ainsi que les cartes retirées du jeu.
 export function lireCollection(brut: unknown): Collection {
   if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) {
     return COLLECTION_VIDE;
   }
   const collection: Collection = {};
   for (const [idCarte, exemplaires] of Object.entries(brut)) {
+    if (estRetiree(idCarte)) continue;
     if (typeof exemplaires !== 'object' || exemplaires === null || Array.isArray(exemplaires)) continue;
     const propres: ExemplairesParRarete = {};
     for (const [rarete, n] of Object.entries(exemplaires)) {

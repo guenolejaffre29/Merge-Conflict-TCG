@@ -178,3 +178,11 @@ describe("sauvegarde", () => {
     ).toEqual([{ id: "x", nom: "X", cartes: { ru: 1 } }]);
   });
 });
+
+describe("cartes retirées du jeu", () => {
+  it("sont enlevées des decks sauvegardés", () => {
+    expect(lireDecks([{ id: "d", nom: "Deck", cartes: { kamp: 2, "le-sommier": 1 } }])).toEqual([
+      { id: "d", nom: "Deck", cartes: { kamp: 2 } },
+    ]);
+  });
+});

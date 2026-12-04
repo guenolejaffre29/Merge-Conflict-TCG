@@ -64,7 +64,7 @@ export function numerotation(d: Donnees = donnees()): Numerotation {
   return resultat;
 }
 
-// Texte du pied de carte, sans zéros devant : « 8/37 », « 38/37 », « -1/37 », « S4/33 ».
+// Texte du pied de carte, sans zéros devant : « 8/32 », « 33/32 », « -1/32 », « S4/33 ».
 export function texteNumero(carte: Pick<InfosCarte, 'numeros' | 'total' | 'genre'>, rarete: string): string {
   const n = carte.numeros[rarete] ?? Object.values(carte.numeros)[0];
   const prefixe = carte.genre === 'sort' ? 'S' : '';

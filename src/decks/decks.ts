@@ -3,6 +3,7 @@
 
 import { Collection, nombreExemplaires } from "../collection/collection";
 import { estJouable, Personnage, Regles, Sort } from "../donnees";
+import { estRetiree } from "../donnees/cartesRetirees";
 
 export type Deck = {
   id: string;
@@ -132,7 +133,8 @@ export function erreursDeck(
   return erreurs;
 }
 
-// Relit des decks sauvegardés ; ce qui n'a pas la bonne forme est ignoré.
+// Relit des decks sauvegardés ; ce qui n'a pas la bonne forme est ignoré, ainsi que les cartes
+// retirées du jeu (le deck a alors des cartes en moins et doit être complété).
 export function lireDecks(brut: unknown): Deck[] {
   if (!Array.isArray(brut)) return [];
   return brut.flatMap((deck): Deck[] => {
@@ -147,7 +149,7 @@ export function lireDecks(brut: unknown): Deck[] {
       return [];
     const propres: Record<string, number> = {};
     for (const [idCarte, n] of Object.entries(cartes)) {
-      if (typeof n === "number" && Number.isInteger(n) && n > 0)
+      if (typeof n === "number" && Number.isInteger(n) && n > 0 && !estRetiree(idCarte))
         propres[idCarte] = n;
     }
     return [{ id, nom, cartes: propres }];

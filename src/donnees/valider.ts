@@ -1,6 +1,7 @@
 // Validation des fichiers de data/ : chaque erreur est décrite en français, avec le fichier,
 // la carte et le champ concernés, pour que les données puissent être corrigées sans lire le code.
 
+import { estRetiree } from './cartesRetirees';
 import { estPermanent, type RegleEffet, validerRegle } from './effets';
 import {
   Boosters,
@@ -104,7 +105,9 @@ function validerListe<T>(
     const nom = estTexte(carte.nom) ? `"${carte.nom}"` : `n°${index + 1}`;
     const controle = new Controle(`${fichier}, carte ${nom}`, carte, erreurs);
     if (typeof carte.id !== 'string' || !FORMAT_ID.test(carte.id)) {
-      controle.erreur('id', 'doit être en minuscules, sans accents ni espaces, avec des tirets (par exemple "tuffigo-en-arret")');
+      controle.erreur('id', 'doit être en minuscules, sans accents ni espaces, avec des tirets (par exemple "general-kamp")');
+    } else if (estRetiree(carte.id)) {
+      controle.erreur('id', `"${carte.id}" est une carte retirée du jeu (src/donnees/cartesRetirees.ts) : choisis un autre identifiant, ou enlève-la de cette liste pour la remettre`);
     } else if (ids.has(carte.id)) {
       erreurs.push(`${fichier}, carte ${nom} : l'identifiant "${carte.id}" est déjà utilisé par la carte ${ids.get(carte.id)}.`);
     } else {

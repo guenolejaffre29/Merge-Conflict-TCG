@@ -53,7 +53,7 @@ Règles complètes : [docs/regles.md](docs/regles.md).
 
 ## Les cartes
 
-- **Personnages** : les profs et le personnel (Kamp, Staddon, Tonin et ses variantes, Godin, Tuffigo, Fleurquin, Pham…), avec leurs versions secrètes et les quatre créateurs du jeu.
+- **Personnages** : les profs et le personnel (Kamp, Staddon, Tonin et ses variantes, Godin, Fleurquin, Pham…), avec leurs versions secrètes et les quatre créateurs du jeu.
 - **Sorts** : bonus et malus sur la moyenne, sur les actions, sur ses bancs ou ceux de l'adversaire (Alternance, Lendemain de soirée, Token Claude, Grève de RU, Eduroam…).
 
 Raretés des boosters :

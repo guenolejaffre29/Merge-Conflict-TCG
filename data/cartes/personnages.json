@@ -99,26 +99,6 @@
     "description": "PTSD du web"
   },
   {
-    "id": "le-sommier",
-    "nom": "Le Sommier",
-    "vie": 3,
-    "attaque": 2,
-    "effet": {
-      "nom": "3 h de TD ou 1h30 d’amphi",
-      "texte": "Endort une carte pour 2 tours",
-      "regle": {
-        "type": "endormir",
-        "tours": 2,
-        "cible": "carte_adverse"
-      }
-    },
-    "raretes": [
-      "Alternative",
-      "Alternative Full Art"
-    ],
-    "description": "Le nom parle de lui-même."
-  },
-  {
     "id": "baudont",
     "nom": "Baudont",
     "vie": 5,
@@ -178,23 +158,6 @@
       "Full Art"
     ],
     "description": "On se demande s’il bosse plus que ses étudiants."
-  },
-  {
-    "id": "reda",
-    "nom": "Reda",
-    "vie": 4,
-    "attaque": 2,
-    "effet": {
-      "nom": "Sapin",
-      "texte": "Regardez la main de votre adversaire",
-      "regle": {
-        "type": "voir_main"
-      }
-    },
-    "raretes": [
-      "Secrète"
-    ],
-    "description": "🎄👀"
   },
   {
     "id": "tonin",
@@ -447,46 +410,6 @@
     "description": "Mais on l’aime quand même."
   },
   {
-    "id": "tuffigo",
-    "nom": "Tuffigo",
-    "vie": 3,
-    "attaque": 1,
-    "effet": {
-      "nom": "Mail Flamme",
-      "texte": "Enlève 2 pv à une carte",
-      "regle": {
-        "type": "degats",
-        "valeur": 2,
-        "cible": "carte_adverse"
-      }
-    },
-    "raretes": [
-      "Commune",
-      "Holographique",
-      "Full Art"
-    ],
-    "description": "La communication n’a jamais été son fort."
-  },
-  {
-    "id": "tuffigo-en-arret",
-    "nom": "Tuffigo en arrêt",
-    "vie": 5,
-    "attaque": 0,
-    "effet": {
-      "nom": "BurnOut",
-      "texte": "Attaque n’importe quelle carte du plateau et meurt instantanément",
-      "regle": {
-        "type": "tuer",
-        "cible": "carte_adverse",
-        "puis_meurt": true
-      }
-    },
-    "raretes": [
-      "Secrète"
-    ],
-    "description": "Tu m' vois, tu m' vois plus. Tu m’vois plus, tu m’vois !"
-  },
-  {
     "id": "raut",
     "nom": "Raut",
     "vie": 5,
@@ -516,25 +439,6 @@
       "Full Art"
     ],
     "description": "On a perdu au change."
-  },
-  {
-    "id": "raut-en-cdi",
-    "nom": "Raut en CDI",
-    "vie": 3,
-    "attaque": 0,
-    "effet": {
-      "nom": "De beaux écrans",
-      "texte": "Licencie une carte adverse au hasard",
-      "regle": {
-        "type": "tuer",
-        "cible": "carte_adverse_au_hasard"
-      }
-    },
-    "raretes": [
-      "Alternative",
-      "Alternative Full Art"
-    ],
-    "description": "Si seulement…"
   },
   {
     "id": "tibermacine",
@@ -651,26 +555,6 @@
     "description": "Comment va votre anus ?"
   },
   {
-    "id": "lemonnier",
-    "nom": "Lemonnier",
-    "vie": 4,
-    "attaque": 2,
-    "effet": {
-      "nom": "Désordonné",
-      "texte": "Ramène 1 ou 2 cartes de la salle des profs dans la main",
-      "regle": {
-        "type": "retour_main",
-        "cible": "carte_alliee_profs"
-      }
-    },
-    "raretes": [
-      "Commune",
-      "Holographique",
-      "Full Art"
-    ],
-    "description": "Paumé."
-  },
-  {
     "id": "lemaitre",
     "nom": "Lemaître",
     "vie": 3,
@@ -758,22 +642,6 @@
     "description": "Il nous sauve des partiels."
   },
   {
-    "id": "ndreveloarisoa",
-    "nom": "Ndreveloarisoa",
-    "vie": 5,
-    "attaque": 2,
-    "effet": {
-      "nom": "Bienveillance",
-      "texte": null
-    },
-    "raretes": [
-      "Commune",
-      "Holographique",
-      "Full Art"
-    ],
-    "description": "Un vague souvenir."
-  },
-  {
     "id": "merciol",
     "nom": "Merciol",
     "vie": 6,
@@ -840,24 +708,6 @@
       "Full Art"
     ],
     "description": "Gold sur LOL on sait pas comment."
-  },
-  {
-    "id": "samuel",
-    "nom": "Samuel",
-    "vie": 1,
-    "attaque": 1,
-    "effet": {
-      "nom": "Métamorphose",
-      "texte": "Copie une carte de son adversaire (dans quelles circonstances ?)",
-      "regle": {
-        "type": "copier",
-        "cible": "carte_adverse"
-      }
-    },
-    "raretes": [
-      "Secrète"
-    ],
-    "description": "On les a jamais vu dans la même pièce en même temps."
   },
   {
     "id": "pham",

@@ -2,7 +2,9 @@
 
 ## Personnages
 
-Liste complète : [data/cartes/personnages.json](../data/cartes/personnages.json) (50 cartes), alignée sur la version du 1er octobre 2026 du document de conception.
+Liste complète : [data/cartes/personnages.json](../data/cartes/personnages.json) (43 cartes), alignée sur la version du 1er octobre 2026 du document de conception.
+
+Retirées du jeu le 2026-12-04 (GornSoup), mais gardées dans le Figma : Tuffigo, Tuffigo en arrêt, Lemonnier, Ndreveloarisoa, Le Sommier, Raut en CDI, Reda, Samuel. Leur identifiant reste réservé dans `src/donnees/cartesRetirees.ts` : les exemplaires déjà obtenus disparaissent des collections et des decks à la relecture, et une carte en ligne ou du fichier qui le reprendrait est refusée. Numéros du jeu : « n/32 » (le Figma garde « n/37 »).
 
 Chaque personnage a :
 
@@ -17,9 +19,9 @@ Chaque prof n'existe que dans certaines raretés :
 
 | Raretés | Cartes |
 | --- | --- |
-| Commune, Holographique, Full Art | Les profs « de base » : Kamp, Staddon, Le Sommer, Baudont, Lolive, Tonin, Godin, Naert, Roirand, Bouchelaghem, Kerbellec, Tuffigo, Raut, Tibermacine, Evenas, Fleurquin, Lalande, Lemonnier, Lemaître, Lamari, Munoz, Ndreveloarisoa, Merciol, Le Lain, Quilan, Pham, Roussas |
-| Alternative, Alternative Full Art | Les versions alternatives : Le Sommier, Maire de ScrumCity, Tonin Aviateur, Tonin Conteur, Godeux, Kerballec, Raut en CDI, Lalande DE, Papa Nours, Pham à Chypre |
-| Secrète (toujours Full Art) | Général Kamp, Edward Torvalds, Reda, Tonin DE, T-shirt de Roirand, Tuffigo en arrêt, C'est trivial, LA Maître, Samuel, Le Hockeyeur |
+| Commune, Holographique, Full Art | Les profs « de base » : Kamp, Staddon, Le Sommer, Baudont, Lolive, Tonin, Godin, Naert, Roirand, Bouchelaghem, Kerbellec, Raut, Tibermacine, Evenas, Fleurquin, Lalande, Lemaître, Lamari, Munoz, Merciol, Le Lain, Quilan, Pham, Roussas |
+| Alternative, Alternative Full Art | Les versions alternatives : Maire de ScrumCity, Tonin Aviateur, Tonin Conteur, Godeux, Kerballec, Lalande DE, Papa Nours, Pham à Chypre |
+| Secrète (toujours Full Art) | Général Kamp, Edward Torvalds, Tonin DE, T-shirt de Roirand, C'est trivial, LA Maître, Le Hockeyeur |
 | Créateur (Full Art, plus rare que Secrète) | Les quatre créateurs : Mathis, Etanyahou, Sixteven, Gaynolé |
 
 Une carte secrète est une carte qui n'existe qu'en Secrète ou Créateur.

@@ -21,6 +21,7 @@ import {
 import { CADRAGE_PAR_DEFAUT, IllustrationEnLigne } from '../../cartesEnLigne/illustrations';
 import { ApercuIllustration, useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { avecModifs, CATEGORIES_SORT, Donnees, ModifCarte, raretesDeCarte, TYPES_SORT } from '../../donnees';
+import { CARTES_RETIREES } from '../../donnees/cartesRetirees';
 import type { Personnage, Sort } from '../../donnees/types';
 import { couleurs } from '../../theme/theme';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
@@ -68,7 +69,8 @@ export function FormulaireCarte({
   const large = width >= 760;
 
   const ordre = base.boosters.raretes.map((r) => r.nom);
-  const ids = new Set([...base.personnages, ...base.sorts].map((c) => c.id));
+  // Les identifiants des cartes retirées du jeu restent pris.
+  const ids = new Set([...base.personnages, ...base.sorts].map((c) => c.id).concat([...CARTES_RETIREES]));
   const enLigne = modifs.some((m) => m.id === b.id);
   const dansLeJeu = [...jeu.personnages, ...jeu.sorts].some((c) => c.id === b.id);
   // Une carte pas encore enregistrée prend son identifiant de son nom.

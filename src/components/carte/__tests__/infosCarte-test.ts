@@ -17,7 +17,7 @@ describe('infosCarte', () => {
     expect(infosCarte('mathis')?.raretes).toEqual(['Créateur']);
     expect(infosCarte('kamp')?.secrete).toBe(false);
     expect(infosCarte('kamp')?.raretes).toEqual(['Commune', 'Holographique', 'Full Art']);
-    expect(infosCarte('le-sommier')?.raretes).toEqual(['Alternative', 'Alternative Full Art']);
+    expect(infosCarte('maire-de-scrumcity')?.raretes).toEqual(['Alternative', 'Alternative Full Art']);
     expect(infosCarte(donnees().sorts[0].id)?.raretes).toEqual(donnees().boosters.raretes_des_sorts);
   });
 
@@ -34,18 +34,18 @@ describe('infosCarte', () => {
 });
 
 describe('numéros des cartes', () => {
-  it('suit la numérotation du Figma', () => {
+  it('numérote les cartes du jeu (le Figma garde les 8 cartes retirées le 2026-12-04)', () => {
     const n = (id: string, rarete: string) => texteNumero(infosCarte(id)!, rarete);
-    expect(n('kamp', 'Commune')).toBe('1/37');
-    expect(n('kamp', 'Full Art')).toBe('1/37');
-    expect(n('naert', 'Holographique')).toBe('8/37');
-    expect(n('roussas', 'Full Art')).toBe('27/37');
-    expect(n('le-sommier', 'Alternative')).toBe('28/37');
-    expect(n('pham-a-chypre', 'Alternative Full Art')).toBe('37/37');
-    expect(n('general-kamp', 'Secrète')).toBe('38/37');
-    expect(n('le-hockeyeur', 'Secrète')).toBe('47/37');
-    expect(n('mathis', 'Créateur')).toBe('0/37');
-    expect(n('heteroouieau', 'Créateur')).toBe('-3/37');
+    expect(n('kamp', 'Commune')).toBe('1/32');
+    expect(n('kamp', 'Full Art')).toBe('1/32');
+    expect(n('naert', 'Holographique')).toBe('8/32');
+    expect(n('roussas', 'Full Art')).toBe('24/32');
+    expect(n('maire-de-scrumcity', 'Alternative')).toBe('25/32');
+    expect(n('pham-a-chypre', 'Alternative Full Art')).toBe('32/32');
+    expect(n('general-kamp', 'Secrète')).toBe('33/32');
+    expect(n('le-hockeyeur', 'Secrète')).toBe('39/32');
+    expect(n('mathis', 'Créateur')).toBe('0/32');
+    expect(n('heteroouieau', 'Créateur')).toBe('-3/32');
     expect(n(donnees().sorts[0].id, 'Holographique')).toBe('S1/33');
   });
 });

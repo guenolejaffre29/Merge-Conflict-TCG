@@ -2,6 +2,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, u
 
 import { useCollection } from '../collection/CollectionProvider';
 import { Collection } from '../collection/collection';
+import { estRetiree } from '../donnees/cartesRetirees';
 import { useCompte } from '../enLigne/CompteProvider';
 import {
   accepterDansCollection,
@@ -93,6 +94,8 @@ export function EchangesProvider({ children }: { children: ReactNode }) {
   const accepter = useCallback(
     async (echange: Echange) => {
       if (!aJour) return 'Patiente, ta collection se met à jour.';
+      if (estRetiree(echange.donne.idCarte) || estRetiree(echange.demande.idCarte))
+        return 'Une carte de cet échange a été retirée du jeu : refuse-le.';
       if (!accepterDansCollection(collection, echange)) return 'Tu n’as plus la carte demandée : tu ne peux pas accepter.';
       try {
         if (!(await changerStatut(echange.id, 'proposee', 'acceptee'))) return 'Cet échange a été annulé entre-temps.';
