@@ -226,6 +226,13 @@ export function estReserveeAuxAdmins(idCarte: string): boolean {
   return reservees.has(idCarte);
 }
 
+// Cartes comptées dans les totaux (Collection, accueil, Compte, succès, profil public) et dans la
+// numérotation : toutes sauf celles réservées aux admins (GornSoup, 2026-12-04), qui ne changent
+// donc les chiffres de personne, admins compris.
+export function idsDesCartesComptees(d: Donnees = donnees()): string[] {
+  return [...d.personnages, ...d.sorts].map((c) => c.id).filter((id) => !reservees.has(id));
+}
+
 // Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
 export const RARETES_SECRETES = ['Secrète', 'Créateur'];
 

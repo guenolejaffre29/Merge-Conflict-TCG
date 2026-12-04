@@ -16,7 +16,7 @@ import { infosCarte } from '../../components/carte/infosCarte';
 import { Bouton, EcranDefilant, Gemme, Panneau, PastilleIcone, Surtitre, Texte, Titre } from '../../components/ui';
 import { Vitrine } from '../../components/Vitrine';
 import { useDefi } from '../../defi/DefiProvider';
-import { donnees } from '../../donnees';
+import { donnees, idsDesCartesComptees } from '../../donnees';
 import { useCompte } from '../../enLigne/CompteProvider';
 import { carteLaPlusJouee, PartieJouee } from '../../historique/historique';
 import { useHistorique } from '../../historique/HistoriqueProvider';
@@ -37,7 +37,7 @@ import { useStatistiquesSucces } from '../../succes/useStatistiquesSucces';
 import { couleurs, estRareteOr, polices } from '../../theme/theme';
 
 export default function Compte() {
-  const { personnages, sorts, boosters } = donnees();
+  const { personnages, boosters } = donnees();
   const { collection } = useCollection();
   const { profil, charge, renommer, basculer, changerAvatar } = useProfil();
   const { utilisateur, pret, connexionPossible, erreur, connecter, deconnecter } = useCompte();
@@ -49,7 +49,7 @@ export default function Compte() {
   useFocusEffect(marquerSuccesVus);
   const large = useWindowDimensions().width >= 640;
 
-  const ids = [...personnages, ...sorts].map((c) => c.id);
+  const ids = idsDesCartesComptees();
   const raretes = boosters.raretes.map((r) => r.nom);
   const stats = statistiques(collection, raretes, ids);
   const vitrine = vitrineVisible(profil, collection);

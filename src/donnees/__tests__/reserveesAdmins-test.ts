@@ -1,5 +1,5 @@
 import { documentDeModif, lireModif } from '../../cartesEnLigne/modifs';
-import { donnees, donneesDuJeu, estReserveeAuxAdmins, ModifCarte, utiliserModifs } from '..';
+import { donnees, donneesDuJeu, estReserveeAuxAdmins, idsDesCartesComptees, ModifCarte, utiliserModifs } from '..';
 
 const jeu = donneesDuJeu();
 const kamp = jeu.personnages.find((p) => p.id === 'kamp')!;
@@ -44,5 +44,19 @@ describe('cartes réservées aux admins', () => {
     const publique = lireModif('carte-de-test', documentDeModif({ ...secrete, adminsSeulement: false }));
     expect(publique?.adminsSeulement).toBeUndefined();
     expect(publique?.carte).toEqual(secrete.carte);
+  });
+});
+
+describe('totaux sans les cartes réservées aux admins', () => {
+  afterEach(() => {
+    utiliserModifs([]);
+  });
+
+  it('ne comptent pas la carte, même pour un admin', () => {
+    const avant = idsDesCartesComptees().length;
+    utiliserModifs([secrete], true);
+    expect(donnees().personnages.some((p) => p.id === 'carte-de-test')).toBe(true);
+    expect(idsDesCartesComptees()).not.toContain('carte-de-test');
+    expect(idsDesCartesComptees()).toHaveLength(avant);
   });
 });

@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { useCollection } from '../collection/CollectionProvider';
-import { donnees } from '../donnees';
+import { donnees, idsDesCartesComptees } from '../donnees';
 import { useCompte } from '../enLigne/CompteProvider';
 import { useHistorique } from '../historique/HistoriqueProvider';
 import { useSucces } from '../succes/SuccesProvider';
@@ -90,7 +90,7 @@ export function AmisProvider({ children }: { children: ReactNode }) {
   const photo = utilisateur?.photo ?? null;
   useEffect(() => {
     if (!uid || !code || !charge || !chargee) return;
-    const stats = statistiques(collection, [], [...personnages, ...sorts].map((c) => c.id));
+    const stats = statistiques(collection, [], idsDesCartesComptees());
     const nouveau = construireProfilPublic({
       profil,
       collection,

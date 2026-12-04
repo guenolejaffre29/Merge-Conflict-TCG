@@ -1,7 +1,7 @@
 import { useAmis } from '../amis/AmisProvider';
 import { useCollection } from '../collection/CollectionProvider';
 import { useDefi } from '../defi/DefiProvider';
-import { donnees, estSecrete } from '../donnees';
+import { donnees, estSecrete, idsDesCartesComptees } from '../donnees';
 import { useHistorique } from '../historique/HistoriqueProvider';
 import { statistiques } from '../profil/profil';
 import { StatistiquesSucces } from './succes';
@@ -9,7 +9,7 @@ import { StatistiquesSucces } from './succes';
 // Chiffres du joueur pour les succès, tirés de la collection, des combats, du défi et des amis.
 // `pret` est faux tant qu'une de ces sauvegardes n'est pas relue.
 export function useStatistiquesSucces(): { stats: StatistiquesSucces; pret: boolean } {
-  const { personnages, sorts } = donnees();
+  const { personnages } = donnees();
   const { collection, aJour: collectionAJour } = useCollection();
   const { historique, charge: historiqueCharge } = useHistorique();
   const { meilleureSerie, gagnes, charge: defiCharge } = useDefi();
@@ -17,7 +17,7 @@ export function useStatistiquesSucces(): { stats: StatistiquesSucces; pret: bool
   const { cartesDifferentes, cartesExistantes } = statistiques(
     collection,
     [],
-    [...personnages, ...sorts].map((c) => c.id),
+    idsDesCartesComptees(),
   );
   return {
     pret: collectionAJour && historiqueCharge && defiCharge,

@@ -1,6 +1,6 @@
 // Ce qu'il faut pour dessiner une carte, à partir de son identifiant.
 
-import { donnees, estSecrete, raretesDeCarte } from '../../donnees';
+import { donnees, estReserveeAuxAdmins, estSecrete, raretesDeCarte } from '../../donnees';
 import type { CategorieSort, Donnees, TypeSort } from '../../donnees/types';
 
 export type InfosCarte = {
@@ -42,7 +42,10 @@ export function numerotation(d: Donnees = donnees()): Numerotation {
     for (const r of raretes) siennes[r] = n;
     numeros.set(id, siennes);
   };
-  const personnages = d.personnages.map((c) => ({ id: c.id, raretes: raretesDeCarte(c.id, d) }));
+  // Les cartes réservées aux admins n'ont pas de numéro (« ?/33 ») et ne changent pas le total.
+  const personnages = d.personnages
+    .filter((c) => !estReserveeAuxAdmins(c.id))
+    .map((c) => ({ id: c.id, raretes: raretesDeCarte(c.id, d) }));
   const avec = (c: { raretes: string[] }, raretes: string[]) => raretes.filter((r) => c.raretes.includes(r));
   let n = 0;
   for (const groupe of [['Commune', 'Holographique', 'Full Art'], ['Alternative', 'Alternative Full Art']]) {
@@ -58,8 +61,9 @@ export function numerotation(d: Donnees = donnees()): Numerotation {
     if (c.raretes.includes('Secrète')) noter(c.id, ['Secrète'], ++secretes);
     if (c.raretes.includes('Créateur')) noter(c.id, ['Créateur'], --legendaires);
   }
-  d.sorts.forEach((s, i) => noter(s.id, raretesDeCarte(s.id, d), i + 1));
-  const resultat = { numeros, total, totalSorts: d.sorts.length };
+  const sorts = d.sorts.filter((s) => !estReserveeAuxAdmins(s.id));
+  sorts.forEach((s, i) => noter(s.id, raretesDeCarte(s.id, d), i + 1));
+  const resultat = { numeros, total, totalSorts: sorts.length };
   numerotations.set(d, resultat);
   return resultat;
 }

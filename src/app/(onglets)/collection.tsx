@@ -12,7 +12,7 @@ import { useAffichageProgressif } from '../../components/affichageProgressif';
 import { useCarteEnGrand } from '../../components/carte/contexteCarteEnGrand';
 import { infosCarte } from '../../components/carte/infosCarte';
 import { BarreProgression, Bouton, EcranDefilant, Panneau, Puce, RangeeDefilante, Texte, Titre } from '../../components/ui';
-import { donnees, estSecrete, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
+import { donnees, estSecrete, idsDesCartesComptees, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
 import { useNotifications } from '../../notifications/NotificationsProvider';
 import { couleurs, estRareteOr, polices } from '../../theme/theme';
 
@@ -79,7 +79,7 @@ export default function Collection() {
   // différentes : une Commune ne coche plus sa Full Art (GornSoup, 2026-12-03).
   const { possedees, total: totalVersions } = compterVersions(
     collection,
-    [...personnages, ...sorts].map((c) => c.id),
+    idsDesCartesComptees(),
     raretesDeCarte,
   );
 

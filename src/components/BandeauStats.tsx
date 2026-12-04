@@ -3,7 +3,7 @@ import { useCollection } from "../collection/CollectionProvider";
 import { useDecks } from "../decks/DecksProvider";
 import { useDefi } from "../defi/DefiProvider";
 import { compterVersions } from "../collection/collection";
-import { donnees, raretesDeCarte } from "../donnees";
+import { donnees, idsDesCartesComptees, raretesDeCarte } from "../donnees";
 import { useHistorique } from "../historique/HistoriqueProvider";
 import { statistiques } from "../profil/profil";
 import { estActive, estTerminee } from "../quetes/progression";
@@ -14,9 +14,8 @@ import { useWindowDimensions } from "react-native";
 import { RangeePastilles } from "./accueil/PastillesStats";
 
 function useCartes() {
-  const { personnages, sorts } = donnees();
   const { collection } = useCollection();
-  const ids = [...personnages, ...sorts].map((c) => c.id);
+  const ids = idsDesCartesComptees();
   // « Cartes » compte les versions (carte × rareté), comme le compteur de la Collection.
   const { possedees, total } = compterVersions(collection, ids, raretesDeCarte);
   return {
