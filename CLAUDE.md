@@ -114,6 +114,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-04 · `main` · textes des communes du Figma reportés sur Holographique et Full Art
+- Demande de GornSoup. Figma : 5 communes avaient un texte que leurs Holographique et Full Art n'avaient pas (copies, pas des instances liées) : Tibermacine, Munoz, Merciol, Le Lain (effet écrit au lieu de « Effet pas encore écrit. ») et Ndreveloarisoa (effet « + 1 de moyenne », description « Calme apprécié. » au lieu de « Un vague souvenir. », aussi sur sa carte de la page Épurées). Recopiés sur les pages Holographique et Full Art.
+- Jeu : un personnage a un seul texte pour toutes ses raretés ; `effet.texte` de Tibermacine, Munoz, Merciol et Le Lain ajouté dans `personnages.json` (Ndreveloarisoa est retirée du jeu). Effets pas programmés (pas de `regle`) : la carte affiche le texte, rien à jouer ; questions dans `docs/questions-ouvertes.md`. Stats pas touchées.
+- Seul écart restant entre communes du Figma et jeu : Baudont (écart voulu, voir 2026-12-02). Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) : Le Lain en grand, texte entier.
+
 ### 2026-12-04 · `main` · 8 cartes retirées du jeu
 - Demande de GornSoup : Tuffigo, Tuffigo en arrêt, Lemonnier, Ndreveloarisoa, Le Sommier (l'Alternative, pas Le Sommer), Raut en CDI, Reda, Samuel retirées de `personnages.json`, de leurs illustrations (`assets/cartes/`, manifeste `outils/illustrations-figma.txt`) et des docs. Figma pas touché.
 - Conséquences : compteur de la Collection et pastille « Cartes » 214 → 198 versions ; numéros en /32 ; chances des raretés inchangées (chaque Secrète restante sort un peu plus souvent, 7 au lieu de 10, Alternatives 8 au lieu de 10) ; anciennes collections et decks relus sans ces cartes (un deck qui en avait devient incomplet) ; échange en cours qui en contient : on ne peut que le refuser ; nom d'une nouvelle carte de l'éditeur qui reprendrait un de ces identifiants : suffixe -2. Types d'effet gardés, testés avec des cartes d'essai dans `effets-test.ts`.

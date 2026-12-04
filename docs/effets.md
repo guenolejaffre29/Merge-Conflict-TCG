@@ -113,4 +113,4 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 
 ## Pas encore programmés
 
-- **Personnages** : Roussas (carte qui se retourne : il faut la vie et l'attaque de chaque face), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou (texte à préciser), C'est trivial (« peut-être une carte sort », à ignorer pour le moment), et ceux dont le document ne donne que le nom de l'effet (Tibermacine, Munoz, Merciol, Papa Nours, Lelain).
+- **Personnages** : Roussas (carte qui se retourne : il faut la vie et l'attaque de chaque face), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou (texte à préciser), C'est trivial (« peut-être une carte sort », à ignorer pour le moment), Tibermacine, Munoz, Merciol et Lelain (texte écrit dans le Figma le 2026-12-04, pas encore de `regle`), Papa Nours (nom de l'effet seulement).

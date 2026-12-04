@@ -447,7 +447,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Toujours calme",
-      "texte": null
+      "texte": "-2 d’attaque contre un prof adverse"
     },
     "raretes": [
       "Commune",
@@ -632,7 +632,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Coup de Pouce",
-      "texte": null
+      "texte": "+2 de vie sur n’importe quelle carte."
     },
     "raretes": [
       "Commune",
@@ -648,7 +648,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Il est juste costaud",
-      "texte": null
+      "texte": "+2 d’attaque pendant ce tour."
     },
     "raretes": [
       "Commune",
@@ -679,7 +679,7 @@
     "attaque": 2,
     "effet": {
       "nom": "Efficient",
-      "texte": null
+      "texte": "Permet de poser une carte de la main directement en salle de classe."
     },
     "raretes": [
       "Commune",
