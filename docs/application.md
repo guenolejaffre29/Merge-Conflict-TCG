@@ -51,7 +51,7 @@ Le bouton 💬 en haut à droite du bandeau, sur tous les onglets (même en comb
 
 ## Éditeur de cartes (admins)
 
-« Modifier les cartes » dans le Compte ouvre la liste des personnages et des sorts. On touche une carte pour la modifier, ou « + Nouveau personnage » / « + Nouveau sort » pour en ajouter une : nom, description, vie, attaque, raretés, effet (nom, texte et effet programmé avec ses valeurs et sa cible) pour un personnage ; catégorie, type, texte et effet programmé pour un sort. L'aperçu montre la carte dans chacune de ses raretés.
+« Modifier les cartes » dans le Compte ouvre la liste des personnages et des sorts. On touche une carte pour la modifier, ou « + Nouveau personnage » / « + Nouveau sort » pour en ajouter une : nom, description, vie, attaque, raretés, effet (nom, texte et effet programmé avec ses valeurs et sa cible) pour un personnage ; catégorie, type, texte et effet programmé pour un sort. L'aperçu montre la carte dans chacune de ses raretés. L'interrupteur « Visible par les admins seulement » réserve la carte (ou la modification d'une carte du jeu) aux admins : les autres joueurs ne la voient nulle part (collection, boosters, compteurs, decks, échanges) ou gardent la version du jeu ; chez les admins, elle porte une petite pastille « ADMIN » en bas.
 
 Sous l'aperçu, « Choisir une image » remplace l'illustration de la carte (photo du prof ou dessin du sort) : seule cette place change, le cadre reste celui de la rareté. Sur une carte Full Art, l'image couvre toute la carte ; sur les autres, le « Cadrage » choisit la partie gardée (haut, un peu haut, centre, bas). L'image est réduite (environ 540 × 756) avant de partir, et arrive tout de suite chez les joueurs, sans relancer le jeu.
 

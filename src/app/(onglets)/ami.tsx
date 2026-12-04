@@ -221,7 +221,7 @@ function ListeCartes({
             accessibilityRole="button"
           >
             <View style={styles.choixNom}>
-              <Text style={styles.nomCarte}>{infosCarte(idCarte)?.nom ?? idCarte}</Text>
+              <Text style={styles.nomCarte}>{infosCarte(idCarte)?.nom ?? 'Carte indisponible'}</Text>
               <Text style={[styles.rarete, estRareteOr(rarete) && { color: couleurs.orClair }]}>
                 {rarete} · ×{exemplaires}
               </Text>

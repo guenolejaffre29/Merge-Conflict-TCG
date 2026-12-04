@@ -35,7 +35,7 @@ type Envoi =
   | { genre: 'aucun' }
   | { genre: 'envoi' }
   // carte : la carte a changé (le jeu la prendra au prochain lancement), pas seulement l'image.
-  | { genre: 'enregistre'; carte: boolean }
+  | { genre: 'enregistre'; carte: boolean; admins: boolean }
   | { genre: 'erreur'; message: string };
 
 // Illustration choisie dans le formulaire, par rapport à celle en ligne.
@@ -71,14 +71,20 @@ export function FormulaireCarte({
   const ordre = base.boosters.raretes.map((r) => r.nom);
   // Les identifiants des cartes retirées du jeu restent pris.
   const ids = new Set([...base.personnages, ...base.sorts].map((c) => c.id).concat([...CARTES_RETIREES]));
-  const enLigne = modifs.some((m) => m.id === b.id);
+  const modifEnLigne = modifs.find((m) => m.id === b.id);
+  const enLigne = modifEnLigne !== undefined;
+  // Réservée aux admins : les autres joueurs ne la voient pas (ou gardent la version de data/).
+  const [adminsSeulement, setAdminsSeulement] = useState(modifEnLigne?.adminsSeulement === true);
   const dansLeJeu = [...jeu.personnages, ...jeu.sorts].some((c) => c.id === b.id);
   // Une carte pas encore enregistrée prend son identifiant de son nom.
   const nouvelle = !ids.has(b.id) && !enLigne;
 
   const carte = carteDuBrouillon(b, ordre);
   const actuelle = [...base.personnages, ...base.sorts].find((c) => c.id === b.id);
-  const change = !actuelle || JSON.stringify(actuelle) !== JSON.stringify(carte);
+  const change =
+    !actuelle ||
+    JSON.stringify(actuelle) !== JSON.stringify(carte) ||
+    adminsSeulement !== (modifEnLigne?.adminsSeulement === true);
   const bilan = avecModifs([...modifs.filter((m) => m.id !== b.id), { id: b.id, genre: b.genre, carte }]);
   const erreurs = bilan?.rejetees.find((r) => r.id === b.id)?.erreurs ?? [];
 
@@ -113,12 +119,12 @@ export function FormulaireCarte({
   const enregistrer = () => {
     setEnvoi({ genre: 'envoi' });
     const envois: Promise<void>[] = [];
-    if (change) envois.push(enregistrerModifEnLigne({ id: b.id, genre: b.genre, carte }, uid));
+    if (change) envois.push(enregistrerModifEnLigne({ id: b.id, genre: b.genre, carte, adminsSeulement }, uid));
     if (choixImage.genre === 'nouvelle') envois.push(enregistrerIllustration(b.id, choixImage.illustration, uid));
     if (choixImage.genre === 'retiree') envois.push(supprimerIllustration(b.id));
     Promise.all(envois).then(
       () => {
-        setEnvoi({ genre: 'enregistre', carte: change });
+        setEnvoi({ genre: 'enregistre', carte: change, admins: adminsSeulement });
         setChoixImage({ genre: 'inchangee' });
       },
       (e: { code?: string }) =>
@@ -267,6 +273,22 @@ export function FormulaireCarte({
           </>
         )}
 
+        <View style={styles.reserve}>
+          <Interrupteur
+            titre="Visible par les admins seulement"
+            valeur={adminsSeulement}
+            onChange={(valeur) => {
+              setEnvoi({ genre: 'aucun' });
+              setAdminsSeulement(valeur);
+            }}
+          />
+          <Texte doux style={styles.petit}>
+            {dansLeJeu
+              ? 'Allumé : seuls les admins voient cette version, les autres joueurs gardent celle du jeu.'
+              : 'Allumé : seuls les admins voient la carte (collection, boosters, decks, compteurs). Les autres joueurs ne la voient nulle part ; ceux qui l’ont déjà gardent leurs exemplaires, cachés.'}
+          </Texte>
+        </View>
+
         {erreurs.length > 0 ? (
           <Panneau style={styles.erreurs}>
             <Text style={styles.erreurTitre}>À corriger avant d’enregistrer</Text>
@@ -281,7 +303,9 @@ export function FormulaireCarte({
         {envoi.genre === 'enregistre' ? (
           <Text style={styles.succes}>
             {envoi.carte
-              ? 'Enregistrée pour tous les joueurs. Le jeu prendra la carte à son prochain lancement.'
+              ? envoi.admins
+                ? 'Enregistrée pour les admins seulement. Le jeu prendra la carte à son prochain lancement.'
+                : 'Enregistrée pour tous les joueurs. Le jeu prendra la carte à son prochain lancement.'
               : 'Image enregistrée : elle apparaît tout de suite chez les joueurs.'}
           </Text>
         ) : null}
@@ -289,7 +313,9 @@ export function FormulaireCarte({
         <View style={styles.boutons}>
           <Bouton titre="Retour à la liste" variante="discret" onPress={onFermer} style={styles.flex} />
           <Bouton
-            titre={envoi.genre === 'envoi' ? 'Enregistrement…' : 'Enregistrer pour tous'}
+            titre={
+              envoi.genre === 'envoi' ? 'Enregistrement…' : adminsSeulement ? 'Enregistrer pour les admins' : 'Enregistrer pour tous'
+            }
             onPress={enregistrer}
             desactive={erreurs.length > 0 || (!change && !imageChangee) || envoi.genre === 'envoi'}
             style={styles.flex}
@@ -350,6 +376,9 @@ const styles = StyleSheet.create({
   },
   petit: {
     fontSize: 12,
+  },
+  reserve: {
+    gap: 2,
   },
   erreurs: {
     gap: 6,

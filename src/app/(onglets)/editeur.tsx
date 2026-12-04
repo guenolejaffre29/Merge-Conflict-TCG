@@ -152,9 +152,12 @@ function ListeCartes({
   const ids = new Set([...base.personnages, ...base.sorts].map((c) => c.id));
   const dansLeJeu = new Set([...jeu.personnages, ...jeu.sorts].map((c) => c.id));
   const enLigne = new Set(modifs.map((m) => m.id));
+  const reservees = new Set(modifs.filter((m) => m.adminsSeulement).map((m) => m.id));
   const rejeteesIds = new Set(rejetees.map((r) => r.id));
   const etat = (id: string) =>
-    !enLigne.has(id) || rejeteesIds.has(id) ? null : dansLeJeu.has(id) ? 'Modifiée' : 'Ajoutée';
+    !enLigne.has(id) || rejeteesIds.has(id)
+      ? null
+      : `${dansLeJeu.has(id) ? 'Modifiée' : 'Ajoutée'}${reservees.has(id) ? ' · admins' : ''}`;
   const cherche = recherche.trim().toLowerCase();
   const trouve = (nom: string) => cherche === '' || nom.toLowerCase().includes(cherche);
   const raretesParDefaut = base.boosters.raretes.slice(0, 3).map((r) => r.nom);
@@ -165,8 +168,8 @@ function ListeCartes({
   return (
     <>
       <Texte doux>
-        Les cartes enregistrées ici partent pour tous les joueurs, qui les reçoivent au prochain lancement du jeu. Elles
-        passent les mêmes vérifications que les fichiers de data/.
+        Les cartes enregistrées ici partent pour tous les joueurs, ou pour les admins seulement si on le choisit, au
+        prochain lancement du jeu. Elles passent les mêmes vérifications que les fichiers de data/.
       </Texte>
       {rejetees.length > 0 ? (
         <Panneau style={styles.rejetees}>

@@ -213,7 +213,7 @@ export default function Compte() {
                   accessibilityState={{ checked: exposee }}
                 >
                   <Text style={[styles.etoile, exposee && { color: couleurs.or }]}>{exposee ? '★' : '☆'}</Text>
-                  <Text style={styles.nom}>{infosCarte(idCarte)?.nom ?? idCarte}</Text>
+                  <Text style={styles.nom}>{infosCarte(idCarte)?.nom ?? 'Carte indisponible'}</Text>
                   <Texte doux>{rarete}</Texte>
                 </Pressable>
               );

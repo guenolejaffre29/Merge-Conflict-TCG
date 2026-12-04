@@ -2,11 +2,14 @@
 // de cartes), avant d'afficher les onglets. Sans réseau, ou sans compte invité (la base est
 // fermée aux autres), il prend la copie gardée sur l'appareil. Une modification faite pendant que
 // le jeu est ouvert, ou une connexion après le lancement, compte au lancement suivant.
+// Les cartes réservées aux admins ne sont prises que si le compte connecté est admin (vérifié en
+// même temps, avec le même délai ; sans réponse, le joueur est traité comme les autres).
 
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { BilanModifs, ModifCarte, utiliserModifs } from '../donnees';
 import { useCompte } from '../enLigne/CompteProvider';
+import { estAdmin } from '../retours/enLigne';
 import { lireModifsEnLigne } from './enLigne';
 import { chargerModifs, sauvegarderModifs } from './stockage';
 
@@ -39,11 +42,11 @@ export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
   const [etat, setEtat] = useState<Etat>({ pret: false, bilan: null });
   // Connexion au lancement (déjà connue : <PorteInvitation> attend le compte).
   const { utilisateur } = useCompte();
-  const [connecteAuLancement] = useState(utilisateur !== null);
+  const [uidAuLancement] = useState(utilisateur?.uid ?? null);
 
   useEffect(() => {
     let actif = true;
-    if (!connecteAuLancement) {
+    if (uidAuLancement === null) {
       chargerModifs().then((copie) => {
         const bilan = utiliserModifs(copie ?? []);
         if (actif) setEtat({ pret: true, bilan });
@@ -53,20 +56,22 @@ export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
       };
     }
     const enLigne: Promise<ModifCarte[]> = lireModifsEnLigne();
+    const admin = estAdmin(uidAuLancement);
     // Gardée pour le prochain lancement, même si elle arrive après l'écran d'accueil.
     enLigne.then(sauvegarderModifs).catch(() => {});
     chargerModifs()
-      .then((copie) =>
-        avant(enLigne, copie ? DELAI_AVEC_COPIE : DELAI_EN_LIGNE).then((recues) => recues ?? copie),
-      )
-      .then((modifs) => {
-        const bilan = utiliserModifs(modifs ?? []);
+      .then((copie) => {
+        const delai = copie ? DELAI_AVEC_COPIE : DELAI_EN_LIGNE;
+        return Promise.all([avant(enLigne, delai).then((recues) => recues ?? copie), avant(admin, delai)] as const);
+      })
+      .then(([modifs, estUnAdmin]) => {
+        const bilan = utiliserModifs(modifs ?? [], estUnAdmin === true);
         if (actif) setEtat({ pret: true, bilan });
       });
     return () => {
       actif = false;
     };
-  }, [connecteAuLancement]);
+  }, [uidAuLancement]);
 
   return <Contexte.Provider value={etat}>{children}</Contexte.Provider>;
 }

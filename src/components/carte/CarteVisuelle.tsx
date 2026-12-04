@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
+import { estReserveeAuxAdmins } from '../../donnees';
 import { useReglagesOuDefaut } from '../../sons/ReglagesProvider';
 import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
 import { CarteSort } from './CarteSort';
@@ -39,7 +40,12 @@ const OR_PASTILLE = ['#FFF3C2', '#F0C75A', '#B88322'] as const;
 // (illustrations.ts), sa place est réservée par une silhouette et les initiales.
 export function CarteVisuelle({ agrandissable = true, ...props }: Props) {
   const enGrand = useCarteEnGrand();
-  const dessin = <CarteAEchelle {...props} />;
+  const carte = <CarteAEchelle {...props} />;
+  const dessin = estReserveeAuxAdmins(props.carte.id) ? (
+    <ReperageAdmin largeur={props.largeur ?? G.largeur}>{carte}</ReperageAdmin>
+  ) : (
+    carte
+  );
   if (Platform.OS !== 'web' || !agrandissable || !enGrand) return dessin;
   // Le clic droit n'est pas un geste du jeu : il ne fait qu'agrandir la carte, à la place du menu
   // du navigateur (react-native-web transmet `onContextMenu` à la balise).
@@ -51,6 +57,29 @@ export function CarteVisuelle({ agrandissable = true, ...props }: Props) {
     },
   };
   return <View {...clicDroit}>{dessin}</View>;
+}
+
+// Carte réservée aux admins (éditeur de cartes) : petite pastille « Admin » en bas, sur le cadre.
+// Seuls les admins voient ces cartes, les autres joueurs ne voient jamais la pastille.
+function ReperageAdmin({ largeur, children }: { largeur: number; children: ReactNode }) {
+  const taille = Math.max(7, largeur * 0.034);
+  return (
+    <View>
+      {children}
+      {largeur >= 60 ? (
+        <View pointerEvents="none" style={[styles.admin, { bottom: largeur * 0.006 }]}>
+          <Text
+            style={[
+              styles.adminTexte,
+              { fontSize: taille, paddingHorizontal: taille * 0.7, borderRadius: taille, lineHeight: taille * 1.5 },
+            ]}
+          >
+            ADMIN
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 // Largeur à laquelle une petite carte est dessinée avant d'être réduite. Au-dessus, aucune taille
@@ -583,6 +612,21 @@ export function DosDeCarte({ largeur = 260 }: { largeur?: number }) {
 }
 
 const styles = StyleSheet.create({
+  admin: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  adminTexte: {
+    color: '#BFF3FF',
+    fontWeight: '900',
+    letterSpacing: 1,
+    backgroundColor: 'rgba(12,40,56,0.92)',
+    borderWidth: 1,
+    borderColor: 'rgba(120,220,255,0.8)',
+    overflow: 'hidden',
+  },
   carte: {
     boxShadow: '0px 6px 14px rgba(0,0,0,0.45)',
   },

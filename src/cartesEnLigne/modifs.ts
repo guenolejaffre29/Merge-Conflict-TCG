@@ -5,15 +5,21 @@ import type { GenreCarte, ModifCarte } from '../donnees';
 
 export const LONGUEUR_MAX_CONTENU = 20000;
 
-// Document cartes/{id} : la carte en JSON, comme dans data/cartes/.
+// Document cartes/{id} : la carte en JSON, comme dans data/cartes/. Une carte réservée aux
+// admins porte en plus `"admins_seulement": true` dans ce JSON (les règles Firestore n'acceptent
+// pas d'autre champ dans le document) ; une version du jeu qui ne connaît pas ce champ refuse la
+// carte, elle reste donc cachée là aussi.
 export type DocumentCarte = { genre: GenreCarte; nom: string; contenu: string };
+
+const CHAMP_ADMINS = 'admins_seulement';
 
 export function documentDeModif(modif: ModifCarte): DocumentCarte {
   const nom = (modif.carte as { nom?: unknown }).nom;
+  const carte = modif.adminsSeulement ? { ...(modif.carte as object), [CHAMP_ADMINS]: true } : modif.carte;
   return {
     genre: modif.genre,
     nom: typeof nom === 'string' ? nom.slice(0, 100) : modif.id,
-    contenu: JSON.stringify(modif.carte),
+    contenu: JSON.stringify(carte),
   };
 }
 
@@ -23,7 +29,12 @@ export function lireModif(id: string, brut: unknown): ModifCarte | null {
   const d = brut as Record<string, unknown>;
   if ((d.genre !== 'personnage' && d.genre !== 'sort') || typeof d.contenu !== 'string') return null;
   try {
-    return { id, genre: d.genre, carte: JSON.parse(d.contenu) };
+    const carte: unknown = JSON.parse(d.contenu);
+    if (typeof carte === 'object' && carte !== null && CHAMP_ADMINS in carte) {
+      const { [CHAMP_ADMINS]: reservee, ...reste } = carte as Record<string, unknown>;
+      return { id, genre: d.genre, carte: reste, adminsSeulement: reservee === true };
+    }
+    return { id, genre: d.genre, carte };
   } catch {
     return null;
   }

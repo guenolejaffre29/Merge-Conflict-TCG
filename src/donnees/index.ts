@@ -134,7 +134,9 @@ export function donneesDuJeu(): Donnees {
 // Carte ajoutée ou modifiée en ligne par un admin (éditeur de cartes) : elle remplace la carte
 // de data/cartes/ qui a le même identifiant, ou s'ajoute à la fin de la liste.
 export type GenreCarte = 'personnage' | 'sort';
-export type ModifCarte = { id: string; genre: GenreCarte; carte: unknown };
+// adminsSeulement : la carte (ou sa modification) n'existe que pour les admins (documents
+// admins/{uid}) ; les autres joueurs ne la voient nulle part, ou gardent la version de data/.
+export type ModifCarte = { id: string; genre: GenreCarte; carte: unknown; adminsSeulement?: boolean };
 
 export type BilanModifs = {
   donnees: Donnees;
@@ -197,12 +199,31 @@ function avecRaretesRenommees(modif: ModifCarte): ModifCarte {
   return { ...modif, carte: { ...(modif.carte as object), raretes } };
 }
 
+// Cartes réservées aux admins que le jeu en cours utilise (vide pour les autres joueurs).
+let reservees: ReadonlySet<string> = new Set();
+
+// Modifications que voit un joueur : sans celles réservées aux admins s'il n'en est pas un.
+export function modifsVisibles(modifs: ModifCarte[], admin: boolean): ModifCarte[] {
+  return admin ? modifs : modifs.filter((m) => !m.adminsSeulement);
+}
+
 // Le jeu prend les cartes modifiées en ligne. Appelé au lancement, avant d'afficher les onglets :
 // les écrans lisent donnees() sans s'attendre à ce qu'elles changent pendant qu'ils sont affichés.
-export function utiliserModifs(modifs: ModifCarte[]): BilanModifs | null {
-  const bilan = avecModifs(modifs);
-  if (bilan) actives = bilan.donnees;
+// Pour un joueur qui n'est pas admin, les cartes réservées aux admins n'existent pas : ni
+// collection, ni boosters, ni compteurs, ni decks. Ses exemplaires restent dans sa sauvegarde.
+export function utiliserModifs(modifs: ModifCarte[], admin = false): BilanModifs | null {
+  const visibles = modifsVisibles(modifs, admin);
+  const bilan = avecModifs(visibles);
+  if (bilan) {
+    actives = bilan.donnees;
+    reservees = new Set(visibles.filter((m) => m.adminsSeulement && bilan.retenues.includes(m.id)).map((m) => m.id));
+  }
   return bilan;
+}
+
+// La carte (ou sa version en jeu) n'est visible que des admins : repère « Admin » sur la carte.
+export function estReserveeAuxAdmins(idCarte: string): boolean {
+  return reservees.has(idCarte);
 }
 
 // Raretés des cartes secrètes : une carte qui n'existe que dans celles-ci est une carte secrète.
