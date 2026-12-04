@@ -34,18 +34,18 @@ describe('infosCarte', () => {
 });
 
 describe('numéros des cartes', () => {
-  it('numérote les cartes du jeu (le Figma garde les 8 cartes retirées le 2026-12-04)', () => {
+  it('numérote les cartes du jeu (le Figma garde les 7 cartes retirées le 2026-12-04)', () => {
     const n = (id: string, rarete: string) => texteNumero(infosCarte(id)!, rarete);
-    expect(n('kamp', 'Commune')).toBe('1/32');
-    expect(n('kamp', 'Full Art')).toBe('1/32');
-    expect(n('naert', 'Holographique')).toBe('8/32');
-    expect(n('roussas', 'Full Art')).toBe('24/32');
-    expect(n('maire-de-scrumcity', 'Alternative')).toBe('25/32');
-    expect(n('pham-a-chypre', 'Alternative Full Art')).toBe('32/32');
-    expect(n('general-kamp', 'Secrète')).toBe('33/32');
-    expect(n('le-hockeyeur', 'Secrète')).toBe('39/32');
-    expect(n('mathis', 'Créateur')).toBe('0/32');
-    expect(n('heteroouieau', 'Créateur')).toBe('-3/32');
+    expect(n('kamp', 'Commune')).toBe('1/33');
+    expect(n('kamp', 'Full Art')).toBe('1/33');
+    expect(n('naert', 'Holographique')).toBe('8/33');
+    expect(n('roussas', 'Full Art')).toBe('25/33');
+    expect(n('maire-de-scrumcity', 'Alternative')).toBe('26/33');
+    expect(n('pham-a-chypre', 'Alternative Full Art')).toBe('33/33');
+    expect(n('general-kamp', 'Secrète')).toBe('34/33');
+    expect(n('le-hockeyeur', 'Secrète')).toBe('40/33');
+    expect(n('mathis', 'Créateur')).toBe('0/33');
+    expect(n('heteroouieau', 'Créateur')).toBe('-3/33');
     expect(n(donnees().sorts[0].id, 'Holographique')).toBe('S1/33');
   });
 });

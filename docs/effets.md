@@ -80,7 +80,7 @@ Exemple, Edward Torvalds :
 
 ## Cartes retirées
 
-Tuffigo, Tuffigo en arrêt, Lemonnier, Ndreveloarisoa, Le Sommier, Raut en CDI, Reda et Samuel ont été retirées du jeu le 2026-12-04. Leurs types d'effet (`degats`, `tuer` avec `puis_meurt` ou `carte_adverse_au_hasard`, `retour_main`, `endormir`, `copier`, `voir_main`) restent dans le moteur et dans l'éditeur de cartes, testés avec des cartes d'essai (`src/combat/__tests__/effets-test.ts`).
+Tuffigo, Tuffigo en arrêt, Lemonnier, Le Sommier, Raut en CDI, Reda et Samuel ont été retirées du jeu le 2026-12-04. Leurs types d'effet (`degats`, `tuer` avec `puis_meurt` ou `carte_adverse_au_hasard`, `retour_main`, `endormir`, `copier`, `voir_main`) restent dans le moteur et dans l'éditeur de cartes, testés avec des cartes d'essai (`src/combat/__tests__/effets-test.ts`).
 
 ## Interprétations provisoires
 
@@ -113,4 +113,4 @@ Le texte de certaines cartes laisse un choix. En attendant une décision, voici 
 
 ## Pas encore programmés
 
-- **Personnages** : Roussas (carte qui se retourne : il faut la vie et l'attaque de chaque face), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou (texte à préciser), C'est trivial (« peut-être une carte sort », à ignorer pour le moment), Tibermacine, Munoz, Merciol et Lelain (texte écrit dans le Figma le 2026-12-04, pas encore de `regle`), Papa Nours (nom de l'effet seulement).
+- **Personnages** : Roussas (carte qui se retourne : il faut la vie et l'attaque de chaque face), Mathis (il faudrait savoir quels profs sont des femmes), Etanyahou (texte à préciser), C'est trivial (« peut-être une carte sort », à ignorer pour le moment), Tibermacine, Munoz, Ndreveloarisoa, Merciol et Lelain (texte écrit dans le Figma le 2026-12-04, pas encore de `regle`), Papa Nours (nom de l'effet seulement).

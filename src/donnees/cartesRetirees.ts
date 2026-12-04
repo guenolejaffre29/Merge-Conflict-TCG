@@ -6,7 +6,6 @@ export const CARTES_RETIREES: ReadonlySet<string> = new Set([
   'tuffigo',
   'tuffigo-en-arret',
   'lemonnier',
-  'ndreveloarisoa',
   'le-sommier',
   'raut-en-cdi',
   'reda',

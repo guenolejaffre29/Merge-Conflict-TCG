@@ -642,6 +642,27 @@
     "description": "Il nous sauve des partiels."
   },
   {
+    "id": "ndreveloarisoa",
+    "nom": "Ndreveloarisoa",
+    "vie": 5,
+    "attaque": 2,
+    "effet": {
+      "nom": "Bienveillance",
+      "texte": "+ 1 de moyenne",
+      "regle": {
+        "type": "moyenne",
+        "valeur": 1,
+        "joueur": "soi"
+      }
+    },
+    "raretes": [
+      "Commune",
+      "Holographique",
+      "Full Art"
+    ],
+    "description": "Calme apprécié."
+  },
+  {
     "id": "merciol",
     "nom": "Merciol",
     "vie": 6,
