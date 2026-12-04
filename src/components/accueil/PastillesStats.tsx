@@ -14,7 +14,8 @@ export type IconeStat =
   | 'record'
   | 'defis'
   | 'serie'
-  | 'decks';
+  | 'decks'
+  | 'profil';
 // Petits logos en couleur des chiffres de l'accueil et du Compte, à la manière d'Hémicycle.
 export function LogoStat({ icone, taille = 26 }: { icone: IconeStat; taille?: number }) {
   return (
@@ -137,6 +138,15 @@ function Dessin({ icone }: { icone: IconeStat }) {
           <Rect x="7" y="2.5" width="2" height="4" rx="1" fill="#5A3C78" />
           <Rect x="15" y="2.5" width="2" height="4" rx="1" fill="#5A3C78" />
           <Path d="M12 11 C12.6 13 15 14 15 16.3 A3 3 0 0 1 9 16.3 C9 14.8 10.3 14 10.6 12.6 C11.3 13.4 11.6 14 11.6 14.5 C12.4 13.5 12.4 12.3 12 11 Z" fill="#E8743B" />
+        </>
+      );
+    case 'profil':
+      return (
+        <>
+          <Circle cx="12" cy="12" r="10" fill="#8B3FB2" />
+          <Circle cx="12" cy="9.5" r="3.6" fill="#E6DCEE" />
+          <Path d="M5.6 18.6 C6.8 15.6 9.2 14.2 12 14.2 C14.8 14.2 17.2 15.6 18.4 18.6 C16.7 20.4 14.5 21.5 12 21.5 C9.5 21.5 7.3 20.4 5.6 18.6 Z" fill="#E6DCEE" />
+          <Circle cx="12" cy="12" r="10" fill="none" stroke="#D8A93B" strokeWidth={1.2} />
         </>
       );
     case 'decks':

@@ -1,22 +1,35 @@
-// Barre d'onglets flottante, dessinée comme dans le fichier Figma (« Barre d'onglets ») :
-// panneau violet aux bords fins, onglet choisi doré, pastilles dorées.
+// Barre d'onglets flottante, dans le style des pastilles de l'accueil (`PastillesStats.tsx`) :
+// une grande pilule sombre, un petit logo en couleur par onglet, intitulés en petites capitales.
+// L'onglet choisi a son logo dans un rond bordé d'or, son nom en or et un point d'or dessous ;
+// les autres logos sont atténués. Pastilles dorées pour ce qui attend.
 // Elle flotte au-dessus du bas des écrans ; `EcranDefilant` laisse sa place sous le contenu.
 
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { couleurs, degrades } from '../theme/theme';
+import { couleurs } from '../theme/theme';
+import { IconeStat, LogoStat } from './accueil/PastillesStats';
 import { usePleinEcran } from './PleinEcran';
 
 // Hauteur de la barre avec sa marge en bas (sans la zone du bas de l'écran du téléphone).
-export const HAUTEUR_BARRE_ONGLETS = 88;
+export const HAUTEUR_BARRE_ONGLETS = 92;
+
+// Logo de chaque onglet (nom de la route).
+const LOGOS: Record<string, IconeStat> = {
+  index: 'booster',
+  collection: 'cartes',
+  combat: 'parties',
+  quetes: 'quetes',
+  compte: 'profil',
+};
 
 export function BarreOnglets({ state, descriptors, navigation, insets }: BottomTabBarProps) {
   const pleinEcran = usePleinEcran();
   const { width } = useWindowDimensions();
   if (pleinEcran) return null;
   const telephone = width < 640;
+  const serre = width < 380;
   // Les écrans cachés (decks, ami, retours, éditeur) n'ont pas d'icône.
   const routes = state.routes.filter((r) => descriptors[r.key].options.tabBarIcon);
 
@@ -30,18 +43,10 @@ export function BarreOnglets({ state, descriptors, navigation, insets }: BottomT
           pointerEvents="none"
         />
       ) : null}
-      <View
-        style={[
-          styles.barre,
-          telephone && styles.barreTelephone,
-          { marginBottom: 18 + insets.bottom },
-        ]}
-      >
-        <LinearGradient colors={['rgba(36,16,48,0.95)', 'rgba(58,27,77,0.92)']} style={[StyleSheet.absoluteFill, styles.arrondi]} />
+      <View style={[styles.barre, telephone && styles.barreTelephone, { marginBottom: 18 + insets.bottom }]}>
         {routes.map((route) => {
           const { options } = descriptors[route.key];
           const choisi = state.routes[state.index]?.key === route.key;
-          const couleur = choisi ? couleurs.orClair : couleurs.texteDoux;
           const titre = options.title ?? route.name;
           const pastille = options.tabBarBadge;
           const toucher = () => {
@@ -55,15 +60,19 @@ export function BarreOnglets({ state, descriptors, navigation, insets }: BottomT
               accessibilityRole="tab"
               accessibilityState={{ selected: choisi }}
               accessibilityLabel={titre}
-              style={[styles.onglet, telephone && styles.ongletTelephone, choisi && styles.ongletChoisi]}
+              style={styles.onglet}
             >
-              {choisi ? (
-                <LinearGradient colors={degrades.choisi} style={[StyleSheet.absoluteFill, styles.arrondiOnglet]} />
-              ) : null}
-              {options.tabBarIcon?.({ focused: choisi, color: couleur, size: 18 })}
-              <Text style={[styles.libelle, { color: couleur }]} numberOfLines={1}>
+              <View style={[styles.rond, choisi && styles.rondChoisi]}>
+                <View style={!choisi && styles.eteint}>
+                  <LogoStat icone={LOGOS[route.name] ?? 'cartes'} taille={telephone ? (serre ? 22 : 24) : 26} />
+                </View>
+              </View>
+              <Text
+                style={[styles.titre, telephone && styles.titreTelephone, serre && styles.titreSerre, choisi && styles.titreChoisi]}
+              >
                 {titre}
               </Text>
+              {choisi ? <View style={styles.point} /> : null}
               {pastille !== undefined ? (
                 <View style={styles.pastille}>
                   <LinearGradient colors={[couleurs.or, couleurs.orClair]} style={[StyleSheet.absoluteFill, styles.arrondiPastille]} />
@@ -79,70 +88,59 @@ export function BarreOnglets({ state, descriptors, navigation, insets }: BottomT
 }
 
 const styles = StyleSheet.create({
-  place: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-  },
-  fondu: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
+  place: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  fondu: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   barre: {
     flexDirection: 'row',
-    gap: 6,
-    padding: 8,
-    height: 70,
-    width: 502,
+    height: 74,
+    width: 520,
     maxWidth: '94%',
-    borderRadius: 22,
-    borderWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.05)',
-    borderLeftColor: 'rgba(255,255,255,0.12)',
-    borderRightColor: 'rgba(255,255,255,0.12)',
-    borderBottomColor: 'rgba(255,255,255,0.20)',
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: 'rgba(230,220,238,0.16)',
+    backgroundColor: 'rgba(22,9,32,0.88)',
     boxShadow: '0px 14px 36px rgba(0,0,0,0.6)',
   },
-  barreTelephone: {
-    gap: 2,
-    paddingHorizontal: 6,
-    height: 68,
-  },
-  arrondi: {
-    borderRadius: 21,
-  },
-  onglet: {
-    flex: 1,
+  barreTelephone: { height: 70, paddingHorizontal: 6 },
+  onglet: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  rond: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
-    borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: 'transparent',
   },
-  ongletTelephone: {
-    height: 50,
+  rondChoisi: {
+    borderColor: couleurs.bordOr,
+    backgroundColor: 'rgba(42,20,36,0.95)',
+    boxShadow: '0px 0px 14px rgba(216,169,59,0.40)',
   },
-  ongletChoisi: {
-    borderColor: 'rgba(216,169,59,0.30)',
-    borderBottomColor: couleurs.orClair,
-    boxShadow: '0px 0px 16px rgba(216,169,59,0.40)',
+  eteint: { opacity: 0.55 },
+  point: {
+    position: 'absolute',
+    bottom: 3,
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: couleurs.orClair,
   },
-  arrondiOnglet: {
-    borderRadius: 13,
-  },
-  libelle: {
+  titre: {
+    color: couleurs.texteDoux,
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
+  titreTelephone: { fontSize: 9, letterSpacing: 0.6 },
+  titreSerre: { fontSize: 8, letterSpacing: 0.3 },
+  titreChoisi: { color: couleurs.orClair },
   pastille: {
     position: 'absolute',
     top: -8,
-    right: '18%',
+    right: '14%',
     minWidth: 20,
     height: 20,
     paddingHorizontal: 4,
@@ -152,12 +150,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  arrondiPastille: {
-    borderRadius: 8,
-  },
-  pastilleTexte: {
-    color: '#2A0F38',
-    fontSize: 11,
-    fontWeight: '900',
-  },
+  arrondiPastille: { borderRadius: 8 },
+  pastilleTexte: { color: '#2A0F38', fontSize: 11, fontWeight: '900' },
 });

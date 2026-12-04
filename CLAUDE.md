@@ -113,6 +113,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-04 · `main` · barre d'onglets du bas en grande pilule
+- Demande de GornSoup (« au même titre que les cases du haut ») : 3 propositions montrées (pastilles dans la barre, pilules séparées, grande pilule), il a choisi la grande pilule. `BarreOnglets.tsx` : pilule sombre aux bords fins, logos en couleur de `LogoStat` (nouveau logo `profil` pour Compte dans `PastillesStats.tsx`), noms en petites capitales, onglet choisi dans un rond bordé d'or avec point d'or ; les glyphes ✦ ▦ ⚔ de `_layout.tsx` ne servent plus qu'à repérer les onglets visibles.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13, iPhone SE) : aucun nom coupé. Captures dans `captures/barre-onglets/` des fichiers du projet (`finale/` pour la version gardée).
+
 ### 2026-12-04 · `main` · logo définitif partout, sachet avec le médaillon
 - Demande de GornSoup : le médaillon du dos de carte (Figma, page 1, « Emblème (logo C) ») remplace l'ancien logo aux 7 endroits validés : écran de démarrage, écran d'accueil animé, écran « Accès sur invitation », bandeau des onglets (petit médaillon sans texte à la place de la pilule violette), icône iOS, icônes Android (premier plan, fond, monochrome), favicon. `outils/generer-logo.mjs` est remplacé par `outils/logo-figma.py` (Pillow + numpy), qui part de deux rendus du Figma gardés dans `outils/logo/`.
 - Sachet : nouveau cadre Figma « Booster – Face avant (nouveau logo) » (validé par GornSoup), à droite de l'ancien, gardé. Export ×2 repassé dans `outils/booster-figma.py` sans rien changer au relief ; le cadrage (72, 40) tombe juste.
