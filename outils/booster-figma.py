@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Image du sachet de booster (assets/booster.webp) à partir de l'export Figma.
 
-Dans le Figma (page 1), exporter le cadre « Booster – Face avant » en PNG à l'échelle 2 : l'export
+Dans le Figma (page 1), exporter le cadre « Booster – Face avant (nouveau logo) » en PNG à l'échelle 2 : l'export
 contient le fond gris et l'ombre du cadre autour du sachet. Le script en découpe le sachet
 (1280 × 2160), y cuit le relief (tranches qui fuient dans l'ombre, léger reflet, ombre sous les
 soudures), détoure les bords crantés et enregistre un WebP de 768 × 1296.

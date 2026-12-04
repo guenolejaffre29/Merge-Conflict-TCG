@@ -70,6 +70,7 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-12-03 (GornSoup) : le compteur de la Collection compte chaque version (carte × rareté où elle existe, 214), plus les cartes différentes (84) ; la pastille « Cartes » de l'accueil et du Compte aussi (`compterVersions()`).
 - 2026-12-03 (GornSoup) : god packs sans condition : chaque booster a 0,1 % de chances d'en être un (`god_pack.chance` de `data/boosters.json`) ; la règle des 20 boosters sans Alternative est abandonnée (`sansAlternative` n'est plus sauvegardé, ignoré dans les anciennes sauvegardes). Contenu du pack et bouton admin inchangés.
 - 2026-12-03 (GornSoup) : dos de carte du Figma (page 1) : colonnes de code drôles sur violet foncé, logo C au centre. `DosDeCarte` de `src/components/carte/CarteVisuelle.tsx` affiche l'image `assets/dos-de-carte.webp` (630 × 880, et `dos-de-carte-mini.webp` sous 210 de large), exportée du Figma sans l'ombre ; il sert partout (sachet de l'accueil, ouverture des boosters, combat, decks). Le logo du jeu (bandeau, accueil, icônes) n'a pas changé.
+- 2026-12-04 (GornSoup) : logo définitif = le médaillon du dos de carte (Figma, page 1). Partout : écran de démarrage (`splash-icon.png`), écran d'accueil et écran d'invitation (`logo.webp`), bandeau des onglets (`logo-icone.webp`, branche seule), icône de l'appli, icônes Android, favicon ; tout est refait par `outils/logo-figma.py` depuis `outils/logo/` (cadres « Logo – complet (appli) » et « Logo – icône (appli) » de la page 1). Sachet : cadre « Booster – Face avant (nouveau logo) », même relief (`outils/booster-figma.py`).
 
 ## Conventions
 
@@ -111,6 +112,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-12-04 · `main` · logo définitif partout, sachet avec le médaillon
+- Demande de GornSoup : le médaillon du dos de carte (Figma, page 1, « Emblème (logo C) ») remplace l'ancien logo aux 7 endroits validés : écran de démarrage, écran d'accueil animé, écran « Accès sur invitation », bandeau des onglets (petit médaillon sans texte à la place de la pilule violette), icône iOS, icônes Android (premier plan, fond, monochrome), favicon. `outils/generer-logo.mjs` est remplacé par `outils/logo-figma.py` (Pillow + numpy), qui part de deux rendus du Figma gardés dans `outils/logo/`.
+- Sachet : nouveau cadre Figma « Booster – Face avant (nouveau logo) » (validé par GornSoup), à droite de l'ancien, gardé. Export ×2 repassé dans `outils/booster-figma.py` sans rien changer au relief ; le cadrage (72, 40) tombe juste.
+- Appris : les URL d'images du connecteur Figma (`figma.com/api/mcp/asset/…`) sont bloquées par le proxy, mais `get_screenshot` avec `enableBase64Response` enregistre le PNG dans les résultats d'outils ; pour un rendu en grand, cloner le cadre, `rescale(4)`, capturer, supprimer la copie.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) : démarrage, accueil, invitation (`EXPO_PUBLIC_INVITATION=1`). Captures dans `captures/logo-definitif/`. Reste : voir l'icône sur un vrai téléphone (prochaine version installée).
 
 ### 2026-12-03 · `main` · ouverture des boosters sur téléphone : vraie cause, les rayons géants
 - Le correctif précédent (pile sans changement de taille) ne suffisait pas. Mesuré sur le téléphone de GornSoup (Samsung, Chrome Android, écran 3,75 px par px CSS) branché en USB, trace Chrome par adb : des zones pas encore peintes (checkerboarding) vers 430 et 1 220 ms après le bouton, à chaque ouverture ; pas de tâche JavaScript en cause.

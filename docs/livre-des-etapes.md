@@ -43,7 +43,7 @@ Le graphisme (illustrations, thème, animations) est volontairement hors périm�
 | 24 | Garantie de rareté dans les boosters | Faite puis désactivée par Mity le 2026-09-30, à reprendre plus tard (remettre `garantie` dans `data/boosters.json`) |
 | 25 | Sons et vibrations | Fait, à essayer sur téléphone par Mity (sons doux fabriqués par `outils/generer-sons.py`, refaits le 2026-10-05) |
 | 26 | Animations de combat | Fait, vérifié dans le navigateur ; à essayer sur téléphone par Mity |
-| 27 | Écran d'accueil | Fait (logo provisoire fabriqué par `outils/generer-logo.mjs`) ; écran de démarrage à voir sur téléphone par Mity |
+| 27 | Écran d'accueil | Fait (logo définitif du Figma depuis le 2026-12-04, `outils/logo-figma.py`) ; écran de démarrage à voir sur téléphone par Mity |
 
 États possibles : À faire, En cours, Validée, Plus tard.
 
