@@ -15,7 +15,8 @@ outils/illustrations-figma.txt donne le cadrage relevé dans Figma :
 - position et taille du calque (x, y, w, h) dans son cadre (pw, ph), qui coupe ce qui dépasse.
 Le script écrit assets/cartes/<id>.webp (commune) et assets/cartes/<id>-full-art.webp (plein), en WebP (un tiers plus léger que le JPEG), leurs
 miniatures assets/cartes/mini/<même nom>.webp (moitié de la taille, pour les cartes petites à l'écran :
-grilles, combat, decks), puis src/components/carte/illustrationsFigma.ts. Une carte dont l'image brute manque garde son image
+grilles, combat, decks), leurs versions minuscules assets/cartes/flou/<même nom>.webp (40 px de large,
+pour les cartes floutées de la Collection, pas encore obtenues), puis src/components/carte/illustrationsFigma.ts. Une carte dont l'image brute manque garde son image
 déjà recadrée dans assets/cartes/ : il suffit de fournir les images nouvelles. Après une modification dans Figma : relever le
 nouveau cadrage (use_figma, `imageTransform` du calque), mettre à jour le .txt et relancer.
 """
@@ -35,6 +36,11 @@ MINI = SORTIE / 'mini'
 # 445 pixels d'écran ; au-delà, le jeu prend l'image entière (illustrationDe).
 ECHELLE_MINI = 0.5
 QUALITE_MINI = 78
+# Version floue : les cartes pas encore obtenues de la Collection sont floutées (12 px de flou) ;
+# une image de 40 px de large (moins d'1 Ko) y donne le même rendu que l'image entière.
+FLOU = SORTIE / 'flou'
+LARGEUR_FLOU = 40
+QUALITE_FLOU = 60
 
 
 def lire_manifeste():
@@ -110,6 +116,18 @@ def main():
             taille = (round(image.size[0] * ECHELLE_MINI), round(image.size[1] * ECHELLE_MINI))
             image.resize(taille, Image.LANCZOS).save(mini, quality=QUALITE_MINI, method=6)
 
+    # Versions floues, refaites de même.
+    FLOU.mkdir(parents=True, exist_ok=True)
+    for forme, ids in faites.items():
+        for i in ids:
+            nom = i + ('-full-art' if forme == 'plein' else '')
+            source, flou = SORTIE / f'{nom}.webp', FLOU / f'{nom}.webp'
+            if flou.exists() and flou.stat().st_mtime >= source.stat().st_mtime:
+                continue
+            image = Image.open(source)
+            taille = (LARGEUR_FLOU, max(1, round(image.size[1] * LARGEUR_FLOU / image.size[0])))
+            image.resize(taille, Image.LANCZOS).save(flou, quality=QUALITE_FLOU, method=6)
+
     def table(nom, ids, suffixe, dossier='', ext='.webp'):
         def cle(i):
             return i if re.fullmatch(r'[A-Za-z_$][\w$]*', i) else f"'{i}'"
@@ -128,7 +146,11 @@ def main():
         + "\n// Miniatures des mêmes images (moitié de la taille), pour les cartes petites à l'écran.\n"
         + table('ILLUSTRATIONS_COMMUNE_MINI', faites['commune'], '', 'mini/', '.webp')
         + '\n'
-        + table('ILLUSTRATIONS_FULL_ART_MINI', faites['plein'], '-full-art', 'mini/', '.webp'),
+        + table('ILLUSTRATIONS_FULL_ART_MINI', faites['plein'], '-full-art', 'mini/', '.webp')
+        + "\n// Versions minuscules (40 px de large), pour les cartes floutées de la Collection.\n"
+        + table('ILLUSTRATIONS_COMMUNE_FLOU', faites['commune'], '', 'flou/', '.webp')
+        + '\n'
+        + table('ILLUSTRATIONS_FULL_ART_FLOU', faites['plein'], '-full-art', 'flou/', '.webp'),
         encoding='utf-8',
     )
     print(f"{len(faites['commune'])} dans un cadre, {len(faites['plein'])} pleines.")

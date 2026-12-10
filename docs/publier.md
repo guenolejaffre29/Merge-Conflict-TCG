@@ -16,7 +16,7 @@ Choix de Mity (2026-10-05) : le site est en ligne, mais le jeu ne s'ouvre qu'aux
 
 ### Publication automatique (GitHub Actions)
 
-À chaque push sur `main`, le workflow `.github/workflows/firebase-hosting-merge.yml` vérifie le code (`npm run verifier`), fabrique le site et le publie. On peut aussi le lancer à la main (onglet Actions > Publication web > Run workflow). Il a besoin du secret GitHub `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` ; tant qu'il manque, la publication est sautée (avertissement dans Actions, CI pas en rouge).
+Une fois par jour, à 5 h du matin (heure de Paris en hiver, 6 h en été), le workflow `.github/workflows/firebase-hosting-merge.yml` vérifie le code de `main` (`npm run verifier`), fabrique le site et le publie. Pour publier tout de suite : onglet Actions > Publication web > Run workflow (environ 3 min), ou `npm run publier-web` depuis un PC. Il ne se lance plus à chaque push (2026-12-10) : chaque publication fait retélécharger environ 500 Ko de JavaScript à tous les joueurs, sur un quota gratuit de 360 Mo par jour. Il a besoin du secret GitHub `FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG` ; tant qu'il manque, la publication est sautée (avertissement dans Actions, CI pas en rouge).
 
 Créer ce secret, une seule fois, depuis le PC où le dépôt est cloné (dans son dossier) :
 

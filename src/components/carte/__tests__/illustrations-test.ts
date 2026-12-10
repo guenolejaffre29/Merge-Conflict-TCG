@@ -1,8 +1,10 @@
 import { illustrationDe, LARGEUR_MAX_MINIATURE, miniatureSuffit } from '../illustrations';
 import {
   ILLUSTRATIONS_COMMUNE,
+  ILLUSTRATIONS_COMMUNE_FLOU,
   ILLUSTRATIONS_COMMUNE_MINI,
   ILLUSTRATIONS_FULL_ART,
+  ILLUSTRATIONS_FULL_ART_FLOU,
   ILLUSTRATIONS_FULL_ART_MINI,
 } from '../illustrationsFigma';
 
@@ -10,6 +12,15 @@ describe('miniatures des illustrations', () => {
   it('chaque illustration a sa miniature', () => {
     expect(Object.keys(ILLUSTRATIONS_COMMUNE_MINI).sort()).toEqual(Object.keys(ILLUSTRATIONS_COMMUNE).sort());
     expect(Object.keys(ILLUSTRATIONS_FULL_ART_MINI).sort()).toEqual(Object.keys(ILLUSTRATIONS_FULL_ART).sort());
+    expect(Object.keys(ILLUSTRATIONS_COMMUNE_FLOU).sort()).toEqual(Object.keys(ILLUSTRATIONS_COMMUNE).sort());
+    expect(Object.keys(ILLUSTRATIONS_FULL_ART_FLOU).sort()).toEqual(Object.keys(ILLUSTRATIONS_FULL_ART).sort());
+  });
+
+  it('prend la version minuscule pour une carte floutée, quelle que soit sa taille', () => {
+    const commune = Object.keys(ILLUSTRATIONS_COMMUNE)[0];
+    const plein = Object.keys(ILLUSTRATIONS_FULL_ART)[0];
+    expect(illustrationDe(commune, 'Commune', 10_000, true)).toBe(ILLUSTRATIONS_COMMUNE_FLOU[commune]);
+    expect(illustrationDe(plein, 'Full Art', 40, true)).toBe(ILLUSTRATIONS_FULL_ART_FLOU[plein]);
   });
 
   it("prend la miniature tant que la carte ne dépasse pas sa largeur en pixels d'écran", () => {

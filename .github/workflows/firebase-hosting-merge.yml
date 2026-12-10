@@ -1,12 +1,16 @@
 # Publie la version web sur Firebase Hosting (https://merge-conflict-tcg.web.app)
-# à chaque push sur main, une fois la vérification passée.
+# une fois par jour (5 h du matin, heure de Paris en hiver), une fois la vérification passée,
+# ou à la demande : onglet Actions > « Publication web » > Run workflow.
+# Plus à chaque push (GornSoup, 2026-12-10) : chaque publication change le JavaScript, que tous les
+# joueurs retéléchargent (~500 Ko), et le transfert gratuit de Hosting est de 360 Mo par jour.
+# Une journée sans changement republie les mêmes fichiers (mêmes noms) : rien à retélécharger.
 # Il faut le secret FIREBASE_SERVICE_ACCOUNT_MERGE_CONFLICT_TCG (voir docs/publier.md) ;
 # sans lui, la publication est sautée sans mettre la CI en rouge.
 name: Publication web
 
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: '0 4 * * *'
   workflow_dispatch:
 
 concurrency:

@@ -23,6 +23,9 @@ type Props = {
   rarete: string;
   largeur: number;
   miniature?: boolean;
+  // Voir CarteVisuelle : carte floutée, et largeur réelle à l'écran d'une carte réduite.
+  floue?: boolean;
+  largeurAffichee?: number;
 };
 
 // Repère du fichier Figma.
@@ -82,7 +85,7 @@ function points(nombre: number, largeur: number, hauteur: number, graine: number
 const POINTS_ARCHE = points(40, 546, 370, 11);
 const POINTS_PLEIN = points(60, 594, 844, 11);
 
-export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) {
+export function CarteSort({ carte, rarete, largeur, miniature = false, floue = false, largeurAffichee }: Props) {
   const f = largeur / L;
   const hauteur = largeur * GABARIT.format;
   const H = hauteur / f; // hauteur dans le repère Figma (≈ 882)
@@ -93,7 +96,7 @@ export function CarteSort({ carte, rarete, largeur, miniature = false }: Props) 
   const s = (v: number) => v * f;
   // Illustration envoyée depuis l'éditeur de cartes, sinon celle d'assets/, sinon l'étoile.
   const enLigne = useIllustrationEnLigne(carte.id);
-  const image = illustrationDe(carte.id, rarete, largeur);
+  const image = illustrationDe(carte.id, rarete, largeurAffichee ?? largeur, floue);
 
   const [tNom, lNom] = tailleNomSort(carte.nom);
   const nomTaille = Math.max(petit ? 4 : 5, Math.min(tNom * f, (426 * f * 2) / (carte.nom.length * 0.64)));

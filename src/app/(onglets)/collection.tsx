@@ -178,13 +178,13 @@ export default function Collection() {
                   {Platform.OS === 'web' ? (
                     <>
                       <View style={styles.floueWeb}>
-                        <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
+                        <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} floue />
                       </View>
                       <View style={[styles.flou, styles.voileWeb]} />
                     </>
                   ) : (
                     <>
-                      <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} />
+                      <CarteVisuelle carte={infos} rarete={r} largeur={largeurCarte} agrandissable={false} floue />
                       <BlurView intensity={60} tint="dark" style={styles.flou} />
                     </>
                   )}

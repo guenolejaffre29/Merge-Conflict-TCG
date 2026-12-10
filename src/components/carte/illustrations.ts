@@ -13,8 +13,10 @@ import { type ImageSourcePropType, PixelRatio } from 'react-native';
 import { STYLES_RARETE } from '../../theme/theme';
 import {
   ILLUSTRATIONS_COMMUNE,
+  ILLUSTRATIONS_COMMUNE_FLOU,
   ILLUSTRATIONS_COMMUNE_MINI,
   ILLUSTRATIONS_FULL_ART,
+  ILLUSTRATIONS_FULL_ART_FLOU,
   ILLUSTRATIONS_FULL_ART_MINI,
 } from './illustrationsFigma';
 
@@ -29,9 +31,17 @@ export function miniatureSuffit(largeurCarte: number, densite = PixelRatio.get()
 }
 
 // `largeurCarte` : largeur de la carte à l'écran (points), pour choisir la miniature si elle suffit.
-export function illustrationDe(idCarte: string, rarete: string, largeurCarte?: number): ImageSourcePropType | null {
+// `floue` : carte floutée (pas encore obtenue, Collection) : l'image minuscule (40 px) suffit, le
+// flou la rend comme l'image entière, pour moins d'1 Ko au lieu de 20 à 60.
+export function illustrationDe(
+  idCarte: string,
+  rarete: string,
+  largeurCarte?: number,
+  floue = false,
+): ImageSourcePropType | null {
   const style = STYLES_RARETE[rarete];
   if (!style) return null;
+  if (floue) return (style.pleineIllustration ? ILLUSTRATIONS_FULL_ART_FLOU : ILLUSTRATIONS_COMMUNE_FLOU)[idCarte] ?? null;
   const mini = largeurCarte !== undefined && miniatureSuffit(largeurCarte);
   const table = style.pleineIllustration
     ? mini

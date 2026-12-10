@@ -29,6 +29,11 @@ type Props = {
   // Sur le web, un clic droit sur la carte l'affiche en grand (CarteEnGrandProvider). Faux pour
   // une carte qui ne doit pas se dévoiler (face cachée d'une carte à retourner) ou déjà en grand.
   agrandissable?: boolean;
+  // Carte floutée (Collection, pas encore obtenue) : l'illustration est prise en version minuscule.
+  floue?: boolean;
+  // Largeur réelle à l'écran d'une carte dessinée plus grand puis réduite (CarteAEchelle) : c'est
+  // elle qui choisit entre la miniature et l'image entière.
+  largeurAffichee?: number;
 };
 
 export const FORMAT_CARTE = G.format;
@@ -93,9 +98,9 @@ function CarteAEchelle(props: Props) {
   const largeur = props.largeur ?? G.largeur;
   const dessiner = (l: number) =>
     props.carte.genre === 'sort' ? (
-      <CarteSort {...props} largeur={l} />
+      <CarteSort {...props} largeur={l} largeurAffichee={largeur} />
     ) : (
-      <CartePersonnage {...props} largeur={l} />
+      <CartePersonnage {...props} largeur={l} largeurAffichee={largeur} />
     );
   if (props.miniature || largeur >= LARGEUR_DE_DESSIN) return dessiner(largeur);
   const echelle = largeur / LARGEUR_DE_DESSIN;
@@ -119,7 +124,14 @@ function CarteAEchelle(props: Props) {
   );
 }
 
-function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, miniature = false }: Props) {
+function CartePersonnage({
+  carte: carteComplete,
+  rarete,
+  largeur = G.largeur,
+  miniature = false,
+  floue = false,
+  largeurAffichee,
+}: Props) {
   const style = styleRarete(rarete);
   // Réglage « Cartes épurées » (Compte) : sur une carte à pleine illustration, plus d'effet écrit
   // au milieu, seulement le nom et la description. Le jeu garde l'effet (bulle au survol en combat).
@@ -337,7 +349,15 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
       accessibilityLabel={`${carte.nom}, ${rarete}`}
     >
       <LinearGradient colors={style.corps} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={[styles.interieur, { borderRadius: rayon }]}>
-        {plein ? <Illustration carte={carte} rarete={rarete} style={style} f={f} plein /> : <FondDecor style={style} />}
+        {plein ? <Illustration
+            carte={carte}
+            rarete={rarete}
+            style={style}
+            f={f}
+            largeurImage={largeurAffichee ?? largeur}
+            floue={floue}
+            plein
+          /> : <FondDecor style={style} />}
         {/* Carte épurée : plus de voiles, la photo se voit en entier (GornSoup). */}
         {plein && style.voile && !epuree ? (
           <Voiles couleur={style.voile} sansBas={commeFigma && !blocEffetLegendaire(carte.id).voileBas} />
@@ -358,7 +378,14 @@ function CartePersonnage({ carte: carteComplete, rarete, largeur = G.largeur, mi
                 },
               ]}
             >
-              <Illustration carte={carte} rarete={rarete} style={style} f={f} />
+              <Illustration
+                carte={carte}
+                rarete={rarete}
+                style={style}
+                f={f}
+                largeurImage={largeurAffichee ?? largeur}
+                floue={floue}
+              />
             </View>
           )}
           {effet}
@@ -470,16 +497,21 @@ function Illustration({
   rarete,
   style,
   f,
+  largeurImage,
+  floue,
   plein = false,
 }: {
   carte: InfosCarte;
   rarete: string;
   style: StyleRarete;
   f: number;
+  // Largeur de la carte à l'écran (pas celle du dessin, plus grande quand la carte est réduite).
+  largeurImage: number;
+  floue: boolean;
   plein?: boolean;
 }) {
   const sort = carte.genre === 'sort';
-  const image = illustrationDe(carte.id, rarete, f * G.largeur);
+  const image = illustrationDe(carte.id, rarete, largeurImage, floue);
   // Image envoyée par un admin depuis l'éditeur de cartes : elle passe avant celle d'assets/.
   const enLigne = useIllustrationEnLigne(carte.id);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';
