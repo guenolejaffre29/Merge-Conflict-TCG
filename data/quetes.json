@@ -7,32 +7,11 @@
     "recompense": { "boosters": 1 }
   },
   {
-    "id": "reviser-en-groupe",
-    "nom": "Réviser en groupe",
-    "periode": "jour",
-    "objectif": { "type": "gagner_combats", "nombre": 1 },
-    "recompense": { "boosters": 1 }
-  },
-  {
     "id": "semaine-chargee",
     "nom": "Semaine chargée",
     "periode": "semaine",
     "objectif": { "type": "ouvrir_boosters", "nombre": 5 },
     "recompense": { "boosters": 2 }
-  },
-  {
-    "id": "partiel-blanc",
-    "nom": "Partiel blanc",
-    "periode": "semaine",
-    "objectif": { "type": "jouer_combats", "nombre": 5 },
-    "recompense": { "boosters": 2 }
-  },
-  {
-    "id": "major-de-promo",
-    "nom": "Major de promo",
-    "periode": "mois",
-    "objectif": { "type": "gagner_combats", "nombre": 20 },
-    "recompense": { "boosters": 5 }
   },
   {
     "id": "trombinoscope",

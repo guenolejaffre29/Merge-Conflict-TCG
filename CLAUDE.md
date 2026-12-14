@@ -116,6 +116,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-14 · `main` · plus de quêtes de combat
+- Demande de GornSoup : Réviser en groupe, Partiel blanc et Major de promo retirées de `data/quetes.json` (le combat est en rodage pour les non-admins, elles ne pouvaient pas avancer). Restent Présent en cours, Semaine chargée, Trombinoscope et Rentrée 2026 (finie) ; la section Mois de l'onglet Quêtes disparaît d'elle-même tant qu'elle est vide.
+- Les types `jouer_combats` et `gagner_combats` restent dans le code (signalés par `combat.tsx`) pour quand le combat ouvrira. Nouvelles quêtes de boosters et de cartes proposées à GornSoup, pas encore ajoutées.
+
 ### 2026-12-14 · `main` · reflet des sorts Holographique et Full Art dans les coins
 - Demande de GornSoup : même correction que celle des personnages du 2026-12-02 (bande de lumière repoussée dans les coins, plus au milieu de l'illustration). `POSITIONS_REFLET` et `refletDansLesCoins()` sortent de `CarteVisuelle.tsx` vers `src/components/carte/reflet.ts` ; `CarteSort.tsx` les utilise pour la bande du `Holo` (0,85) et le reflet sur toute la carte (0,16). Irisation et force à 35 % sur photo inchangées. Personnages pas touchés.
 - Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13), Collection filtrée Sorts, Alternance en grand. Captures dans `captures/sorts-reflet/` des fichiers du projet. Publié à la main le jour même (Actions > « Publication web »).
