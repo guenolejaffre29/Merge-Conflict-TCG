@@ -138,6 +138,16 @@ export type GenreCarte = 'personnage' | 'sort';
 // admins/{uid}) ; les autres joueurs ne la voient nulle part, ou gardent la version de data/.
 export type ModifCarte = { id: string; genre: GenreCarte; carte: unknown; adminsSeulement?: boolean };
 
+// Retrait d'une carte du jeu en cours : c'est ce que devient, pour un joueur qui n'est pas admin,
+// une carte réservée aux admins qui existe aussi dans data/ (sinon il garderait la version de data/).
+type Retrait = { id: string; genre: GenreCarte; retrait: true };
+type ModifOuRetrait = ModifCarte | Retrait;
+
+function sansCarte(liste: unknown, id: string): unknown[] {
+  const cartes = Array.isArray(liste) ? liste : [];
+  return cartes.filter((c) => !(typeof c === 'object' && c !== null && (c as { id?: unknown }).id === id));
+}
+
 export type BilanModifs = {
   donnees: Donnees;
   // Identifiants des modifications gardées, et de celles laissées de côté avec leurs erreurs.
@@ -158,13 +168,38 @@ function avecCarte(liste: unknown, modif: ModifCarte): unknown[] {
 // Applique les modifications une à une par-dessus data/ : une modification qui rendrait les
 // données invalides (validées comme les fichiers de data/) est laissée de côté.
 // null si les fichiers de data/ sont eux-mêmes invalides.
-export function avecModifs(modifs: ModifCarte[]): BilanModifs | null {
+export function avecModifs(modifs: ModifOuRetrait[]): BilanModifs | null {
   if (!chargement.ok) return null;
   let sources = SOURCES;
   let resultat: Donnees = chargement.valeur;
   const retenues: string[] = [];
   const rejetees: BilanModifs['rejetees'] = [];
   for (const modif of modifs) {
+    if ('retrait' in modif) {
+      const essai: Sources =
+        modif.genre === 'personnage'
+          ? { ...sources, personnages: sansCarte(sources.personnages, modif.id) }
+          : { ...sources, sorts: sansCarte(sources.sorts, modif.id) };
+      // Une carte de la partie guidée retirée : la partie guidée n'est plus proposée à ce joueur
+      // (la carte reste cachée, c'est ce qui compte).
+      let valide = validerDonnees(essai);
+      if (!valide.ok && essai.tutoriel !== undefined) {
+        const sansTutoriel = { ...essai, tutoriel: undefined };
+        const second = validerDonnees(sansTutoriel);
+        if (second.ok) {
+          valide = second;
+          essai.tutoriel = undefined;
+        }
+      }
+      if (valide.ok) {
+        sources = essai;
+        resultat = valide.valeur;
+        retenues.push(modif.id);
+      } else {
+        rejetees.push({ id: modif.id, erreurs: valide.erreurs });
+      }
+      continue;
+    }
     const carte = modif.carte as { id?: unknown } | null;
     if (typeof carte !== 'object' || carte === null || carte.id !== modif.id) {
       rejetees.push({ id: modif.id, erreurs: [`La carte "${modif.id}" n'a pas le bon identifiant.`] });
@@ -202,9 +237,12 @@ function avecRaretesRenommees(modif: ModifCarte): ModifCarte {
 // Cartes réservées aux admins que le jeu en cours utilise (vide pour les autres joueurs).
 let reservees: ReadonlySet<string> = new Set();
 
-// Modifications que voit un joueur : sans celles réservées aux admins s'il n'en est pas un.
-export function modifsVisibles(modifs: ModifCarte[], admin: boolean): ModifCarte[] {
-  return admin ? modifs : modifs.filter((m) => !m.adminsSeulement);
+// Modifications que voit un joueur. S'il n'est pas admin, une carte réservée aux admins est
+// retirée du jeu : qu'elle soit nouvelle ou qu'elle existe dans data/, il ne la voit nulle part
+// (GornSoup, 2026-12-14 : Le Sommer, de data/, s'affichait encore chez les joueurs).
+export function modifsVisibles(modifs: ModifCarte[], admin: boolean): ModifOuRetrait[] {
+  if (admin) return modifs;
+  return modifs.map((m) => (m.adminsSeulement ? { id: m.id, genre: m.genre, retrait: true as const } : m));
 }
 
 // Le jeu prend les cartes modifiées en ligne. Appelé au lancement, avant d'afficher les onglets :
@@ -216,7 +254,11 @@ export function utiliserModifs(modifs: ModifCarte[], admin = false): BilanModifs
   const bilan = avecModifs(visibles);
   if (bilan) {
     actives = bilan.donnees;
-    reservees = new Set(visibles.filter((m) => m.adminsSeulement && bilan.retenues.includes(m.id)).map((m) => m.id));
+    reservees = new Set(
+      visibles
+        .filter((m) => !('retrait' in m) && m.adminsSeulement && bilan.retenues.includes(m.id))
+        .map((m) => m.id),
+    );
   }
   return bilan;
 }

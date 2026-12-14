@@ -3,6 +3,7 @@ import { donnees, donneesDuJeu, estReserveeAuxAdmins, idsDesCartesComptees, Modi
 
 const jeu = donneesDuJeu();
 const kamp = jeu.personnages.find((p) => p.id === 'kamp')!;
+const leSommer = jeu.personnages.find((p) => p.id === 'le-sommer')!;
 const secrete: ModifCarte = {
   id: 'carte-de-test',
   genre: 'personnage',
@@ -28,12 +29,29 @@ describe('cartes réservées aux admins', () => {
     expect(estReserveeAuxAdmins('kamp')).toBe(false);
   });
 
-  it("laissent la version du jeu aux autres joueurs quand elles modifient une carte du jeu", () => {
-    const modif: ModifCarte = { id: 'kamp', genre: 'personnage', carte: { ...kamp, vie: 9 }, adminsSeulement: true };
+  it("retirent aussi une carte de data/ aux autres joueurs, partout, totaux compris", () => {
+    const modif: ModifCarte = {
+      id: 'le-sommer',
+      genre: 'personnage',
+      carte: { ...leSommer, vie: 9 },
+      adminsSeulement: true,
+    };
+    const avant = idsDesCartesComptees().length;
     utiliserModifs([modif], false);
-    expect(donnees().personnages.find((p) => p.id === 'kamp')?.vie).toBe(kamp.vie);
+    expect(donnees().personnages.some((p) => p.id === 'le-sommer')).toBe(false);
+    expect(idsDesCartesComptees()).toHaveLength(avant - 1);
+    expect(estReserveeAuxAdmins('le-sommer')).toBe(false);
+    expect(donnees().tutoriel).toEqual(jeu.tutoriel);
     utiliserModifs([modif], true);
-    expect(donnees().personnages.find((p) => p.id === 'kamp')?.vie).toBe(9);
+    expect(donnees().personnages.find((p) => p.id === 'le-sommer')?.vie).toBe(9);
+    expect(estReserveeAuxAdmins('le-sommer')).toBe(true);
+  });
+
+  it('retirent même une carte de la partie guidée, qui disparaît alors pour ce joueur', () => {
+    const modif: ModifCarte = { id: 'kamp', genre: 'personnage', carte: kamp, adminsSeulement: true };
+    utiliserModifs([modif], false);
+    expect(donnees().personnages.some((p) => p.id === 'kamp')).toBe(false);
+    expect(donnees().tutoriel).not.toEqual(jeu.tutoriel);
   });
 
   it('gardent leur marque dans le document Firestore, sans champ en plus pour la validation', () => {
