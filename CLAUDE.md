@@ -116,6 +116,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-14 · `main` · succès : plus de succès de combat
+- Demande de GornSoup : les 10 succès liés au combat retirés de `data/succes.json` (8 de parties, plus les 2 du défi du jour, qui se joue dans l'onglet Combat en rodage). Restent Collectionneur, Archiviste, Dossier confidentiel, Délégué de classe.
+- Les types de condition de combat (`parties`, `victoires`, `serie_defi`…) restent dans le code pour quand le combat ouvrira. Un succès déjà débloqué qui n'est plus dans le fichier ne s'affiche plus.
+- Reste : GornSoup choisit parmi des propositions de nouveaux succès (boosters, collection, quêtes) ; il faudra de nouveaux types de condition dans `src/succes/succes.ts` et `useStatistiquesSucces()`.
+
 ### 2026-12-14 · `main` · quêtes : plus de combat, 19 nouvelles quêtes de boosters et de cartes
 - Demande de GornSoup : Réviser en groupe, Partiel blanc et Major de promo retirées (combat en rodage pour les non-admins, elles ne pouvaient pas avancer), Rentrée 2026 aussi. 19 quêtes ajoutées dans `data/quetes.json` parmi 21 proposées (il a baissé 4 récompenses et refusé l'événement de Noël) : 22 quêtes (4 jour, 5 semaine, 3 mois, 10 objectifs).
 - Nouveaux types d'objectif (`src/quetes/objectifs.ts`, testé) : `nouvelles_cartes` (versions jamais eues, comme le badge « Nouvelle » de l'ouverture), `obtenir_cartes`, `versions`, `exemplaires_max` ; filtres `genre`, `rarete`, `rarete_min` (cette rareté ou plus rare, ordre de `data/boosters.json`, vérifiée au chargement) ; `toutes: true` remplace `nombre` par le total du joueur (cartes réservées aux admins et retirées exclues), via `quetesDuJoueur()`. L'ouverture d'un booster signale `cartes_obtenues` (`index.tsx`) ; la collection est mesurée par `QuetesProvider`, qui donne maintenant `quetes` (à utiliser plutôt que `donnees().quetes`, déjà fait pour l'onglet, l'accueil et les pastilles).
