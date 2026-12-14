@@ -62,7 +62,7 @@ export function ListeSucces({
   stats,
   limite,
 }: {
-  etat: EtatSucces;
+  etat: Pick<EtatSucces, 'debloques'>;
   stats?: StatistiquesSucces;
   limite?: number;
 }) {
@@ -89,14 +89,16 @@ export function ListeSucces({
         const fait = debloques.has(s.id);
         // Date vide pour les succès d'un ami : on ne connaît que leur nom.
         const date = debloques.get(s.id);
-        const progres = stats && !fait ? avancee(s, stats) : null;
+        // Un succès caché ne montre ni son nom, ni son texte, ni son avancée avant d'être débloqué.
+        const cache = s.cache === true && !fait;
+        const progres = stats && !fait && !cache ? avancee(s, stats) : null;
         return (
           <Panneau key={s.id} or={fait} style={[styles.succes, !fait && styles.verrouille]}>
-            <Text style={styles.icone}>{fait ? '🏆' : '🔒'}</Text>
+            <Text style={styles.icone}>{fait ? '🏆' : cache ? '❔' : '🔒'}</Text>
             <View style={styles.contenu}>
-              <Text style={[styles.nom, fait && styles.nomOr]}>{s.nom}</Text>
+              <Text style={[styles.nom, fait && styles.nomOr]}>{cache ? 'Succès caché' : s.nom}</Text>
               <Texte doux style={styles.texte}>
-                {s.texte}
+                {cache ? 'Continue à jouer pour le découvrir.' : s.texte}
               </Texte>
               {date ? (
                 <Texte doux style={styles.date}>

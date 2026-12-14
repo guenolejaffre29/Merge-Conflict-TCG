@@ -1,5 +1,73 @@
 [
   {
+    "id": "premier-jour-de-cours",
+    "nom": "Premier jour de cours",
+    "texte": "Ouvrir son premier booster.",
+    "condition": { "type": "boosters_ouverts", "nombre": 1 }
+  },
+  {
+    "id": "abonne-a-la-cafet",
+    "nom": "Abonné à la cafèt'",
+    "texte": "Ouvrir 50 boosters.",
+    "condition": { "type": "boosters_ouverts", "nombre": 50 }
+  },
+  {
+    "id": "pilier-de-l-iut",
+    "nom": "Pilier de l'IUT",
+    "texte": "Ouvrir 200 boosters.",
+    "condition": { "type": "boosters_ouverts", "nombre": 200 }
+  },
+  {
+    "id": "dieu-du-semestre",
+    "nom": "Dieu du semestre",
+    "texte": "Ouvrir un god pack.",
+    "condition": { "type": "god_packs", "nombre": 1 }
+  },
+  {
+    "id": "rattrapage-reussi",
+    "nom": "Rattrapage réussi",
+    "texte": "Avoir 3 cartes Alternative ou plus rares dans un même booster.",
+    "condition": { "type": "rares_dans_un_booster", "nombre": 3, "rarete_min": "Alternative" }
+  },
+  {
+    "id": "premier-reflet",
+    "nom": "Premier reflet",
+    "texte": "Obtenir une première carte Holographique.",
+    "condition": { "type": "cartes_differentes", "nombre": 1, "rarete": "Holographique" }
+  },
+  {
+    "id": "plein-cadre",
+    "nom": "Plein cadre",
+    "texte": "Obtenir une première carte Full Art.",
+    "condition": { "type": "cartes_differentes", "nombre": 1, "rarete": "Full Art" }
+  },
+  {
+    "id": "double-vie",
+    "nom": "Double vie",
+    "texte": "Obtenir une première carte Alternative.",
+    "condition": { "type": "cartes_differentes", "nombre": 1, "rarete": "Alternative" }
+  },
+  {
+    "id": "fuite-de-sujet",
+    "nom": "Fuite de sujet",
+    "texte": "Obtenir une première carte Secrète.",
+    "condition": { "type": "cartes_differentes", "nombre": 1, "rarete": "Secrète" }
+  },
+  {
+    "id": "rencontre-avec-les-createurs",
+    "nom": "Rencontre avec les créateurs",
+    "texte": "Obtenir une carte Créateur.",
+    "cache": true,
+    "condition": { "type": "cartes_differentes", "nombre": 1, "rarete": "Créateur" }
+  },
+  {
+    "id": "les-quatre-fondateurs",
+    "nom": "Les quatre fondateurs",
+    "texte": "Posséder toutes les cartes Créateur.",
+    "cache": true,
+    "condition": { "type": "cartes_differentes", "rarete": "Créateur", "toutes": true }
+  },
+  {
     "id": "collectionneur",
     "nom": "Collectionneur",
     "texte": "Posséder 40 cartes différentes.",
@@ -18,9 +86,63 @@
     "condition": { "type": "cartes_secretes", "nombre": 5 }
   },
   {
+    "id": "trousseau-complet",
+    "nom": "Trousseau complet",
+    "texte": "Posséder toutes les versions d'un même prof.",
+    "condition": { "type": "cartes_completes", "nombre": 1, "genre": "personnage" }
+  },
+  {
+    "id": "tout-le-corps-enseignant",
+    "nom": "Tout le corps enseignant",
+    "texte": "Posséder tous les profs.",
+    "condition": { "type": "cartes_differentes", "genre": "personnage", "toutes": true }
+  },
+  {
+    "id": "grimoire",
+    "nom": "Grimoire",
+    "texte": "Posséder tous les sorts.",
+    "condition": { "type": "cartes_differentes", "genre": "sort", "toutes": true }
+  },
+  {
+    "id": "cent-pour-cent",
+    "nom": "Cent pour cent",
+    "texte": "Posséder toutes les versions de toutes les cartes.",
+    "condition": { "type": "versions", "toutes": true }
+  },
+  {
+    "id": "photocopieuse",
+    "nom": "Photocopieuse",
+    "texte": "Avoir 10 exemplaires d'une même carte.",
+    "condition": { "type": "exemplaires_max", "nombre": 10 }
+  },
+  {
+    "id": "eleve-modele",
+    "nom": "Élève modèle",
+    "texte": "Finir 10 quêtes.",
+    "condition": { "type": "quetes_finies", "nombre": 10 }
+  },
+  {
+    "id": "delegue-des-quetes",
+    "nom": "Délégué des quêtes",
+    "texte": "Finir toutes les quêtes du jour un même jour.",
+    "condition": { "type": "quetes_du_jour" }
+  },
+  {
     "id": "delegue-de-classe",
     "nom": "Délégué de classe",
     "texte": "Avoir 5 amis.",
     "condition": { "type": "amis", "nombre": 5 }
+  },
+  {
+    "id": "troc-en-salle-de-pause",
+    "nom": "Troc en salle de pause",
+    "texte": "Faire un premier échange avec un ami.",
+    "condition": { "type": "echanges", "nombre": 1 }
+  },
+  {
+    "id": "carte-de-visite",
+    "nom": "Carte de visite",
+    "texte": "Remplir sa vitrine de 6 cartes.",
+    "condition": { "type": "vitrine", "nombre": 6 }
   }
 ]

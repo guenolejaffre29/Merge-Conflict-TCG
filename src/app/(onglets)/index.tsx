@@ -16,6 +16,7 @@ import { EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Te
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
+import { useSucces } from '../../succes/SuccesProvider';
 import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/theme';
 
 export default function Boosters() {
@@ -24,6 +25,7 @@ export default function Boosters() {
   const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster, estGodPack } =
     useBoosters();
   const { signaler } = useQuetes();
+  const { noterBooster: noterBoosterSucces } = useSucces();
   const { width } = useWindowDimensions();
 
   // L'ouverture se joue en plein écran (OuvertureBooster) ; ici, le sachet attend.
@@ -84,6 +86,10 @@ export default function Boosters() {
     ajouter(tire);
     noterBooster(tire, godPack);
     signaler({ type: 'ouvrir_boosters' });
+    noterBoosterSucces(
+      tire.map((t) => t.rarete),
+      godPack,
+    );
     signaler({
       type: 'cartes_obtenues',
       cartes: tire.map((t, i) => ({

@@ -471,7 +471,7 @@ function SuccesDuJoueur() {
   return (
     <>
       <Surtitre>
-        Succès ({etat.debloques.length}/{succes.length})
+        Succès ({etat.debloques.filter((d) => succes.some((s) => s.id === d.id)).length}/{succes.length})
       </Surtitre>
       <ListeSucces etat={etat} stats={stats} limite={tous ? undefined : 4} />
       <Bouton titre={tous ? 'Voir moins' : 'Voir tous les succès'} variante="discret" onPress={() => setTous(!tous)} />

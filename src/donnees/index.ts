@@ -81,6 +81,15 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       ),
   );
   if (raretesDesQuetes.length > 0) return { ok: false, erreurs: raretesDesQuetes };
+  const raretesDesSucces = succes.valeur.flatMap((s) =>
+    [s.condition.rarete, s.condition.rarete_min]
+      .filter((r): r is string => r !== undefined && !nomsRaretes.includes(r))
+      .map(
+        (r) =>
+          `data/succes.json, succès "${s.nom}" : la rareté "${r}" n'existe pas dans data/boosters.json (raretés possibles : ${nomsRaretes.join(', ')}).`,
+      ),
+  );
+  if (raretesDesSucces.length > 0) return { ok: false, erreurs: raretesDesSucces };
   // La matière d'un prof doit être dans la liste de data/regles.json.
   const matieres = regles.valeur.matieres?.liste ?? [];
   const matieresInconnues = personnages.valeur

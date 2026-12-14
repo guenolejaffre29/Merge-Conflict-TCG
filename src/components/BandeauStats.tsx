@@ -70,7 +70,7 @@ export function StatsPrincipales() {
         },
         {
           icone: "succes",
-          valeur: succes.debloques.length,
+          valeur: succes.debloques.filter((d) => listeSucces.some((s) => s.id === d.id)).length,
           total: listeSucces.length,
           titre: "Succès",
         },

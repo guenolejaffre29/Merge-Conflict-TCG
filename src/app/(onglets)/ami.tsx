@@ -57,7 +57,7 @@ export default function Ami() {
           </Texte>
           <SousTitre>Vitrine</SousTitre>
           <Vitrine cartes={profil.vitrine} vide="Aucune carte exposée pour l’instant." />
-          <SousTitre>Succès ({profil.succes.length})</SousTitre>
+          <SousTitre>Succès ({profil.succes.filter((id) => donnees().succes.some((s) => s.id === id)).length})</SousTitre>
           <ListeSucces etat={{ debloques: profil.succes.map((id) => ({ id, date: '' })) }} />
         </>
       ) : null}

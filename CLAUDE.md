@@ -116,6 +116,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-14 · `main` · 20 nouveaux succès, succès cachés
+- Demande de GornSoup : 20 succès ajoutés dans `data/succes.json` (24 en tout) : boosters (1, 50, 200 ouverts, god pack, 3 Alternative ou plus dans un booster), premières cartes par rareté, Créateur (une, puis toutes), toutes les versions d'un prof, tous les profs, tous les sorts, toutes les versions, 10 exemplaires d'une carte, 10 quêtes finies, toutes les quêtes du jour, premier échange, vitrine pleine.
+- Nouveaux types de condition (`src/succes/succes.ts`, testés) : `versions`, `exemplaires_max`, `cartes_completes`, `boosters_ouverts`, `god_packs`, `rares_dans_un_booster`, `quetes_finies`, `quetes_du_jour`, `echanges`, `vitrine` ; filtres `genre`, `rarete`, `rarete_min`, `toutes` comme les quêtes (même mesure, `mesurerCollection()`), raretés vérifiées au chargement. `"cache": true` : « Succès caché » dans le Compte tant qu'il n'est pas débloqué (les deux Créateur, choix de GornSoup).
+- Compteurs gardés avec les succès (`compteurs` dans la sauvegarde `succes`) : `noterBooster()` de `useSucces()` appelé à l'ouverture d'un booster (`index.tsx`), `noterEchange()` par `EchangesProvider`, quêtes terminées comptées une fois par période par `SuccesProvider` (qui lit `useQuetes()`). Ils partent de zéro : les boosters ouverts avant ne comptent pas.
+- Les compteurs de succès (Compte, accueil, page d'un ami) ignorent les succès débloqués qui ne sont plus dans le fichier. Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) : liste du Compte, succès caché, booster ouvert qui débloque « Premier jour de cours ».
+
 ### 2026-12-14 · `main` · succès : plus de succès de combat
 - Demande de GornSoup : les 10 succès liés au combat retirés de `data/succes.json` (8 de parties, plus les 2 du défi du jour, qui se joue dans l'onglet Combat en rodage). Restent Collectionneur, Archiviste, Dossier confidentiel, Délégué de classe.
 - Les types de condition de combat (`parties`, `victoires`, `serie_defi`…) restent dans le code pour quand le combat ouvrira. Un succès déjà débloqué qui n'est plus dans le fichier ne s'affiche plus.

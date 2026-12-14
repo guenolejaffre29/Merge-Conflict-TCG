@@ -346,6 +346,27 @@ describe('validerSucces', () => {
     ]);
     expect(erreurs(validerSucces([succes, succes]))[0]).toContain('déjà utilisé');
   });
+
+  it('vérifie les filtres, « toutes » et « cache »', () => {
+    const createurs = {
+      id: 'fondateurs',
+      nom: 'Fondateurs',
+      texte: 'Toutes les Créateur.',
+      cache: true,
+      condition: { type: 'cartes_differentes', rarete: 'Créateur', toutes: true },
+    };
+    expect(validerSucces([createurs]).ok).toBe(true);
+    expect(erreurs(validerSucces([{ ...createurs, cache: 'oui' }]))[0]).toContain('"cache"');
+    expect(erreurs(validerSucces([{ ...succes, condition: { type: 'defaites', nombre: 1, genre: 'sort' } }]))[0]).toContain(
+      '"condition.genre" ne sert pas',
+    );
+    expect(erreurs(validerSucces([{ ...succes, condition: { type: 'rares_dans_un_booster', nombre: 3 } }]))[0]).toContain(
+      'rarete_min',
+    );
+    expect(
+      erreurs(validerSucces([{ ...succes, condition: { type: 'versions', nombre: 2, toutes: true } }]))[0],
+    ).toContain('"condition.nombre" ne sert pas');
+  });
 });
 
 describe('validerTutoriel', () => {

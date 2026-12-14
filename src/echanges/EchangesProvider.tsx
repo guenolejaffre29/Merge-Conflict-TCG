@@ -13,6 +13,7 @@ import {
   rangerEchanges,
   terminerDansCollection,
 } from './echanges';
+import { useSucces } from '../succes/SuccesProvider';
 import { changerStatut, ecouterEchanges, proposerEchange } from './enLigne';
 
 type ContexteEchanges = {
@@ -38,6 +39,7 @@ const INDISPONIBLE = 'Échange impossible pour l’instant.';
 export function EchangesProvider({ children }: { children: ReactNode }) {
   const { utilisateur, signalerErreur } = useCompte();
   const { collection, aJour, modifier } = useCollection();
+  const { noterEchange } = useSucces();
   const uid = utilisateur?.uid ?? null;
   const [lus, setLus] = useState<{ uid: string; echanges: Echange[] } | null>(null);
   const [termines, setTermines] = useState<Echange[]>([]);
@@ -67,13 +69,14 @@ export function EchangesProvider({ children }: { children: ReactNode }) {
         .then((fait) => {
           if (!fait) return;
           modifier((actuelle) => terminerDansCollection(actuelle, echange));
+          if (echange.statut === 'acceptee') noterEchange();
           setTermines((actuels) => [...actuels, echange]);
         })
         .catch(() => enCours.current.delete(echange.id));
     }
     // aTerminer change à chaque rendu ; sa clé suffit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pret, cleATerminer, modifier]);
+  }, [pret, cleATerminer, modifier, noterEchange]);
 
   const proposer = useCallback(
     async (ami: string, collectionAmi: Collection, donne: CarteEchangee, demande: CarteEchangee) => {
@@ -103,9 +106,10 @@ export function EchangesProvider({ children }: { children: ReactNode }) {
         return INDISPONIBLE;
       }
       modifier((actuelle) => accepterDansCollection(actuelle, echange));
+      noterEchange();
       return null;
     },
-    [aJour, collection, modifier],
+    [aJour, collection, modifier, noterEchange],
   );
 
   const refuser = useCallback(async (echange: Echange) => {
