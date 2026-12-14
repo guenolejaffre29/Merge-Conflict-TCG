@@ -44,6 +44,7 @@ import {
 import { useDecks } from "../../decks/DecksProvider";
 import { donnees, estJouable } from "../../donnees";
 import { couleurs, polices } from "../../theme/theme";
+import { grilleDeCartes, useLargeurDeGrille } from "../../components/grilleCartes";
 
 export default function Decks() {
   const { regles, personnages, sorts, boosters } = donnees();
@@ -73,6 +74,9 @@ export default function Decks() {
     setRecherche("");
     setOuvert(cree.id);
   };
+
+  // Grille de l'éditeur : toujours 3 cartes par ligne sur téléphone, d'après sa largeur mesurée.
+  const { largeur: largeurGrille, onLayout: mesurerGrille } = useLargeurDeGrille(Math.min(width, 900) - 32);
 
   if (!charge) {
     return (
@@ -217,9 +221,11 @@ export default function Decks() {
   const enTrop = garderLesCartesPossedees(deck, collection, regles);
   const aDesCartesManquantes = tailleDeck(enTrop) < tailleDeck(deck);
   const trouvees = chercherCartes(possedees, recherche);
-  const largeurUtile = Math.min(width, 900) - 32;
-  const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 480 ? 4 : 3;
-  const largeurTuile = (largeurUtile - (parLigne - 1) * 10) / parLigne;
+  const { largeurCarte: largeurTuile } = grilleDeCartes(largeurGrille, {
+    quatreDes: 480,
+    ecartLarge: 10,
+    ecartEtroit: 10,
+  });
 
   return (
     <EcranDefilant>
@@ -300,7 +306,7 @@ export default function Decks() {
       {possedees.length > 0 && trouvees.length === 0 ? (
         <Texte doux>Aucune carte de ta collection ne s’appelle comme ça.</Texte>
       ) : null}
-      <View style={styles.grille}>
+      <View style={styles.grille} onLayout={mesurerGrille}>
         <ParPaquets
           elements={trouvees}
           cle={recherche}

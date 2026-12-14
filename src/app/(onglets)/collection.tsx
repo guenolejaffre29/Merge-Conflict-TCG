@@ -11,6 +11,7 @@ import { CarteVisuelle } from '../../components/carte/CarteVisuelle';
 import { useAffichageProgressif } from '../../components/affichageProgressif';
 import { useCarteEnGrand } from '../../components/carte/contexteCarteEnGrand';
 import { infosCarte } from '../../components/carte/infosCarte';
+import { grilleDeCartes, useLargeurDeGrille } from '../../components/grilleCartes';
 import { BarreProgression, Bouton, EcranDefilant, Panneau, Puce, RangeeDefilante, Texte, Titre } from '../../components/ui';
 import { donnees, estSecrete, idsDesCartesComptees, RARETES_SECRETES, raretesDeCarte } from '../../donnees';
 import { useNotifications } from '../../notifications/NotificationsProvider';
@@ -83,11 +84,10 @@ export default function Collection() {
     raretesDeCarte,
   );
 
-  const largeurUtile = Math.min(width, 892) - 32;
-  // Comme dans Figma : 5 cartes par ligne sur grand écran, 3 sur téléphone ; toucher une carte l'agrandit.
-  const parLigne = largeurUtile > 700 ? 5 : largeurUtile > 520 ? 4 : 3;
-  const ecart = largeurUtile > 520 ? 16 : 8;
-  const largeurCarte = (largeurUtile - (parLigne - 1) * ecart) / parLigne;
+  // Comme dans Figma : 5 cartes par ligne sur grand écran, toujours 3 sur téléphone, d'après la
+  // largeur mesurée de la grille ; toucher une carte l'agrandit.
+  const { largeur: largeurGrille, onLayout: mesurerGrille } = useLargeurDeGrille(Math.min(width, 892) - 32);
+  const { ecart, largeurCarte } = grilleDeCartes(largeurGrille);
   // Toucher une carte (ou clic droit) l'ouvre en grand, avec son nombre d'exemplaires.
   const agrandir = (id: string) => {
     const infos = infosCarte(id);
@@ -147,7 +147,7 @@ export default function Collection() {
             : 'Aucune carte dans cette rareté.'}
         </Texte>
       ) : null}
-      <View style={[styles.grille, { gap: ecart }]}>
+      <View style={[styles.grille, { gap: ecart }]} onLayout={mesurerGrille}>
         {ids.slice(0, affichees).map((id) => {
           const infos = infosCarte(id);
           if (!infos) return null;

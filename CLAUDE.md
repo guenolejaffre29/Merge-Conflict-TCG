@@ -116,6 +116,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-14 · `main` · Collection : toujours 3 cartes par ligne sur téléphone
+- Signalé par GornSoup (capture d'un Android étroit) : la Collection n'affichait que 2 cartes par ligne. Cause : la largeur des cartes venait de la largeur de la fenêtre, calculée au pixel près ; quand la grille fait une fraction de pixel de moins (zoom du navigateur, densité d'écran non entière, fréquent sur Android), la 3e carte passe à la ligne. Reproduit avec Playwright (0,6 px de moins : 2 par ligne).
+- `grilleDeCartes()` et `useLargeurDeGrille()` de `src/components/grilleCartes.ts` (testé) : largeur mesurée par `onLayout`, arrondie vers le bas avec une marge ; 3 par ligne jusqu'à 520 px de grille, puis 4 et 5. Utilisé par la Collection et l'éditeur de deck.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone SE, 360 px, iPhone 13, Pixel 7, avec et sans fraction de pixel) : 3 par ligne sur téléphone, PC inchangé (5), pastilles ×N lisibles.
+
 ### 2026-12-14 · `main` · cartes de `data/` réservées aux admins cachées aux joueurs
 - Signalé par GornSoup (capture téléphone, compte non admin) : Le Sommer, passée « admins seulement » dans l'éditeur, s'affichait encore (108/201). Cause : pour un non-admin, `modifsVisibles()` ne faisait que laisser de côté la modification, donc la carte de `data/` restait. Elle devient maintenant un retrait (`avecModifs()` accepte `{ id, genre, retrait: true }`) : plus de carte dans `donnees()`, donc ni Collection, ni boosters, ni decks, ni compteurs (201 → 198 pour Le Sommer), ni numéros.
 - Une carte retirée qui sert à la partie guidée (Kamp…) supprime la partie guidée pour ce joueur plutôt que de rester visible. Les admins ne peuvent plus préparer en privé la modification d'une carte de `data/` : « admins seulement » la cache aux autres.
