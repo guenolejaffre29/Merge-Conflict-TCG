@@ -16,6 +16,7 @@ import { Etincelle, IconeCategorie } from './dessins';
 import { GABARIT } from './gabarit';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { EFFET_A_ECRIRE, InfosCarte, texteNumero } from './infosCarte';
+import { POSITIONS_REFLET, refletDansLesCoins } from './reflet';
 import { SymboleRarete } from './SymboleRarete';
 
 type Props = {
@@ -359,12 +360,12 @@ export function CarteSort({ carte, rarete, largeur, miniature = false, floue = f
         </View>
       ) : null}
 
-      {/* Reflet sur toute la carte des sorts brillants. */}
+      {/* Reflet sur toute la carte des sorts brillants, dans les coins comme les personnages. */}
       {holo ? (
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.16)', 'rgba(255,255,255,0)']}
-          locations={[0.3, 0.45, 0.6]}
+          colors={refletDansLesCoins(0.16)}
+          locations={POSITIONS_REFLET}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[StyleSheet.absoluteFill, { borderRadius: s(30) }]}
@@ -439,8 +440,8 @@ function Holo({ opacite }: { opacite: number }) {
         style={[StyleSheet.absoluteFill, { opacity: opacite, mixBlendMode: 'overlay' }]}
       />
       <LinearGradient
-        colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.85)', 'rgba(255,255,255,0)']}
-        locations={[0.38, 0.5, 0.62]}
+        colors={refletDansLesCoins(0.85)}
+        locations={POSITIONS_REFLET}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[StyleSheet.absoluteFill, { mixBlendMode: 'soft-light' }]}

@@ -116,6 +116,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-14 · `main` · reflet des sorts Holographique et Full Art dans les coins
+- Demande de GornSoup : même correction que celle des personnages du 2026-12-02 (bande de lumière repoussée dans les coins, plus au milieu de l'illustration). `POSITIONS_REFLET` et `refletDansLesCoins()` sortent de `CarteVisuelle.tsx` vers `src/components/carte/reflet.ts` ; `CarteSort.tsx` les utilise pour la bande du `Holo` (0,85) et le reflet sur toute la carte (0,16). Irisation et force à 35 % sur photo inchangées. Personnages pas touchés.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13), Collection filtrée Sorts, Alternance en grand. Captures dans `captures/sorts-reflet/` des fichiers du projet. Publié à la main le jour même (Actions > « Publication web »).
+
 ### 2026-12-14 · `main` · Collection : toujours 3 cartes par ligne sur téléphone
 - Signalé par GornSoup (capture d'un Android étroit) : la Collection n'affichait que 2 cartes par ligne. Cause : la largeur des cartes venait de la largeur de la fenêtre, calculée au pixel près ; quand la grille fait une fraction de pixel de moins (zoom du navigateur, densité d'écran non entière, fréquent sur Android), la 3e carte passe à la ligne. Reproduit avec Playwright (0,6 px de moins : 2 par ligne).
 - `grilleDeCartes()` et `useLargeurDeGrille()` de `src/components/grilleCartes.ts` (testé) : largeur mesurée par `onLayout`, arrondie vers le bas avec une marge ; 3 par ligne jusqu'à 520 px de grille, puis 4 et 5. Utilisé par la Collection et l'éditeur de deck.

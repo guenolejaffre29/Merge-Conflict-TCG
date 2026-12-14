@@ -17,6 +17,7 @@ import { CalqueMelange } from './CalqueMelange';
 import { blocEffetLegendaire, LARGEUR_FIGMA, TEXTES_FIGMA } from './dispositionsFigma';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { initiales, InfosCarte, texteNumero } from './infosCarte';
+import { POSITIONS_REFLET, refletDansLesCoins } from './reflet';
 import { SymboleRarete } from './SymboleRarete';
 
 type Props = {
@@ -428,15 +429,6 @@ function Voiles({ couleur, sansBas = false }: { couleur: string; sansBas?: boole
       ) : null}
     </>
   );
-}
-
-// Bande de lumière du reflet, comme dans le Figma depuis le 2026-12-02 : deux bandes repoussées
-// dans les coins (en haut à gauche, plus légère en bas à droite), pour ne plus passer sur le
-// visage au milieu de l'illustration (GornSoup).
-const POSITIONS_REFLET = [0, 0.036, 0.125, 0.214, 0.787, 0.876, 0.965, 1] as const;
-function refletDansLesCoins(force: number) {
-  const blanc = (a: number) => `rgba(255,255,255,${a})`;
-  return [blanc(0), blanc(0), blanc(force), blanc(0), blanc(0), blanc(force * 0.65), blanc(0), blanc(0)] as const;
 }
 
 // Reflet arc-en-ciel et bande de lumière des raretés brillantes, sur l'illustration seulement
