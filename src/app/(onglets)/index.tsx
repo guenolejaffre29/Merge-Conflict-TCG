@@ -84,6 +84,15 @@ export default function Boosters() {
     ajouter(tire);
     noterBooster(tire, godPack);
     signaler({ type: 'ouvrir_boosters' });
+    signaler({
+      type: 'cartes_obtenues',
+      cartes: tire.map((t, i) => ({
+        genre: personnages.some((p) => p.id === t.carte.id) ? 'personnage' : 'sort',
+        rarete: t.rarete,
+        nouvelle: nouvelles[i],
+      })),
+      ordre: boosters.raretes.map((r) => r.nom),
+    });
     return {
       cartes: tire.map((t, i) => ({ carte: { id: t.carte.id }, rarete: t.rarete, nouvelle: nouvelles[i] })),
       godPack,

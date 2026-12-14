@@ -237,6 +237,22 @@ describe('validerDonnees', () => {
     ]);
   });
 
+  it('refuse une rareté de quête absente de data/boosters.json', () => {
+    const quetes = [
+      {
+        id: 'brille',
+        nom: 'Ça brille',
+        periode: 'jour',
+        objectif: { type: 'obtenir_cartes', nombre: 1, rarete_min: 'Brillante' },
+        recompense: { boosters: 1 },
+      },
+    ];
+    const resultat = validerDonnees({ personnages: [personnage], sorts: [sort], regles, boosters, quetes });
+    expect(erreurs(resultat)).toEqual([
+      'data/quetes.json, quête "Ça brille" : la rareté "Brillante" n\'existe pas dans data/boosters.json (raretés possibles : Commune, Secrète).',
+    ]);
+  });
+
   it('réunit les erreurs de tous les fichiers', () => {
     const resultat = validerDonnees({
       personnages: [{ ...personnage, vie: -1 }],

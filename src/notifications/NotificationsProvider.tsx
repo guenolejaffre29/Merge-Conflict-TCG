@@ -5,7 +5,6 @@ import { useAmis } from '../amis/AmisProvider';
 import { useBoosters } from '../boosters/BoostersProvider';
 import { useCollection } from '../collection/CollectionProvider';
 import { useDefi } from '../defi/DefiProvider';
-import { donnees } from '../donnees';
 import { useEchanges } from '../echanges/EchangesProvider';
 import { usePartiesEnLigne } from '../partiesEnLigne/PartiesEnLigneProvider';
 import { recompensesEnAttente } from '../quetes/progression';
@@ -32,11 +31,10 @@ const Contexte = createContext<ContexteNotifications | null>(null);
 // Rassemble ce qui attend le joueur dans chaque onglet. Ce qui a été vu est gardé sur l'appareil.
 // À placer sous tous les autres fournisseurs.
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const { quetes } = donnees();
   const { collection, chargee } = useCollection();
   const { etat: succes, aJour: succesAJour } = useSucces();
   const { charge: boostersCharges, disponibles, illimite } = useBoosters();
-  const { suivi, charge: quetesChargees } = useQuetes();
+  const { quetes, suivi, charge: quetesChargees } = useQuetes();
   const { charge: defiCharge, gagneAujourdhui } = useDefi();
   const { demandes } = useAmis();
   const { recus } = useEchanges();

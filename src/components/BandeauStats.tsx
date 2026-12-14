@@ -28,9 +28,9 @@ function useCartes() {
 // Chiffres de la page principale, en pastilles (plus petites sur téléphone) à la manière d'Hémicycle : petit logo
 // en couleur, chiffre et intitulé.
 export function StatsPrincipales() {
-  const { quetes, succes: listeSucces } = donnees();
+  const { succes: listeSucces } = donnees();
   const { disponibles, illimite } = useBoosters();
-  const { suivi } = useQuetes();
+  const { quetes, suivi } = useQuetes();
   const { etat: succes } = useSucces();
   const { versionsPossedees, versionsTotal, exemplaires } = useCartes();
   const maintenant = new Date();

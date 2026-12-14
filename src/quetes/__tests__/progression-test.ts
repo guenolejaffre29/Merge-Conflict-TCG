@@ -80,8 +80,8 @@ describe('progression', () => {
   });
 
   it('suit le nombre de cartes différentes sans jamais reculer', () => {
-    let suivi = signaler(SUIVI_VIDE, quetes, { type: 'cartes_differentes', valeur: 7 }, mercredi);
-    suivi = signaler(suivi, quetes, { type: 'cartes_differentes', valeur: 5 }, mercredi);
+    let suivi = signaler(SUIVI_VIDE, quetes, { type: 'collection', mesurer: () => 7 }, mercredi);
+    suivi = signaler(suivi, quetes, { type: 'collection', mesurer: () => 5 }, mercredi);
     expect(suiviActuel(suivi, collection, mercredi).progression).toBe(7);
   });
 
@@ -155,7 +155,7 @@ describe('validerQuetes', () => {
     expect(resultat.erreurs).toEqual([
       'data/quetes.json, quête "Présent en cours" : "fin" doit être une date AAAA-MM-JJ pour une quête d’événement (champ absent).',
       'data/quetes.json, quête "Présent en cours" : "periode" doit valoir "jour", "semaine", "mois", "evenement", "unique" (reçu : "annee").',
-      'data/quetes.json, quête "Présent en cours" : "objectif.type" doit valoir "ouvrir_boosters", "jouer_combats", "gagner_combats", "cartes_differentes" (reçu : "dormir").',
+      'data/quetes.json, quête "Présent en cours" : "objectif.type" doit valoir "ouvrir_boosters", "jouer_combats", "gagner_combats", "nouvelles_cartes", "obtenir_cartes", "cartes_differentes", "versions", "exemplaires_max" (reçu : "dormir").',
       'data/quetes.json, quête "Présent en cours" : "objectif.nombre" doit être un nombre entier d\'au moins 1 (reçu : 0).',
       'data/quetes.json, quête "Présent en cours" : "recompense" doit être un objet { "boosters": nombre entier d’au moins 1 } (reçu : {"boosters":0}).',
       'data/quetes.json, quête "Présent en cours" : champ "bonus" inconnu (champs possibles : id, nom, periode, debut, fin, objectif, recompense).',

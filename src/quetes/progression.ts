@@ -2,7 +2,8 @@
 // (jour, semaine, mois…) ; quand la période change, sa progression repart de zéro.
 
 import { jourLocal } from '../boosters/boostersDuJour';
-import type { Quete, TypeObjectif } from '../donnees';
+import type { ObjectifQuete, Quete } from '../donnees';
+import { CarteGagnee, compterObtenues, OBJECTIFS_DE_COLLECTION } from './objectifs';
 
 export type SuiviQuete = {
   // Période à laquelle se rapporte la progression (voir clePeriode).
@@ -17,11 +18,26 @@ export type Suivi = Record<string, SuiviQuete>;
 export const SUIVI_VIDE: Suivi = {};
 
 // Ce que le jeu signale aux quêtes.
-// - « ajout » : ajoute une quantité (un booster ouvert, un combat joué ou gagné) ;
-// - « valeur » : donne la valeur actuelle (nombre de cartes différentes possédées).
+// - un booster ouvert, un combat joué ou gagné : ajoute une quantité ;
+// - « cartes_obtenues » : les cartes d'un booster (quêtes nouvelles_cartes et obtenir_cartes) ;
+// - « collection » : mesure la collection pour chaque objectif de collection (on garde le maximum).
 export type Evenement =
-  | { type: Exclude<TypeObjectif, 'cartes_differentes'>; quantite?: number }
-  | { type: 'cartes_differentes'; valeur: number };
+  | { type: 'ouvrir_boosters' | 'jouer_combats' | 'gagner_combats'; quantite?: number }
+  | { type: 'cartes_obtenues'; cartes: CarteGagnee[]; ordre: string[] }
+  | { type: 'collection'; mesurer: (objectif: ObjectifQuete) => number };
+
+function avancee(evenement: Evenement, objectif: ObjectifQuete): number | null {
+  switch (evenement.type) {
+    case 'cartes_obtenues': {
+      if (objectif.type !== 'nouvelles_cartes' && objectif.type !== 'obtenir_cartes') return null;
+      return compterObtenues(evenement.cartes, objectif, evenement.ordre);
+    }
+    case 'collection':
+      return (OBJECTIFS_DE_COLLECTION as readonly string[]).includes(objectif.type) ? evenement.mesurer(objectif) : null;
+    default:
+      return objectif.type === evenement.type ? (evenement.quantite ?? 1) : null;
+  }
+}
 
 const deux = (n: number) => String(n).padStart(2, '0');
 
@@ -73,12 +89,11 @@ export function estTerminee(suivi: Suivi, quete: Quete, date: Date): boolean {
 export function signaler(suivi: Suivi, quetes: Quete[], evenement: Evenement, date: Date): Suivi {
   const resultat: Suivi = { ...suivi };
   for (const quete of quetes) {
-    if (quete.objectif.type !== evenement.type || !estActive(quete, date)) continue;
+    const valeur = avancee(evenement, quete.objectif);
+    if (valeur === null || !estActive(quete, date)) continue;
     const actuel = suiviActuel(suivi, quete, date);
     const progression =
-      evenement.type === 'cartes_differentes'
-        ? Math.max(actuel.progression, evenement.valeur)
-        : actuel.progression + (evenement.quantite ?? 1);
+      evenement.type === 'collection' ? Math.max(actuel.progression, valeur) : actuel.progression + valeur;
     resultat[quete.id] = { ...actuel, progression: Math.min(progression, quete.objectif.nombre) };
   }
   return resultat;

@@ -116,9 +116,10 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
-### 2026-12-14 · `main` · plus de quêtes de combat
-- Demande de GornSoup : Réviser en groupe, Partiel blanc et Major de promo retirées de `data/quetes.json` (le combat est en rodage pour les non-admins, elles ne pouvaient pas avancer). Restent Présent en cours, Semaine chargée, Trombinoscope et Rentrée 2026 (finie) ; la section Mois de l'onglet Quêtes disparaît d'elle-même tant qu'elle est vide.
-- Les types `jouer_combats` et `gagner_combats` restent dans le code (signalés par `combat.tsx`) pour quand le combat ouvrira. Nouvelles quêtes de boosters et de cartes proposées à GornSoup, pas encore ajoutées.
+### 2026-12-14 · `main` · quêtes : plus de combat, 19 nouvelles quêtes de boosters et de cartes
+- Demande de GornSoup : Réviser en groupe, Partiel blanc et Major de promo retirées (combat en rodage pour les non-admins, elles ne pouvaient pas avancer), Rentrée 2026 aussi. 19 quêtes ajoutées dans `data/quetes.json` parmi 21 proposées (il a baissé 4 récompenses et refusé l'événement de Noël) : 22 quêtes (4 jour, 5 semaine, 3 mois, 10 objectifs).
+- Nouveaux types d'objectif (`src/quetes/objectifs.ts`, testé) : `nouvelles_cartes` (versions jamais eues, comme le badge « Nouvelle » de l'ouverture), `obtenir_cartes`, `versions`, `exemplaires_max` ; filtres `genre`, `rarete`, `rarete_min` (cette rareté ou plus rare, ordre de `data/boosters.json`, vérifiée au chargement) ; `toutes: true` remplace `nombre` par le total du joueur (cartes réservées aux admins et retirées exclues), via `quetesDuJoueur()`. L'ouverture d'un booster signale `cartes_obtenues` (`index.tsx`) ; la collection est mesurée par `QuetesProvider`, qui donne maintenant `quetes` (à utiliser plutôt que `donnees().quetes`, déjà fait pour l'onglet, l'accueil et les pastilles).
+- `jouer_combats` et `gagner_combats` restent pour quand le combat ouvrira. Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13).
 
 ### 2026-12-14 · `main` · reflet des sorts Holographique et Full Art dans les coins
 - Demande de GornSoup : même correction que celle des personnages du 2026-12-02 (bande de lumière repoussée dans les coins, plus au milieu de l'illustration). `POSITIONS_REFLET` et `refletDansLesCoins()` sortent de `CarteVisuelle.tsx` vers `src/components/carte/reflet.ts` ; `CarteSort.tsx` les utilise pour la bande du `Holo` (0,85) et le reflet sur toute la carte (0,16). Irisation et force à 35 % sur photo inchangées. Personnages pas touchés.

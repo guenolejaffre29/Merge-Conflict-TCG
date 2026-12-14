@@ -71,6 +71,16 @@ export function validerDonnees(sources: Sources): Resultat<Donnees> {
       ),
   );
   if (inconnues.length > 0) return { ok: false, erreurs: inconnues };
+  // Les raretés des objectifs de quête aussi.
+  const raretesDesQuetes = quetes.valeur.flatMap((q) =>
+    [q.objectif.rarete, q.objectif.rarete_min]
+      .filter((r): r is string => r !== undefined && !nomsRaretes.includes(r))
+      .map(
+        (r) =>
+          `data/quetes.json, quête "${q.nom}" : la rareté "${r}" n'existe pas dans data/boosters.json (raretés possibles : ${nomsRaretes.join(', ')}).`,
+      ),
+  );
+  if (raretesDesQuetes.length > 0) return { ok: false, erreurs: raretesDesQuetes };
   // La matière d'un prof doit être dans la liste de data/regles.json.
   const matieres = regles.valeur.matieres?.liste ?? [];
   const matieresInconnues = personnages.valeur

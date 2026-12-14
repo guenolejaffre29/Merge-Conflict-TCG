@@ -6,10 +6,43 @@ import { Resultat } from './types';
 export const PERIODES_QUETE = ['jour', 'semaine', 'mois', 'evenement', 'unique'] as const;
 export type PeriodeQuete = (typeof PERIODES_QUETE)[number];
 
-// Les combats ne sont pas encore jouables : leurs quêtes avanceront quand le moteur
-// de partie signalera ses résultats (voir src/quetes/).
-export const TYPES_OBJECTIF = ['ouvrir_boosters', 'jouer_combats', 'gagner_combats', 'cartes_differentes'] as const;
+// Types d'objectif (voir src/quetes/objectifs.ts pour ce que chacun compte). Les quêtes de combat
+// ont été retirées de data/quetes.json le 2026-12-14 (combat en rodage), leurs types restent.
+export const TYPES_OBJECTIF = [
+  'ouvrir_boosters',
+  'jouer_combats',
+  'gagner_combats',
+  'nouvelles_cartes',
+  'obtenir_cartes',
+  'cartes_differentes',
+  'versions',
+  'exemplaires_max',
+] as const;
 export type TypeObjectif = (typeof TYPES_OBJECTIF)[number];
+
+// Objectifs qui acceptent un filtre de genre ou de rareté.
+export const TYPES_AVEC_FILTRE: TypeObjectif[] = [
+  'nouvelles_cartes',
+  'obtenir_cartes',
+  'cartes_differentes',
+  'versions',
+  'exemplaires_max',
+];
+export const GENRES_OBJECTIF = ['personnage', 'sort'] as const;
+export type GenreObjectif = (typeof GENRES_OBJECTIF)[number];
+
+export type ObjectifQuete = {
+  type: TypeObjectif;
+  nombre: number;
+  // Seulement les profs ou seulement les sorts.
+  genre?: GenreObjectif;
+  // Seulement cette rareté, ou cette rareté et les plus rares (ordre de data/boosters.json).
+  rarete?: string;
+  rarete_min?: string;
+  // Toutes les cartes (ou versions) qui correspondent : « nombre » est alors remplacé par le total
+  // du joueur (cartes réservées aux admins et retirées non comptées). Collection seulement.
+  toutes?: boolean;
+};
 
 export type Quete = {
   id: string;
@@ -18,7 +51,7 @@ export type Quete = {
   // Jours AAAA-MM-JJ inclus, seulement pour une quête d'événement.
   debut?: string;
   fin?: string;
-  objectif: { type: TypeObjectif; nombre: number };
+  objectif: ObjectifQuete;
   // Provisoire : les quêtes rapportent des boosters bonus.
   recompense: { boosters: number };
 };
@@ -82,6 +115,33 @@ export function validerQuetes(donnees: unknown): Resultat<Quete[]> {
         erreur('objectif.type', `doit valoir ${TYPES_OBJECTIF.map((t) => `"${t}"`).join(', ')}`, objectif.type);
       }
       if (!estEntier(objectif.nombre, 1)) erreur('objectif.nombre', "doit être un nombre entier d'au moins 1", objectif.nombre);
+      const filtre = TYPES_AVEC_FILTRE.includes(objectif.type as TypeObjectif);
+      for (const champ of ['genre', 'rarete', 'rarete_min']) {
+        if (objectif[champ] !== undefined && !filtre) {
+          erreur(`objectif.${champ}`, `ne sert pas pour l'objectif "${String(objectif.type)}"`, objectif[champ]);
+        }
+      }
+      if (objectif.genre !== undefined && !GENRES_OBJECTIF.includes(objectif.genre as GenreObjectif)) {
+        erreur('objectif.genre', 'doit valoir "personnage" ou "sort"', objectif.genre);
+      }
+      for (const champ of ['rarete', 'rarete_min']) {
+        if (objectif[champ] !== undefined && (typeof objectif[champ] !== 'string' || objectif[champ] === '')) {
+          erreur(`objectif.${champ}`, 'doit être le nom d’une rareté', objectif[champ]);
+        }
+      }
+      if (objectif.toutes !== undefined && objectif.toutes !== true) {
+        erreur('objectif.toutes', 'doit valoir true (ou être absent)', objectif.toutes);
+      } else if (objectif.toutes === true && objectif.type !== 'cartes_differentes' && objectif.type !== 'versions') {
+        erreur('objectif.toutes', 'ne sert que pour "cartes_differentes" et "versions"', objectif.toutes);
+      }
+      if (objectif.rarete !== undefined && objectif.rarete_min !== undefined) {
+        erreurs.push(`${FICHIER}, quête ${nom} : "objectif" ne peut pas avoir à la fois "rarete" et "rarete_min".`);
+      }
+      for (const champ of Object.keys(objectif)) {
+        if (!['type', 'nombre', 'genre', 'rarete', 'rarete_min', 'toutes'].includes(champ)) {
+          erreurs.push(`${FICHIER}, quête ${nom} : champ "objectif.${champ}" inconnu.`);
+        }
+      }
     }
     const recompense = quete.recompense;
     if (!estObjet(recompense) || !estEntier(recompense.boosters, 1)) {

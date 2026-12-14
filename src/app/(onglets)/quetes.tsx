@@ -13,9 +13,10 @@ import {
   Texte,
   Titre,
 } from '../../components/ui';
-import { donnees, PeriodeQuete, Quete } from '../../donnees';
+import { PeriodeQuete, Quete } from '../../donnees';
 import { estActive, estTerminee, suiviActuel } from '../../quetes/progression';
 import { useQuetes } from '../../quetes/QuetesProvider';
+import { libelleObjectif } from '../../quetes/objectifs';
 import { couleurs, polices } from '../../theme/theme';
 
 const TITRES: Record<PeriodeQuete, string> = {
@@ -35,19 +36,16 @@ const ENTETES: Record<PeriodeQuete, { icone: string; rythme: string }> = {
   unique: { icone: '♛', rythme: 'Une seule fois' },
 };
 
-const OBJECTIFS: Record<Quete['objectif']['type'], string> = {
-  ouvrir_boosters: 'Ouvrir des boosters',
-  jouer_combats: 'Jouer des combats',
-  gagner_combats: 'Gagner des combats',
-  cartes_differentes: 'Posséder des cartes différentes',
-};
-
 // Icône de chaque objectif, dans la pastille de la quête.
 const ICONES: Record<Quete['objectif']['type'], string> = {
   ouvrir_boosters: '✦',
   jouer_combats: '⚔',
   gagner_combats: '♛',
+  nouvelles_cartes: '★',
+  obtenir_cartes: '◆',
   cartes_differentes: '▦',
+  versions: '❖',
+  exemplaires_max: '⧉',
 };
 
 // Nom court de chaque type, sur les boutons du haut.
@@ -60,8 +58,7 @@ const BOUTONS: Record<PeriodeQuete, string> = {
 };
 
 export default function Quetes() {
-  const { quetes } = donnees();
-  const { suivi, charge, reclamer, reclamerTout } = useQuetes();
+  const { quetes, suivi, charge, reclamer, reclamerTout } = useQuetes();
   const maintenant = new Date();
   const telephone = useWindowDimensions().width < 640;
 
@@ -146,7 +143,7 @@ export default function Quetes() {
                     </LinearGradient>
                   </View>
                   <Texte doux style={styles.objectif}>
-                    {OBJECTIFS[quete.objectif.type]}
+                    {libelleObjectif(quete.objectif)}
                     {quete.periode === 'evenement' ? ` · jusqu'au ${quete.fin}` : ''}
                   </Texte>
                   <View style={styles.ligne}>
