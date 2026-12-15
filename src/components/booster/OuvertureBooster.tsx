@@ -129,8 +129,9 @@ const CALQUE_A_PART = (Platform.OS === 'web' ? { willChange: 'transform' } : {})
 // Nombre de cartes dessinées sous celle du dessus (les autres sont cachées dessous).
 const DESSOUS = 2;
 
-// Sachets empilés (plusieurs boosters) : chacun dépasse de celui de devant de cette part de sa hauteur.
-const PAS_DE_PILE = 0.075;
+// Plusieurs boosters : les sachets (puis les piles de cartes des boosters suivants) sont les uns
+// derrière les autres ; chacun dépasse de celui de devant, en haut à droite, de cette part de sa hauteur.
+const PAS_DE_PILE = 0.03;
 
 export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer }: Props) {
   const { width: W, height: H } = useWindowDimensions();
@@ -154,6 +155,7 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
   // Décalage d'un sachet à l'autre dans la pile de sachets.
   const pasSachets = largeurPaquet * FORMAT_PAQUET * PAS_DE_PILE;
   const largeurCarte = Math.min(300, W * 0.76, (H - 300) / FORMAT_CARTE);
+  const pasPiles = largeurCarte * FORMAT_CARTE * PAS_DE_PILE;
   const largeurResume = Math.min(130, (Math.min(W, 520) - 32 - 2 * 10) / 3);
   const gauchePaquet = (W - largeurPaquet) / 2;
 
@@ -602,6 +604,13 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
     });
     // Les cartes dessous avancent d'un cran.
     animations.slice(suivante).forEach((a, k) => ressort(a.profondeur, k, 90, 11).start());
+    // Dernière carte d'un booster : la pile du booster suivant arrive de derrière (en haut à droite).
+    if (suivante < pile.length && boosterDe[suivante] !== boosterDe[i]) {
+      animations.slice(suivante, suivante + DESSOUS + 1).forEach((a) => {
+        a.glisse.setValue({ x: pasPiles * 0.7, y: -pasPiles });
+        Animated.spring(a.glisse, { toValue: { x: 0, y: 0 }, tension: 60, friction: 10, useNativeDriver: NATIF }).start();
+      });
+    }
     if (suivante < pile.length) {
       if (arriveCachee(pile[suivante].rarete, raretes)) {
         eclat.stopAnimation();
@@ -734,11 +743,19 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
       : Math.hypot(W, H) * 1.3;
   const sortieHaut = Math.max(hauteurCarte * 0.15, Math.min(hauteurCarte * 0.42, (hauteurMilieu - hauteurCarte) / 2 + marges.top + 4));
 
+  // Piles de dos des boosters pas encore entamés, derrière la pile en cours.
+  const pilesSuivantes =
+    nombre > 1 && phase !== 'resume' && phase !== 'dechirer' && boosterDuDessus !== null
+      ? nombre - 1 - boosterDuDessus
+      : 0;
+
   // Cartes dessinées, du fond vers le dessus : quelques cartes dessous, celle du dessus, puis celles en vol.
   const dessinees = [
     ...pile
       .map((_, i) => i)
       .filter((i) => i >= indice && i <= indice + DESSOUS)
+      // Plusieurs boosters : seulement les cartes du booster en cours, les suivants sont des piles de dos.
+      .filter((i) => boosterDe[i] === boosterDe[indice])
       .reverse(),
     ...envol,
   ];
@@ -828,6 +845,20 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
               ]}
             >
               <View style={{ width: largeurCarte, height: hauteurCarte }}>
+                {/* Plusieurs boosters : les piles des boosters suivants, de dos, derrière celle-ci. */}
+                {Array.from({ length: pilesSuivantes }, (_, j) => pilesSuivantes - j).map((k) => (
+                  <View
+                    key={`suivante-${k}`}
+                    pointerEvents="none"
+                    style={[
+                      styles.absoluCoin,
+                      { transform: [{ translateX: pasPiles * 0.7 * k }, { translateY: -pasPiles * k }, { scale: 1 - 0.02 * k }] },
+                    ]}
+                  >
+                    <DosDeCarte largeur={largeurCarte} />
+                    <View style={[StyleSheet.absoluteFill, styles.ombreSachet, { opacity: Math.min(0.5, 0.12 * k) }]} />
+                  </View>
+                ))}
                 {dessinees.map((i) => {
                   const a = animations[i];
                   const c = pile[i];
@@ -892,7 +923,12 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
                   styles.sansSelection,
                   SANS_GESTE_NAVIGATEUR,
                   // Pile de sachets centrée : ceux de derrière dépassent vers le haut.
-                  nombre > 1 && { transform: [{ translateY: (pasSachets * (nombre - 1)) / 2 }] },
+                  nombre > 1 && {
+                    transform: [
+                      { translateX: (-pasSachets * 0.7 * (nombre - 1)) / 2 },
+                      { translateY: (pasSachets * (nombre - 1)) / 2 },
+                    ],
+                  },
                 ]}
               >
                 {/* Plusieurs boosters : les autres sachets empilés derrière, un peu plus petits et plus
@@ -903,7 +939,13 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
                     pointerEvents="none"
                     style={[
                       styles.sachetDerriere,
-                      { transform: [{ translateY: -pasSachets * k }, { scale: 1 - 0.03 * k }] },
+                      {
+                        transform: [
+                          { translateX: pasSachets * 0.7 * k },
+                          { translateY: -pasSachets * k },
+                          { scale: 1 - 0.02 * k },
+                        ],
+                      },
                     ]}
                   >
                     <Paquet largeur={largeurPaquet} dechirure={dechirure} anime={false} />
@@ -946,9 +988,11 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
         </Animated.View>
       ) : nombre > 1 ? (
         <Recapitulatif
-          lot={{ boosters: ouverts.map((b) => b.cartes), godPacks: ouverts.filter((b) => b.godPack).length }}
+          // Dans l'ordre où les cartes sont sorties, booster par booster.
+          lot={{ boosters: ouverts.map((_, n) => pile.filter((_c, i) => boosterDe[i] === n)), godPacks: ouverts.filter((b) => b.godPack).length }}
           raretes={raretes}
           largeurEcran={W}
+          hauteurEcran={H}
           encore={encore}
           onEncore={preparer}
           onFermer={onFermer}

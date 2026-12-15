@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { arriveCachee } from '../../boosters/ouverture';
-import { CarteRegroupee, compterParRarete, regrouperCartes } from '../../boosters/plusieurs';
+import { CarteRegroupee, compterParRarete } from '../../boosters/plusieurs';
 import { couleurs, gemme, styleRarete } from '../../theme/theme';
-import { ParPaquets } from '../affichageProgressif';
-import { CarteVisuelle } from '../carte/CarteVisuelle';
+import { CarteVisuelle, FORMAT_CARTE } from '../carte/CarteVisuelle';
 import { useCarteEnGrand } from '../carte/contexteCarteEnGrand';
 import { infosCarte } from '../carte/infosCarte';
 import { Bouton, Gemme } from '../ui';
@@ -21,6 +20,7 @@ export function Recapitulatif({
   lot,
   raretes,
   largeurEcran,
+  hauteurEcran,
   encore,
   onEncore,
   onFermer,
@@ -28,25 +28,26 @@ export function Recapitulatif({
   lot: { boosters: CarteOuverte[][]; godPacks: number };
   raretes: string[];
   largeurEcran: number;
+  // Hauteur de l'écran : sur PC, les 5 boosters tiennent sans défiler.
+  hauteurEcran: number;
   encore: boolean;
   onEncore: () => void;
   onFermer: () => void;
 }) {
   const toutes = lot.boosters.flat();
-  const groupes = regrouperCartes(toutes, raretes);
-  const rares = groupes.filter((g) => arriveCachee(g.rarete, raretes));
-  const autres = groupes.filter((g) => !arriveCachee(g.rarete, raretes));
   const parRarete = compterParRarete(toutes, raretes);
   const nouvelles = new Set(toutes.filter((c) => c.nouvelle).map((c) => `${c.carte.id}|${c.rarete}`)).size;
 
-  // Largeur utile : toute la fenêtre sur téléphone, 960 au plus sur PC.
-  const contenu = Math.min(largeurEcran - 32, 960);
+  // Une ligne de 5 cartes par booster, dans l'ordre où elles sont sorties (GornSoup, 2026-12-15).
+  // Largeur utile : toute la fenêtre sur téléphone, 900 au plus sur PC.
+  const contenu = Math.min(largeurEcran - 24, 900);
   const telephone = largeurEcran < 640;
-  const ecart = telephone ? 8 : 14;
-  const parLigneRares = telephone ? 3 : Math.min(5, Math.max(3, rares.length));
-  const largeurRare = Math.min(180, Math.floor((contenu - (parLigneRares - 1) * ecart - 1) / parLigneRares));
-  const parLigneAutres = telephone ? 4 : contenu > 760 ? 8 : 6;
-  const largeurAutre = Math.min(120, Math.floor((contenu - (parLigneAutres - 1) * ecart - 1) / parLigneAutres));
+  const ecart = telephone ? 6 : 14;
+  const parLigne = Math.max(1, ...lot.boosters.map((b) => b.length));
+  const parLargeur = Math.floor((contenu - (parLigne - 1) * ecart - 1) / parLigne);
+  // PC : titre, chiffres et boutons (~240), puis une ligne par booster avec son intitulé et les écarts (~50).
+  const parHauteur = Math.floor((hauteurEcran - 240) / lot.boosters.length - 50) / FORMAT_CARTE;
+  const largeur = Math.floor(Math.min(160, parLargeur, telephone ? parLargeur : Math.max(70, parHauteur)));
 
   return (
     <View style={styles.recap}>
@@ -75,27 +76,23 @@ export function Recapitulatif({
           ) : null}
         </View>
 
-        {rares.length > 0 ? (
-          <>
-            <Text style={styles.section}>Les plus rares</Text>
-            <View style={[styles.grille, { gap: ecart, maxWidth: contenu }]}>
-              {rares.map((g, i) => (
-                <CarteDuLot key={`${g.carte.id}|${g.rarete}`} groupe={g} largeur={largeurRare} rare indice={i} />
+        {lot.boosters.map((cartes, b) => (
+          <View key={b} style={styles.booster}>
+            <Text style={styles.section}>Booster {b + 1}</Text>
+            <View style={[styles.ligne, { gap: ecart }]}>
+              {cartes.map((c, i) => (
+                <CarteDuLot
+                  key={i}
+                  groupe={{ ...c, nombre: 1 }}
+                  largeur={largeur}
+                  rare={arriveCachee(c.rarete, raretes)}
+                  indice={b * cartes.length + i}
+                  petite={telephone}
+                />
               ))}
             </View>
-          </>
-        ) : null}
-
-        <Text style={styles.section}>{rares.length > 0 ? 'Les autres cartes' : 'Cartes obtenues'}</Text>
-        <View style={[styles.grille, { gap: ecart, maxWidth: contenu }]}>
-          <ParPaquets
-            elements={autres}
-            cle="lot"
-            rendu={(g) => (
-              <CarteDuLot key={`${g.carte.id}|${g.rarete}`} groupe={g} largeur={largeurAutre} rare={false} indice={0} />
-            )}
-          />
-        </View>
+          </View>
+        ))}
       </ScrollView>
       <View style={styles.boutons}>
         {encore ? <Bouton titre={`Ouvrir encore ${lot.boosters.length}`} onPress={onEncore} /> : null}
@@ -105,22 +102,35 @@ export function Recapitulatif({
   );
 }
 
-function CarteDuLot({ groupe, largeur, rare, indice }: { groupe: CarteRegroupee; largeur: number; rare: boolean; indice: number }) {
+function CarteDuLot({
+  groupe,
+  largeur,
+  rare,
+  indice,
+  petite = false,
+}: {
+  groupe: CarteRegroupee;
+  largeur: number;
+  rare: boolean;
+  indice: number;
+  // Petites cartes (téléphone) : pastille « Nouvelle » réduite à un point.
+  petite?: boolean;
+}) {
   const enGrand = useCarteEnGrand();
   const infos = infosCarte(groupe.carte.id);
-  // Les cartes rares arrivent l'une après l'autre, avec une lueur de leur rareté.
+  // Les cartes arrivent l'une après l'autre dans l'ordre d'obtention ; les rares ont une lueur de leur rareté.
   const [apparition] = useState(() => new Animated.Value(0));
   useEffect(() => {
     const animation = Animated.timing(apparition, {
       toValue: 1,
       duration: 380,
-      delay: rare ? 120 + indice * 140 : 0,
+      delay: 80 + indice * 45,
       easing: Easing.out(Easing.back(1.4)),
       useNativeDriver: NATIF,
     });
     animation.start();
     return () => animation.stop();
-  }, [apparition, rare, indice]);
+  }, [apparition, indice]);
   if (!infos) return null;
   const lueur = gemme(groupe.rarete).lueur;
   return (
@@ -140,13 +150,13 @@ function CarteDuLot({ groupe, largeur, rare, indice }: { groupe: CarteRegroupee;
         }
         accessibilityRole="button"
         accessibilityLabel={`${infos.nom}, ${groupe.rarete}`}
-        style={rare ? [styles.halo, { boxShadow: `0px 0px 22px 4px ${lueur}AA` }] : null}
+        style={rare ? [styles.halo, { boxShadow: petite ? `0px 0px 10px 2px ${lueur}CC` : `0px 0px 22px 4px ${lueur}AA` }] : null}
       >
         <CarteVisuelle carte={infos} rarete={groupe.rarete} largeur={largeur} />
       </Pressable>
       {groupe.nouvelle ? (
-        <View style={styles.nouvelle} pointerEvents="none">
-          <Text style={styles.nouvelleTexte}>NOUVELLE</Text>
+        <View style={[styles.nouvelle, petite && styles.nouvellePetite]} pointerEvents="none">
+          <Text style={[styles.nouvelleTexte, petite && styles.nouvelleTextePetite]}>NOUVELLE</Text>
         </View>
       ) : null}
       {groupe.nombre > 1 ? (
@@ -221,12 +231,15 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginTop: 6,
   },
-  grille: {
+  booster: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  // Les 5 cartes d'un booster, sur une ligne.
+  ligne: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     justifyContent: 'center',
-    width: '100%',
-    paddingTop: 8,
+    paddingTop: 6,
   },
   halo: {
     borderRadius: 10,
@@ -241,6 +254,16 @@ const styles = StyleSheet.create({
     backgroundColor: couleurs.orClair,
     borderWidth: 1.5,
     borderColor: couleurs.orFonce,
+  },
+  nouvellePetite: {
+    top: -6,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderWidth: 1,
+  },
+  nouvelleTextePetite: {
+    fontSize: 6,
+    letterSpacing: 0.3,
   },
   nouvelleTexte: {
     color: couleurs.encre,

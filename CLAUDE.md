@@ -118,6 +118,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-15 · `main` · « Ouvrir 5 » : sachets les uns derrière les autres, récapitulatif dans l'ordre
+- Demande de GornSoup : les 5 sachets sont les uns derrière les autres (décalés vers le haut et la droite, `PAS_DE_PILE` dans `OuvertureBooster.tsx`), on lance les cartes booster par booster (une pile de 5 ; les piles des boosters suivants de dos derrière, la suivante glisse en place).
+- Récapitulatif du lot (`RecapitulatifLot.tsx`) : les 25 cartes dans l'ordre d'obtention, une ligne par booster (« Booster 1 »…), cartes dimensionnées pour tenir sans défiler sur PC (`hauteurEcran`) ; plus de regroupement ×N ni de « Les plus rares » (`regrouperCartes` reste testé, inutilisé).
+- Vérifié avec Playwright (1920 × 1080 et 960 × 1080 au clavier, iPhone 13 au doigt). Visible sur le site après la prochaine publication.
+
 ### 2026-12-15 · `main` · cartes en grand à la fin de l'ouverture d'un booster
 - Demande de GornSoup : dans le récapitulatif « Cartes obtenues » (`Resume` de `OuvertureBooster.tsx`), toucher une carte l'ouvre en grand comme dans la Collection (`useCarteEnGrand()`, inclinaison et reflets compris, fermeture en touchant à côté ou « Fermer »). Le récapitulatif de l'ouverture de plusieurs boosters le faisait déjà dans le code.
 - Bug trouvé : sur le web, la carte en grand s'ouvrait derrière l'écran d'ouverture (une `Modal` de react-native-web passe sous celles créées après elle, et celle de `CarteEnGrandProvider` existe dès le lancement). Elle est recréée à chaque ouverture (`key`), donc toujours au-dessus : corrige aussi l'ouverture de plusieurs boosters et le clic droit pendant l'ouverture.
