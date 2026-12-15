@@ -14,6 +14,7 @@ import { STYLES_TYPE_SORT } from '../../theme/theme';
 import { avecOpacite } from './decor';
 import { Etincelle, IconeCategorie } from './dessins';
 import { GABARIT } from './gabarit';
+import { ImageEnLigne } from './ImageEnLigne';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { EFFET_A_ECRIRE, InfosCarte, texteNumero } from './infosCarte';
 import { POSITIONS_REFLET, refletDansLesCoins } from './reflet';
@@ -117,12 +118,7 @@ export function CarteSort({ carte, rarete, largeur, miniature = false, floue = f
     <>
       <LinearGradient colors={CIEL} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
       {enLigne ? (
-        <Image
-          source={{ uri: enLigne.image }}
-          contentFit="cover"
-          contentPosition={{ top: `${enLigne.haut}%`, left: '50%' }}
-          style={IMAGE_PLEINE}
-        />
+        <ImageEnLigne illustration={enLigne} />
       ) : image ? (
         <Image source={image} contentFit="cover" style={IMAGE_PLEINE} />
       ) : (

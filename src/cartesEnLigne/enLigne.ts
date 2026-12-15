@@ -15,7 +15,7 @@ import {
 
 import type { ModifCarte } from '../donnees';
 import { base } from '../enLigne/firebase';
-import { IllustrationEnLigne, lireIllustration } from './illustrations';
+import { IllustrationEnLigne, lireIllustration, versDocument } from './illustrations';
 import { documentDeModif, lireModif } from './modifs';
 
 const cartes = () => collection(base(), 'cartes');
@@ -62,7 +62,7 @@ export function ecouterIllustrations(
 }
 
 export function enregistrerIllustration(id: string, illustration: IllustrationEnLigne, uid: string): Promise<void> {
-  return setDoc(doc(base(), 'illustrations', id), { ...illustration, modifie: serverTimestamp(), par: uid });
+  return setDoc(doc(base(), 'illustrations', id), { ...versDocument(illustration), modifie: serverTimestamp(), par: uid });
 }
 
 export function supprimerIllustration(id: string): Promise<void> {

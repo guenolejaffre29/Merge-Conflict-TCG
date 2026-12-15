@@ -162,11 +162,20 @@ export function FormulaireCarte({
           onChoisir={(nouvelle) =>
             changerImage({
               genre: 'nouvelle',
-              illustration: { image: nouvelle, haut: image?.haut ?? CADRAGE_PAR_DEFAUT },
+              illustration: { ...CADRAGE_PAR_DEFAUT, image: nouvelle },
             })
           }
-          onCadrage={(haut) => image && changerImage({ genre: 'nouvelle', illustration: { ...image, haut } })}
+          onCadrage={(cadrage) => image && changerImage({ genre: 'nouvelle', illustration: { ...image, ...cadrage } })}
           onRetirer={() => changerImage({ genre: 'retiree' })}
+          apercus={
+            infos
+              ? raretes.slice(0, 3).map((r) => (
+                  <ApercuIllustration key={r} idCarte={b.id} illustration={image}>
+                    <CarteVisuelle carte={infos} rarete={r} largeur={large ? 74 : Math.min(100, (width - 80) / 3)} />
+                  </ApercuIllustration>
+                ))
+              : null
+          }
         />
       </View>
 

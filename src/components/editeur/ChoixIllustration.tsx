@@ -1,14 +1,15 @@
 // Illustration d'une carte dans l'éditeur : seule la place de l'image change (photo du prof ou
 // dessin du sort), le cadre et les textes restent ceux de la rareté. L'aperçu montre le résultat.
 
-import { useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { choisirImage } from '../../cartesEnLigne/choisirImage';
-import { CADRAGES, IllustrationEnLigne, poidsEnKo } from '../../cartesEnLigne/illustrations';
+import { Cadrage, IllustrationEnLigne, poidsEnKo } from '../../cartesEnLigne/illustrations';
 import { couleurs } from '../../theme/theme';
 import { Bouton } from '../ui';
-import { Etiquette, Puces } from './champs';
+import { Etiquette } from './champs';
+import { ReglageCadrage } from './ReglageCadrage';
 
 export function ChoixIllustration({
   image,
@@ -16,13 +17,16 @@ export function ChoixIllustration({
   onChoisir,
   onCadrage,
   onRetirer,
+  apercus,
 }: {
   image: IllustrationEnLigne | null;
   // L'image affichée n'est pas encore enregistrée.
   changee: boolean;
   onChoisir: (image: string) => void;
-  onCadrage: (haut: number) => void;
+  onCadrage: (cadrage: Cadrage) => void;
   onRetirer: () => void;
+  // Petites cartes qui suivent le cadrage, sous le réglage (la grande carte peut être hors de l'écran).
+  apercus?: ReactNode;
 }) {
   const [traitement, setTraitement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -65,15 +69,7 @@ export function ChoixIllustration({
         {image ? <Bouton titre="Retirer" variante="discret" petit onPress={onRetirer} /> : null}
       </View>
       {erreur ? <Text style={styles.erreur}>{erreur}</Text> : null}
-      {image ? (
-        <Puces
-          titre="Cadrage"
-          aide="Partie de l’image gardée sur les cartes normales, plus larges que hautes."
-          options={CADRAGES}
-          choisies={[image.haut]}
-          onChoisir={onCadrage}
-        />
-      ) : null}
+      {image ? <ReglageCadrage illustration={image} onCadrage={onCadrage} apercus={apercus} /> : null}
     </View>
   );
 }

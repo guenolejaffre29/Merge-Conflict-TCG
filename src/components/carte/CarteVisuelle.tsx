@@ -15,6 +15,7 @@ import { GABARIT as G, tailleNom } from './gabarit';
 import { BlocEffetLegendaire } from './BlocEffetLegendaire';
 import { CalqueMelange } from './CalqueMelange';
 import { blocEffetLegendaire, LARGEUR_FIGMA, TEXTES_FIGMA } from './dispositionsFigma';
+import { ImageEnLigne } from './ImageEnLigne';
 import { IMAGE_PLEINE, illustrationDe } from './illustrations';
 import { initiales, InfosCarte, texteNumero } from './infosCarte';
 import { POSITIONS_REFLET, refletDansLesCoins } from './reflet';
@@ -515,12 +516,7 @@ function Illustration({
       <LinearGradient colors={fond} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
       {plein ? <FondDecor style={style} /> : null}
       {enLigne ? (
-        <Image
-          source={{ uri: enLigne.image }}
-          contentFit="cover"
-          contentPosition={{ top: `${enLigne.haut}%`, left: '50%' }}
-          style={IMAGE_PLEINE}
-        />
+        <ImageEnLigne illustration={enLigne} />
       ) : image ? (
         <Image source={image} contentFit="cover" style={IMAGE_PLEINE} />
       ) : (
