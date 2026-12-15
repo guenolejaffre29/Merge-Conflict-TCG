@@ -11,8 +11,19 @@ import { CarteMontree, ContexteCarteEnGrand } from './contexteCarteEnGrand';
 // touchant à côté, avec « Fermer », Échap ou un nouveau clic droit.
 export function CarteEnGrandProvider({ children }: { children: ReactNode }) {
   const [montree, setMontree] = useState<CarteMontree | null>(null);
+  // Chaque ouverture recrée la fenêtre : sur le web, une fenêtre (Modal) se met par-dessus celles
+  // créées avant elle. Sans ça, la carte en grand restait cachée derrière l'ouverture des boosters.
+  const [ouverture, setOuverture] = useState(0);
   const { width, height } = useWindowDimensions();
-  const valeur = useMemo(() => ({ montrer: setMontree }), []);
+  const valeur = useMemo(
+    () => ({
+      montrer: (carte: CarteMontree) => {
+        setOuverture((n) => n + 1);
+        setMontree(carte);
+      },
+    }),
+    [],
+  );
   const fermer = () => setMontree(null);
   const largeur = Math.min(440, width - 48, (height - 150) / FORMAT_CARTE);
   // Clic droit sur le voile : il ferme au lieu d'ouvrir le menu du navigateur.
@@ -29,7 +40,7 @@ export function CarteEnGrandProvider({ children }: { children: ReactNode }) {
   return (
     <ContexteCarteEnGrand.Provider value={valeur}>
       {children}
-      <Modal visible={montree !== null} transparent animationType="fade" onRequestClose={fermer}>
+      <Modal key={ouverture} visible={montree !== null} transparent animationType="fade" onRequestClose={fermer}>
         <Pressable style={styles.voile} onPress={fermer} accessibilityLabel="Fermer" {...clicDroit}>
           {montree ? (
             <View style={styles.zoom}>

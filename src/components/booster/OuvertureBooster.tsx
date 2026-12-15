@@ -43,6 +43,7 @@ import {
   TitreCreateur,
   ValeursGloire,
 } from './GloireCreateur';
+import { useCarteEnGrand } from '../carte/contexteCarteEnGrand';
 import { infosCarte } from '../carte/infosCarte';
 import { FORMAT_PAQUET, LIGNE_OUVERTURE, Paquet } from '../carte/Paquet';
 import { boucleVaEtVient } from '../boucles';
@@ -1273,6 +1274,7 @@ function Resume({
   onEncore: () => void;
   onFermer: () => void;
 }) {
+  const enGrand = useCarteEnGrand();
   // 3 cartes en haut, le reste en dessous, comme on les a découvertes.
   const lignes = [pile.slice(0, 3), pile.slice(3)].filter((l) => l.length > 0);
   return (
@@ -1300,9 +1302,18 @@ function Resume({
                       : null
                   }
                 >
-                  {infos ? <CarteVisuelle carte={infos} rarete={c.rarete} largeur={largeur} /> : null}
+                  {infos ? (
+                    // Toucher une carte l'ouvre en grand, comme dans la Collection.
+                    <Pressable
+                      onPress={() => enGrand?.montrer({ carte: infos, rarete: c.rarete, legende: c.rarete })}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${infos.nom}, ${c.rarete}`}
+                    >
+                      <CarteVisuelle carte={infos} rarete={c.rarete} largeur={largeur} />
+                    </Pressable>
+                  ) : null}
                   {c.nouvelle ? (
-                    <View style={styles.nouvelle}>
+                    <View style={styles.nouvelle} pointerEvents="none">
                       <Text style={styles.nouvelleTexte}>NOUVELLE</Text>
                     </View>
                   ) : null}

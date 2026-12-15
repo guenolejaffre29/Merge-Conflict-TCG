@@ -118,6 +118,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-15 · `main` · cartes en grand à la fin de l'ouverture d'un booster
+- Demande de GornSoup : dans le récapitulatif « Cartes obtenues » (`Resume` de `OuvertureBooster.tsx`), toucher une carte l'ouvre en grand comme dans la Collection (`useCarteEnGrand()`, inclinaison et reflets compris, fermeture en touchant à côté ou « Fermer »). Le récapitulatif de l'ouverture de plusieurs boosters le faisait déjà dans le code.
+- Bug trouvé : sur le web, la carte en grand s'ouvrait derrière l'écran d'ouverture (une `Modal` de react-native-web passe sous celles créées après elle, et celle de `CarteEnGrandProvider` existe dès le lancement). Elle est recréée à chaque ouverture (`key`), donc toujours au-dessus : corrige aussi l'ouverture de plusieurs boosters et le clic droit pendant l'ouverture.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) en boosters illimités : booster simple et lot. Visible sur le site après la prochaine publication.
+
 ### 2026-12-15 · `main` · quêtes : des pièces au lieu de boosters, boutique
 - Demande de GornSoup : chaque quête rapporte 100 pièces par booster qu'elle donnait (Présent en cours 100, Semaine chargée 200, Semestre complet 500…). Boutique en haut de l'onglet Quêtes : solde, « 1 booster · 100 » et « 5 boosters · 500 » (lots dans `LOTS_BOUTIQUE`), boosters achetés ajoutés aux bonus, ouverts depuis l'accueil.
 - Solde affiché : pastille « Pièces » sur l'accueil PC (6 pastilles, la rangée dépasse un peu de la colonne pour tenir sur une ligne, `debord` de `RangeePastilles`), dans l'étiquette dorée sous le sachet sur téléphone, en premier dans le Compte. Logo `pieces` dans `LogoStat`.
