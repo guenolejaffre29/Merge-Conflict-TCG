@@ -1,152 +1,23 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { arriveCachee } from '../../boosters/ouverture';
 import { CarteRegroupee, compterParRarete, regrouperCartes } from '../../boosters/plusieurs';
-import { retourDeCarte } from '../../sons/retours';
-import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, gemme, styleRarete } from '../../theme/theme';
 import { ParPaquets } from '../affichageProgressif';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
 import { useCarteEnGrand } from '../carte/contexteCarteEnGrand';
 import { infosCarte } from '../carte/infosCarte';
-import { FORMAT_PAQUET, Paquet } from '../carte/Paquet';
 import { Bouton, Gemme } from '../ui';
 import type { CarteOuverte } from './OuvertureBooster';
 
 const NATIF = Platform.OS !== 'web';
 
-// Ouverture de plusieurs boosters d'un coup (bouton « Ouvrir 10 » de l'accueil, GornSoup, 2026-12-15).
-// Pas de pile à lancer carte par carte (50 cartes, ce serait long) : le sachet « ×10 » s'ouvre d'un
-// toucher ou du bouton, un éclair, puis un récapitulatif de tout le lot : chiffres par rareté, les
-// cartes Full Art et plus rares en grand, les autres regroupées en dessous (×N quand on l'a eue
-// plusieurs fois). Toucher une carte l'affiche en grand. Fermer avant d'ouvrir ne coûte rien.
-// À monter seulement pendant une ouverture.
-type Props = {
-  // Raretés de data/boosters.json, de la plus commune à la plus rare.
-  raretes: string[];
-  nombre: number;
-  // Ouvre vraiment les boosters (compteur, collection, quêtes, succès) ; null s'il n'y en a plus assez.
-  ouvrir: () => { boosters: CarteOuverte[][]; godPacks: number } | null;
-  // Encore assez de boosters pour un autre lot après celui-ci ?
-  encore: boolean;
-  onFermer: () => void;
-};
-
-export function OuvertureLot({ raretes, nombre, ouvrir, encore, onFermer }: Props) {
-  const { width: W, height: H } = useWindowDimensions();
-  const marges = useSafeAreaInsets();
-  const [lot, setLot] = useState<{ boosters: CarteOuverte[][]; godPacks: number } | null>(null);
-  const [numero, setNumero] = useState(0);
-  const [ouverture] = useState(() => new Animated.Value(0));
-  const [eclair] = useState(() => new Animated.Value(0));
-  const enCours = useRef(false);
-
-  const largeurPaquet = Math.max(120, Math.min(240, W * 0.6, (H - 300) / FORMAT_PAQUET));
-
-  const lancer = () => {
-    if (enCours.current) return;
-    enCours.current = true;
-    const resultat = ouvrir();
-    if (!resultat) {
-      enCours.current = false;
-      onFermer();
-      return;
-    }
-    jouerSon('dechirure');
-    vibrer('moyenne');
-    ouverture.setValue(0);
-    eclair.setValue(0);
-    Animated.parallel([
-      Animated.timing(ouverture, { toValue: 1, duration: 420, easing: Easing.in(Easing.quad), useNativeDriver: NATIF }),
-      Animated.sequence([
-        Animated.delay(240),
-        Animated.timing(eclair, { toValue: 1, duration: 140, useNativeDriver: NATIF }),
-        Animated.timing(eclair, { toValue: 0, duration: 420, useNativeDriver: NATIF }),
-      ]),
-    ]).start();
-    setTimeout(() => {
-      setLot(resultat);
-      setNumero((n) => n + 1);
-      enCours.current = false;
-      // Le son et la vibration de la meilleure carte du lot.
-      const meilleure = resultat.boosters
-        .flat()
-        .reduce((m, c) => Math.max(m, raretes.indexOf(c.rarete)), 0);
-      const retour = retourDeCarte(raretes[meilleure], raretes);
-      jouerSon(retour.son);
-      vibrer(retour.vibration);
-    }, 380);
-  };
-
-  const recommencer = () => {
-    setLot(null);
-    ouverture.setValue(0);
-  };
-
-  return (
-    <Modal visible animationType="fade" onRequestClose={onFermer} statusBarTranslucent>
-      <View style={[styles.scene, { paddingTop: marges.top + 12, paddingBottom: marges.bottom + 12 }]}>
-        <LinearGradient
-          colors={['#2B0F3D', couleurs.nuit, '#0B0410']}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
-          style={StyleSheet.absoluteFill}
-        />
-        <View style={styles.barre}>
-          <Pressable onPress={onFermer} accessibilityLabel="Fermer" hitSlop={12} style={styles.rond}>
-            <Text style={styles.rondTexte}>✕</Text>
-          </Pressable>
-        </View>
-
-        {lot === null ? (
-          <View style={styles.milieu}>
-            <Animated.View
-              style={{
-                opacity: ouverture.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }),
-                transform: [{ scale: ouverture.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }],
-              }}
-            >
-              <Pressable onPress={lancer} accessibilityRole="button" accessibilityLabel={`Ouvrir les ${nombre} boosters`}>
-                <View>
-                  {/* Deux sachets de dos derrière, pour dire « plusieurs ». */}
-                  <View style={[styles.derriere, { transform: [{ rotate: '-9deg' }, { translateX: -largeurPaquet * 0.12 }] }]}>
-                    <Paquet largeur={largeurPaquet} anime={false} />
-                  </View>
-                  <View style={[styles.derriere, { transform: [{ rotate: '8deg' }, { translateX: largeurPaquet * 0.12 }] }]}>
-                    <Paquet largeur={largeurPaquet} anime={false} />
-                  </View>
-                  <Paquet largeur={largeurPaquet} />
-                  <View style={styles.badge} pointerEvents="none">
-                    <Text style={styles.badgeTexte}>×{nombre}</Text>
-                  </View>
-                </View>
-              </Pressable>
-            </Animated.View>
-            <Text style={styles.consigne}>{nombre} boosters, {nombre * 5} cartes : touche le sachet</Text>
-            <Bouton titre={`Ouvrir les ${nombre} boosters`} onPress={lancer} style={styles.boutonBas} />
-          </View>
-        ) : (
-          <Recapitulatif
-            key={numero}
-            lot={lot}
-            raretes={raretes}
-            largeurEcran={W}
-            encore={encore}
-            onEncore={recommencer}
-            onFermer={onFermer}
-          />
-        )}
-
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.eclair, { opacity: eclair }]} />
-      </View>
-    </Modal>
-  );
-}
-
-function Recapitulatif({
+// Récapitulatif d'une ouverture de plusieurs boosters (« Ouvrir 5 » de l'accueil), affiché par
+// OuvertureBooster une fois toutes les cartes passées : chiffres par rareté, les cartes Full Art et
+// plus rares en grand, les autres regroupées en dessous (×N quand on l'a eue plusieurs fois).
+// Toucher une carte l'affiche en grand.
+export function Recapitulatif({
   lot,
   raretes,
   largeurEcran,
@@ -288,76 +159,6 @@ function CarteDuLot({ groupe, largeur, rare, indice }: { groupe: CarteRegroupee;
 }
 
 const styles = StyleSheet.create({
-  scene: {
-    flex: 1,
-    backgroundColor: couleurs.nuit,
-    overflow: 'hidden',
-  },
-  barre: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    minHeight: 40,
-    zIndex: 2,
-  },
-  rond: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
-  },
-  rondTexte: {
-    color: couleurs.texte,
-    fontSize: 16,
-    fontWeight: '800',
-  },
-  milieu: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 22,
-    paddingHorizontal: 24,
-  },
-  derriere: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    opacity: 0.75,
-  },
-  badge: {
-    position: 'absolute',
-    right: -10,
-    top: -10,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 999,
-    backgroundColor: couleurs.orClair,
-    borderWidth: 1.5,
-    borderColor: couleurs.orFonce,
-    boxShadow: '0px 4px 14px rgba(0,0,0,0.5), 0px 0px 16px rgba(216,169,59,0.6)',
-  },
-  badgeTexte: {
-    color: couleurs.encre,
-    fontSize: 18,
-    fontWeight: '900',
-  },
-  consigne: {
-    color: couleurs.texte,
-    fontSize: 15,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  boutonBas: {
-    alignSelf: 'stretch',
-    maxWidth: 320,
-    width: '100%',
-    marginHorizontal: 'auto',
-  },
-  eclair: {
-    backgroundColor: '#FFFFFF',
-  },
   recap: {
     flex: 1,
   },

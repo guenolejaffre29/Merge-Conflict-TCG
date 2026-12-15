@@ -48,17 +48,22 @@ import { FORMAT_PAQUET, LIGNE_OUVERTURE, Paquet } from '../carte/Paquet';
 import { boucleVaEtVient } from '../boucles';
 import { Tournant } from '../Tournant';
 import { Bouton } from '../ui';
+import { Recapitulatif } from './RecapitulatifLot';
 
 export type CarteOuverte = { carte: { id: string }; rarete: string; nouvelle: boolean };
+// Un booster ouvert ; `godPack` : c'était un god pack (annoncé en haut de l'écran).
+export type BoosterOuvert = { cartes: CarteOuverte[]; godPack: boolean };
 
 // À monter seulement pendant une ouverture : chaque montage repart d'un sachet fermé.
 type Props = {
   // Raretés de data/boosters.json, de la plus commune à la plus rare.
   raretes: string[];
-  // Ouvre vraiment le booster (compteur, collection, quêtes) ; null s'il n'y en a plus.
-  // `godPack` : le booster était un god pack (annoncé en haut de l'écran).
-  tirer: () => { cartes: CarteOuverte[]; godPack: boolean } | null;
-  // Encore un booster à ouvrir après celui-ci ?
+  // Nombre de boosters ouverts ensemble : 1, ou BOOSTERS_PAR_LOT avec « Ouvrir 5 » de l'accueil.
+  nombre?: number;
+  // Ouvre vraiment les boosters (compteur, collection, quêtes, succès), `nombre` à la fois ;
+  // null s'il n'y en a plus assez.
+  tirer: () => BoosterOuvert[] | null;
+  // Encore assez de boosters pour recommencer après ceux-ci ?
   encore: boolean;
   onFermer: () => void;
 };
@@ -72,6 +77,10 @@ type Props = {
 //    la suivante est déjà visible dessous et remonte en place. À partir de Full Art, la carte arrive face cachée
 //    et se retourne en 3D avec un éclat ; à partir de Secrète, elle tremble d'abord de plus en plus fort ;
 // 4. « resume » : les cartes obtenues, 3 en haut et 2 en bas, avec « Nouvelle » sur les nouvelles.
+// Plusieurs boosters à la fois (« Ouvrir 5 », GornSoup, 2026-12-15, comme Pokémon TCG Pocket) : les
+// sachets sont empilés les uns au-dessus des autres et s'ouvrent ensemble d'une seule découpe ; on lance
+// ensuite toutes les cartes une à une, booster après booster (chacun de sa carte la plus commune à la
+// plus rare), puis le récapitulatif du lot (RecapitulatifLot.tsx).
 type Phase = 'dechirer' | 'sortie' | 'pile' | 'resume';
 
 // Les transformations et opacités tournent hors du fil JavaScript sur téléphone (pas d'à-coups
@@ -119,7 +128,10 @@ const CALQUE_A_PART = (Platform.OS === 'web' ? { willChange: 'transform' } : {})
 // Nombre de cartes dessinées sous celle du dessus (les autres sont cachées dessous).
 const DESSOUS = 2;
 
-export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
+// Sachets empilés (plusieurs boosters) : chacun dépasse de celui de devant de cette part de sa hauteur.
+const PAS_DE_PILE = 0.075;
+
+export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer }: Props) {
   const { width: W, height: H } = useWindowDimensions();
   const marges = useSafeAreaInsets();
 
@@ -132,10 +144,14 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
   // Cartes cachées déjà retournées.
   const [retournees, setRetournees] = useState<number[]>([]);
   const [apparitions, setApparitions] = useState<Animated.Value[]>([]);
-  const [godPack, setGodPack] = useState(false);
+  // Boosters ouverts, et pour chaque carte de la pile, le booster d'où elle vient.
+  const [ouverts, setOuverts] = useState<BoosterOuvert[]>([]);
+  const [boosterDe, setBoosterDe] = useState<number[]>([]);
 
   // Place laissée en bas pour la consigne et le bouton.
-  const largeurPaquet = Math.min(280, W * 0.7, (H - 320) / FORMAT_PAQUET);
+  const largeurPaquet = Math.min(280, W * 0.7, (H - 320) / (FORMAT_PAQUET * (1 + PAS_DE_PILE * (nombre - 1))));
+  // Décalage d'un sachet à l'autre dans la pile de sachets.
+  const pasSachets = largeurPaquet * FORMAT_PAQUET * PAS_DE_PILE;
   const largeurCarte = Math.min(300, W * 0.76, (H - 300) / FORMAT_CARTE);
   const largeurResume = Math.min(130, (Math.min(W, 520) - 32 - 2 * 10) / 3);
   const gauchePaquet = (W - largeurPaquet) / 2;
@@ -218,7 +234,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     setIndice(0);
     setEnvol([]);
     setRetournees([]);
-    setGodPack(false);
+    setOuverts([]);
+    setBoosterDe([]);
     decoupe.current = null;
     occupe.current = false;
     coupe.current = false;
@@ -285,9 +302,10 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
       onFermer();
       return;
     }
-    const cartes = ouvert.cartes;
-    setGodPack(ouvert.godPack);
-    const ordre = ordreDeRevelation(cartes, raretes);
+    setOuverts(ouvert);
+    // Booster après booster, chacun de sa carte la plus commune à la plus rare.
+    const ordre = ouvert.flatMap((b) => ordreDeRevelation(b.cartes, raretes));
+    setBoosterDe(ouvert.flatMap((b, n) => b.cartes.map(() => n)));
     const anims = ordre.map((c, i) => ({
       glisse: new Animated.ValueXY({ x: 0, y: 0 }),
       face: new Animated.Value(arriveCachee(c.rarete, raretes) ? 0 : 1),
@@ -659,6 +677,41 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
     onResponderTerminate: lacherCarte,
   };
 
+  // Booster de la carte du dessus (plusieurs boosters) ; god pack annoncé tant que ses cartes passent.
+  const boosterDuDessus = dessus ? (boosterDe[indice] ?? 0) : null;
+  const godPack =
+    phase === 'resume' && nombre > 1
+      ? false
+      : boosterDuDessus !== null
+        ? (ouverts[boosterDuDessus]?.godPack ?? false)
+        : ouverts.some((b) => b.godPack);
+
+  // Clavier (PC) : Espace, Entrée ou → font comme le bouton du bas (ouvrir, retourner, carte suivante),
+  // Échap ferme avant l'ouverture. La dernière version des fonctions est lue au moment de la touche.
+  const clavier = useRef<(e: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    clavier.current = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && phase === 'dechirer') {
+        e.preventDefault();
+        onFermer();
+        return;
+      }
+      if (e.key !== ' ' && e.key !== 'Enter' && e.key !== 'ArrowRight') return;
+      if (phase !== 'dechirer' && phase !== 'pile') return;
+      // Avant le bouton qui a le focus (✕, bouton du bas) : la touche ne le déclenche pas en plus.
+      e.preventDefault();
+      e.stopPropagation();
+      if (phase === 'dechirer') decoupeAutomatique();
+      else appuyer();
+    };
+  });
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const touche = (e: KeyboardEvent) => clavier.current(e);
+    window.addEventListener('keydown', touche, true);
+    return () => window.removeEventListener('keydown', touche, true);
+  }, []);
+
   const couleur = dessus ? couleurDe(dessus.rarete) : couleurs.violetVif;
   const brille = dessus ? dessus.rarete !== raretes[0] && !cachee : false;
   const rare = dessus ? arriveCachee(dessus.rarete, raretes) : false;
@@ -832,8 +885,31 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
                 },
               ]}
             >
-              <View {...gesteSachet} style={[styles.sansSelection, SANS_GESTE_NAVIGATEUR]}>
-                <Paquet largeur={largeurPaquet} dechirure={dechirure} />
+              <View
+                {...gesteSachet}
+                style={[
+                  styles.sansSelection,
+                  SANS_GESTE_NAVIGATEUR,
+                  // Pile de sachets centrée : ceux de derrière dépassent vers le haut.
+                  nombre > 1 && { transform: [{ translateY: (pasSachets * (nombre - 1)) / 2 }] },
+                ]}
+              >
+                {/* Plusieurs boosters : les autres sachets empilés derrière, un peu plus petits et plus
+                    sombres, qui se déchirent en même temps que celui de devant. */}
+                {Array.from({ length: nombre - 1 }, (_, j) => nombre - 1 - j).map((k) => (
+                  <View
+                    key={k}
+                    pointerEvents="none"
+                    style={[
+                      styles.sachetDerriere,
+                      { transform: [{ translateY: -pasSachets * k }, { scale: 1 - 0.03 * k }] },
+                    ]}
+                  >
+                    <Paquet largeur={largeurPaquet} dechirure={dechirure} anime={false} />
+                    <View style={[StyleSheet.absoluteFill, styles.ombreSachet, { opacity: Math.min(0.5, 0.12 * k) }]} />
+                  </View>
+                ))}
+                <Paquet largeur={largeurPaquet} dechirure={dechirure} anime={nombre === 1} />
                 {/* Trait de découpe qui suit le doigt (le fil JavaScript le dessine, son calque s'efface avec la bande) */}
                 <Animated.View
                   pointerEvents="none"
@@ -867,6 +943,15 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
             </Animated.View>
           ) : null}
         </Animated.View>
+      ) : nombre > 1 ? (
+        <Recapitulatif
+          lot={{ boosters: ouverts.map((b) => b.cartes), godPacks: ouverts.filter((b) => b.godPack).length }}
+          raretes={raretes}
+          largeurEcran={W}
+          encore={encore}
+          onEncore={preparer}
+          onFermer={onFermer}
+        />
       ) : (
         <Resume
           pile={pile}
@@ -897,7 +982,9 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
           ) : null}
           <Text style={styles.consigne}>
             {phase === 'dechirer'
-              ? 'Glisse le doigt le long de la ligne, ou touche le bouton'
+              ? nombre > 1
+                ? `${nombre} boosters empilés : glisse le doigt le long de la ligne, ou touche le bouton`
+                : 'Glisse le doigt le long de la ligne, ou touche le bouton'
               : phase === 'pile' && dessus
                 ? cachee
                   ? 'Touche la carte pour la retourner'
@@ -906,13 +993,17 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
           </Text>
           {phase === 'pile' && dessus ? (
             <Text style={styles.compte}>
+              {nombre > 1 && boosterDuDessus !== null ? `Booster ${boosterDuDessus + 1}/${nombre} · ` : ''}
               {indice + 1} / {pile.length}
             </Text>
           ) : null}
           {/* Bouton pour tout faire sans glisser : ouvrir le sachet, retourner, passer à la suivante */}
           <View style={styles.boutonBas}>
             {phase === 'dechirer' ? (
-              <Bouton titre="Ouvrir le booster" onPress={decoupeAutomatique} />
+              <Bouton
+                titre={nombre > 1 ? `Ouvrir les ${nombre} boosters` : 'Ouvrir le booster'}
+                onPress={decoupeAutomatique}
+              />
             ) : phase === 'pile' && action ? (
               <Bouton
                 titre={action === 'retourner' ? 'Retourner la carte' : action === 'voir' ? 'Voir mes cartes' : 'Carte suivante'}
@@ -1291,6 +1382,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  sachetDerriere: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
+  // Assombrit un sachet du fond de la pile (même forme que le sachet, coins arrondis).
+  ombreSachet: {
+    backgroundColor: '#0B0410',
+    borderRadius: 10,
   },
   absoluCoin: {
     position: 'absolute',
