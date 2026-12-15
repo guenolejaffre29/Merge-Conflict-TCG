@@ -5,6 +5,7 @@ import { couleurs } from '../../theme/theme';
 
 export type IconeStat =
   | 'booster'
+  | 'pieces'
   | 'cartes'
   | 'exemplaires'
   | 'quetes'
@@ -40,6 +41,21 @@ function Dessin({ icone }: { icone: IconeStat }) {
           <Rect x="5" y="5.5" width="14" height="1.2" fill="#F5D98A" opacity={0.8} />
           <Rect x="5" y="18.3" width="14" height="1.2" fill="#F5D98A" opacity={0.8} />
           <Path d="M12 8.6 L13.3 11.3 L16.2 11.6 L14 13.6 L14.7 16.4 L12 14.9 L9.3 16.4 L10 13.6 L7.8 11.6 L10.7 11.3 Z" fill="#F5D98A" />
+        </>
+      );
+    case 'pieces':
+      return (
+        <>
+          <Defs>
+            <DegradeSvg id="piece" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor="#FFF1B5" />
+              <Stop offset="1" stopColor="#B8862A" />
+            </DegradeSvg>
+          </Defs>
+          <Circle cx="14.5" cy="9.5" r="7" fill="#8A6420" />
+          <Circle cx="10" cy="14" r="8" fill="url(#piece)" />
+          <Circle cx="10" cy="14" r="5.8" fill="none" stroke="#8A6420" strokeWidth={1} opacity={0.7} />
+          <Path d="M10 10.4 L11 12.9 L13.6 13.1 L11.6 14.8 L12.2 17.4 L10 16 L7.8 17.4 L8.4 14.8 L6.4 13.1 L9 12.9 Z" fill="#8A6420" />
         </>
       );
     case 'cartes':
@@ -209,15 +225,25 @@ export function RangeePastilles({
   chiffres,
   aGauche = false,
   petites = false,
+  debord = 0,
 }: {
   chiffres: PastilleChiffre[];
   aGauche?: boolean;
   petites?: boolean;
+  // Pixels dont la rangée peut dépasser de chaque côté de la colonne de l'écran (accueil sur PC).
+  debord?: number;
 }) {
   const { width } = useWindowDimensions();
   const serrees = petites && width < 380;
   return (
-    <View style={[styles.rangee, petites && styles.rangeePetite, aGauche && styles.rangeeAGauche]}>
+    <View
+      style={[
+        styles.rangee,
+        petites && styles.rangeePetite,
+        aGauche && styles.rangeeAGauche,
+        debord > 0 && { marginHorizontal: -debord },
+      ]}
+    >
       {chiffres.map((c) => (
         <PastilleStat key={c.titre} chiffre={c} petite={petites} serree={serrees} />
       ))}
@@ -230,7 +256,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
   },
   rangeePetite: {
     gap: 6,
@@ -242,9 +268,9 @@ const styles = StyleSheet.create({
   pastille: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingLeft: 14,
-    paddingRight: 18,
+    gap: 9,
+    paddingLeft: 12,
+    paddingRight: 15,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1.5,

@@ -52,8 +52,8 @@ export type Quete = {
   debut?: string;
   fin?: string;
   objectif: ObjectifQuete;
-  // Provisoire : les quêtes rapportent des boosters bonus.
-  recompense: { boosters: number };
+  // Pièces gagnées, qui achètent des boosters (prix dans data/boosters.json, prix_booster_en_pieces).
+  recompense: { pieces: number };
 };
 
 const FICHIER = 'data/quetes.json';
@@ -144,8 +144,8 @@ export function validerQuetes(donnees: unknown): Resultat<Quete[]> {
       }
     }
     const recompense = quete.recompense;
-    if (!estObjet(recompense) || !estEntier(recompense.boosters, 1)) {
-      erreur('recompense', 'doit être un objet { "boosters": nombre entier d’au moins 1 }', recompense);
+    if (!estObjet(recompense) || !estEntier(recompense.pieces, 1) || Object.keys(recompense).length !== 1) {
+      erreur('recompense', 'doit être un objet { "pieces": nombre entier d’au moins 1 }', recompense);
     }
     for (const champ of Object.keys(quete)) {
       if (!CHAMPS.includes(champ)) {

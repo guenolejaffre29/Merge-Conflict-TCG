@@ -13,6 +13,8 @@ import {
   Texte,
   Titre,
 } from '../../components/ui';
+import { LogoStat } from '../../components/accueil/PastillesStats';
+import { Boutique, formaterPieces } from '../../components/boutique/Boutique';
 import { PeriodeQuete, Quete } from '../../donnees';
 import { estActive, estTerminee, suiviActuel } from '../../quetes/progression';
 import { useQuetes } from '../../quetes/QuetesProvider';
@@ -87,6 +89,7 @@ export default function Quetes() {
         <Surtitre>Défis et récompenses</Surtitre>
         <Titre>Quêtes</Titre>
       </View>
+      <Boutique telephone={telephone} />
       {aRecuperer > 0 ? (
         <Panneau or style={styles.annonce}>
           <PastilleIcone icone="🎁" or taille={40} />
@@ -118,7 +121,7 @@ export default function Quetes() {
           {section.quetes.map((quete) => {
             const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
             const terminee = estTerminee(suivi, quete, maintenant);
-            const recompense = `+${quete.recompense.boosters} booster${quete.recompense.boosters > 1 ? 's' : ''}`;
+            const recompense = `+${formaterPieces(quete.recompense.pieces)} pièces`;
             const aRecevoir = terminee && !recompenseRecue;
             const part = Math.min(1, progression / Math.max(1, quete.objectif.nombre));
             return (
@@ -139,7 +142,10 @@ export default function Quetes() {
                       end={{ x: 1, y: 0 }}
                       style={[styles.recompense, recompenseRecue && styles.recompenseRecue]}
                     >
-                      <Text style={styles.recompenseTexte}>✦ {recompense}</Text>
+                      <View style={styles.recompenseLigne}>
+                        <LogoStat icone="pieces" taille={14} />
+                        <Text style={styles.recompenseTexte}>{recompense}</Text>
+                      </View>
                     </LinearGradient>
                   </View>
                   <Texte doux style={styles.objectif}>
@@ -250,6 +256,11 @@ const styles = StyleSheet.create({
   },
   recompenseRecue: {
     opacity: 0.6,
+  },
+  recompenseLigne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   recompenseTexte: {
     color: couleurs.violetFonce,

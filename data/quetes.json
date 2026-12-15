@@ -4,160 +4,160 @@
     "nom": "Présent en cours",
     "periode": "jour",
     "objectif": { "type": "ouvrir_boosters", "nombre": 1 },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "double-dose",
     "nom": "Double dose",
     "periode": "jour",
     "objectif": { "type": "ouvrir_boosters", "nombre": 2 },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "nouvelle-tete",
     "nom": "Nouvelle tête",
     "periode": "jour",
     "objectif": { "type": "nouvelles_cartes", "nombre": 1 },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "ca-brille",
     "nom": "Ça brille",
     "periode": "jour",
     "objectif": { "type": "obtenir_cartes", "nombre": 1, "rarete_min": "Holographique" },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "semaine-chargee",
     "nom": "Semaine chargée",
     "periode": "semaine",
     "objectif": { "type": "ouvrir_boosters", "nombre": 5 },
-    "recompense": { "boosters": 2 }
+    "recompense": { "pieces": 200 }
   },
   {
     "id": "marathon-de-td",
     "nom": "Marathon de TD",
     "periode": "semaine",
     "objectif": { "type": "ouvrir_boosters", "nombre": 10 },
-    "recompense": { "boosters": 2 }
+    "recompense": { "pieces": 200 }
   },
   {
     "id": "arrivages",
     "nom": "Arrivages",
     "periode": "semaine",
     "objectif": { "type": "nouvelles_cartes", "nombre": 5 },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "pleine-page",
     "nom": "Pleine page",
     "periode": "semaine",
     "objectif": { "type": "obtenir_cartes", "nombre": 1, "rarete_min": "Full Art" },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "grimoire",
     "nom": "Grimoire",
     "periode": "semaine",
     "objectif": { "type": "obtenir_cartes", "nombre": 3, "genre": "sort" },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "semestre-complet",
     "nom": "Semestre complet",
     "periode": "mois",
     "objectif": { "type": "ouvrir_boosters", "nombre": 30 },
-    "recompense": { "boosters": 5 }
+    "recompense": { "pieces": 500 }
   },
   {
     "id": "version-alternative",
     "nom": "Version alternative",
     "periode": "mois",
     "objectif": { "type": "obtenir_cartes", "nombre": 1, "rarete_min": "Alternative" },
-    "recompense": { "boosters": 2 }
+    "recompense": { "pieces": 200 }
   },
   {
     "id": "collectionneur",
     "nom": "Collectionneur",
     "periode": "mois",
     "objectif": { "type": "nouvelles_cartes", "nombre": 15 },
-    "recompense": { "boosters": 4 }
+    "recompense": { "pieces": 400 }
   },
   {
     "id": "premier-jour",
     "nom": "Premier jour",
     "periode": "unique",
     "objectif": { "type": "cartes_differentes", "nombre": 10 },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "trombinoscope",
     "nom": "Trombinoscope",
     "periode": "unique",
     "objectif": { "type": "cartes_differentes", "nombre": 30 },
-    "recompense": { "boosters": 3 }
+    "recompense": { "pieces": 300 }
   },
   {
     "id": "salle-des-profs",
     "nom": "Salle des profs",
     "periode": "unique",
     "objectif": { "type": "cartes_differentes", "nombre": 50 },
-    "recompense": { "boosters": 4 }
+    "recompense": { "pieces": 400 }
   },
   {
     "id": "annuaire-complet",
     "nom": "Annuaire complet",
     "periode": "unique",
     "objectif": { "type": "cartes_differentes", "nombre": 77, "toutes": true },
-    "recompense": { "boosters": 10 }
+    "recompense": { "pieces": 1000 }
   },
   {
     "id": "toutes-les-versions",
     "nom": "Toutes les versions",
     "periode": "unique",
     "objectif": { "type": "versions", "nombre": 100 },
-    "recompense": { "boosters": 5 }
+    "recompense": { "pieces": 500 }
   },
   {
     "id": "grimoire-complet",
     "nom": "Grimoire complet",
     "periode": "unique",
     "objectif": { "type": "cartes_differentes", "nombre": 33, "genre": "sort", "toutes": true },
-    "recompense": { "boosters": 3 }
+    "recompense": { "pieces": 300 }
   },
   {
     "id": "tous-les-profs",
     "nom": "Tous les profs",
     "periode": "unique",
     "objectif": { "type": "versions", "nombre": 25, "genre": "personnage", "rarete": "Commune", "toutes": true },
-    "recompense": { "boosters": 4 }
+    "recompense": { "pieces": 400 }
   },
   {
     "id": "secret-de-salle-des-profs",
     "nom": "Secret de salle des profs",
     "periode": "unique",
     "objectif": { "type": "versions", "nombre": 1, "rarete_min": "Secrète" },
-    "recompense": { "boosters": 3 }
+    "recompense": { "pieces": 300 }
   },
   {
     "id": "rencontre-au-sommet",
     "nom": "Rencontre au sommet",
     "periode": "unique",
     "objectif": { "type": "versions", "nombre": 1, "rarete": "Créateur" },
-    "recompense": { "boosters": 5 }
+    "recompense": { "pieces": 500 }
   },
   {
     "id": "doublon",
     "nom": "Doublon",
     "periode": "unique",
     "objectif": { "type": "exemplaires_max", "nombre": 3 },
-    "recompense": { "boosters": 1 }
+    "recompense": { "pieces": 100 }
   },
   {
     "id": "sous-le-sapin",
     "nom": "Sous le sapin",
     "periode": "unique",
     "objectif": { "type": "ouvrir_boosters", "nombre": 100 },
-    "recompense": { "boosters": 5 }
+    "recompense": { "pieces": 500 }
   }
 ]

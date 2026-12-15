@@ -6,7 +6,7 @@ Boosters de 5 cartes tirées complètement au hasard. Les probabilités de chaqu
 
 God pack : chaque booster a 0,1 % de chances d'être un god pack, qui ne contient que des Alternative Full Art (75 %), Secrètes (15 %) et Créateurs (10 %) (réglage `god_pack`). Un admin peut en déclencher un dans Compte > Réglages.
 
-C'est la page principale, qui tient sans défiler : les chiffres du joueur (boosters, collection, quêtes, succès) puis le sachet. On ouvre un booster en touchant le sachet. Les chiffres de combat sont dans le Compte.
+C'est la page principale, qui tient sans défiler : les chiffres du joueur (boosters, pièces, collection, quêtes, succès) puis le sachet. On ouvre un booster en touchant le sachet. Les chiffres de combat sont dans le Compte.
 
 ## Collection
 
@@ -32,6 +32,7 @@ Chaque onglet porte une pastille quand quelque chose l'attend : boosters à ouvr
 - Journalières, hebdomadaires, mensuelles et d'événement.
 - Sur les ouvertures de boosters, sur les combats, sur le remplissage de la collection.
 - Un bouton par type de quête en haut de l'onglet, et « Tout récupérer » pour prendre d'un coup toutes les récompenses.
+- Les quêtes rapportent des pièces (depuis le 2026-12-15). La boutique, en haut de l'onglet, les échange contre des boosters (1 ou 5 à la fois, 100 pièces le booster, `prix_booster_en_pieces` de `data/boosters.json`), qui s'ouvrent depuis l'accueil.
 
 ## Compte
 

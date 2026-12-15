@@ -105,25 +105,25 @@ export function reclamer(
   suivi: Suivi,
   quete: Quete,
   date: Date,
-): { suivi: Suivi; boosters: number } | null {
+): { suivi: Suivi; pieces: number } | null {
   const actuel = suiviActuel(suivi, quete, date);
   if (!estActive(quete, date) || actuel.recompenseRecue || actuel.progression < quete.objectif.nombre) {
     return null;
   }
   return {
     suivi: { ...suivi, [quete.id]: { ...actuel, recompenseRecue: true } },
-    boosters: quete.recompense.boosters,
+    pieces: quete.recompense.pieces,
   };
 }
 
 // Récupère d'un coup les récompenses de toutes les quêtes terminées.
-export function reclamerTout(suivi: Suivi, quetes: Quete[], date: Date): { suivi: Suivi; boosters: number } {
+export function reclamerTout(suivi: Suivi, quetes: Quete[], date: Date): { suivi: Suivi; pieces: number } {
   return quetes.reduce(
     (acc, quete) => {
       const resultat = reclamer(acc.suivi, quete, date);
-      return resultat ? { suivi: resultat.suivi, boosters: acc.boosters + resultat.boosters } : acc;
+      return resultat ? { suivi: resultat.suivi, pieces: acc.pieces + resultat.pieces } : acc;
     },
-    { suivi, boosters: 0 },
+    { suivi, pieces: 0 },
   );
 }
 

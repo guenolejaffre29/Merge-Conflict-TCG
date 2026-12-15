@@ -117,6 +117,8 @@ export type Boosters = {
   cartes_par_booster: number;
   // Provisoire (livre des étapes, étape 7) : boosters offerts chaque jour.
   boosters_gratuits_par_jour: number;
+  // Prix d'un booster dans la boutique de l'onglet Quêtes (les quêtes rapportent des pièces).
+  prix_booster_en_pieces: number;
   raretes: Rarete[];
   // Raretés dans lesquelles existent les sorts. Absent : toutes.
   raretes_des_sorts?: string[];

@@ -22,7 +22,7 @@ import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/the
 export default function Boosters() {
   const { boosters, personnages, sorts } = donnees();
   const { collection, ajouter } = useCollection();
-  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster, estGodPack } =
+  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster, estGodPack, pieces } =
     useBoosters();
   const { signaler } = useQuetes();
   const { noterBooster: noterBoosterSucces } = useSucces();
@@ -213,6 +213,8 @@ export default function Boosters() {
             <LinearGradient colors={degrades.tuileOr} style={[StyleSheet.absoluteFill, styles.etiquetteFond]} />
             <Text style={styles.etiquetteTexte}>
               ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}
+              {/* Les pièces des quêtes : la pastille de l'accueil sur PC, ici sur téléphone. */}
+              <Text style={styles.etiquettePieces}>  ·  ● {pieces.toLocaleString('fr-FR')}</Text>
             </Text>
           </View>
           {boutonLot}
@@ -377,6 +379,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 1.4,
     textTransform: 'uppercase',
+  },
+  etiquettePieces: {
+    color: couleurs.texte,
   },
   lienChances: {
     alignSelf: 'center',

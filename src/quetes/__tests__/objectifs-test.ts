@@ -30,7 +30,7 @@ const quete = (objectif: Quete['objectif'], periode: Quete['periode'] = 'semaine
   nom: 'Q',
   periode,
   objectif,
-  recompense: { boosters: 1 },
+  recompense: { pieces: 100 },
 });
 const mercredi = new Date(2026, 11, 16, 12);
 

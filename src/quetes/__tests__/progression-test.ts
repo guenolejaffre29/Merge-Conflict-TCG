@@ -26,7 +26,7 @@ const jour: Quete = {
   nom: 'Présent en cours',
   periode: 'jour',
   objectif: { type: 'ouvrir_boosters', nombre: 2 },
-  recompense: { boosters: 1 },
+  recompense: { pieces: 100 },
 };
 const semaine: Quete = { ...jour, id: 'semaine', periode: 'semaine', objectif: { type: 'gagner_combats', nombre: 3 } };
 const collection: Quete = {
@@ -104,24 +104,24 @@ describe('récompenses', () => {
   it('donne la récompense une seule fois par période', () => {
     const suivi = signaler(SUIVI_VIDE, quetes, { type: 'ouvrir_boosters', quantite: 2 }, mercredi);
     const premiere = reclamer(suivi, jour, mercredi);
-    expect(premiere?.boosters).toBe(1);
+    expect(premiere?.pieces).toBe(100);
     expect(reclamer(premiere!.suivi, jour, mercredi)).toBeNull();
     // Le lendemain, la quête est à refaire.
     const lendemain = signaler(premiere!.suivi, quetes, { type: 'ouvrir_boosters', quantite: 2 }, jeudi);
-    expect(reclamer(lendemain, jour, jeudi)?.boosters).toBe(1);
+    expect(reclamer(lendemain, jour, jeudi)?.pieces).toBe(100);
   });
 });
 
 describe('tout récupérer', () => {
   it('récupère toutes les quêtes terminées et additionne les boosters', () => {
-    const autre: Quete = { ...jour, id: 'autre', recompense: { boosters: 2 } };
+    const autre: Quete = { ...jour, id: 'autre', recompense: { pieces: 200 } };
     const liste = [jour, autre, semaine];
     const suivi = signaler(SUIVI_VIDE, liste, { type: 'ouvrir_boosters', quantite: 2 }, mercredi);
     expect(recompensesEnAttente(suivi, liste, mercredi).map((q) => q.id)).toEqual(['presence', 'autre']);
     const resultat = reclamerTout(suivi, liste, mercredi);
-    expect(resultat.boosters).toBe(3);
+    expect(resultat.pieces).toBe(300);
     expect(recompensesEnAttente(resultat.suivi, liste, mercredi)).toEqual([]);
-    expect(reclamerTout(resultat.suivi, liste, mercredi).boosters).toBe(0);
+    expect(reclamerTout(resultat.suivi, liste, mercredi).pieces).toBe(0);
   });
 });
 
@@ -146,7 +146,7 @@ describe('validerQuetes', () => {
   it('explique les erreurs en français', () => {
     const resultat = validerQuetes([
       { ...evenement, fin: undefined },
-      { ...jour, periode: 'annee', objectif: { type: 'dormir', nombre: 0 }, recompense: { boosters: 0 }, bonus: 1 },
+      { ...jour, periode: 'annee', objectif: { type: 'dormir', nombre: 0 }, recompense: { pieces: 0 }, bonus: 1 },
       { ...jour, id: 'autre', debut: '2026-01-01' },
       jour,
     ]);
@@ -157,7 +157,7 @@ describe('validerQuetes', () => {
       'data/quetes.json, quête "Présent en cours" : "periode" doit valoir "jour", "semaine", "mois", "evenement", "unique" (reçu : "annee").',
       'data/quetes.json, quête "Présent en cours" : "objectif.type" doit valoir "ouvrir_boosters", "jouer_combats", "gagner_combats", "nouvelles_cartes", "obtenir_cartes", "cartes_differentes", "versions", "exemplaires_max" (reçu : "dormir").',
       'data/quetes.json, quête "Présent en cours" : "objectif.nombre" doit être un nombre entier d\'au moins 1 (reçu : 0).',
-      'data/quetes.json, quête "Présent en cours" : "recompense" doit être un objet { "boosters": nombre entier d’au moins 1 } (reçu : {"boosters":0}).',
+      'data/quetes.json, quête "Présent en cours" : "recompense" doit être un objet { "pieces": nombre entier d’au moins 1 } (reçu : {"pieces":0}).',
       'data/quetes.json, quête "Présent en cours" : champ "bonus" inconnu (champs possibles : id, nom, periode, debut, fin, objectif, recompense).',
       'data/quetes.json, quête "Présent en cours" : "debut" ne sert que pour une quête d’événement (reçu : "2026-01-01").',
       'data/quetes.json, quête "Présent en cours" : l\'identifiant "presence" est déjà utilisé.',

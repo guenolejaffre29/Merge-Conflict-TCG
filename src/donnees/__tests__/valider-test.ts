@@ -29,6 +29,7 @@ const regles = {
 const boosters = {
   cartes_par_booster: 5,
   boosters_gratuits_par_jour: 1,
+  prix_booster_en_pieces: 100,
   raretes: [
     { nom: 'Commune', chance: 60, chance_derniere_carte: 50 },
     { nom: 'Secrète', chance: 40, chance_derniere_carte: 50 },
@@ -244,7 +245,7 @@ describe('validerDonnees', () => {
         nom: 'Ça brille',
         periode: 'jour',
         objectif: { type: 'obtenir_cartes', nombre: 1, rarete_min: 'Brillante' },
-        recompense: { boosters: 1 },
+        recompense: { pieces: 100 },
       },
     ];
     const resultat = validerDonnees({ personnages: [personnage], sorts: [sort], regles, boosters, quetes });

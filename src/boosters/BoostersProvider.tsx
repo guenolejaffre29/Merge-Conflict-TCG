@@ -6,7 +6,9 @@ import { useSauvegardeEnLigne } from '../enLigne/useSauvegardeEnLigne';
 import { useEstAdmin } from '../retours/useEstAdmin';
 import { useReglages } from '../sons/ReglagesProvider';
 import {
+  acheterBoosters,
   ajouterBonus,
+  ajouterPieces,
   AUCUN_BOOSTER_OUVERT,
   boostersDisponibles,
   BoostersDuJour,
@@ -32,6 +34,12 @@ type ContexteBoosters = {
   // Décompte `nombre` boosters (1 par défaut) ; renvoie faux s'il n'en restait pas assez.
   consommer: (nombre?: number) => boolean;
   gagnerBonus: (nombre: number) => void;
+  // Pièces gagnées avec les quêtes, et prix d'un booster (data/boosters.json, prix_booster_en_pieces).
+  pieces: number;
+  prixBooster: number;
+  gagnerPieces: (nombre: number) => void;
+  // Achète `nombre` boosters bonus avec des pièces ; renvoie faux si elles ne suffisent pas.
+  acheter: (nombre: number) => boolean;
   // Garantie de rareté : le prochain booster est-il garanti, et combien de boosters au plus avant elle
   // (null sans garantie dans data/boosters.json).
   garanti: boolean;
@@ -61,8 +69,10 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     chargerBoostersDuJour()
-      // Bonus gagnés pendant le chargement : on les ajoute à la sauvegarde.
-      .then((sauvegarde) => setEtat((actuel) => ajouterBonus(sauvegarde, actuel.bonus)))
+      // Bonus et pièces gagnés pendant le chargement : on les ajoute à la sauvegarde.
+      .then((sauvegarde) =>
+        setEtat((actuel) => ajouterPieces(ajouterBonus(sauvegarde, actuel.bonus), actuel.pieces)),
+      )
       .catch(() => {})
       .finally(() => setCharge(true));
   }, []);
@@ -100,6 +110,17 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
     setEtat((actuel) => ajouterBonus(actuel, nombre));
   };
 
+  const gagnerPieces = (nombre: number) => {
+    setEtat((actuel) => ajouterPieces(actuel, nombre));
+  };
+
+  const prixBooster = config.prix_booster_en_pieces;
+  const acheter = (nombre: number) => {
+    if (!charge || acheterBoosters(etat, nombre, prixBooster) === null) return false;
+    setEtat((actuel) => acheterBoosters(actuel, nombre, prixBooster) ?? actuel);
+    return true;
+  };
+
   const noterBooster = (booster: { rarete: string }[], etaitGodPack: boolean) => {
     setEtat((actuel) => ({
       ...noterRarete(actuel, contientRareteGarantie(booster, config)),
@@ -121,6 +142,10 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
         illimite,
         consommer,
         gagnerBonus,
+        pieces: etat.pieces,
+        prixBooster,
+        gagnerPieces,
+        acheter,
         garanti: prochainBoosterGaranti(etat.sansRare, config),
         avantGarantie: config.garantie ? Math.max(1, config.garantie.tous_les - etat.sansRare) : null,
         noterBooster,

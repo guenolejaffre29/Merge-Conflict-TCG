@@ -29,7 +29,7 @@ function useCartes() {
 // en couleur, chiffre et intitulé.
 export function StatsPrincipales() {
   const { succes: listeSucces } = donnees();
-  const { disponibles, illimite } = useBoosters();
+  const { disponibles, illimite, pieces } = useBoosters();
   const { quetes, suivi } = useQuetes();
   const { etat: succes } = useSucces();
   const { versionsPossedees, versionsTotal, exemplaires } = useCartes();
@@ -39,10 +39,15 @@ export function StatsPrincipales() {
     estTerminee(suivi, q, maintenant),
   ).length;
 
-  const petites = useWindowDimensions().width < 640;
+  const { width } = useWindowDimensions();
+  const petites = width < 640;
+  // Sur PC, les 6 pastilles tiennent sur une ligne en dépassant un peu de la colonne (860 px) si
+  // la fenêtre a de la place de chaque côté.
+  const debord = petites ? 0 : Math.max(0, Math.min(70, (width - 860) / 2 - 8));
   return (
     <RangeePastilles
       petites={petites}
+      debord={debord}
       chiffres={[
         // Sur téléphone, le nombre de boosters est déjà dans l'étiquette dorée sous le sachet.
         ...(petites
@@ -54,6 +59,7 @@ export function StatsPrincipales() {
                 titre: "Boosters",
                 or: true,
               },
+              { icone: "pieces" as const, valeur: pieces.toLocaleString("fr-FR"), titre: "Pièces" },
             ]),
         {
           icone: "cartes",
@@ -85,11 +91,13 @@ export function StatsDuJoueur() {
   const { historique } = useHistorique();
   const { serie: serieDefi, gagnes: defisGagnes } = useDefi();
   const { decks } = useDecks();
+  const { pieces } = useBoosters();
   const { versionsPossedees, versionsTotal, exemplaires } = useCartes();
   return (
     <RangeePastilles
       aGauche
       chiffres={[
+        { icone: "pieces", valeur: pieces.toLocaleString("fr-FR"), titre: "Pièces", or: true },
         {
           icone: "cartes",
           valeur: versionsPossedees,

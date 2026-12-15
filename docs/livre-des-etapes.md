@@ -67,7 +67,7 @@ Questions reprises de [questions-ouvertes.md](questions-ouvertes.md). Chacune do
 | Taille du deck, nombre maximum d'exemplaires d'une même carte | Étape 9 | 20 cartes, 2 exemplaires maximum |
 | Hébergement et base de données (comptes Google, collection, classement) | Étape 10 | Firebase (Authentication + Firestore) |
 | Règles de gain de boosters (combien, comment on en obtient) | Étape 7 | 1 booster gratuit par jour |
-| Récompenses et contenu des quêtes | Étape 12 | Boosters bonus ; quêtes dans `data/quetes.json` (plus de quêtes de combat depuis le 2026-12-14, le combat étant en rodage ; quêtes de boosters et de cartes) |
+| Récompenses et contenu des quêtes | Étape 12 | Pièces depuis le 2026-12-15 (GornSoup), qui achètent des boosters bonus dans la boutique de l'onglet Quêtes (prix dans `data/boosters.json`) ; quêtes dans `data/quetes.json` (plus de quêtes de combat depuis le 2026-12-14, le combat étant en rodage ; quêtes de boosters et de cartes) |
 | Taux de recyclage : combien de points rapporte une carte selon sa rareté, combien coûte un booster, et quelles cartes on peut recycler (seulement les doubles ?) | Étape 18 | Seulement les exemplaires en trop (au-delà du maximum d'un deck) ; points croissants avec la rareté ; valeurs dans `data/boosters.json` |
 
 ---
