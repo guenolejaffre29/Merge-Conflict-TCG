@@ -3,7 +3,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 
 export type VarianteNoel = 'givre' | 'reveillon' | 'sapin';
@@ -106,7 +106,9 @@ export function Neige() {
   const [flocons] = useState(() => {
     if (!p) return [];
     const r = hasard(7);
-    return Array.from({ length: p.nombreFlocons }, (_, i) => ({
+    // Moins de flocons sur téléphone : ils ne doivent pas gêner la lecture.
+    const nombre = Dimensions.get('window').width < 640 ? Math.round(p.nombreFlocons * 0.5) : p.nombreFlocons;
+    return Array.from({ length: nombre }, (_, i) => ({
       gauche: r() * 100,
       taille: 2 + r() * (p.formeFlocon === 'rond' ? 4 : 5),
       duree: 9000 + r() * 9000,
@@ -126,6 +128,8 @@ export function Neige() {
             Platform.OS === 'web' ? styles.chute : null,
             {
               left: `${f.gauche}%`,
+              opacity: f.taille < 3.5 ? 0.45 : 0.95,
+              filter: f.taille < 3.5 ? 'blur(0.6px)' : undefined,
               animationDuration: `${f.duree}ms`,
               animationDelay: `${f.delai}ms`,
               ['--derive' as string]: `${f.derive}px`,
@@ -194,7 +198,6 @@ export function Guirlande() {
                 const c = p.ampoules[i % p.ampoules.length];
                 return (
                   <G key={i}>
-                    <Circle cx={x} cy={yy + 7} r={11} fill={`url(#lueur${i % p.ampoules.length})`} />
                     <Path d={`M${x - 2} ${yy} h4 v3 h-4 z`} fill="#2B3A2E" />
                     <Ellipse cx={x} cy={yy + 7.5} rx={3.6} ry={5} fill={c} />
                     <Ellipse cx={x - 1.2} cy={yy + 5.8} rx={1} ry={1.8} fill="#FFFFFF" opacity={0.7} />
@@ -205,6 +208,30 @@ export function Guirlande() {
           )}
         </Svg>
       ) : null}
+      {/* Halos des ampoules qui scintillent, chacune à son rythme (animation CSS sur le web). */}
+      {largeur > 0 && NOEL !== 'sapin'
+        ? Array.from({ length: n }, (_, i) => {
+            const x = (i + 0.5) * (largeur / n);
+            const c = p.ampoules[i % p.ampoules.length];
+            return (
+              <View
+                key={i}
+                style={[
+                  styles.halo,
+                  Platform.OS === 'web' ? styles.scintille : null,
+                  {
+                    left: x - 9,
+                    top: y(x) + 3 + 7.5 - 9,
+                    boxShadow: `0px 0px 10px 4px ${c}`,
+                    backgroundColor: c,
+                    animationDuration: `${1400 + ((i * 37) % 9) * 160}ms`,
+                    animationDelay: `${-((i * 53) % 11) * 170}ms`,
+                  } as object,
+                ]}
+              />
+            );
+          })
+        : null}
     </View>
   );
 }
@@ -288,10 +315,28 @@ export function DecorLogo({ taille }: { taille: number }) {
       </Svg>
     );
   }
+  // Givre : une calotte de neige posée sur le haut du médaillon.
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', right: -taille * 0.18, top: -taille * 0.18 }}>
-      <Flocon forme="cristal" couleur="#FFFFFF" taille={taille * 0.2} />
-    </View>
+    <Svg
+      pointerEvents="none"
+      width={taille * 1.1}
+      height={taille * 0.5}
+      viewBox="0 0 110 50"
+      style={{ position: 'absolute', left: -taille * 0.05, top: -taille * 0.14 }}
+    >
+      <Defs>
+        <SvgLinear id="neigeLogo" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="1" stopColor="#CFDDF3" />
+        </SvgLinear>
+      </Defs>
+      <Path
+        d="M12 30 C 18 10, 40 4, 55 6 C 72 4, 94 12, 98 30 C 92 26, 88 30, 84 27 C 80 34, 74 30, 70 26 C 64 22, 46 22, 38 26 C 34 33, 28 31, 26 27 C 20 30, 16 27, 12 30 Z"
+        fill="url(#neigeLogo)"
+      />
+      <Circle cx={36} cy={14} r={1.6} fill="#FFFFFF" />
+      <Circle cx={70} cy={11} r={1.3} fill="#FFFFFF" />
+    </Svg>
   );
 }
 
@@ -358,13 +403,9 @@ export function DecorBarre({ children }: { children?: ReactNode }) {
   return (
     <View pointerEvents="none" style={styles.decorBarre} onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}>
       {largeur > 0 ? (
-        <Svg width={largeur} height={22} style={{ position: 'absolute', top: -9 }}>
+        <Svg width={largeur} height={30} style={{ position: 'absolute', top: -12 }}>
           {NOEL === 'givre' ? (
-            <Path
-              d={`M28 12 Q ${largeur * 0.12} 2 ${largeur * 0.25} 8 T ${largeur * 0.5} 7 T ${largeur * 0.75} 8 T ${largeur - 28} 12 Q ${largeur * 0.8} 16 ${largeur * 0.6} 13 Q ${largeur * 0.45} 18 ${largeur * 0.3} 13 Q ${largeur * 0.15} 17 28 12 Z`}
-              fill="#FFFFFF"
-              opacity={0.95}
-            />
+            <NeigeSurBarre largeur={largeur} />
           ) : NOEL === 'reveillon' ? (
             <>
               {Array.from({ length: 9 }, (_, i) => {
@@ -388,6 +429,42 @@ export function DecorBarre({ children }: { children?: ReactNode }) {
         </Svg>
       ) : null}
     </View>
+  );
+}
+
+// Neige posée sur la barre d'onglets : épaisse au milieu, fine vers les bords arrondis, avec des coulures.
+function NeigeSurBarre({ largeur }: { largeur: number }) {
+  const g = 34;
+  const d = largeur - 34;
+  const pts = Array.from({ length: 15 }, (_, i) => {
+    const u = i / 14;
+    const x = g + u * (d - g);
+    const h = (Math.sin(Math.PI * u) ** 0.6) * (7 + 2.5 * Math.sin(i * 2.1));
+    return [x, 13 - h] as const;
+  });
+  let haut = `M${g} 13 `;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    haut += `Q${x0} ${y0} ${(x0 + x1) / 2} ${(y0 + y1) / 2} `;
+  }
+  let bas = `L${d} 13 `;
+  for (const u of [0.82, 0.63, 0.37, 0.18]) {
+    const x = g + u * (d - g);
+    bas += `L${x + 6} 13.5 Q${x + 6} 22 ${x} 23 Q${x - 6} 22 ${x - 6} 13.5 `;
+  }
+  bas += `L${g} 13.5 Z`;
+  return (
+    <>
+      <Defs>
+        <SvgLinear id="neigeBarre" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#FFFFFF" />
+          <Stop offset="1" stopColor="#CFDDF3" />
+        </SvgLinear>
+      </Defs>
+      <Path d={haut + bas} fill="#0A0310" opacity={0.35} transform="translate(0 2)" />
+      <Path d={haut + bas} fill="url(#neigeBarre)" />
+    </>
   );
 }
 
@@ -420,6 +497,19 @@ const styles = StyleSheet.create({
     height: 34,
     zIndex: 2,
   },
+  halo: {
+    position: 'absolute',
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    opacity: 0.35,
+    zIndex: -1,
+  },
+  scintille: {
+    animationKeyframes: [{ '0%': { opacity: 0.12 }, '50%': { opacity: 0.55 }, '100%': { opacity: 0.12 } }],
+    animationTimingFunction: 'ease-in-out',
+    animationIterationCount: 'infinite',
+  } as object,
   etiquette: {
     position: 'absolute',
     borderRadius: 999,
