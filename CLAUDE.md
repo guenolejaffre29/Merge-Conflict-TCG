@@ -117,6 +117,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-15 · `main` · bouton « Ouvrir 10 » sur l'accueil
+- Demande de GornSoup : avec au moins 10 boosters (ou en illimité), « Ouvrir 10 » sous le sachet (PC : sous le sachet, la scène rétrécit de `HAUTEUR_BOUTON_LOT` ; téléphone : sous l'étiquette des boosters) ; masqué sinon. `OuvertureLot.tsx` : sachets « ×10 », éclair, puis récapitulatif (chiffres par rareté, nouvelles, « Les plus rares » à partir de Full Art en grand, les autres regroupées ×N, toucher = carte en grand, « Ouvrir encore 10 »). Fermer avant d'ouvrir ne coûte rien.
+- `index.tsx` : `noterOuverts()` partagé par l'ouverture simple et `tirerLot()` (collection en une fois, `noterBooster` et succès par booster, quête `ouvrir_boosters` avec `quantite: 10`, `cartes_obtenues` sur les 50 cartes). Chaque booster du lot a sa chance de god pack ; un god pack demandé par un admin sort au premier. `consommer(nombre)` de `useBoosters()` (mise à jour fonctionnelle de l'état). Logique pure testée : `src/boosters/plusieurs.ts` (`nouvellesDuLot`, `regrouperCartes`, `compterParRarete`).
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) en boosters illimités. Visible sur le site après la prochaine publication.
+
 ### 2026-12-15 · `main` · recadrer aussi les images du jeu
 - Demande de GornSoup : les images d'origine (`assets/cartes/`) se recadrent dans l'éditeur comme les images envoyées. Sans image envoyée, la zone de réglage montre l'image cadrée du jeu (celle de la première rareté normale, sinon l'image pleine) ; le premier réglage prépare un document `illustrations/{id}` dont l'image est `IMAGE_DU_JEU` avec le cadrage, sans rien envoyer d'autre. « Cadrage d'origine » supprime ce document ; « Revenir à l'image du jeu » remplace « Retirer » quand une image envoyée cache celle du jeu.
 - Cadrage d'origine des images du jeu : centré, ×1 (`CADRAGE_DU_JEU`). Elles sont déjà taillées pour leur place : on peut zoomer puis déplacer, pas montrer ce qui a été coupé dans le Figma.

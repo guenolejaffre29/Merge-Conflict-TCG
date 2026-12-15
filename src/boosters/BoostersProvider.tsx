@@ -29,8 +29,8 @@ type ContexteBoosters = {
   disponibles: number;
   // Mode test : les boosters ne se décomptent pas.
   illimite: boolean;
-  // Décompte un booster ; renvoie faux s'il n'en restait aucun.
-  consommer: () => boolean;
+  // Décompte `nombre` boosters (1 par défaut) ; renvoie faux s'il n'en restait pas assez.
+  consommer: (nombre?: number) => boolean;
   gagnerBonus: (nombre: number) => void;
   // Garantie de rareté : le prochain booster est-il garanti, et combien de boosters au plus avant elle
   // (null sans garantie dans data/boosters.json).
@@ -84,11 +84,15 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
   const aujourdhui = jourLocal(new Date());
   const disponibles = boostersDisponibles(etat, aujourdhui, parJour);
 
-  const consommer = () => {
+  const consommer = (nombre = 1) => {
     if (!charge) return false;
     if (illimite) return true;
-    if (disponibles === 0) return false;
-    setEtat(noterOuverture(etat, aujourdhui, parJour));
+    if (disponibles < nombre) return false;
+    setEtat((actuel) => {
+      let suivant = actuel;
+      for (let i = 0; i < nombre; i++) suivant = noterOuverture(suivant, aujourdhui, parJour);
+      return suivant;
+    });
     return true;
   };
 

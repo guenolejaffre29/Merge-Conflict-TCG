@@ -5,14 +5,16 @@ import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View
 
 import { useBoosters } from '../../boosters/BoostersProvider';
 import { cartesNouvelles } from '../../boosters/ouverture';
-import { tirerGodPack } from '../../boosters/godPack';
-import { CarteTirable, tirerBooster } from '../../boosters/tirage';
+import { prochainEstGodPack, tirerGodPack } from '../../boosters/godPack';
+import { BOOSTERS_PAR_LOT, nouvellesDuLot } from '../../boosters/plusieurs';
+import { CarteTirable, CarteTiree, tirerBooster } from '../../boosters/tirage';
 import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
+import { OuvertureLot } from '../../components/booster/OuvertureLot';
 import { boucleVaEtVient } from '../../components/boucles';
 import { Paquet } from '../../components/carte/Paquet';
 import { PART_DU_SACHET, SceneBooster } from '../../components/accueil/SceneBooster';
 import { StatsPrincipales } from '../../components/BandeauStats';
-import { EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
+import { Bouton, EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
@@ -30,6 +32,8 @@ export default function Boosters() {
 
   // L'ouverture se joue en plein écran (OuvertureBooster) ; ici, le sachet attend.
   const [ouverture, setOuverture] = useState(false);
+  // « Ouvrir 10 » : plusieurs boosters d'un coup, avec un récapitulatif (OuvertureLot).
+  const [ouvertureLot, setOuvertureLot] = useState(false);
   const [flotte] = useState(() => new Animated.Value(0));
   // Téléphone : les chances s'ouvrent dans une fenêtre, au toucher de « Chances d'obtention ».
   const [chancesOuvertes, setChancesOuvertes] = useState(false);
@@ -54,6 +58,9 @@ export default function Boosters() {
   // nombre de boosters dans une étiquette dorée dessous, et les chances dans une fenêtre qu'ouvre
   // « Chances d'obtention », juste au-dessus de la barre d'onglets.
   const telephone = width < 640;
+  // Le bouton « Ouvrir 10 » n'apparaît que si le joueur a au moins 10 boosters (ou en illimité).
+  const lotPossible = charge && disponibles >= BOOSTERS_PAR_LOT;
+
   // Tout tient sans défiler : la scène du sachet prend la place qui reste sous les chiffres.
   const [{ largeur: largeurZone, hauteur: hauteurZone }, setZone] = useState({ largeur: 0, hauteur: 0 });
   // Sur un écran large mais bas (petit PC, fenêtre réduite, zoom du navigateur), le panneau des
@@ -66,7 +73,7 @@ export default function Boosters() {
     80,
     Math.min(
       560,
-      hauteurZone || 400,
+      (hauteurZone || 400) - (!telephone && lotPossible ? HAUTEUR_BOUTON_LOT : 0),
       (largeurZone || width) - (sansPanneau ? 0 : LARGEUR_CHANCES + 24),
     ),
   );
@@ -76,33 +83,60 @@ export default function Boosters() {
     if (charge && disponibles > 0) setOuverture(true);
   };
 
+  // Compte des boosters ouverts (réserve, garantie, god packs, quêtes, succès) et ajoute leurs cartes
+  // à la collection. `nouvelles` : cartes que le joueur n'avait pas encore, sur tout le lot.
+  const noterOuverts = (tires: { tire: CarteTiree<CarteTirable>[]; godPack: boolean }[], nouvelles: boolean[][]) => {
+    const toutes = tires.flatMap((t) => t.tire);
+    ajouter(toutes);
+    for (const { tire, godPack } of tires) {
+      noterBooster(tire, godPack);
+      noterBoosterSucces(
+        tire.map((t) => t.rarete),
+        godPack,
+      );
+    }
+    signaler({ type: 'ouvrir_boosters', quantite: tires.length });
+    signaler({
+      type: 'cartes_obtenues',
+      cartes: toutes.map((t, i) => ({
+        genre: personnages.some((p) => p.id === t.carte.id) ? 'personnage' : 'sort',
+        rarete: t.rarete,
+        nouvelle: nouvelles.flat()[i],
+      })),
+      ordre: boosters.raretes.map((r) => r.nom),
+    });
+    return tires.map(({ tire }, b) =>
+      tire.map((t, i) => ({ carte: { id: t.carte.id }, rarete: t.rarete, nouvelle: nouvelles[b][i] })),
+    );
+  };
+
   // Appelé quand le sachet est découpé : le booster est alors vraiment ouvert.
   // 0,1 % de chances d'un god pack à chaque booster (ou à coup sûr si un admin en a demandé un).
   const tirer = (): { cartes: CarteOuverte[]; godPack: boolean } | null => {
     const godPack = estGodPack();
     if (!consommer()) return null;
     const tire = godPack ? tirerGodPack(cartes, boosters) : tirerBooster(cartes, boosters, Math.random, garanti);
-    const nouvelles = cartesNouvelles(tire, collection);
-    ajouter(tire);
-    noterBooster(tire, godPack);
-    signaler({ type: 'ouvrir_boosters' });
-    noterBoosterSucces(
-      tire.map((t) => t.rarete),
-      godPack,
-    );
-    signaler({
-      type: 'cartes_obtenues',
-      cartes: tire.map((t, i) => ({
-        genre: personnages.some((p) => p.id === t.carte.id) ? 'personnage' : 'sort',
-        rarete: t.rarete,
-        nouvelle: nouvelles[i],
-      })),
-      ordre: boosters.raretes.map((r) => r.nom),
+    const [ouverts] = noterOuverts([{ tire, godPack }], [cartesNouvelles(tire, collection)]);
+    return { cartes: ouverts, godPack };
+  };
+
+  // « Ouvrir 10 » : chaque booster est tiré comme un booster seul (god pack compris ; un god pack
+  // demandé par un admin sort au premier). La garantie de rareté (désactivée) ne vaut que pour le premier.
+  const tirerLot = (): { boosters: CarteOuverte[][]; godPacks: number } | null => {
+    const premierGodPack = estGodPack();
+    if (!consommer(BOOSTERS_PAR_LOT)) return null;
+    const tires = Array.from({ length: BOOSTERS_PAR_LOT }, (_, i) => {
+      const godPack = i === 0 ? premierGodPack : prochainEstGodPack({ godPackDemande: false }, boosters);
+      const tire = godPack
+        ? tirerGodPack(cartes, boosters)
+        : tirerBooster(cartes, boosters, Math.random, i === 0 && garanti);
+      return { tire, godPack };
     });
-    return {
-      cartes: tire.map((t, i) => ({ carte: { id: t.carte.id }, rarete: t.rarete, nouvelle: nouvelles[i] })),
-      godPack,
-    };
+    const nouvelles = nouvellesDuLot(
+      tires.map((t) => t.tire),
+      collection,
+    );
+    return { boosters: noterOuverts(tires, nouvelles), godPacks: tires.filter((t) => t.godPack).length };
   };
 
   const indications = !charge
@@ -129,6 +163,16 @@ export default function Boosters() {
     </Animated.View>
   );
 
+  const boutonLot = lotPossible ? (
+    <Bouton
+      titre={`Ouvrir ${BOOSTERS_PAR_LOT}`}
+      variante="violet"
+      petit={telephone}
+      onPress={() => setOuvertureLot(true)}
+      style={styles.boutonLot}
+    />
+  ) : null;
+
   return (
     <EcranDefilant remplir gap={telephone ? 12 : 18}>
       <StatsPrincipales />
@@ -149,7 +193,11 @@ export default function Boosters() {
         onLayout={(e) => setZone({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
       >
         <View style={styles.zone}>
-          <SceneBooster taille={tailleScene}>{sachet}</SceneBooster>
+          {/* Sur PC, « Ouvrir 10 » juste sous le sachet (sur téléphone, sous l'étiquette des boosters). */}
+          <View style={styles.colonneSachet}>
+            <SceneBooster taille={tailleScene}>{sachet}</SceneBooster>
+            {telephone ? null : boutonLot}
+          </View>
           {sansPanneau ? null : (
             <Panneau style={styles.panneauChances}>
               <View style={styles.chancesTitre}>
@@ -175,6 +223,7 @@ export default function Boosters() {
               ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}
             </Text>
           </View>
+          {boutonLot}
           <Pressable
             onPress={() => setChancesOuvertes(true)}
             accessibilityRole="button"
@@ -253,11 +302,23 @@ export default function Boosters() {
           onFermer={() => setOuverture(false)}
         />
       ) : null}
+
+      {ouvertureLot ? (
+        <OuvertureLot
+          raretes={ordreRaretes}
+          nombre={BOOSTERS_PAR_LOT}
+          ouvrir={tirerLot}
+          encore={illimite || disponibles >= BOOSTERS_PAR_LOT}
+          onFermer={() => setOuvertureLot(false)}
+        />
+      ) : null}
     </EcranDefilant>
   );
 }
 
 const LARGEUR_CHANCES = 308;
+// Place prise sous le sachet par « Ouvrir 10 » sur PC (bouton et écart).
+const HAUTEUR_BOUTON_LOT = 58;
 // Flèche devant les chances de la dernière carte : vers le bas quand elles sont plus faibles
 // que pour les autres cartes (Commune, Holographique), vers le haut sinon.
 function fleche(r: { chance: number; chance_derniere_carte: number }) {
@@ -304,6 +365,14 @@ function ListeChances({ chances }: { chances: Chance[] }) {
 const HAUTEUR_CHANCES = 370;
 
 const styles = StyleSheet.create({
+  colonneSachet: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  boutonLot: {
+    alignSelf: 'center',
+    minWidth: 180,
+  },
   etiquetteBoosters: {
     alignSelf: 'center',
     marginTop: -4,
