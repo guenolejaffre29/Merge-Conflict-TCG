@@ -132,6 +132,8 @@ const DESSOUS = 2;
 // Plusieurs boosters : les sachets (puis les piles de cartes des boosters suivants) sont les uns
 // derrière les autres ; chacun dépasse de celui de devant, en haut à droite, de cette part de sa hauteur.
 const PAS_DE_PILE = 0.03;
+// Ouverture de plusieurs boosters : délai entre deux sachets qui se déchirent puis tombent (ms).
+const PAS_CASCADE = 110;
 
 export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer }: Props) {
   const { width: W, height: H } = useWindowDimensions();
@@ -166,6 +168,10 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
   const [flotte] = useState(() => new Animated.Value(0));
   const [dechirure] = useState(() => new Animated.Value(0));
   const [chute] = useState(() => new Animated.Value(0));
+  // Plusieurs boosters : déchirure et chute de chaque sachet de derrière (indice k - 1 pour le k-ième),
+  // en cascade après celui de devant, pour que la pile ne parte pas d'un bloc.
+  const [dechiruresDerriere] = useState(() => Array.from({ length: Math.max(0, nombre - 1) }, () => new Animated.Value(0)));
+  const [chutesDerriere] = useState(() => Array.from({ length: Math.max(0, nombre - 1) }, () => new Animated.Value(0)));
   // 2 : pile dans le sachet, 1 : sortie par le haut, 0 : au centre.
   const [montee] = useState(() => new Animated.Value(2));
   // 0 → 1 : le sachet gonfle au moment où il s'ouvre, assez pour cacher les cartes à leur vraie taille.
@@ -248,7 +254,9 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
     arreterGloire();
     gloireAllumee.current = false;
     setEtapeGloire(null);
-    [debut, fin, flash, dechirure, chute, eclat, gerbe, gonfle].forEach((v) => v.setValue(0));
+    [debut, fin, flash, dechirure, chute, eclat, gerbe, gonfle, ...dechiruresDerriere, ...chutesDerriere].forEach((v) =>
+      v.setValue(0),
+    );
     montee.setValue(2);
   };
 
@@ -328,7 +336,8 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
     debut.setValue(0);
     fin.setValue(1);
     // Tout se chevauche : la bande s'arrache, les cartes glissent hors du sachet, le sachet tombe
-    // et la pile vient se poser au centre avec un léger rebond.
+    // et la pile vient se poser au centre avec un léger rebond. Avec plusieurs boosters, les sachets
+    // de derrière se déchirent puis tombent l'un après l'autre (PAS_CASCADE), chacun de son côté.
     Animated.parallel([
       Animated.sequence([anime(flash, 1, 90, Easing.linear), anime(flash, 0, 380)]),
       ressort(dechirure, 1, 40, 8),
@@ -338,11 +347,23 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
       // La pile ne grandit qu'une fois le sachet parti, pour ne pas déborder sur ses côtés.
       apres(680, ressort(montee, 0, 55, 8)),
     ]).start();
-    // On peut prendre la première carte dès que le sachet est parti, sans attendre la fin du rebond.
-    plusTard(() => {
+    // Lancées à part : chacune va jusqu'au bout même si une autre animation est interrompue.
+    dechiruresDerriere.forEach((v, j) => apres(PAS_CASCADE * (j + 1), ressort(v, 1, 40, 8)).start());
+    // Avec plusieurs boosters, on passe à la pile quand le dernier sachet est vraiment tombé
+    // (sur un téléphone lent, un minuteur couperait sa chute en retirant les sachets de l'écran).
+    const pilePrete = () => {
       occupe.current = false;
       setPhase('pile');
-    }, 840);
+    };
+    chutesDerriere.forEach((v, j) =>
+      apres(380 + PAS_CASCADE * (j + 1), anime(v, 1, 480, Easing.in(Easing.quad))).start(
+        j === chutesDerriere.length - 1 ? pilePrete : undefined,
+      ),
+    );
+    // Un petit bruit de déchirure par sachet de derrière.
+    dechiruresDerriere.forEach((_, j) => plusTard(() => vibrer('legere'), PAS_CASCADE * (j + 1)));
+    // On peut prendre la première carte dès que le dernier sachet est parti, sans attendre la fin du rebond.
+    if (nombre === 1) plusTard(pilePrete, 840);
     // Le premier son de carte part quand la pile se pose.
     plusTard(() => {
       if (!arriveCachee(ordre[0]?.rarete ?? '', raretes)) {
@@ -847,17 +868,36 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
               <View style={{ width: largeurCarte, height: hauteurCarte }}>
                 {/* Plusieurs boosters : les piles des boosters suivants, de dos, derrière celle-ci. */}
                 {Array.from({ length: pilesSuivantes }, (_, j) => pilesSuivantes - j).map((k) => (
-                  <View
+                  <Animated.View
                     key={`suivante-${k}`}
                     pointerEvents="none"
                     style={[
                       styles.absoluCoin,
-                      { transform: [{ translateX: pasPiles * 0.7 * k }, { translateY: -pasPiles * k }, { scale: 1 - 0.02 * k }] },
+                      {
+                        // Chaque pile se montre quand son sachet tombe (ouverture en cascade).
+                        opacity: (chutesDerriere[k - 1] ?? chute).interpolate({
+                          inputRange: [0, 0.35, 0.8],
+                          outputRange: [0, 0, 1],
+                          extrapolate: 'clamp',
+                        }),
+                        transform: [
+                          { translateX: pasPiles * 0.7 * k },
+                          { translateY: -pasPiles * k },
+                          {
+                            translateY: (chutesDerriere[k - 1] ?? chute).interpolate({
+                              inputRange: [0, 0.35, 1],
+                              outputRange: [pasPiles * 6, pasPiles * 6, 0],
+                              extrapolate: 'clamp',
+                            }),
+                          },
+                          { scale: 1 - 0.02 * k },
+                        ],
+                      },
                     ]}
                   >
                     <DosDeCarte largeur={largeurCarte} />
                     <View style={[StyleSheet.absoluteFill, styles.ombreSachet, { opacity: Math.min(0.5, 0.12 * k) }]} />
-                  </View>
+                  </Animated.View>
                 ))}
                 {dessinees.map((i) => {
                   const a = animations[i];
@@ -906,13 +946,9 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
                 // Calque à part dès le départ : quand il gonfle, la carte graphique l'agrandit sans le repeindre.
                 CALQUE_A_PART,
                 {
-                  opacity: chute.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
                   transform: [
                     { translateY: flotte.interpolate({ inputRange: [0, 1], outputRange: [3, -5] }) },
-                    { translateY: chute.interpolate({ inputRange: [0, 1], outputRange: [0, H * 0.85] }) },
-                    { rotate: chute.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-10deg'] }) },
                     { rotate: flotte.interpolate({ inputRange: [0, 1], outputRange: ['-0.6deg', '0.6deg'] }) },
-                    { scale: gonfle.interpolate({ inputRange: [0, 1], outputRange: [1, sachetGonfle] }) },
                   ],
                 },
               ]}
@@ -933,26 +969,45 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
               >
                 {/* Plusieurs boosters : les autres sachets empilés derrière, un peu plus petits et plus
                     sombres, qui se déchirent en même temps que celui de devant. */}
-                {Array.from({ length: nombre - 1 }, (_, j) => nombre - 1 - j).map((k) => (
-                  <View
-                    key={k}
-                    pointerEvents="none"
-                    style={[
-                      styles.sachetDerriere,
-                      {
-                        transform: [
-                          { translateX: pasSachets * 0.7 * k },
-                          { translateY: -pasSachets * k },
-                          { scale: 1 - 0.02 * k },
-                        ],
-                      },
-                    ]}
-                  >
-                    <Paquet largeur={largeurPaquet} dechirure={dechirure} anime={false} />
-                    <View style={[StyleSheet.absoluteFill, styles.ombreSachet, { opacity: Math.min(0.5, 0.12 * k) }]} />
-                  </View>
-                ))}
-                <Paquet largeur={largeurPaquet} dechirure={dechirure} anime={nombre === 1} />
+                {Array.from({ length: nombre - 1 }, (_, j) => nombre - 1 - j).map((k) => {
+                  const tombe = chutesDerriere[k - 1];
+                  // Un sachet sur deux tombe vers la droite, l'autre vers la gauche.
+                  const sens = k % 2 === 0 ? -1 : 1;
+                  return (
+                    <Animated.View
+                      key={k}
+                      pointerEvents="none"
+                      style={[
+                        styles.sachetDerriere,
+                        {
+                          opacity: tombe.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
+                          transform: [
+                            { translateX: pasSachets * 0.7 * k },
+                            { translateY: -pasSachets * k },
+                            { translateX: tombe.interpolate({ inputRange: [0, 1], outputRange: [0, sens * W * 0.12] }) },
+                            { translateY: tombe.interpolate({ inputRange: [0, 1], outputRange: [0, H * 0.85] }) },
+                            { rotate: tombe.interpolate({ inputRange: [0, 1], outputRange: ['0deg', `${sens * (8 + 3 * k)}deg`] }) },
+                            { scale: 1 - 0.02 * k },
+                          ],
+                        },
+                      ]}
+                    >
+                      <Paquet largeur={largeurPaquet} dechirure={dechiruresDerriere[k - 1]} anime={false} />
+                      <View style={[StyleSheet.absoluteFill, styles.ombreSachet, { opacity: Math.min(0.5, 0.12 * k) }]} />
+                    </Animated.View>
+                  );
+                })}
+                <Animated.View
+                  style={{
+                    opacity: chute.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }),
+                    transform: [
+                      { translateY: chute.interpolate({ inputRange: [0, 1], outputRange: [0, H * 0.85] }) },
+                      { rotate: chute.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-10deg'] }) },
+                      { scale: gonfle.interpolate({ inputRange: [0, 1], outputRange: [1, sachetGonfle] }) },
+                    ],
+                  }}
+                >
+                  <Paquet largeur={largeurPaquet} dechirure={dechirure} anime={nombre === 1} />
                 {/* Trait de découpe qui suit le doigt (le fil JavaScript le dessine, son calque s'efface avec la bande) */}
                 <Animated.View
                   pointerEvents="none"
@@ -982,6 +1037,7 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
                   pointerEvents="none"
                   style={[styles.flash, { top: ligne - 30, width: largeurPaquet, opacity: flash }]}
                 />
+                </Animated.View>
               </View>
             </Animated.View>
           ) : null}

@@ -118,6 +118,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-15 · `main` · « Ouvrir 5 » : sachets qui s'ouvrent en cascade
+- Signalé par GornSoup (« tout part d'un bloc ») : les 5 sachets se déchiraient et tombaient ensemble. Chaque sachet de derrière a maintenant sa déchirure et sa chute (`dechiruresDerriere`, `chutesDerriere` dans `OuvertureBooster.tsx`), lancées l'une après l'autre (`PAS_CASCADE`, 110 ms), un sur deux vers la gauche ; seul celui de devant gonfle. Les piles de dos des boosters suivants montent quand leur sachet tombe.
+- Appris : un `Animated.parallel` s'arrête en entier si une vue animée est retirée de l'écran en cours de route ; avec plusieurs boosters, la pile s'affiche à la fin de la chute du dernier sachet (rappel d'animation), plus par minuteur. Booster seul inchangé.
+- Vérifié avec Playwright (1920 × 1080, iPhone 13, vidéos image par image). Publié à la main le jour même.
+
 ### 2026-12-15 · `main` · « Ouvrir 5 » : sachets les uns derrière les autres, récapitulatif dans l'ordre
 - Demande de GornSoup : les 5 sachets sont les uns derrière les autres (décalés vers le haut et la droite, `PAS_DE_PILE` dans `OuvertureBooster.tsx`), on lance les cartes booster par booster (une pile de 5 ; les piles des boosters suivants de dos derrière, la suivante glisse en place).
 - Récapitulatif du lot (`RecapitulatifLot.tsx`) : les 25 cartes dans l'ordre d'obtention, une ligne par booster (« Booster 1 »…), cartes dimensionnées pour tenir sans défiler sur PC (`hauteurEcran`) ; plus de regroupement ×N ni de « Les plus rares » (`regrouperCartes` reste testé, inutilisé).
