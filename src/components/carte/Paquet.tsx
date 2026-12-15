@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, GestureResponderEvent, Platform, StyleSheet, View } from 'react-native';
 
+import { RubanSachet } from '../../noel/noel';
 import { boucleBalayage, boucleVaEtVient } from '../boucles';
 type Props = {
   largeur?: number;
@@ -199,6 +200,7 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
             />
           </Animated.View>
         </View>
+        <RubanSachet largeur={largeur} hauteur={hauteur} />
       </Animated.View>
     </View>
   );

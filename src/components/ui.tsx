@@ -1,5 +1,6 @@
 // Briques d'interface communes aux écrans, dans le thème des cartes.
 
+import { Neige, VoileNoel } from '../noel/noel';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
 import {
@@ -38,7 +39,9 @@ export function FondEtoile({ children, style }: { children?: ReactNode; style?: 
       style={[styles.fond, styles.fondEtoile, style]}
       imageStyle={styles.imageFond}
     >
+      <VoileNoel />
       {children}
+      <Neige />
     </ImageBackground>
   );
 }

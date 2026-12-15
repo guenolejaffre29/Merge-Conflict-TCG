@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { couleurs, polices } from '../theme/theme';
 import { BoutonAvis } from './DonnerAvis';
+import { DecorLogo, Guirlande, palette } from '../noel/noel';
 
 // Bandeau en haut de tous les onglets, comme l'« En-tête » du fichier Figma : le logo (le médaillon
 // du dos de carte, branche seule, assets/logo-icone.webp), le titre du jeu et le bouton « Donner mon avis », sur un voile violet
@@ -30,12 +31,13 @@ export function BandeauJeu() {
               accessibilityLabel="Merge Conflict"
               accessibilityIgnoresInvertColors
             />
+            <DecorLogo taille={44 * f} />
           </View>
           <View>
             <Text style={[styles.titre, { fontSize: 26 * f, lineHeight: 35 * f }]}>
               Merge <Text style={styles.titreOr}>Conflict</Text>
             </Text>
-            <Text style={[styles.sousTitre, { fontSize: 9 * f, letterSpacing: 2 * f }]}>Le jeu de cartes de l’IUT info</Text>
+            <Text style={[styles.sousTitre, { fontSize: 9 * f, letterSpacing: 2 * f }]}>{palette() ? `Le jeu de cartes de l’IUT info · ${palette()!.sousTitre}` : 'Le jeu de cartes de l’IUT info'}</Text>
           </View>
         </View>
         {/* Retours des joueurs, à portée de main sur tous les onglets. */}
@@ -48,6 +50,7 @@ export function BandeauJeu() {
         end={{ x: 1, y: 0 }}
         style={styles.filet}
       />
+      <Guirlande />
     </View>
   );
 }

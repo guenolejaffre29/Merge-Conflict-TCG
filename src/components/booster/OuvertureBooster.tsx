@@ -32,6 +32,7 @@ import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, styleRarete } from '../../theme/theme';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../carte/CarteVisuelle';
 import { Rayons } from '../carte/dessins';
+import { Neige, VoileNoel } from '../../noel/noel';
 import {
   DUREE_FLASH,
   DUREE_ONDE,
@@ -751,6 +752,8 @@ export function OuvertureBooster({ raretes, tirer, encore, onFermer }: Props) {
               </Tournant>
             )}
           </Animated.View>
+          <VoileNoel />
+          <Neige />
 
           {etapeGloire ? (
             <GloireDerriere v={gloire} etape={etapeGloire} duree={dureeAspiration} largeur={largeurCarte} W={W} H={H} />
