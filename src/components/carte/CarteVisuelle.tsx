@@ -15,8 +15,8 @@ import { GABARIT as G, tailleNom } from './gabarit';
 import { BlocEffetLegendaire } from './BlocEffetLegendaire';
 import { CalqueMelange } from './CalqueMelange';
 import { blocEffetLegendaire, LARGEUR_FIGMA, TEXTES_FIGMA } from './dispositionsFigma';
-import { ImageEnLigne } from './ImageEnLigne';
-import { IMAGE_PLEINE, illustrationDe } from './illustrations';
+import { ImageCadree, illustrationAffichee } from './ImageCadree';
+import { illustrationDe } from './illustrations';
 import { initiales, InfosCarte, texteNumero } from './infosCarte';
 import { POSITIONS_REFLET, refletDansLesCoins } from './reflet';
 import { SymboleRarete } from './SymboleRarete';
@@ -506,7 +506,7 @@ function Illustration({
   const sort = carte.genre === 'sort';
   const image = illustrationDe(carte.id, rarete, largeurImage, floue);
   // Image envoyée par un admin depuis l'éditeur de cartes : elle passe avant celle d'assets/.
-  const enLigne = useIllustrationEnLigne(carte.id);
+  const affichee = illustrationAffichee(useIllustrationEnLigne(carte.id), image);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';
   const taille = (plein ? 190 : 150) * f;
   const etoile = style.decor === 'etoiles' || style.decor === 'etoilesLegendaire';
@@ -515,10 +515,8 @@ function Illustration({
     <View style={StyleSheet.absoluteFill}>
       <LinearGradient colors={fond} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
       {plein ? <FondDecor style={style} /> : null}
-      {enLigne ? (
-        <ImageEnLigne illustration={enLigne} />
-      ) : image ? (
-        <Image source={image} contentFit="cover" style={IMAGE_PLEINE} />
+      {affichee ? (
+        <ImageCadree source={affichee.source} cadrage={affichee.cadrage} />
       ) : (
         <>
           {!etoile ? <Points couleur={encre} ecart={Math.max(6, 11 * f)} opacite={0.14} /> : null}
@@ -558,7 +556,7 @@ function Illustration({
       {style.holo ? (
         <Holo
           couleurs={style.holo}
-          opacite={(enLigne || image) && !style.holoPleinSurPhoto ? style.opaciteHolo * 0.35 : style.opaciteHolo}
+          opacite={affichee && !style.holoPleinSurPhoto ? style.opaciteHolo * 0.35 : style.opaciteHolo}
           commeFigma={style.holoPleinSurPhoto}
         />
       ) : null}

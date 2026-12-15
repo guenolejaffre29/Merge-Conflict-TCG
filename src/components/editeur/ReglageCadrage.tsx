@@ -5,12 +5,20 @@
 
 import { ImageLoadEventData } from 'expo-image';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { GestureResponderEvent, LayoutChangeEvent, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  GestureResponderEvent,
+  ImageSourcePropType,
+  LayoutChangeEvent,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import {
   CADRAGE_PAR_DEFAUT,
   Cadrage,
-  IllustrationEnLigne,
   Mesures,
   ZOOM_MAX,
   ZOOM_MIN,
@@ -19,7 +27,7 @@ import {
   zoomer,
 } from '../../cartesEnLigne/illustrations';
 import { couleurs } from '../../theme/theme';
-import { ImageEnLigne } from '../carte/ImageEnLigne';
+import { ImageCadree } from '../carte/ImageCadree';
 import { GABARIT } from '../carte/gabarit';
 import { Etiquette } from './champs';
 
@@ -33,7 +41,9 @@ const PAS_ZOOM = 1.1;
 const PAS_ZOOM_FIN = 1.01;
 
 const SANS_GESTE_NAVIGATEUR =
-  Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none', cursor: 'grab', outlineStyle: 'none' } as object) : null;
+  Platform.OS === 'web'
+    ? ({ touchAction: 'none', userSelect: 'none', cursor: 'grab', outlineStyle: 'none' } as object)
+    : null;
 
 type Geste = {
   x: number;
@@ -52,11 +62,16 @@ function ecartDesDoigts(e: GestureResponderEvent): number {
 const pourcent = (v: number) => `${v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
 
 export function ReglageCadrage({
-  illustration,
+  source,
+  cadrage,
+  parDefaut = CADRAGE_PAR_DEFAUT,
   onCadrage,
   apercus,
 }: {
-  illustration: IllustrationEnLigne;
+  source: ImageSourcePropType;
+  cadrage: Cadrage;
+  // Cadrage remis par ⟲.
+  parDefaut?: Cadrage;
   onCadrage: (cadrage: Cadrage) => void;
   apercus?: ReactNode;
 }) {
@@ -67,11 +82,6 @@ export function ReglageCadrage({
   const geste = useRef<Geste | null>(null);
   const zoneRef = useRef<View>(null);
 
-  const cadrage: Cadrage = {
-    gauche: illustration.gauche,
-    haut: illustration.haut,
-    zoom: illustration.zoom,
-  };
   const mesures: Mesures = { ...zone, ...image };
 
   // Dernières valeurs, pour les écouteurs du clavier et de la molette posés une seule fois.
@@ -110,9 +120,13 @@ export function ReglageCadrage({
       else return;
       e.preventDefault();
     };
+    // Pas de sélection de texte en tirant : elle arrêterait le geste (react-native-web).
+    const sansSelection = (e: MouseEvent) => e.preventDefault();
     element.addEventListener('wheel', molette, { passive: false });
     element.addEventListener('keydown', touche);
+    element.addEventListener('mousedown', sansSelection);
     return () => {
+      element.removeEventListener('mousedown', sansSelection);
       element.removeEventListener('wheel', molette);
       element.removeEventListener('keydown', touche);
     };
@@ -178,7 +192,7 @@ export function ReglageCadrage({
       >
         {/* Sans pointeur : le navigateur ferait glisser l'image elle-même et couperait le geste. */}
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <ImageEnLigne illustration={illustration} onLoad={chargee} />
+          <ImageCadree source={source} cadrage={cadrage} onLoad={chargee} />
         </View>
         <View pointerEvents="none" style={styles.reperes}>
           <View style={[styles.repere, { left: '33.3%' }]} />
@@ -195,7 +209,7 @@ export function ReglageCadrage({
           </View>
           <View style={styles.ligne}>
             <Fleche titre="←" aide="Image vers la gauche" onPress={() => pousser(-pas, 0)} />
-            <Fleche titre="⟲" aide="Recentrer" onPress={() => onCadrage(CADRAGE_PAR_DEFAUT)} />
+            <Fleche titre="⟲" aide="Recentrer" onPress={() => onCadrage(parDefaut)} />
             <Fleche titre="→" aide="Image vers la droite" onPress={() => pousser(pas, 0)} />
           </View>
           <View style={styles.ligne}>

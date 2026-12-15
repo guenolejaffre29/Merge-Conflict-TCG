@@ -20,6 +20,16 @@ export const ZOOM_MIN = 1;
 export const ZOOM_MAX = 4;
 export const CADRAGE_PAR_DEFAUT: Cadrage = { gauche: 50, haut: 25, zoom: 1 };
 
+// Cadrage d'une image du jeu (assets/cartes/) sans image envoyée : le document ne garde que le
+// cadrage, avec cette « image » à la place. Les images du jeu sont déjà taillées pour leur place :
+// centrées, sans zoom, elles s'affichent comme avant.
+export const IMAGE_DU_JEU = 'data:image/x-jeu;base64,';
+export const CADRAGE_DU_JEU: Cadrage = { gauche: 50, haut: 50, zoom: 1 };
+
+export function estImageDuJeu(ill: IllustrationEnLigne): boolean {
+  return ill.image === IMAGE_DU_JEU;
+}
+
 const borne = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 const arrondi = (v: number, chiffres: number) => Math.round(v * 10 ** chiffres) / 10 ** chiffres;
 

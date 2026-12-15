@@ -18,13 +18,14 @@ import {
   supprimerIllustration,
   supprimerModifEnLigne,
 } from '../../cartesEnLigne/enLigne';
-import { CADRAGE_PAR_DEFAUT, IllustrationEnLigne } from '../../cartesEnLigne/illustrations';
+import { CADRAGE_PAR_DEFAUT, IMAGE_DU_JEU, IllustrationEnLigne } from '../../cartesEnLigne/illustrations';
 import { ApercuIllustration, useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { avecModifs, CATEGORIES_SORT, Donnees, ModifCarte, raretesDeCarte, TYPES_SORT } from '../../donnees';
 import { CARTES_RETIREES } from '../../donnees/cartesRetirees';
 import type { Personnage, Sort } from '../../donnees/types';
-import { couleurs } from '../../theme/theme';
+import { couleurs, STYLES_RARETE } from '../../theme/theme';
 import { CarteVisuelle } from '../carte/CarteVisuelle';
+import { illustrationDe } from '../carte/illustrations';
 import { infosCarte, LIBELLES_CATEGORIE } from '../carte/infosCarte';
 import { Bouton, Panneau, SousTitre, Texte } from '../ui';
 import { ChampTexte, Interrupteur, Puces } from './champs';
@@ -106,6 +107,9 @@ export function FormulaireCarte({
   const infos = infosCarte(b.id, apercu);
   const raretes = raretesDeCarte(b.id, apercu);
   const rarete = rareteApercu && raretes.includes(rareteApercu) ? rareteApercu : (raretes[0] ?? ordre[0]);
+  // Image du jeu à recadrer : celle d'une carte normale (Commune…), sinon celle de toute la carte.
+  const rareteCadree = raretes.find((r) => !STYLES_RARETE[r]?.pleineIllustration) ?? raretes[0];
+  const imageDuJeu = rareteCadree ? illustrationDe(b.id, rareteCadree) : null;
 
   const modifier = (changement: Partial<Brouillon>) => {
     setEnvoi({ genre: 'aucun' });
@@ -165,7 +169,10 @@ export function FormulaireCarte({
               illustration: { ...CADRAGE_PAR_DEFAUT, image: nouvelle },
             })
           }
-          onCadrage={(cadrage) => image && changerImage({ genre: 'nouvelle', illustration: { ...image, ...cadrage } })}
+          imageDuJeu={imageDuJeu}
+          onCadrage={(cadrage) =>
+            changerImage({ genre: 'nouvelle', illustration: { image: image?.image ?? IMAGE_DU_JEU, ...cadrage } })
+          }
           onRetirer={() => changerImage({ genre: 'retiree' })}
           apercus={
             infos

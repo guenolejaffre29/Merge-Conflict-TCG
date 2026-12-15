@@ -3,7 +3,6 @@
 // et effet centré. Trois versions : Commune, Holographique (reflet sur l'arche) et Full Art
 // (l'illustration couvre toute la carte).
 
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,8 +13,8 @@ import { STYLES_TYPE_SORT } from '../../theme/theme';
 import { avecOpacite } from './decor';
 import { Etincelle, IconeCategorie } from './dessins';
 import { GABARIT } from './gabarit';
-import { ImageEnLigne } from './ImageEnLigne';
-import { IMAGE_PLEINE, illustrationDe } from './illustrations';
+import { ImageCadree, illustrationAffichee } from './ImageCadree';
+import { illustrationDe } from './illustrations';
 import { EFFET_A_ECRIRE, InfosCarte, texteNumero } from './infosCarte';
 import { POSITIONS_REFLET, refletDansLesCoins } from './reflet';
 import { SymboleRarete } from './SymboleRarete';
@@ -97,8 +96,10 @@ export function CarteSort({ carte, rarete, largeur, miniature = false, floue = f
   const petit = largeur < 100;
   const s = (v: number) => v * f;
   // Illustration envoyée depuis l'éditeur de cartes, sinon celle d'assets/, sinon l'étoile.
-  const enLigne = useIllustrationEnLigne(carte.id);
-  const image = illustrationDe(carte.id, rarete, largeurAffichee ?? largeur, floue);
+  const affichee = illustrationAffichee(
+    useIllustrationEnLigne(carte.id),
+    illustrationDe(carte.id, rarete, largeurAffichee ?? largeur, floue),
+  );
 
   const [tNom, lNom] = tailleNomSort(carte.nom);
   const nomTaille = Math.max(petit ? 4 : 5, Math.min(tNom * f, (426 * f * 2) / (carte.nom.length * 0.64)));
@@ -117,16 +118,14 @@ export function CarteSort({ carte, rarete, largeur, miniature = false, floue = f
   const ciel = (largeurCiel: number, hauteurCiel: number, pts: typeof POINTS_ARCHE, etoile: { x: number; y: number; t: number }) => (
     <>
       <LinearGradient colors={CIEL} locations={[0, 0.55, 1]} style={StyleSheet.absoluteFill} />
-      {enLigne ? (
-        <ImageEnLigne illustration={enLigne} />
-      ) : image ? (
-        <Image source={image} contentFit="cover" style={IMAGE_PLEINE} />
+      {affichee ? (
+        <ImageCadree source={affichee.source} cadrage={affichee.cadrage} />
       ) : (
         <Ciel largeur={largeurCiel} hauteur={hauteurCiel} points={pts} halo={{ x: etoile.x + etoile.t / 2, y: etoile.y + etoile.t / 2 }} />
       )}
       {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup). */}
-      {holo ? <Holo opacite={(plein ? 0.5 : 0.55) * (enLigne || image ? 0.35 : 1)} /> : null}
-      {!enLigne && !image ? (
+      {holo ? <Holo opacite={(plein ? 0.5 : 0.55) * (affichee ? 0.35 : 1)} /> : null}
+      {!affichee ? (
         <View style={{ position: 'absolute', left: s(etoile.x), top: s(etoile.y) }}>
           <Etincelle taille={s(etoile.t)} couleur="#FFFFFF" opacite={0.75} />
         </View>

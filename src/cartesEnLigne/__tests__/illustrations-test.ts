@@ -1,4 +1,4 @@
-import { deplacer, lireIllustration, poidsEnKo, tailleAEnregistrer, versDocument, zoomer } from '../illustrations';
+import { IMAGE_DU_JEU, deplacer, estImageDuJeu, lireIllustration, poidsEnKo, tailleAEnregistrer, versDocument, zoomer } from '../illustrations';
 
 describe('illustrations en ligne', () => {
   it('réduisent une photo pour couvrir une carte Full Art, sans l’agrandir', () => {
@@ -32,6 +32,14 @@ describe('illustrations en ligne', () => {
     expect(lireIllustration(document)).toEqual({ image: 'data:image/jpeg;base64,AAAA', gauche: 12.3, haut: 66.7, zoom: 1.46 });
     // Réenregistrer ne double pas le paramètre.
     expect(versDocument({ ...ill, image: document.image }).image).toBe(document.image);
+  });
+
+  it('peuvent ne garder que le cadrage d’une image du jeu', () => {
+    const document = versDocument({ image: IMAGE_DU_JEU, gauche: 40, haut: 60, zoom: 1.5 });
+    expect(document.image).toBe('data:image/x-jeu;cadrage=40_60_1.5;base64,');
+    const relue = lireIllustration(document)!;
+    expect(estImageDuJeu(relue)).toBe(true);
+    expect(relue).toMatchObject({ gauche: 40, haut: 60, zoom: 1.5 });
   });
 
   it('se déplacent comme on tire l’image, sans sortir de leurs bornes', () => {
