@@ -119,6 +119,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-16 · `main` · « Ouvrir 5 » sur le déroulé de la vidéo de Pokémon TCG Pocket
+- Demande de GornSoup (« exactement comme » un Short YouTube d'ouverture de 10 boosters, récapitulatif final gardé). Vidéo récupérée par son PC (yt-dlp, images à 4 par seconde) sur une branche temporaire, supprimée ensuite : rien de la vidéo dans le dépôt.
+- `OuvertureBooster.tsx`, plusieurs boosters seulement (booster seul inchangé) : éclair blanc (`blanc`) et tour de sachets qui arrive en biais du haut à gauche puis se redresse (`arrivee`, `faireArriver()`) ; sachets en tour vers le haut (`PAS_DE_PILE` 0,1) ; découpe : haut de chaque sachet qui s'envole puis sachet qui tombe tout droit, un par un (`PAS_CASCADE` 200) ; plus de piles de dos derrière : les cartes de chaque booster montent du bas de l'écran (`entrees`, `faireMonter()`, prop `entree` de `CarteDePile`). Cartes lancées tout droit vers la gauche, pastille « Booster n° X » en haut à gauche, « NOUVELLE » sur la carte.
+- Appris : Metro a encore servi l'ancien code d'un onglet après une modification (vue `View` devenue `Animated.View`) ; vérifier le style dans le DOM avant de conclure. Vérifié avec Playwright (1280 × 720, 960 × 1080, iPhone 13), rafales de captures.
+
 ### 2026-12-16 · `main` · tokens Claude au lieu des pièces, booster à 150
 - Demande de GornSoup : « Pièces » devient « Tokens » / « tokens Claude » partout à l'écran (pastilles de l'accueil PC et du Compte, boutique, étiquettes des quêtes, étiquette dorée de l'accueil sur téléphone, avec le logo à la place du point) ; nouveau logo `tokens`. Booster à 150 (`data/boosters.json`), lot de 5 à 750 ; récompenses des quêtes inchangées.
 - Appris : sur le web, un SVG posé directement à côté d'un fond `absoluteFill` passe dessous (le fond est positionné, pas le SVG) : l'envelopper dans une `View`.
