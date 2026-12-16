@@ -120,7 +120,7 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
 ### 2026-12-16 · `main` · bouton « Ouvrir 5 » dans le thème du jeu
-- Demande de GornSoup : le bouton n'est plus un `Bouton` violet à angles droits mais une pilule propre à l'accueil (`boutonLot` de `src/app/(onglets)/index.tsx`) : dégradé violet, bord or, reflet en haut, lueur dorée, « ✦ OUVRIR 5 ✦ » en petites capitales dorées (le 5 en blanc), comme l'étiquette des boosters. PC, demi-écran et téléphone.
+- Demande de GornSoup : le bouton n'est plus un `Bouton` violet à angles droits mais une pilule propre à l'accueil (`boutonLot` de `src/app/(onglets)/index.tsx`) : dégradé violet, bord or, reflet en haut, lueur dorée, « OUVRIR 5 » en petites capitales dorées, comme l'étiquette des boosters. PC, demi-écran et téléphone. Puis (GornSoup) texte d'une seule couleur, sans les étoiles ✦.
 - Sur PC, remonté de 44 px vers l'estrade du sachet (`boutonLotPc`) ; la place gardée sous la scène (`HAUTEUR_BOUTON_LOT`) ne change pas, donc le sachet garde sa taille. Animation d'ouverture pas touchée.
 - Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13). Captures dans `captures/bouton-ouvrir-5/` des fichiers du projet. Visible sur le site après la prochaine publication.
 

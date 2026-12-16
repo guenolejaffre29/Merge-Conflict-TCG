@@ -157,7 +157,7 @@ export default function Boosters() {
   );
 
   // « Ouvrir 5 » dans le thème du jeu : pilule violette bordée d'or, texte doré en petites
-  // capitales, comme l'étiquette des boosters et les pastilles de l'accueil.
+  // capitales (une seule couleur, sans étoiles), comme l'étiquette des boosters et les pastilles de l'accueil.
   const boutonLot = lotPossible ? (
     <Pressable
       onPress={() => setOuverture(BOOSTERS_PAR_LOT)}
@@ -182,7 +182,7 @@ export default function Boosters() {
         style={styles.boutonLotReflet}
       />
       <Text style={[styles.boutonLotTexte, telephone && styles.boutonLotTextePetit]}>
-        ✦  Ouvrir <Text style={styles.boutonLotChiffre}>{BOOSTERS_PAR_LOT}</Text>  ✦
+        Ouvrir {BOOSTERS_PAR_LOT}
       </Text>
     </Pressable>
   ) : null;
@@ -429,9 +429,6 @@ const styles = StyleSheet.create({
   boutonLotTextePetit: {
     fontSize: 13,
     letterSpacing: 1.6,
-  },
-  boutonLotChiffre: {
-    color: couleurs.texte,
   },
   etiquetteBoosters: {
     alignSelf: 'center',
