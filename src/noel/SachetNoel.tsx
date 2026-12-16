@@ -7,18 +7,27 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Path, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 
 import { NOEL } from './noel';
 
 export const SACHET_DE_NOEL = NOEL === 'givre';
-export const IMAGE_SACHET_NOEL = require('../../assets/booster-noel.webp');
+// Matière du ruban (EXPO_PUBLIC_NOEL_RUBAN) : argent, rouge ou or. Images de outils/noel-ruban.py.
+const MATIERE = process.env.EXPO_PUBLIC_NOEL_RUBAN === 'rouge' || process.env.EXPO_PUBLIC_NOEL_RUBAN === 'or' ? process.env.EXPO_PUBLIC_NOEL_RUBAN : 'argent';
+const IMAGES = {
+  argent: { sachet: require('../../assets/noel/booster-noel-argent.webp'), noeud: require('../../assets/noel/noeud-argent.webp') },
+  rouge: { sachet: require('../../assets/noel/booster-noel-rouge.webp'), noeud: require('../../assets/noel/noeud-rouge.webp') },
+  or: { sachet: require('../../assets/noel/booster-noel-or.webp'), noeud: require('../../assets/noel/noeud-or.webp') },
+};
+const OMBRE_NOEUD = require('../../assets/noel/noeud-ombre.webp');
+export const IMAGE_SACHET_NOEL = IMAGES[MATIERE].sachet;
 
 // Mêmes cotes que outils/booster-noel.py.
 const RUBAN_V = 0.2;
 const RUBAN_H = 0.8;
-const EPAISSEUR = 0.068;
+const EPAISSEUR = 0.056;
 // Haut du sachet (pointes des crans), en part de la hauteur.
 const BORD_HAUT = 0.006;
 const COLONNES = 28;
@@ -203,7 +212,8 @@ export function DecorSachetNoel({ largeur, hauteur, X, Y, bande }: { largeur: nu
   const e = EPAISSEUR * largeur;
   const xR = RUBAN_V * largeur;
   const yR = RUBAN_H * hauteur;
-  const tailleNoeud = largeur * 0.5;
+  const tailleNoeud = largeur * 0.46;
+  const hNoeud = tailleNoeud * (420 / 520);
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {/* Reflet satiné qui court le long du ruban quand le sachet penche. */}
@@ -218,7 +228,7 @@ export function DecorSachetNoel({ largeur, hauteur, X, Y, bande }: { largeur: nu
           ]}
         >
           <LinearGradient
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
+            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
             style={StyleSheet.absoluteFill}
           />
         </Animated.View>
@@ -234,7 +244,7 @@ export function DecorSachetNoel({ largeur, hauteur, X, Y, bande }: { largeur: nu
           ]}
         >
           <LinearGradient
-            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
+            colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.3)', 'rgba(255,255,255,0)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}
@@ -247,38 +257,28 @@ export function DecorSachetNoel({ largeur, hauteur, X, Y, bande }: { largeur: nu
         style={{
           position: 'absolute',
           left: xR - tailleNoeud / 2,
-          top: yR - tailleNoeud * 0.42,
+          top: yR - hNoeud * 0.42,
           transform: [
-            { translateX: X.interpolate({ inputRange: [-1, 1], outputRange: [largeur * 0.035, largeur * 0.005] }) },
+            { translateX: X.interpolate({ inputRange: [-1, 1], outputRange: [largeur * 0.03, largeur * 0.0] }) },
             { translateY: Y.interpolate({ inputRange: [-1, 1], outputRange: [largeur * 0.035, largeur * 0.008] }) },
           ],
         }}
       >
-        <Noeud taille={tailleNoeud} ombre />
+        <Image source={OMBRE_NOEUD} style={{ width: tailleNoeud, height: hNoeud }} />
       </Animated.View>
       {/* Nœud : un peu au-dessus du sachet, il se décale avec l'inclinaison (relief). */}
       <Animated.View
         style={{
           position: 'absolute',
           left: xR - tailleNoeud / 2,
-          top: yR - tailleNoeud * 0.42,
+          top: yR - hNoeud * 0.42,
           transform: [
             { translateX: X.interpolate({ inputRange: [-1, 1], outputRange: [-largeur * 0.012, largeur * 0.012] }) },
             { translateY: Y.interpolate({ inputRange: [-1, 1], outputRange: [-largeur * 0.01, largeur * 0.01] }) },
           ],
         }}
       >
-        <Noeud taille={tailleNoeud} />
-        {/* Lumière sur le nœud, du côté qui se tourne vers nous. */}
-        <Animated.View
-          style={{
-            position: 'absolute',
-            inset: 0,
-            opacity: X.interpolate({ inputRange: [-1, 0, 1], outputRange: [0.5, 0.15, 0.5] }),
-          }}
-        >
-          <Noeud taille={tailleNoeud} lumiere />
-        </Animated.View>
+        <Image source={IMAGES[MATIERE].noeud} style={{ width: tailleNoeud, height: hNoeud }} />
       </Animated.View>
 
       {/* Étiquette par-dessus « ÉDITION 1 ». */}
@@ -291,48 +291,6 @@ export function DecorSachetNoel({ largeur, hauteur, X, Y, bande }: { largeur: nu
         <Text style={[styles.etiquetteTexte, { fontSize: Math.max(6, largeur * 0.034) }]}>❄ NOËL</Text>
       </View>
     </View>
-  );
-}
-
-function Noeud({ taille, ombre = false, lumiere = false }: { taille: number; ombre?: boolean; lumiere?: boolean }) {
-  // Dessiné dans un carré de 200 × 160, centre du nœud en (100, 68).
-  const id = ombre ? 'o' : lumiere ? 'l' : 'n';
-  const fill = ombre ? '#12041C' : `url(#${id}Boucle)`;
-  const fillPan = ombre ? '#12041C' : `url(#${id}Pan)`;
-  const trait = ombre ? 'none' : '#6E7C95';
-  return (
-    <Svg width={taille} height={taille * 0.8} viewBox="0 0 200 160" opacity={ombre ? 0.4 : 1}>
-      <Defs>
-        <SvgLinear id={`${id}Boucle`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={lumiere ? '#FFFFFF' : '#FBFDFF'} stopOpacity={lumiere ? 0.9 : 1} />
-          <Stop offset="0.45" stopColor={lumiere ? '#FFFFFF' : '#C7D1E0'} stopOpacity={lumiere ? 0 : 1} />
-          <Stop offset="1" stopColor={lumiere ? '#FFFFFF' : '#7E8CA6'} stopOpacity={lumiere ? 0 : 1} />
-        </SvgLinear>
-        <SvgLinear id={`${id}Pan`} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={lumiere ? '#FFFFFF' : '#DCE3EE'} stopOpacity={lumiere ? 0.7 : 1} />
-          <Stop offset="1" stopColor={lumiere ? '#FFFFFF' : '#8D9AB2'} stopOpacity={lumiere ? 0 : 1} />
-        </SvgLinear>
-        <RadialGradient id={`${id}Centre`} cx="40%" cy="35%" r="70%">
-          <Stop offset="0" stopColor="#FFFFFF" />
-          <Stop offset="1" stopColor="#8D9AB2" />
-        </RadialGradient>
-      </Defs>
-      {/* Pans du ruban qui retombent, coupés en queue d'aronde. */}
-      <Path d="M94 74 L62 150 L74 142 L80 156 L104 78 Z" fill={fillPan} stroke={trait} strokeWidth={1.2} />
-      <Path d="M106 74 L146 146 L133 140 L128 155 L96 78 Z" fill={fillPan} stroke={trait} strokeWidth={1.2} />
-      {/* Boucles, avec leur creux plus sombre. */}
-      <Path d="M100 68 C 84 30, 28 14, 18 46 C 10 74, 58 92, 100 68 Z" fill={fill} stroke={trait} strokeWidth={1.4} />
-      <Path d="M100 68 C 116 30, 172 14, 182 46 C 190 74, 142 92, 100 68 Z" fill={fill} stroke={trait} strokeWidth={1.4} />
-      {!ombre && !lumiere ? (
-        <>
-          <Path d="M96 66 C 80 46, 46 38, 38 52 C 50 50, 74 58, 96 66 Z" fill="#5E6B84" opacity={0.45} />
-          <Path d="M104 66 C 120 46, 154 38, 162 52 C 150 50, 126 58, 104 66 Z" fill="#5E6B84" opacity={0.45} />
-          <Path d="M24 44 C 34 26, 66 26, 84 44" stroke="#FFFFFF" strokeWidth={3} fill="none" opacity={0.7} strokeLinecap="round" />
-          <Path d="M116 44 C 134 26, 166 26, 176 44" stroke="#FFFFFF" strokeWidth={3} fill="none" opacity={0.5} strokeLinecap="round" />
-        </>
-      ) : null}
-      <Ellipse cx={100} cy={69} rx={15} ry={13} fill={ombre ? '#12041C' : lumiere ? 'none' : `url(#${id}Centre)`} stroke={trait} strokeWidth={1.4} />
-    </Svg>
   );
 }
 
