@@ -1,19 +1,20 @@
-// Thème de Noël : givre tout le mois de décembre (voir NOEL plus bas). Les variantes reveillon et
-// sapin restent des propositions, à forcer avec EXPO_PUBLIC_NOEL.
+// Thème de Noël « Nuit de givre », affiché tout le mois de décembre (voir NOEL plus bas) : voile bleuté,
+// neige qui tombe, guirlande qui scintille (avec le traîneau caché sous la 26e ampoule), neige sur le
+// logo, la barre d'onglets et le bloc des chances. Le sachet est dans SachetNoel.tsx.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useEffect, useState } from 'react';
-import { Animated, Dimensions, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Dimensions, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 
-export type VarianteNoel = 'givre' | 'reveillon' | 'sapin';
+export type VarianteNoel = 'givre';
 
 // Le thème s'affiche tout seul en décembre (heure de l'appareil, vue au chargement de la page),
 // en givre. EXPO_PUBLIC_NOEL force une variante toute l'année ; « aucun » le coupe, même en décembre.
 const v = process.env.EXPO_PUBLIC_NOEL;
 export const EN_DECEMBRE = new Date().getMonth() === 11;
 export const NOEL: VarianteNoel | null =
-  v === 'givre' || v === 'reveillon' || v === 'sapin' ? v : v === 'aucun' ? null : EN_DECEMBRE ? 'givre' : null;
+  v === 'givre' ? v : v === 'aucun' ? null : EN_DECEMBRE ? 'givre' : null;
 
 type Palette = {
   // Voile posé sur le ciel étoilé.
@@ -24,10 +25,7 @@ type Palette = {
   formeFlocon: 'rond' | 'cristal' | 'etoile';
   // Ampoules de la guirlande (null : boules suspendues à la place).
   ampoules: string[];
-  ruban: [string, string, string];
-  noeud: [string, string];
   sousTitre: string;
-  etiquette: string;
 };
 
 export const PALETTES: Record<VarianteNoel, Palette> = {
@@ -37,32 +35,7 @@ export const PALETTES: Record<VarianteNoel, Palette> = {
     nombreFlocons: 70,
     formeFlocon: 'cristal',
     ampoules: ['#FFFFFF', '#F5D98A', '#BFE0FF'],
-    ruban: ['#F4F7FB', '#B9C6D8', '#7D8BA3'],
-    noeud: ['#FFFFFF', '#AEBBD0'],
     sousTitre: 'Édition de givre',
-    etiquette: '❄ Édition de givre',
-  },
-  reveillon: {
-    voile: ['rgba(150,20,40,0.22)', 'rgba(40,10,30,0.02)', 'rgba(216,169,59,0.10)'],
-    flocons: ['#FFFFFF', '#F5D98A'],
-    nombreFlocons: 40,
-    formeFlocon: 'rond',
-    ampoules: ['#E8384F', '#F5D98A', '#4DB37A', '#FFFFFF'],
-    ruban: ['#F0546A', '#C0213B', '#7A0F22'],
-    noeud: ['#FFF1B5', '#D8A93B'],
-    sousTitre: 'Joyeux réveillon',
-    etiquette: '✦ Spécial réveillon',
-  },
-  sapin: {
-    voile: ['rgba(20,110,70,0.20)', 'rgba(10,30,20,0.03)', 'rgba(216,169,59,0.12)'],
-    flocons: ['#F5D98A', '#FFF1B5', '#FFFFFF'],
-    nombreFlocons: 34,
-    formeFlocon: 'etoile',
-    ampoules: [],
-    ruban: ['#3FA76E', '#1E6B45', '#0E3B25'],
-    noeud: ['#FFF1B5', '#D8A93B'],
-    sousTitre: 'Édition du sapin',
-    etiquette: '★ Édition du sapin',
   },
 };
 
@@ -181,20 +154,10 @@ export function Guirlande() {
   let fil = '';
   for (let x = 0; x <= largeur; x += 6) fil += `${x === 0 ? 'M' : 'L'}${x} ${y(x).toFixed(1)} `;
   return (
-    <View pointerEvents="box-none" style={[styles.guirlande, NOEL === 'sapin' ? { height: 52, bottom: -48 } : null]} onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}>
+    <View pointerEvents="box-none" style={styles.guirlande} onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}>
       {largeur > 0 ? (
-        <Svg width={largeur} height={NOEL === 'sapin' ? 52 : hauteur} pointerEvents="none">
-          <Defs>
-            {[...p.ampoules, '#F5D98A', '#C0213B', '#2E8B57'].map((c, i) => (
-              <RadialGradient key={i} id={`lueur${i}`} cx="50%" cy="50%" r="50%">
-                <Stop offset="0" stopColor={c} stopOpacity={0.75} />
-                <Stop offset="1" stopColor={c} stopOpacity={0} />
-              </RadialGradient>
-            ))}
-          </Defs>
-          {NOEL === 'sapin' ? (
-            <BoulesSuspendues largeur={largeur} />
-          ) : (
+        <Svg width={largeur} height={hauteur} pointerEvents="none">
+          {
             <>
               <Path d={fil} stroke="#1B2A1E" strokeWidth={1.6} fill="none" opacity={0.9} />
               {Array.from({ length: n }, (_, i) => {
@@ -210,11 +173,11 @@ export function Guirlande() {
                 );
               })}
             </>
-          )}
+          }
         </Svg>
       ) : null}
       {/* Halos des ampoules qui scintillent, chacune à son rythme (animation CSS sur le web). */}
-      {largeur > 0 && NOEL !== 'sapin'
+      {largeur > 0
         ? Array.from({ length: n }, (_, i) => {
             const x = (i + 0.5) * (largeur / n);
             const c = p.ampoules[i % p.ampoules.length];
@@ -239,7 +202,7 @@ export function Guirlande() {
           })
         : null}
       {/* Secret : la 26e lumière (la dernière si la guirlande est plus courte) fait passer le traîneau. */}
-      {largeur > 0 && NOEL !== 'sapin'
+      {largeur > 0
         ? (() => {
             const i = Math.min(25, n - 1);
             const x = (i + 0.5) * (largeur / n);
@@ -359,85 +322,9 @@ function PereNoel({ fin }: { fin: () => void }) {
   );
 }
 
-function BoulesSuspendues({ largeur }: { largeur: number }) {
-  const r = hasard(3);
-  const n = Math.max(3, Math.floor(largeur / 90));
-  const couleurs = [
-    ['#FFF1B5', '#D8A93B', '#8E6618'],
-    ['#F0546A', '#C0213B', '#6A0C1C'],
-    ['#6FD39B', '#1E6B45', '#0B2E1C'],
-  ];
-  return (
-    <>
-      <Defs>
-        {couleurs.map((c, i) => (
-          <SvgLinear key={i} id={`boule${i}`} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={c[0]} />
-            <Stop offset="0.5" stopColor={c[1]} />
-            <Stop offset="1" stopColor={c[2]} />
-          </SvgLinear>
-        ))}
-      </Defs>
-      {Array.from({ length: n }, (_, i) => {
-        const x = (i + 0.5) * (largeur / n) + (r() - 0.5) * 30;
-        const fil = 4 + r() * 16;
-        const ray = 6 + r() * 4;
-        const k = i % 3;
-        return (
-          <G key={i}>
-            <Path d={`M${x} 0 L${x} ${fil}`} stroke="#D8A93B" strokeWidth={1} opacity={0.7} />
-            <Path d={`M${x - 2.5} ${fil} h5 v3.5 h-5 z`} fill="#D8A93B" />
-            <Circle cx={x} cy={fil + 3.5 + ray} r={ray + 6} fill={`url(#lueur${k === 0 ? 0 : k === 1 ? 1 : 2})`} />
-            <Circle cx={x} cy={fil + 3.5 + ray} r={ray} fill={`url(#boule${k})`} />
-            <Ellipse cx={x - ray * 0.35} cy={fil + 3.5 + ray * 0.6} rx={ray * 0.25} ry={ray * 0.4} fill="#FFFFFF" opacity={0.55} />
-          </G>
-        );
-      })}
-    </>
-  );
-}
-
-// Bonnet posé sur le logo (réveillon), petit flocon (givre) ou branche de houx (sapin).
+// Calotte de neige posée sur le haut du médaillon du logo.
 export function DecorLogo({ taille }: { taille: number }) {
   if (!NOEL) return null;
-  if (NOEL === 'reveillon') {
-    return (
-      <Svg
-        pointerEvents="none"
-        width={taille * 0.95}
-        height={taille * 0.8}
-        viewBox="0 0 60 50"
-        style={{ position: 'absolute', left: taille * 0.12, top: -taille * 0.52, transform: [{ rotate: '18deg' }] }}
-      >
-        <Defs>
-          <SvgLinear id="bonnet" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#F0546A" />
-            <Stop offset="1" stopColor="#8E1426" />
-          </SvgLinear>
-        </Defs>
-        <Path d="M8 40 C 14 18, 30 4, 48 10 C 40 14, 40 26, 46 38 Z" fill="url(#bonnet)" />
-        <Path d="M4 38 Q 26 32 50 38 Q 52 44 48 47 Q 26 41 6 47 Q 2 43 4 38 Z" fill="#FFFFFF" />
-        <Circle cx={50} cy={11} r={6} fill="#FFFFFF" />
-      </Svg>
-    );
-  }
-  if (NOEL === 'sapin') {
-    return (
-      <Svg
-        pointerEvents="none"
-        width={taille * 0.8}
-        height={taille * 0.6}
-        viewBox="0 0 40 30"
-        style={{ position: 'absolute', left: -taille * 0.28, top: -taille * 0.2 }}
-      >
-        <Path d="M20 16 C 12 4, 4 8, 2 14 C 6 12, 8 16, 6 20 C 12 16, 16 20, 20 16 Z" fill="#1E6B45" stroke="#0E3B25" strokeWidth={0.8} />
-        <Path d="M20 16 C 26 2, 36 6, 38 10 C 34 10, 34 14, 36 18 C 30 14, 24 20, 20 16 Z" fill="#2E8B57" stroke="#0E3B25" strokeWidth={0.8} />
-        <Circle cx={18} cy={18} r={3.2} fill="#D0213B" />
-        <Circle cx={22.5} cy={19} r={3.2} fill="#E8384F" />
-        <Circle cx={20} cy={22.5} r={3.2} fill="#B51A33" />
-      </Svg>
-    );
-  }
   // Givre : une calotte de neige posée sur le haut du médaillon.
   return (
     <Svg
@@ -463,63 +350,7 @@ export function DecorLogo({ taille }: { taille: number }) {
   );
 }
 
-// Ruban de cadeau et nœud sur le sachet (calque par-dessus l'image, sans toucher au logo du centre).
-export function RubanSachet({ largeur, hauteur }: { largeur: number; hauteur: number }) {
-  const p = palette();
-  if (!p) return null;
-  const [c1, c2, c3] = p.ruban;
-  const xR = largeur * 0.2;
-  const yR = hauteur * 0.8;
-  const e = largeur * 0.075;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width={largeur} height={hauteur}>
-        <Defs>
-          <SvgLinear id="rubanV" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor={c3} />
-            <Stop offset="0.35" stopColor={c1} />
-            <Stop offset="0.65" stopColor={c2} />
-            <Stop offset="1" stopColor={c3} />
-          </SvgLinear>
-          <SvgLinear id="rubanH" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={c3} />
-            <Stop offset="0.35" stopColor={c1} />
-            <Stop offset="0.65" stopColor={c2} />
-            <Stop offset="1" stopColor={c3} />
-          </SvgLinear>
-          <SvgLinear id="noeud" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={p.noeud[0]} />
-            <Stop offset="1" stopColor={p.noeud[1]} />
-          </SvgLinear>
-        </Defs>
-        {/* Ruban vertical (sous la ligne d'ouverture) et horizontal. */}
-        <Path d={`M${xR - e / 2} ${hauteur * 0.1} h${e} V${hauteur * 0.985} h${-e} Z`} fill="url(#rubanV)" opacity={0.95} />
-        <Path d={`M${largeur * 0.012} ${yR - e / 2} H${largeur * 0.988} v${e} H${largeur * 0.012} Z`} fill="url(#rubanH)" opacity={0.95} />
-        {/* Nœud */}
-        <G transform={`translate(${xR} ${yR}) scale(${largeur / 220})`}>
-          <Path d="M0 0 C -10 -22, -40 -26, -38 -6 C -36 8, -12 6, 0 0 Z" fill="url(#noeud)" stroke={c3} strokeWidth={1} />
-          <Path d="M0 0 C 10 -22, 40 -26, 38 -6 C 36 8, 12 6, 0 0 Z" fill="url(#noeud)" stroke={c3} strokeWidth={1} />
-          <Path d="M-2 2 L -16 30 L -8 27 L -4 34 L 2 4 Z" fill="url(#noeud)" stroke={c3} strokeWidth={1} />
-          <Path d="M2 2 L 18 28 L 10 26 L 7 33 L -1 4 Z" fill="url(#noeud)" stroke={c3} strokeWidth={1} />
-          <Circle r={6.5} fill="url(#noeud)" stroke={c3} strokeWidth={1.2} />
-        </G>
-        {/* Neige sur le haut du sachet (givre seulement). */}
-        {NOEL === 'givre' ? (
-          <Path
-            d={`M${largeur * 0.02} ${hauteur * 0.035} Q ${largeur * 0.15} ${hauteur * 0.015} ${largeur * 0.3} ${hauteur * 0.04} T ${largeur * 0.6} ${hauteur * 0.035} T ${largeur * 0.98} ${hauteur * 0.04} L ${largeur * 0.98} ${hauteur * 0.06} Q ${largeur * 0.8} ${hauteur * 0.075} ${largeur * 0.62} ${hauteur * 0.058} Q ${largeur * 0.4} ${hauteur * 0.08} ${largeur * 0.2} ${hauteur * 0.06} Q ${largeur * 0.1} ${hauteur * 0.07} ${largeur * 0.02} ${hauteur * 0.06} Z`}
-            fill="#FFFFFF"
-            opacity={0.92}
-          />
-        ) : null}
-      </Svg>
-      <View style={[styles.etiquette, { bottom: hauteur * 0.045, right: largeur * 0.07, paddingHorizontal: largeur * 0.03 }]}>
-        <Text style={[styles.etiquetteTexte, { fontSize: Math.max(7, largeur * 0.036) }]}>{p.etiquette.toUpperCase()}</Text>
-      </View>
-    </View>
-  );
-}
-
-// Neige posée sur la barre d'onglets (givre), bordure dorée de houx (sapin), ruban (réveillon).
+// Neige posée sur la barre d'onglets et sur le bloc des chances.
 export function DecorBarre({ children }: { children?: ReactNode }) {
   const [largeur, setLargeur] = useState(0);
   if (!NOEL) return <>{children}</>;
@@ -527,28 +358,7 @@ export function DecorBarre({ children }: { children?: ReactNode }) {
     <View pointerEvents="none" style={styles.decorBarre} onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}>
       {largeur > 0 ? (
         <Svg width={largeur} height={30} style={{ position: 'absolute', top: -12 }}>
-          {NOEL === 'givre' ? (
-            <NeigeSurBarre largeur={largeur} />
-          ) : NOEL === 'reveillon' ? (
-            <>
-              {Array.from({ length: 9 }, (_, i) => {
-                const x = 40 + (i * (largeur - 80)) / 8;
-                return <Circle key={i} cx={x} cy={11} r={2.6} fill={['#E8384F', '#F5D98A', '#4DB37A'][i % 3]} />;
-              })}
-            </>
-          ) : (
-            <G>
-              <Path d={`M36 12 L ${largeur - 36} 12`} stroke="#D8A93B" strokeWidth={1} opacity={0.6} />
-              {[0.5].map((t) => (
-                <G key={t} transform={`translate(${largeur * t} 11)`}>
-                  <Path d="M0 0 C -8 -10, -18 -6, -20 0 C -14 -1, -12 3, -14 6 C -8 2, -4 4, 0 0 Z" fill="#1E6B45" />
-                  <Path d="M0 0 C 8 -10, 18 -6, 20 0 C 14 -1, 12 3, 14 6 C 8 2, 4 4, 0 0 Z" fill="#2E8B57" />
-                  <Circle cx={-2.5} cy={1} r={2.6} fill="#D0213B" />
-                  <Circle cx={2.5} cy={1} r={2.6} fill="#E8384F" />
-                </G>
-              ))}
-            </G>
-          )}
+          <NeigeSurBarre largeur={largeur} />
         </Svg>
       ) : null}
     </View>
@@ -643,19 +453,6 @@ const styles = StyleSheet.create({
     animationTimingFunction: 'ease-in-out',
     animationIterationCount: 'infinite',
   } as object,
-  etiquette: {
-    position: 'absolute',
-    borderRadius: 999,
-    paddingVertical: 2,
-    backgroundColor: 'rgba(14,5,20,0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(245,217,138,0.7)',
-  },
-  etiquetteTexte: {
-    color: '#F5D98A',
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
   decorBarre: {
     position: 'absolute',
     left: 0,

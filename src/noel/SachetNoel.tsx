@@ -1,211 +1,28 @@
-// ESSAI LOCAL : sachet de Noël (thème « Nuit de givre »).
-// - Le ruban argenté est cuit dans l'image (assets/booster-noel.webp, outils/booster-noel.py) :
+// Sachet de Noël (thème « Nuit de givre », affiché en décembre, voir noel.tsx).
+// - Le ruban rouge est cuit dans l'image (assets/noel/booster-noel-rouge.webp, outils/noel-ruban.py) :
 //   il suit le relief du sachet, ses soudures et ses bords crantés, et se déchire avec la bande.
-// - Ici : le nœud en relief (il se décale avec l'inclinaison), un reflet qui court sur le ruban
-//   selon l'inclinaison, la neige posée sur le haut du sachet et les flocons qui en tombent quand
-//   la souris ou le doigt passe dessus, ou quand on bouge le sachet.
+// - Ici : le nœud en relief (il se décale avec l'inclinaison, son ombre glisse à l'opposé), un reflet
+//   qui court sur le ruban selon l'inclinaison, et l'étiquette « ❄ NOËL ».
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, G, Path, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 
 import { NOEL } from './noel';
 
 export const SACHET_DE_NOEL = NOEL === 'givre';
-// Matière du ruban (EXPO_PUBLIC_NOEL_RUBAN) : argent, rouge ou or, rouge par défaut (choix de GornSoup).
-// Images de outils/noel-ruban.py.
-const MATIERE = process.env.EXPO_PUBLIC_NOEL_RUBAN === 'argent' || process.env.EXPO_PUBLIC_NOEL_RUBAN === 'or' ? process.env.EXPO_PUBLIC_NOEL_RUBAN : 'rouge';
-const IMAGES = {
-  argent: { sachet: require('../../assets/noel/booster-noel-argent.webp'), noeud: require('../../assets/noel/noeud-argent.webp') },
-  rouge: { sachet: require('../../assets/noel/booster-noel-rouge.webp'), noeud: require('../../assets/noel/noeud-rouge.webp') },
-  or: { sachet: require('../../assets/noel/booster-noel-or.webp'), noeud: require('../../assets/noel/noeud-or.webp') },
-};
+// Ruban rouge (choix de GornSoup), images écrites par outils/noel-ruban.py.
+const IMAGE_NOEUD = require('../../assets/noel/noeud-rouge.webp');
 const OMBRE_NOEUD = require('../../assets/noel/noeud-ombre.webp');
-export const IMAGE_SACHET_NOEL = IMAGES[MATIERE].sachet;
+export const IMAGE_SACHET_NOEL = require('../../assets/noel/booster-noel-rouge.webp');
 
 // Mêmes cotes que outils/booster-noel.py.
 const RUBAN_V = 0.2;
 const RUBAN_H = 0.8;
 const EPAISSEUR = 0.056;
 // Haut du sachet (pointes des crans), en part de la hauteur.
-const BORD_HAUT = 0.006;
-const COLONNES = 28;
 
 type Valeur = Animated.AnimatedInterpolation<number> | Animated.Value;
-
-// ---------- Neige posée sur le haut du sachet ----------
-
-function hauteursDeDepart() {
-  // Un tas plus épais au milieu, avec de petites bosses.
-  return Array.from({ length: COLONNES + 1 }, (_, i) => {
-    const u = i / COLONNES;
-    const bosse = 0.18 * Math.sin(i * 1.7) + 0.12 * Math.sin(i * 0.63 + 1);
-    const bords = Math.min(1, Math.min(u, 1 - u) / 0.08);
-    return Math.max(0, (0.75 + bosse) * bords);
-  });
-}
-
-type Flocon = { id: number; x: number; y: number; vx: number; taille: number; duree: number; rot: number };
-
-export function useNeigeSachet(largeur: number, hauteur: number) {
-  const [tas, setTas] = useState(hauteursDeDepart);
-  const [flocons, setFlocons] = useState<Flocon[]>([]);
-  const dernier = useRef(0);
-  const numero = useRef(0);
-  const maxTas = useRef(hauteursDeDepart());
-
-  // La neige retombe doucement sur le sachet.
-  useEffect(() => {
-    if (!SACHET_DE_NOEL) return;
-    const t = setInterval(() => {
-      setTas((h) => {
-        let change = false;
-        const n = h.map((v, i) => {
-          if (v < maxTas.current[i]) {
-            change = true;
-            return Math.min(maxTas.current[i], v + 0.025);
-          }
-          return v;
-        });
-        return change ? n : h;
-      });
-    }, 900);
-    return () => clearInterval(t);
-  }, []);
-
-  // u : position horizontale (0 à 1) ; force : de 0 à 1.
-  const secouer = useCallback(
-    (u: number, force: number) => {
-      if (!SACHET_DE_NOEL || force < 0.05) return;
-      const maintenant = Date.now();
-      if (maintenant - dernier.current < 45) return;
-      dernier.current = maintenant;
-      const centre = Math.round(Math.max(0, Math.min(1, u)) * COLONNES);
-      const portee = 1 + Math.round(force * 3);
-      const nouveaux: Flocon[] = [];
-      setTas((h) => {
-        const n = [...h];
-        for (let i = centre - portee; i <= centre + portee; i++) {
-          if (i < 0 || i > COLONNES || n[i] <= 0.04) continue;
-          const perte = Math.min(n[i], (0.10 + 0.22 * force) * (1 - Math.abs(i - centre) / (portee + 1)));
-          n[i] -= perte;
-          const combien = Math.ceil(perte * 10);
-          for (let k = 0; k < combien; k++) {
-            nouveaux.push({
-              id: numero.current++,
-              x: ((i + Math.random() - 0.5) / COLONNES) * largeur,
-              y: hauteur * BORD_HAUT - n[i] * hauteur * 0.05 * Math.random(),
-              vx: (Math.random() - 0.5) * largeur * 0.25,
-              taille: 2 + Math.random() * 4.5,
-              duree: 900 + Math.random() * 900,
-              rot: Math.random() * 360,
-            });
-          }
-        }
-        return n;
-      });
-      if (nouveaux.length) {
-        setFlocons((f) => [...f.slice(-120), ...nouveaux]);
-        const ids = new Set(nouveaux.map((n) => n.id));
-        setTimeout(() => setFlocons((f) => f.filter((x) => !ids.has(x.id))), 2000);
-      }
-    },
-    [largeur, hauteur],
-  );
-
-  return { tas, flocons, secouer };
-}
-
-// Le tas de neige : son bas épouse le bord cranté du sachet, son haut fait des bosses.
-export function CoiffeDeNeige({ largeur, hauteur, tas }: { largeur: number; hauteur: number; tas: number[] }) {
-  const base = hauteur * BORD_HAUT + hauteur * 0.004;
-  const haut = hauteur * 0.05;
-  const marge = largeur * 0.012;
-  const pts = tas.map((h, i) => [marge + (i / COLONNES) * (largeur - 2 * marge), base - h * haut] as const);
-  let d = `M${marge} ${base} L${pts[0][0]} ${pts[0][1]} `;
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1];
-    const [x1, y1] = pts[i];
-    d += `Q${x0} ${y0} ${(x0 + x1) / 2} ${(y0 + y1) / 2} `;
-  }
-  d += `L${largeur - marge} ${base} `;
-  // Bas : la neige déborde un peu sur la soudure, en petites coulures arrondies.
-  const coulures = [0.12, 0.27, 0.41, 0.58, 0.71, 0.86];
-  let bas = '';
-  for (let i = coulures.length - 1; i >= 0; i--) {
-    const c = coulures[i];
-    const k = Math.round(c * COLONNES);
-    const epais = tas[k] ?? 0;
-    if (epais < 0.25) continue;
-    const x = marge + c * (largeur - 2 * marge);
-    const r = largeur * (0.018 + 0.012 * ((i * 7) % 3)) * Math.min(1, epais);
-    bas += `L${x + r} ${base} Q${x + r} ${base + r * 1.6} ${x} ${base + r * 1.7} Q${x - r} ${base + r * 1.6} ${x - r} ${base} `;
-  }
-  d += bas + 'Z';
-  return (
-    <Svg width={largeur} height={hauteur * 0.12} style={{ position: 'absolute', left: 0, top: -haut * 1.3 }} pointerEvents="none">
-      <Defs>
-        <SvgLinear id="neigeTas" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" />
-          <Stop offset="0.7" stopColor="#F1F6FF" />
-          <Stop offset="1" stopColor="#C9D9F2" />
-        </SvgLinear>
-      </Defs>
-      <G transform={`translate(0 ${haut * 1.3})`}>
-        {/* Ombre de la neige sur le sachet. */}
-        <Path d={d} fill="#1A0826" opacity={0.35} transform={`translate(${largeur * 0.006} ${hauteur * 0.006})`} />
-        <Path d={d} fill="url(#neigeTas)" />
-        {/* Petites étincelles de givre. */}
-        {pts
-          .filter((_, i) => i % 3 === 1 && tas[i] > 0.3)
-          .map(([x, y], i) => (
-            <Circle key={i} cx={x} cy={y + haut * 0.25} r={largeur * 0.004} fill="#FFFFFF" opacity={0.9} />
-          ))}
-      </G>
-    </Svg>
-  );
-}
-
-function FloconQuiTombe({ f, hauteur }: { f: Flocon; hauteur: number }) {
-  const [t] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    Animated.timing(t, { toValue: 1, duration: f.duree, easing: Easing.in(Easing.quad), useNativeDriver: true }).start();
-  }, [t, f.duree]);
-  const chute = hauteur * 0.55 + 60;
-  return (
-    <Animated.View
-      pointerEvents="none"
-      style={{
-        position: 'absolute',
-        left: f.x,
-        top: f.y,
-        width: f.taille,
-        height: f.taille,
-        borderRadius: f.taille,
-        backgroundColor: '#FFFFFF',
-        boxShadow: '0px 0px 3px rgba(255,255,255,0.8)',
-        opacity: t.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 0.9, 0] }),
-        transform: [
-          { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, f.vx] }) },
-          { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, chute] }) },
-        ],
-      }}
-    />
-  );
-}
-
-// Flocons qui tombent du sachet : dans le repère de l'écran (ils ne penchent pas avec le sachet).
-export function ChuteDeNeige({ flocons, hauteur }: { flocons: Flocon[]; hauteur: number }) {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {flocons.map((f) => (
-        <FloconQuiTombe key={f.id} f={f} hauteur={hauteur} />
-      ))}
-    </View>
-  );
-}
 
 // ---------- Nœud, reflet du ruban, étiquette ----------
 
@@ -279,7 +96,7 @@ export function DecorSachetNoel({ largeur, hauteur, X, Y, bande }: { largeur: nu
           ],
         }}
       >
-        <Image source={IMAGES[MATIERE].noeud} style={{ width: tailleNoeud, height: hNoeud }} />
+        <Image source={IMAGE_NOEUD} style={{ width: tailleNoeud, height: hNoeud }} />
       </Animated.View>
 
       {/* Étiquette par-dessus « ÉDITION 1 ». */}

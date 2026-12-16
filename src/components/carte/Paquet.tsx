@@ -3,7 +3,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, GestureResponderEvent, Platform, StyleSheet, View } from 'react-native';
 
-import { RubanSachet } from '../../noel/noel';
 import { DecorSachetNoel, IMAGE_SACHET_NOEL, SACHET_DE_NOEL } from '../../noel/SachetNoel';
 import { boucleBalayage, boucleVaEtVient } from '../boucles';
 type Props = {
@@ -201,11 +200,8 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
             />
           </Animated.View>
         </View>
-        {SACHET_DE_NOEL ? (
-          <DecorSachetNoel largeur={largeur} hauteur={hauteur} X={X} Y={Y} bande={BANDE * f} />
-        ) : (
-          <RubanSachet largeur={largeur} hauteur={hauteur} />
-        )}
+        {/* Thème de Noël (décembre) : nœud en relief et reflet du ruban. */}
+        {SACHET_DE_NOEL ? <DecorSachetNoel largeur={largeur} hauteur={hauteur} X={X} Y={Y} bande={BANDE * f} /> : null}
       </Animated.View>
     </View>
   );
