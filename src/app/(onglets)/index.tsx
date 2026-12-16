@@ -18,6 +18,7 @@ import { Bouton, EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surt
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
+import { DecorBarre } from '../../noel/noel';
 import { useSucces } from '../../succes/SuccesProvider';
 import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/theme';
 
@@ -200,6 +201,8 @@ export default function Boosters() {
           </View>
           {sansPanneau ? null : (
             <Panneau style={styles.panneauChances}>
+              {/* Noël : le même tas de neige que sur la barre d'onglets. */}
+              <DecorBarre />
               <View style={styles.chancesTitre}>
                 <Surtitre>Chances par carte</Surtitre>
                 <LinearGradient
@@ -235,6 +238,7 @@ export default function Boosters() {
             <Pressable style={styles.voile} onPress={() => setChancesOuvertes(false)}>
               <Pressable onPress={() => {}} style={styles.fenetreChances}>
                 <Panneau>
+                  <DecorBarre />
                   <View style={styles.chancesTitre}>
                     <Surtitre>Chances par carte</Surtitre>
                     <LinearGradient

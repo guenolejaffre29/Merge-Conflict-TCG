@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, GestureResponderEvent, Platform, StyleSheet, View } from 'react-native';
 
 import { RubanSachet } from '../../noel/noel';
-import { ChuteDeNeige, CoiffeDeNeige, DecorSachetNoel, IMAGE_SACHET_NOEL, SACHET_DE_NOEL, useNeigeSachet } from '../../noel/SachetNoel';
+import { DecorSachetNoel, IMAGE_SACHET_NOEL, SACHET_DE_NOEL } from '../../noel/SachetNoel';
 import { boucleBalayage, boucleVaEtVient } from '../boucles';
 type Props = {
   largeur?: number;
@@ -54,18 +54,6 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
   const [actif] = useState(() => new Animated.Value(0));
   const cadre = useRef<View>(null);
   const origine = useRef({ x: 0, y: 0 });
-  // Neige de Noël posée sur le sachet : elle tombe quand on passe dessus ou qu'on le bouge.
-  const neige = useNeigeSachet(largeur, hauteur);
-  const precedent = useRef<{ x: number; y: number } | null>(null);
-  const remuer = (x: number, y: number) => {
-    const avant = precedent.current;
-    precedent.current = { x, y };
-    if (!avant) return;
-    const d = Math.hypot(x - avant.x, y - avant.y);
-    const pres = y < hauteur * 0.3 ? 1 : 0.55;
-    neige.secouer(x / largeur, Math.min(1, d / (largeur * 0.12)) * pres);
-  };
-
   useEffect(() => {
     if (angle === 0 || !anime) return;
     const boucle = boucleVaEtVient(balance, 3200);
@@ -98,17 +86,13 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
   // Souris (et doigt sur le web) : position dans le sachet. Les gestes du parent (toucher, découpe) restent à lui.
   const pointeur = {
     onPointerEnter: allumer,
-    onPointerLeave: () => {
-      precedent.current = null;
-      relacher();
-    },
+    onPointerLeave: relacher,
     onPointerCancel: relacher,
     onPointerMove: (e: { nativeEvent: { clientX?: number; clientY?: number }; currentTarget: unknown }) => {
       const cible = e.currentTarget as { getBoundingClientRect?: () => { left: number; top: number } };
       const boite = cible.getBoundingClientRect?.();
       if (!boite || e.nativeEvent.clientX === undefined || e.nativeEvent.clientY === undefined) return;
       viser(e.nativeEvent.clientX - boite.left, e.nativeEvent.clientY - boite.top);
-      remuer(e.nativeEvent.clientX - boite.left, e.nativeEvent.clientY - boite.top);
     },
   };
   // Doigt (téléphone) : on mesure le sachet au premier contact.
@@ -123,7 +107,6 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
     },
     onTouchMove: (e: GestureResponderEvent) => {
       viser(e.nativeEvent.pageX - origine.current.x, e.nativeEvent.pageY - origine.current.y);
-      remuer(e.nativeEvent.pageX - origine.current.x, e.nativeEvent.pageY - origine.current.y);
     },
     onTouchEnd: relacher,
     onTouchCancel: relacher,
@@ -219,18 +202,11 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
           </Animated.View>
         </View>
         {SACHET_DE_NOEL ? (
-          <>
-            <DecorSachetNoel largeur={largeur} hauteur={hauteur} X={X} Y={Y} bande={BANDE * f} />
-            {/* La neige du haut repose sur la bande : elle part avec elle à la déchirure. */}
-            <Animated.View pointerEvents="none" style={[styles.morceau, { top: 0, height: 1, overflow: 'visible' }, bandeStyle]}>
-              <CoiffeDeNeige largeur={largeur} hauteur={hauteur} tas={neige.tas} />
-            </Animated.View>
-          </>
+          <DecorSachetNoel largeur={largeur} hauteur={hauteur} X={X} Y={Y} bande={BANDE * f} />
         ) : (
           <RubanSachet largeur={largeur} hauteur={hauteur} />
         )}
       </Animated.View>
-      {SACHET_DE_NOEL ? <ChuteDeNeige flocons={neige.flocons} hauteur={hauteur} /> : null}
     </View>
   );
 }
