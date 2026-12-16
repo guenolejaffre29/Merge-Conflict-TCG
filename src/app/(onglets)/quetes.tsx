@@ -121,7 +121,7 @@ export default function Quetes() {
           {section.quetes.map((quete) => {
             const { progression, recompenseRecue } = suiviActuel(suivi, quete, maintenant);
             const terminee = estTerminee(suivi, quete, maintenant);
-            const recompense = `+${formaterPieces(quete.recompense.pieces)} pièces`;
+            const recompense = `+${formaterPieces(quete.recompense.pieces)} tokens`;
             const aRecevoir = terminee && !recompenseRecue;
             const part = Math.min(1, progression / Math.max(1, quete.objectif.nombre));
             return (
@@ -143,7 +143,7 @@ export default function Quetes() {
                       style={[styles.recompense, recompenseRecue && styles.recompenseRecue]}
                     >
                       <View style={styles.recompenseLigne}>
-                        <LogoStat icone="pieces" taille={14} />
+                        <LogoStat icone="tokens" taille={14} />
                         <Text style={styles.recompenseTexte}>{recompense}</Text>
                       </View>
                     </LinearGradient>

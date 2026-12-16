@@ -10,6 +10,7 @@ import { CarteTirable, CarteTiree, tirerBooster } from '../../boosters/tirage';
 import { BoosterOuvert, OuvertureBooster } from '../../components/booster/OuvertureBooster';
 import { boucleVaEtVient } from '../../components/boucles';
 import { Paquet } from '../../components/carte/Paquet';
+import { LogoStat } from '../../components/accueil/PastillesStats';
 import { PART_DU_SACHET, SceneBooster } from '../../components/accueil/SceneBooster';
 import { StatsPrincipales } from '../../components/BandeauStats';
 import { Bouton, EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
@@ -212,10 +213,14 @@ export default function Boosters() {
           <View style={styles.etiquetteBoosters}>
             <LinearGradient colors={degrades.tuileOr} style={[StyleSheet.absoluteFill, styles.etiquetteFond]} />
             <Text style={styles.etiquetteTexte}>
-              ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}
-              {/* Les pièces des quêtes : la pastille de l'accueil sur PC, ici sur téléphone. */}
-              <Text style={styles.etiquettePieces}>  ·  ● {pieces.toLocaleString('fr-FR')}</Text>
+              ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}  ·
             </Text>
+            {/* Les tokens Claude des quêtes : la pastille de l'accueil sur PC, ici sur téléphone. */}
+            {/* Dans une vue : sur le web, un SVG seul passerait sous le dégradé du fond. */}
+            <View>
+              <LogoStat icone="tokens" taille={16} />
+            </View>
+            <Text style={[styles.etiquetteTexte, styles.etiquettePieces]}>{pieces.toLocaleString('fr-FR')}</Text>
           </View>
           {boutonLot}
           <Pressable
@@ -361,6 +366,9 @@ const styles = StyleSheet.create({
   },
   etiquetteBoosters: {
     alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     marginTop: -4,
     paddingHorizontal: 18,
     paddingVertical: 7,

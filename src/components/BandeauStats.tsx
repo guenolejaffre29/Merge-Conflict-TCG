@@ -59,7 +59,7 @@ export function StatsPrincipales() {
                 titre: "Boosters",
                 or: true,
               },
-              { icone: "pieces" as const, valeur: pieces.toLocaleString("fr-FR"), titre: "Pièces" },
+              { icone: "tokens" as const, valeur: pieces.toLocaleString("fr-FR"), titre: "Tokens" },
             ]),
         {
           icone: "cartes",
@@ -97,7 +97,7 @@ export function StatsDuJoueur() {
     <RangeePastilles
       aGauche
       chiffres={[
-        { icone: "pieces", valeur: pieces.toLocaleString("fr-FR"), titre: "Pièces", or: true },
+        { icone: "tokens", valeur: pieces.toLocaleString("fr-FR"), titre: "Tokens", or: true },
         {
           icone: "cartes",
           valeur: versionsPossedees,

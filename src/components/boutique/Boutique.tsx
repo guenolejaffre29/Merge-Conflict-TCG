@@ -13,7 +13,7 @@ export function formaterPieces(n: number): string {
   return n.toLocaleString('fr-FR');
 }
 
-// Boutique : les pièces des quêtes achètent des boosters bonus, à ouvrir depuis l'accueil.
+// Boutique : les tokens Claude des quêtes (« pieces » dans le code et les sauvegardes) achètent des boosters bonus, à ouvrir depuis l'accueil.
 export function Boutique({ telephone }: { telephone: boolean }) {
   const { pieces, prixBooster, acheter, charge } = useBoosters();
   const [achat, setAchat] = useState<number | null>(null);
@@ -25,14 +25,14 @@ export function Boutique({ telephone }: { telephone: boolean }) {
   return (
     <Panneau style={[styles.panneau, telephone && styles.panneauTelephone]}>
       <View style={styles.solde}>
-        <LogoStat icone="pieces" taille={telephone ? 34 : 40} />
+        <LogoStat icone="tokens" taille={telephone ? 34 : 40} />
         <View style={styles.soldeTexte}>
           <Text style={styles.surtitre}>Boutique</Text>
           <Text style={[styles.chiffre, telephone && styles.chiffrePetit]}>
-            {formaterPieces(pieces)} <Text style={styles.unite}>pièce{pieces > 1 ? 's' : ''}</Text>
+            {formaterPieces(pieces)} <Text style={styles.unite}>token{pieces > 1 ? 's' : ''} Claude</Text>
           </Text>
           <Texte doux style={styles.prix}>
-            1 booster = {formaterPieces(prixBooster)} pièces · les quêtes en rapportent
+            1 booster = {formaterPieces(prixBooster)} tokens · les quêtes en rapportent
           </Texte>
         </View>
       </View>

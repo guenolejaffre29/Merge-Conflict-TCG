@@ -5,7 +5,7 @@ import { couleurs } from '../../theme/theme';
 
 export type IconeStat =
   | 'booster'
-  | 'pieces'
+  | 'tokens'
   | 'cartes'
   | 'exemplaires'
   | 'quetes'
@@ -43,19 +43,24 @@ function Dessin({ icone }: { icone: IconeStat }) {
           <Path d="M12 8.6 L13.3 11.3 L16.2 11.6 L14 13.6 L14.7 16.4 L12 14.9 L9.3 16.4 L10 13.6 L7.8 11.6 L10.7 11.3 Z" fill="#F5D98A" />
         </>
       );
-    case 'pieces':
+    case 'tokens':
+      // Token Claude : jeton crème bordé d'orange, étoile de rayons orange au centre.
       return (
         <>
-          <Defs>
-            <DegradeSvg id="piece" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#FFF1B5" />
-              <Stop offset="1" stopColor="#B8862A" />
-            </DegradeSvg>
-          </Defs>
-          <Circle cx="14.5" cy="9.5" r="7" fill="#8A6420" />
-          <Circle cx="10" cy="14" r="8" fill="url(#piece)" />
-          <Circle cx="10" cy="14" r="5.8" fill="none" stroke="#8A6420" strokeWidth={1} opacity={0.7} />
-          <Path d="M10 10.4 L11 12.9 L13.6 13.1 L11.6 14.8 L12.2 17.4 L10 16 L7.8 17.4 L8.4 14.8 L6.4 13.1 L9 12.9 Z" fill="#8A6420" />
+          <Circle cx="12" cy="12" r="10.5" fill="#B4543A" />
+          <Circle cx="12" cy="12" r="9.3" fill="#F4EDE4" />
+          <Circle cx="12" cy="12" r="8.2" fill="none" stroke="#D97757" strokeWidth={0.8} opacity={0.6} />
+          <Path d="M12 12 L12.0 5.8" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L14.94 7.95" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L17.9 10.08" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L16.76 13.55" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L15.64 17.02" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L12.0 17.0" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L8.36 17.02" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L7.24 13.55" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L6.1 10.08" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L9.06 7.95" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Circle cx="12" cy="12" r="1.3" fill="#D97757" />
         </>
       );
     case 'cartes':
