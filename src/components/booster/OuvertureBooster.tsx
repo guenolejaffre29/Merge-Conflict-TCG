@@ -33,6 +33,7 @@ import { couleurs, styleRarete } from '../../theme/theme';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../carte/CarteVisuelle';
 import { Rayons } from '../carte/dessins';
 import { Neige, VoileNoel } from '../../noel/noel';
+import { VoileValentin } from '../../valentin/valentin';
 import {
   DUREE_FLASH,
   DUREE_ONDE,
@@ -898,6 +899,7 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
             )}
           </Animated.View>
           <VoileNoel />
+          <VoileValentin />
           <Neige />
 
           {etapeGloire ? (

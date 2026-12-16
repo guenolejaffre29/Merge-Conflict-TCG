@@ -18,6 +18,7 @@ import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { DecorBarre } from '../../noel/noel';
+import { DecorBarreValentin } from '../../valentin/valentin';
 import { useSucces } from '../../succes/SuccesProvider';
 import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/theme';
 
@@ -217,6 +218,7 @@ export default function Boosters() {
             <Panneau style={styles.panneauChances}>
               {/* Noël : le même tas de neige que sur la barre d'onglets. */}
               <DecorBarre />
+              <DecorBarreValentin />
               <View style={styles.chancesTitre}>
                 <Surtitre>Chances par carte</Surtitre>
                 <LinearGradient
@@ -259,6 +261,7 @@ export default function Boosters() {
               <Pressable onPress={() => {}} style={styles.fenetreChances}>
                 <Panneau>
                   <DecorBarre />
+                  <DecorBarreValentin />
                   <View style={styles.chancesTitre}>
                     <Surtitre>Chances par carte</Surtitre>
                     <LinearGradient

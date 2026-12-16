@@ -12,6 +12,7 @@ import { couleurs } from '../theme/theme';
 import { IconeStat, LogoStat } from './accueil/PastillesStats';
 import { usePleinEcran } from './PleinEcran';
 import { DecorBarre } from '../noel/noel';
+import { DecorBarreValentin } from '../valentin/valentin';
 
 // Hauteur de la barre avec sa marge en bas (sans la zone du bas de l'écran du téléphone).
 export const HAUTEUR_BARRE_ONGLETS = 92;
@@ -46,6 +47,7 @@ export function BarreOnglets({ state, descriptors, navigation, insets }: BottomT
       ) : null}
       <View style={[styles.barre, telephone && styles.barreTelephone, { marginBottom: 18 + insets.bottom }]}>
         <DecorBarre />
+        <DecorBarreValentin />
         {routes.map((route) => {
           const { options } = descriptors[route.key];
           const choisi = state.routes[state.index]?.key === route.key;

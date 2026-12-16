@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, GestureResponderEvent, Platform, StyleSheet, View } from 'react-native';
 
 import { DecorSachetNoel, IMAGE_SACHET_NOEL, SACHET_DE_NOEL } from '../../noel/SachetNoel';
+import { DecorSachetValentin, IMAGE_SACHET_VALENTIN, SACHET_VALENTIN } from '../../valentin/SachetValentin';
 import { boucleBalayage, boucleVaEtVient } from '../boucles';
 type Props = {
   largeur?: number;
@@ -33,7 +34,7 @@ export const LIGNE_OUVERTURE = 96 / H;
 const IMAGE_SACHET = require('../../../assets/booster.webp');
 
 function Sachet({ largeur, hauteur }: { largeur: number; hauteur: number }) {
-  return <Image source={SACHET_DE_NOEL ? IMAGE_SACHET_NOEL : IMAGE_SACHET} contentFit="fill" style={{ width: largeur, height: hauteur }} />;
+  return <Image source={SACHET_DE_NOEL ? IMAGE_SACHET_NOEL : SACHET_VALENTIN ? IMAGE_SACHET_VALENTIN : IMAGE_SACHET} contentFit="fill" style={{ width: largeur, height: hauteur }} />;
 }
 
 // Sachet de booster : l'image du Figma, qui s'incline sous la souris ou le doigt, avec un reflet qui
@@ -200,8 +201,12 @@ export function Paquet({ largeur = 220, dechirure, angle = 16, anime = true }: P
             />
           </Animated.View>
         </View>
-        {/* Thème de Noël (décembre) : nœud en relief et reflet du ruban. */}
-        {SACHET_DE_NOEL ? <DecorSachetNoel largeur={largeur} hauteur={hauteur} X={X} Y={Y} bande={BANDE * f} /> : null}
+        {/* Thèmes de saison : Noël (décembre), Saint-Valentin (7 au 15 février). */}
+        {SACHET_DE_NOEL ? (
+          <DecorSachetNoel largeur={largeur} hauteur={hauteur} X={X} Y={Y} bande={BANDE * f} />
+        ) : SACHET_VALENTIN ? (
+          <DecorSachetValentin largeur={largeur} hauteur={hauteur} X={X} Y={Y} />
+        ) : null}
       </Animated.View>
     </View>
   );

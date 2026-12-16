@@ -46,3 +46,4 @@ firestore-debug.log
 
 # Outil d’équilibrage compilé (npm run equilibrage)
 /.equilibrage
+__pycache__/
