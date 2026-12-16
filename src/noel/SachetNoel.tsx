@@ -14,8 +14,9 @@ import Svg, { Circle, Defs, G, Path, Stop, LinearGradient as SvgLinear } from 'r
 import { NOEL } from './noel';
 
 export const SACHET_DE_NOEL = NOEL === 'givre';
-// Matière du ruban (EXPO_PUBLIC_NOEL_RUBAN) : argent, rouge ou or. Images de outils/noel-ruban.py.
-const MATIERE = process.env.EXPO_PUBLIC_NOEL_RUBAN === 'rouge' || process.env.EXPO_PUBLIC_NOEL_RUBAN === 'or' ? process.env.EXPO_PUBLIC_NOEL_RUBAN : 'argent';
+// Matière du ruban (EXPO_PUBLIC_NOEL_RUBAN) : argent, rouge ou or, rouge par défaut (choix de GornSoup).
+// Images de outils/noel-ruban.py.
+const MATIERE = process.env.EXPO_PUBLIC_NOEL_RUBAN === 'argent' || process.env.EXPO_PUBLIC_NOEL_RUBAN === 'or' ? process.env.EXPO_PUBLIC_NOEL_RUBAN : 'rouge';
 const IMAGES = {
   argent: { sachet: require('../../assets/noel/booster-noel-argent.webp'), noeud: require('../../assets/noel/noeud-argent.webp') },
   rouge: { sachet: require('../../assets/noel/booster-noel-rouge.webp'), noeud: require('../../assets/noel/noeud-rouge.webp') },

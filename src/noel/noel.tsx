@@ -1,5 +1,5 @@
-// ESSAI LOCAL (pas pour main) : propositions de thème de Noël, choisies par EXPO_PUBLIC_NOEL
-// (givre, reveillon ou sapin). Sans la variable, rien ne change.
+// Thème de Noël : givre tout le mois de décembre (voir NOEL plus bas). Les variantes reveillon et
+// sapin restent des propositions, à forcer avec EXPO_PUBLIC_NOEL.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode, useEffect, useState } from 'react';
@@ -8,8 +8,12 @@ import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop, LinearGradie
 
 export type VarianteNoel = 'givre' | 'reveillon' | 'sapin';
 
+// Le thème s'affiche tout seul en décembre (heure de l'appareil, vue au chargement de la page),
+// en givre. EXPO_PUBLIC_NOEL force une variante toute l'année ; « aucun » le coupe, même en décembre.
 const v = process.env.EXPO_PUBLIC_NOEL;
-export const NOEL: VarianteNoel | null = v === 'givre' || v === 'reveillon' || v === 'sapin' ? v : null;
+export const EN_DECEMBRE = new Date().getMonth() === 11;
+export const NOEL: VarianteNoel | null =
+  v === 'givre' || v === 'reveillon' || v === 'sapin' ? v : v === 'aucun' ? null : EN_DECEMBRE ? 'givre' : null;
 
 type Palette = {
   // Voile posé sur le ciel étoilé.
