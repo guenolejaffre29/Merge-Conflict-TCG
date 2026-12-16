@@ -5,6 +5,7 @@ import { couleurs } from '../../theme/theme';
 
 export type IconeStat =
   | 'booster'
+  | 'tokens'
   | 'cartes'
   | 'exemplaires'
   | 'quetes'
@@ -40,6 +41,26 @@ function Dessin({ icone }: { icone: IconeStat }) {
           <Rect x="5" y="5.5" width="14" height="1.2" fill="#F5D98A" opacity={0.8} />
           <Rect x="5" y="18.3" width="14" height="1.2" fill="#F5D98A" opacity={0.8} />
           <Path d="M12 8.6 L13.3 11.3 L16.2 11.6 L14 13.6 L14.7 16.4 L12 14.9 L9.3 16.4 L10 13.6 L7.8 11.6 L10.7 11.3 Z" fill="#F5D98A" />
+        </>
+      );
+    case 'tokens':
+      // Token Claude : jeton crème bordé d'orange, étoile de rayons orange au centre.
+      return (
+        <>
+          <Circle cx="12" cy="12" r="10.5" fill="#B4543A" />
+          <Circle cx="12" cy="12" r="9.3" fill="#F4EDE4" />
+          <Circle cx="12" cy="12" r="8.2" fill="none" stroke="#D97757" strokeWidth={0.8} opacity={0.6} />
+          <Path d="M12 12 L12.0 5.8" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L14.94 7.95" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L17.9 10.08" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L16.76 13.55" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L15.64 17.02" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L12.0 17.0" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L8.36 17.02" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L7.24 13.55" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L6.1 10.08" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Path d="M12 12 L9.06 7.95" stroke="#D97757" strokeWidth={1.7} strokeLinecap="round" />
+          <Circle cx="12" cy="12" r="1.3" fill="#D97757" />
         </>
       );
     case 'cartes':
@@ -209,15 +230,25 @@ export function RangeePastilles({
   chiffres,
   aGauche = false,
   petites = false,
+  debord = 0,
 }: {
   chiffres: PastilleChiffre[];
   aGauche?: boolean;
   petites?: boolean;
+  // Pixels dont la rangée peut dépasser de chaque côté de la colonne de l'écran (accueil sur PC).
+  debord?: number;
 }) {
   const { width } = useWindowDimensions();
   const serrees = petites && width < 380;
   return (
-    <View style={[styles.rangee, petites && styles.rangeePetite, aGauche && styles.rangeeAGauche]}>
+    <View
+      style={[
+        styles.rangee,
+        petites && styles.rangeePetite,
+        aGauche && styles.rangeeAGauche,
+        debord > 0 && { marginHorizontal: -debord },
+      ]}
+    >
       {chiffres.map((c) => (
         <PastilleStat key={c.titre} chiffre={c} petite={petites} serree={serrees} />
       ))}
@@ -230,7 +261,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
   },
   rangeePetite: {
     gap: 6,
@@ -242,9 +273,9 @@ const styles = StyleSheet.create({
   pastille: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingLeft: 14,
-    paddingRight: 18,
+    gap: 9,
+    paddingLeft: 12,
+    paddingRight: 15,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1.5,

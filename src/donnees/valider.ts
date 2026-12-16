@@ -332,7 +332,7 @@ export function validerRegles(donnees: unknown, fichier = 'data/regles.json'): R
   return erreurs.length > 0 ? { ok: false, erreurs } : { ok: true, valeur: donnees as Regles };
 }
 
-const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'garantie', 'god_pack', 'raretes', 'raretes_des_sorts'] as const;
+const CHAMPS_BOOSTERS = ['cartes_par_booster', 'boosters_gratuits_par_jour', 'prix_booster_en_pieces', 'garantie', 'god_pack', 'raretes', 'raretes_des_sorts'] as const;
 const CHAMPS_RARETE = ['nom', 'chance', 'chance_derniere_carte'] as const;
 
 export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'): Resultat<Boosters> {
@@ -343,6 +343,7 @@ export function validerBoosters(donnees: unknown, fichier = 'data/boosters.json'
   const controle = new Controle(fichier, donnees, erreurs);
   controle.entier('cartes_par_booster', 1);
   controle.entier('boosters_gratuits_par_jour', 0);
+  controle.entier('prix_booster_en_pieces', 1);
   controle.champsConnus(CHAMPS_BOOSTERS);
   if (!Array.isArray(donnees.raretes) || donnees.raretes.length === 0) {
     controle.erreur('raretes', 'doit être une liste non vide de raretés');

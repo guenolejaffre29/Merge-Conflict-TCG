@@ -1,11 +1,11 @@
-// Ouverture de plusieurs boosters d'un coup (bouton « Ouvrir 10 » de l'accueil), en logique pure :
+// Ouverture de plusieurs boosters d'un coup (bouton « Ouvrir 5 » de l'accueil), en logique pure :
 // cartes nouvelles sur tout le lot et récapitulatif regroupé, de la plus rare à la plus commune.
 
 import type { Collection } from '../collection/collection';
 import { cartesNouvelles } from './ouverture';
 
 // Nombre de boosters ouverts par le bouton de l'accueil.
-export const BOOSTERS_PAR_LOT = 10;
+export const BOOSTERS_PAR_LOT = 5;
 
 type Tiree = { carte: { id: string }; rarete: string };
 

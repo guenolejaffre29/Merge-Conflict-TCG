@@ -4,17 +4,16 @@ import { useEffect, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useBoosters } from '../../boosters/BoostersProvider';
-import { cartesNouvelles } from '../../boosters/ouverture';
 import { prochainEstGodPack, tirerGodPack } from '../../boosters/godPack';
 import { BOOSTERS_PAR_LOT, nouvellesDuLot } from '../../boosters/plusieurs';
 import { CarteTirable, CarteTiree, tirerBooster } from '../../boosters/tirage';
-import { CarteOuverte, OuvertureBooster } from '../../components/booster/OuvertureBooster';
-import { OuvertureLot } from '../../components/booster/OuvertureLot';
+import { BoosterOuvert, OuvertureBooster } from '../../components/booster/OuvertureBooster';
 import { boucleVaEtVient } from '../../components/boucles';
 import { Paquet } from '../../components/carte/Paquet';
+import { LogoStat } from '../../components/accueil/PastillesStats';
 import { PART_DU_SACHET, SceneBooster } from '../../components/accueil/SceneBooster';
 import { StatsPrincipales } from '../../components/BandeauStats';
-import { Bouton, EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
+import { EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
@@ -25,16 +24,15 @@ import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/the
 export default function Boosters() {
   const { boosters, personnages, sorts } = donnees();
   const { collection, ajouter } = useCollection();
-  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster, estGodPack } =
+  const { charge, disponibles, illimite, consommer, garanti, avantGarantie, noterBooster, estGodPack, pieces } =
     useBoosters();
   const { signaler } = useQuetes();
   const { noterBooster: noterBoosterSucces } = useSucces();
   const { width } = useWindowDimensions();
 
   // L'ouverture se joue en plein écran (OuvertureBooster) ; ici, le sachet attend.
-  const [ouverture, setOuverture] = useState(false);
-  // « Ouvrir 10 » : plusieurs boosters d'un coup, avec un récapitulatif (OuvertureLot).
-  const [ouvertureLot, setOuvertureLot] = useState(false);
+  // Nombre de boosters ouverts ensemble : 0 (rien d'ouvert), 1, ou BOOSTERS_PAR_LOT (« Ouvrir 5 »).
+  const [ouverture, setOuverture] = useState(0);
   const [flotte] = useState(() => new Animated.Value(0));
   // Téléphone : les chances s'ouvrent dans une fenêtre, au toucher de « Chances d'obtention ».
   const [chancesOuvertes, setChancesOuvertes] = useState(false);
@@ -59,7 +57,7 @@ export default function Boosters() {
   // nombre de boosters dans une étiquette dorée dessous, et les chances dans une fenêtre qu'ouvre
   // « Chances d'obtention », juste au-dessus de la barre d'onglets.
   const telephone = width < 640;
-  // Le bouton « Ouvrir 10 » n'apparaît que si le joueur a au moins 10 boosters (ou en illimité).
+  // Le bouton « Ouvrir 5 » n'apparaît que si le joueur a au moins 5 boosters (ou en illimité).
   const lotPossible = charge && disponibles >= BOOSTERS_PAR_LOT;
 
   // Tout tient sans défiler : la scène du sachet prend la place qui reste sous les chiffres.
@@ -81,7 +79,7 @@ export default function Boosters() {
   const largeurPaquet = tailleScene * PART_DU_SACHET;
 
   const commencer = () => {
-    if (charge && disponibles > 0) setOuverture(true);
+    if (charge && disponibles > 0) setOuverture(1);
   };
 
   // Compte des boosters ouverts (réserve, garantie, god packs, quêtes, succès) et ajoute leurs cartes
@@ -111,22 +109,14 @@ export default function Boosters() {
     );
   };
 
-  // Appelé quand le sachet est découpé : le booster est alors vraiment ouvert.
-  // 0,1 % de chances d'un god pack à chaque booster (ou à coup sûr si un admin en a demandé un).
-  const tirer = (): { cartes: CarteOuverte[]; godPack: boolean } | null => {
-    const godPack = estGodPack();
-    if (!consommer()) return null;
-    const tire = godPack ? tirerGodPack(cartes, boosters) : tirerBooster(cartes, boosters, Math.random, garanti);
-    const [ouverts] = noterOuverts([{ tire, godPack }], [cartesNouvelles(tire, collection)]);
-    return { cartes: ouverts, godPack };
-  };
-
-  // « Ouvrir 10 » : chaque booster est tiré comme un booster seul (god pack compris ; un god pack
-  // demandé par un admin sort au premier). La garantie de rareté (désactivée) ne vaut que pour le premier.
-  const tirerLot = (): { boosters: CarteOuverte[][]; godPacks: number } | null => {
+  // Appelé quand le sachet (ou la pile de sachets) est découpé : les boosters sont alors vraiment
+  // ouverts. Chacun est tiré comme un booster seul : 0,1 % de chances d'un god pack à chaque booster
+  // (ou à coup sûr pour le premier si un admin en a demandé un) ; la garantie de rareté (désactivée)
+  // ne vaut que pour le premier.
+  const tirer = (nombre: number): BoosterOuvert[] | null => {
     const premierGodPack = estGodPack();
-    if (!consommer(BOOSTERS_PAR_LOT)) return null;
-    const tires = Array.from({ length: BOOSTERS_PAR_LOT }, (_, i) => {
+    if (!consommer(nombre)) return null;
+    const tires = Array.from({ length: nombre }, (_, i) => {
       const godPack = i === 0 ? premierGodPack : prochainEstGodPack({ godPackDemande: false }, boosters);
       const tire = godPack
         ? tirerGodPack(cartes, boosters)
@@ -137,7 +127,10 @@ export default function Boosters() {
       tires.map((t) => t.tire),
       collection,
     );
-    return { boosters: noterOuverts(tires, nouvelles), godPacks: tires.filter((t) => t.godPack).length };
+    return noterOuverts(tires, nouvelles).map((cartesDuBooster, i) => ({
+      cartes: cartesDuBooster,
+      godPack: tires[i].godPack,
+    }));
   };
 
   const indications = !charge
@@ -159,19 +152,40 @@ export default function Boosters() {
         accessibilityLabel="Ouvrir le booster"
         style={disponibles === 0 && charge ? styles.eteint : null}
       >
-        <Paquet largeur={largeurPaquet} anime={visible && !ouverture} />
+        <Paquet largeur={largeurPaquet} anime={visible && ouverture === 0} />
       </Pressable>
     </Animated.View>
   );
 
+  // « Ouvrir 5 » dans le thème du jeu : pilule violette bordée d'or, texte doré en petites
+  // capitales (une seule couleur, sans étoiles), comme l'étiquette des boosters et les pastilles de l'accueil.
   const boutonLot = lotPossible ? (
-    <Bouton
-      titre={`Ouvrir ${BOOSTERS_PAR_LOT}`}
-      variante="violet"
-      petit={telephone}
-      onPress={() => setOuvertureLot(true)}
-      style={styles.boutonLot}
-    />
+    <Pressable
+      onPress={() => setOuverture(BOOSTERS_PAR_LOT)}
+      accessibilityRole="button"
+      accessibilityLabel={`Ouvrir ${BOOSTERS_PAR_LOT} boosters`}
+      style={({ pressed }) => [
+        styles.boutonLot,
+        telephone ? styles.boutonLotTelephone : styles.boutonLotPc,
+        pressed && styles.boutonLotAppuye,
+      ]}
+    >
+      <LinearGradient
+        colors={['#7A3399', '#3B1450']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[StyleSheet.absoluteFill, styles.boutonLotFond]}
+      />
+      <LinearGradient
+        colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={styles.boutonLotReflet}
+      />
+      <Text style={[styles.boutonLotTexte, telephone && styles.boutonLotTextePetit]}>
+        Ouvrir {BOOSTERS_PAR_LOT}
+      </Text>
+    </Pressable>
   ) : null;
 
   return (
@@ -194,7 +208,7 @@ export default function Boosters() {
         onLayout={(e) => setZone({ largeur: e.nativeEvent.layout.width, hauteur: e.nativeEvent.layout.height })}
       >
         <View style={styles.zone}>
-          {/* Sur PC, « Ouvrir 10 » juste sous le sachet (sur téléphone, sous l'étiquette des boosters). */}
+          {/* Sur PC, « Ouvrir 5 » juste sous le sachet (sur téléphone, sous l'étiquette des boosters). */}
           <View style={styles.colonneSachet}>
             <SceneBooster taille={tailleScene}>{sachet}</SceneBooster>
             {telephone ? null : boutonLot}
@@ -223,8 +237,14 @@ export default function Boosters() {
           <View style={styles.etiquetteBoosters}>
             <LinearGradient colors={degrades.tuileOr} style={[StyleSheet.absoluteFill, styles.etiquetteFond]} />
             <Text style={styles.etiquetteTexte}>
-              ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}
+              ✦ {illimite ? '∞' : disponibles} booster{illimite || disponibles > 1 ? 's' : ''}  ·
             </Text>
+            {/* Les tokens Claude des quêtes : la pastille de l'accueil sur PC, ici sur téléphone. */}
+            {/* Dans une vue : sur le web, un SVG seul passerait sous le dégradé du fond. */}
+            <View>
+              <LogoStat icone="tokens" taille={16} />
+            </View>
+            <Text style={[styles.etiquetteTexte, styles.etiquettePieces]}>{pieces.toLocaleString('fr-FR')}</Text>
           </View>
           {boutonLot}
           <Pressable
@@ -298,22 +318,14 @@ export default function Boosters() {
         </Texte>
       ) : null}
 
-      {ouverture ? (
+      {ouverture > 0 ? (
         <OuvertureBooster
+          key={ouverture}
           raretes={ordreRaretes}
-          tirer={tirer}
-          encore={illimite || disponibles > 0}
-          onFermer={() => setOuverture(false)}
-        />
-      ) : null}
-
-      {ouvertureLot ? (
-        <OuvertureLot
-          raretes={ordreRaretes}
-          nombre={BOOSTERS_PAR_LOT}
-          ouvrir={tirerLot}
-          encore={illimite || disponibles >= BOOSTERS_PAR_LOT}
-          onFermer={() => setOuvertureLot(false)}
+          nombre={ouverture}
+          tirer={() => tirer(ouverture)}
+          encore={illimite || disponibles >= ouverture}
+          onFermer={() => setOuverture(0)}
         />
       ) : null}
     </EcranDefilant>
@@ -321,7 +333,7 @@ export default function Boosters() {
 }
 
 const LARGEUR_CHANCES = 308;
-// Place prise sous le sachet par « Ouvrir 10 » sur PC (bouton et écart).
+// Place prise sous le sachet par « Ouvrir 5 » sur PC (bouton et écart).
 const HAUTEUR_BOUTON_LOT = 58;
 // Flèche devant les chances de la dernière carte : vers le bas quand elles sont plus faibles
 // que pour les autres cartes (Commune, Holographique), vers le haut sinon.
@@ -375,10 +387,58 @@ const styles = StyleSheet.create({
   },
   boutonLot: {
     alignSelf: 'center',
+    minWidth: 200,
+    paddingHorizontal: 28,
+    paddingVertical: 11,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: couleurs.or,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0px 8px 20px rgba(0,0,0,0.5), 0px 0px 18px rgba(216,169,59,0.35)',
+  },
+  // Sur PC, remonté vers l'estrade du sachet (GornSoup) ; la place gardée sous la scène ne change pas.
+  boutonLotPc: {
+    marginTop: -44,
+  },
+  boutonLotTelephone: {
     minWidth: 180,
+    paddingVertical: 9,
+  },
+  boutonLotAppuye: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
+  },
+  boutonLotFond: {
+    borderRadius: 999,
+  },
+  boutonLotReflet: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
+  },
+  boutonLotTexte: {
+    color: couleurs.orClair,
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  boutonLotTextePetit: {
+    fontSize: 13,
+    letterSpacing: 1.6,
   },
   etiquetteBoosters: {
     alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     marginTop: -4,
     paddingHorizontal: 18,
     paddingVertical: 7,
@@ -397,6 +457,9 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 1.4,
     textTransform: 'uppercase',
+  },
+  etiquettePieces: {
+    color: couleurs.texte,
   },
   lienChances: {
     alignSelf: 'center',
