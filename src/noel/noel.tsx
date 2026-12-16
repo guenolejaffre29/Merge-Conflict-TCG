@@ -2,8 +2,8 @@
 // (givre, reveillon ou sapin). Sans la variable, rien ne change.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { ReactNode, useState } from 'react';
-import { Dimensions, Platform, StyleSheet, Text, View } from 'react-native';
+import { ReactNode, useEffect, useState } from 'react';
+import { Animated, Dimensions, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 
 export type VarianteNoel = 'givre' | 'reveillon' | 'sapin';
@@ -162,6 +162,7 @@ export function VoileNoel() {
 export function Guirlande() {
   const p = palette();
   const [largeur, setLargeur] = useState(0);
+  const [traineau, setTraineau] = useState(0);
   if (!p) return null;
   const hauteur = 34;
   const pas = 46;
@@ -176,9 +177,9 @@ export function Guirlande() {
   let fil = '';
   for (let x = 0; x <= largeur; x += 6) fil += `${x === 0 ? 'M' : 'L'}${x} ${y(x).toFixed(1)} `;
   return (
-    <View pointerEvents="none" style={[styles.guirlande, NOEL === 'sapin' ? { height: 52, bottom: -48 } : null]} onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}>
+    <View pointerEvents="box-none" style={[styles.guirlande, NOEL === 'sapin' ? { height: 52, bottom: -48 } : null]} onLayout={(e) => setLargeur(e.nativeEvent.layout.width)}>
       {largeur > 0 ? (
-        <Svg width={largeur} height={NOEL === 'sapin' ? 52 : hauteur}>
+        <Svg width={largeur} height={NOEL === 'sapin' ? 52 : hauteur} pointerEvents="none">
           <Defs>
             {[...p.ampoules, '#F5D98A', '#C0213B', '#2E8B57'].map((c, i) => (
               <RadialGradient key={i} id={`lueur${i}`} cx="50%" cy="50%" r="50%">
@@ -216,6 +217,7 @@ export function Guirlande() {
             return (
               <View
                 key={i}
+                pointerEvents="none"
                 style={[
                   styles.halo,
                   Platform.OS === 'web' ? styles.scintille : null,
@@ -232,7 +234,124 @@ export function Guirlande() {
             );
           })
         : null}
+      {/* Secret : la 26e lumière (la dernière si la guirlande est plus courte) fait passer le traîneau. */}
+      {largeur > 0 && NOEL !== 'sapin'
+        ? (() => {
+            const i = Math.min(25, n - 1);
+            const x = (i + 0.5) * (largeur / n);
+            return (
+              <Pressable
+                onPress={() => setTraineau((t) => (t > 0 ? t : Date.now()))}
+                accessible={false}
+                style={[styles.secret, { left: x - 12, top: y(x) + 1 }, Platform.OS === 'web' ? ({ cursor: 'default' } as object) : null]}
+              />
+            );
+          })()
+        : null}
+      {traineau > 0 ? <PereNoel key={traineau} fin={() => setTraineau(0)} /> : null}
     </View>
+  );
+}
+
+// Le père Noël et son traîneau traversent l'écran de gauche à droite, avec une traînée d'étincelles.
+function PereNoel({ fin }: { fin: () => void }) {
+  const [t] = useState(() => new Animated.Value(0));
+  const { width: lw, height: lh } = Dimensions.get('window');
+  const echelle = lw < 600 ? 0.7 : 1;
+  const L = 340 * echelle;
+  useEffect(() => {
+    const a = Animated.timing(t, { toValue: 1, duration: lw < 600 ? 4200 : 6500, easing: Easing.linear, useNativeDriver: false });
+    a.start(() => fin());
+    return () => a.stop();
+    // Une seule traversée par clic.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[
+        styles.traineau,
+        Platform.OS === 'web' ? ({ position: 'fixed' } as object) : null,
+        {
+          top: lh * 0.16,
+          width: L,
+          height: 110 * echelle,
+          transform: [
+            { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [-L - 20, lw + 20] }) },
+            { translateY: t.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: [40, 18, 30, 8, 20, -10] }) },
+            { rotate: t.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: ['-4deg', '-2deg', '-5deg', '-2deg', '-4deg', '-6deg'] }) },
+          ],
+        },
+      ]}
+    >
+      <Svg width={L} height={110 * echelle} viewBox="0 0 340 110">
+        <Defs>
+          <RadialGradient id="etincelle" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#FFF6D0" stopOpacity={1} />
+            <Stop offset="1" stopColor="#F5D98A" stopOpacity={0} />
+          </RadialGradient>
+          <SvgLinear id="caisse" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#E8384F" />
+            <Stop offset="1" stopColor="#8E1027" />
+          </SvgLinear>
+        </Defs>
+        {/* Traînée d'étincelles */}
+        {[
+          [6, 74, 3],
+          [16, 66, 4],
+          [24, 80, 2.5],
+          [34, 70, 5],
+          [12, 86, 2],
+          [42, 82, 3.5],
+        ].map(([x, y0, r], i) => (
+          <Circle key={i} cx={x} cy={y0} r={r * 2.2} fill="url(#etincelle)" opacity={0.4 + i * 0.1} />
+        ))}
+        <G transform="translate(40 0)">
+          {/* Hotte de cadeaux */}
+          <Ellipse cx={30} cy={38} rx={18} ry={17} fill="#7A4A22" />
+          <Path d="M22 24 Q30 18 38 24" stroke="#5A3416" strokeWidth={2} fill="none" />
+          <Path d="M24 22 h10 v10 h-10 z" fill="#2E8B57" />
+          <Path d="M28 22 v10" stroke="#F5D98A" strokeWidth={1.6} />
+          {/* Père Noël */}
+          <Ellipse cx={68} cy={38} rx={15} ry={16} fill="#C0213B" />
+          <Path d="M54 40 h28 v5 h-28 z" fill="#1B1210" />
+          <Path d="M66 40 h5 v5 h-5 z" fill="#F5D98A" />
+          <Circle cx={70} cy={18} r={8} fill="#F2C9A0" />
+          <Path d="M62 19 Q63 34 71 33 Q79 34 79 19 Q74 24 70 24 Q66 24 62 19 Z" fill="#FFFFFF" />
+          <Path d="M61 13 Q66 -2 86 5 L80 13 Z" fill="#C0213B" />
+          <Path d="M60 12 h22 v4 h-22 z" fill="#FFFFFF" />
+          <Circle cx={87} cy={6} r={3.4} fill="#FFFFFF" />
+          <Circle cx={73} cy={17} r={1.1} fill="#1B1210" />
+          {/* Bras tendu qui tient les rênes */}
+          <Path d="M74 30 Q84 32 90 30" stroke="#C0213B" strokeWidth={6} strokeLinecap="round" fill="none" />
+          <Circle cx={91} cy={30} r={3.2} fill="#1B1210" />
+          {/* Traîneau */}
+          <Path d="M8 60 Q6 42 26 42 L92 42 Q106 42 108 30 L116 30 Q120 62 98 70 L22 70 Q8 70 8 60 Z" fill="url(#caisse)" stroke="#F5D98A" strokeWidth={2} />
+          <Path d="M20 56 Q50 50 96 56" stroke="#F5D98A" strokeWidth={1.4} fill="none" opacity={0.8} />
+          <Path d="M28 70 v12 M88 70 v12" stroke="#D8A93B" strokeWidth={3} />
+          <Path d="M0 76 Q0 82 8 82 L104 82 Q122 82 124 68" stroke="#F5D98A" strokeWidth={3.4} fill="none" strokeLinecap="round" />
+        </G>
+        {/* Rênes */}
+        <Path d="M131 30 Q170 52 196 44 Q230 40 268 42" stroke="#5A3416" strokeWidth={1.6} fill="none" />
+        {[178, 252].map((ox) => (
+          <G key={ox} transform={`translate(${ox - 30} 0)`}>
+            {/* Pattes au galop */}
+            <Path d="M8 56 L0 70 M12 56 L18 68 M28 56 L22 70 M32 56 L42 66" stroke="#4A2C12" strokeWidth={3} strokeLinecap="round" />
+            <Ellipse cx={20} cy={50} rx={20} ry={9} fill="#8B5A2B" />
+            <Ellipse cx={22} cy={53} rx={12} ry={4} fill="#C9A27A" opacity={0.7} />
+            <Path d="M0 46 Q-6 42 -4 48 Z" fill="#C9A27A" />
+            {/* Cou, tête, bois */}
+            <Path d="M32 46 L40 30 L47 34 L38 52 Z" fill="#8B5A2B" />
+            <Ellipse cx={47} cy={31} rx={8.5} ry={4.6} fill="#8B5A2B" />
+            <Circle cx={55} cy={31} r={2} fill="#2A1608" />
+            <Circle cx={46} cy={29} r={1} fill="#1B1210" />
+            <Path d="M42 27 L38 16 M40 21 L33 18 M39 18 L36 12 M45 27 L47 15 M46 20 L52 16 M47 16 L50 10" stroke="#D9C2A0" strokeWidth={2} strokeLinecap="round" fill="none" />
+            <Path d="M30 44 Q36 48 42 44" stroke="#C0213B" strokeWidth={2.4} fill="none" />
+            <Circle cx={36} cy={47} r={1.8} fill="#F5D98A" />
+          </G>
+        ))}
+      </Svg>
+    </Animated.View>
   );
 }
 
@@ -496,6 +615,16 @@ const styles = StyleSheet.create({
     bottom: -30,
     height: 34,
     zIndex: 2,
+  },
+  secret: {
+    position: 'absolute',
+    width: 24,
+    height: 26,
+  },
+  traineau: {
+    position: 'absolute',
+    left: 0,
+    zIndex: 1000,
   },
   halo: {
     position: 'absolute',
