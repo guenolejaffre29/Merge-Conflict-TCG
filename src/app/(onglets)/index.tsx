@@ -13,7 +13,7 @@ import { Paquet } from '../../components/carte/Paquet';
 import { LogoStat } from '../../components/accueil/PastillesStats';
 import { PART_DU_SACHET, SceneBooster } from '../../components/accueil/SceneBooster';
 import { StatsPrincipales } from '../../components/BandeauStats';
-import { Bouton, EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
+import { EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Texte } from '../../components/ui';
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
@@ -156,14 +156,35 @@ export default function Boosters() {
     </Animated.View>
   );
 
+  // « Ouvrir 5 » dans le thème du jeu : pilule violette bordée d'or, texte doré en petites
+  // capitales, comme l'étiquette des boosters et les pastilles de l'accueil.
   const boutonLot = lotPossible ? (
-    <Bouton
-      titre={`Ouvrir ${BOOSTERS_PAR_LOT}`}
-      variante="violet"
-      petit={telephone}
+    <Pressable
       onPress={() => setOuverture(BOOSTERS_PAR_LOT)}
-      style={styles.boutonLot}
-    />
+      accessibilityRole="button"
+      accessibilityLabel={`Ouvrir ${BOOSTERS_PAR_LOT} boosters`}
+      style={({ pressed }) => [
+        styles.boutonLot,
+        telephone ? styles.boutonLotTelephone : styles.boutonLotPc,
+        pressed && styles.boutonLotAppuye,
+      ]}
+    >
+      <LinearGradient
+        colors={['#7A3399', '#3B1450']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={[StyleSheet.absoluteFill, styles.boutonLotFond]}
+      />
+      <LinearGradient
+        colors={['rgba(255,255,255,0.18)', 'rgba(255,255,255,0)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={styles.boutonLotReflet}
+      />
+      <Text style={[styles.boutonLotTexte, telephone && styles.boutonLotTextePetit]}>
+        ✦  Ouvrir <Text style={styles.boutonLotChiffre}>{BOOSTERS_PAR_LOT}</Text>  ✦
+      </Text>
+    </Pressable>
   ) : null;
 
   return (
@@ -362,7 +383,55 @@ const styles = StyleSheet.create({
   },
   boutonLot: {
     alignSelf: 'center',
+    minWidth: 200,
+    paddingHorizontal: 28,
+    paddingVertical: 11,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: couleurs.or,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0px 8px 20px rgba(0,0,0,0.5), 0px 0px 18px rgba(216,169,59,0.35)',
+  },
+  // Sur PC, remonté vers l'estrade du sachet (GornSoup) ; la place gardée sous la scène ne change pas.
+  boutonLotPc: {
+    marginTop: -44,
+  },
+  boutonLotTelephone: {
     minWidth: 180,
+    paddingVertical: 9,
+  },
+  boutonLotAppuye: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
+  },
+  boutonLotFond: {
+    borderRadius: 999,
+  },
+  boutonLotReflet: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '50%',
+  },
+  boutonLotTexte: {
+    color: couleurs.orClair,
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+    textShadowColor: 'rgba(0,0,0,0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  boutonLotTextePetit: {
+    fontSize: 13,
+    letterSpacing: 1.6,
+  },
+  boutonLotChiffre: {
+    color: couleurs.texte,
   },
   etiquetteBoosters: {
     alignSelf: 'center',
