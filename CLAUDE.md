@@ -117,6 +117,12 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-16 · `claude/project-thread-c4q4n0` (PC de GornSoup) · thème de Noël mis de côté pour plus tard
+- Demande de GornSoup : garder le thème de Noël sur GitHub pour le mettre dans le jeu au moment voulu. Il est sur cette branche seulement, pas sur `main`. Il ne s'affiche qu'avec `EXPO_PUBLIC_NOEL=givre` et `EXPO_PUBLIC_NOEL_RUBAN=rouge` ; sans ces variables, rien ne change (code dans `src/noel/`).
+- Version retenue : givre, ruban et nœud rouges sur le sachet, guirlande lumineuse sous le bandeau, neige qui tombe sur l'écran, tas de neige sur la barre d'onglets et sur le bloc des chances d'obtention. Plus de neige posée sur le sachet ni qui en tombe (demande de GornSoup).
+- Secret : un clic sur la 26e lumière de la guirlande (la dernière si l'écran est trop étroit) fait traverser l'écran au père Noël et à son traîneau (`PereNoel` dans `src/noel/noel.tsx`). Vérifié en 1024 px dans le navigateur intégré ; lint et types propres.
+- Pour le mettre en ligne : fusionner `main` dans la branche (10 commits de retard au 16/12, fusion sans conflit d'après `git merge-tree`), retirer les mentions « ESSAI LOCAL », puis ajouter les deux variables à la publication.
+
 ### 2026-12-15 · `main` · bouton « Ouvrir 10 » sur l'accueil
 - Demande de GornSoup : avec au moins 10 boosters (ou en illimité), « Ouvrir 10 » sous le sachet (PC : sous le sachet, la scène rétrécit de `HAUTEUR_BOUTON_LOT` ; téléphone : sous l'étiquette des boosters) ; masqué sinon. `OuvertureLot.tsx` : sachets « ×10 », éclair, puis récapitulatif (chiffres par rareté, nouvelles, « Les plus rares » à partir de Full Art en grand, les autres regroupées ×N, toucher = carte en grand, « Ouvrir encore 10 »). Fermer avant d'ouvrir ne coûte rien.
 - `index.tsx` : `noterOuverts()` partagé par l'ouverture simple et `tirerLot()` (collection en une fois, `noterBooster` et succès par booster, quête `ouvrir_boosters` avec `quantite: 10`, `cartes_obtenues` sur les 50 cartes). Chaque booster du lot a sa chance de god pack ; un god pack demandé par un admin sort au premier. `consommer(nombre)` de `useBoosters()` (mise à jour fonctionnelle de l'état). Logique pure testée : `src/boosters/plusieurs.ts` (`nouvellesDuLot`, `regrouperCartes`, `compterParRarete`).
