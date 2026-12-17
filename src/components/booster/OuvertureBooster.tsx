@@ -32,7 +32,7 @@ import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, styleRarete } from '../../theme/theme';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../carte/CarteVisuelle';
 import { Rayons } from '../carte/dessins';
-import { Neige, VoileNoel } from '../../noel/noel';
+import { VoileNoel } from '../../noel/noel';
 import { VoileValentin } from '../../valentin/valentin';
 import {
   DUREE_FLASH,
@@ -840,6 +840,12 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
         end={{ x: 0.5, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      {/* Voile des thèmes sur tout l'écran : dans la zone du milieu seulement, il laissait deux bandes
+          sombres en haut et en bas (GornSoup). Pas de neige ici : ses flocons (calques flous animés)
+          laissaient des zones non peintes et des images sautées sur le téléphone de GornSoup pendant
+          la sortie des cartes, devant comme derrière elles (mesuré par adb le 2026-12-17). */}
+      <VoileNoel />
+      <VoileValentin />
 
       {/* Barre du haut : fermer avant l'ouverture, passer pendant les cartes */}
       <View style={styles.barre}>
@@ -898,9 +904,6 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
               </Tournant>
             )}
           </Animated.View>
-          <VoileNoel />
-          <VoileValentin />
-          <Neige />
 
           {etapeGloire ? (
             <GloireDerriere v={gloire} etape={etapeGloire} duree={dureeAspiration} largeur={largeurCarte} W={W} H={H} />
