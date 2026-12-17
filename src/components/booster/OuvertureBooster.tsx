@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -133,6 +133,9 @@ const CALQUE_A_PART = (Platform.OS === 'web' ? { willChange: 'transform' } : {})
 
 // Nombre de cartes dessinées sous celle du dessus (les autres sont cachées dessous).
 const DESSOUS = 2;
+
+// Temps pendant lequel le récapitulatif ignore les touchers, après la dernière carte (ms).
+const DELAI_RESUME = 700;
 
 // Plusieurs boosters : les sachets sont les uns derrière les autres, en tour ; chacun dépasse de celui
 // de devant, vers le haut, de cette part de sa hauteur (on voit le haut de chaque sachet).
@@ -1087,26 +1090,32 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
             </Animated.View>
           ) : null}
         </Animated.View>
-      ) : nombre > 1 ? (
-        <Recapitulatif
-          // Dans l'ordre où les cartes sont sorties, booster par booster.
-          lot={{ boosters: ouverts.map((_, n) => pile.filter((_c, i) => boosterDe[i] === n)), godPacks: ouverts.filter((b) => b.godPack).length }}
-          raretes={raretes}
-          largeurEcran={W}
-          hauteurEcran={H}
-          encore={encore}
-          onEncore={preparer}
-          onFermer={onFermer}
-        />
       ) : (
-        <Resume
-          pile={pile}
-          largeur={largeurResume}
-          apparitions={apparitions}
-          encore={encore}
-          onEncore={preparer}
-          onFermer={onFermer}
-        />
+        // Les touchers des joueurs qui enchaînent vite les cartes ne doivent ni ouvrir une carte en grand
+        // ni lancer « Ouvrir encore » à l'arrivée du récapitulatif : il ne répond qu'après un court instant.
+        <ApresUnInstant>
+          {nombre > 1 ? (
+            <Recapitulatif
+              // Dans l'ordre où les cartes sont sorties, booster par booster.
+              lot={{ boosters: ouverts.map((_, n) => pile.filter((_c, i) => boosterDe[i] === n)), godPacks: ouverts.filter((b) => b.godPack).length }}
+              raretes={raretes}
+              largeurEcran={W}
+              hauteurEcran={H}
+              encore={encore}
+              onEncore={preparer}
+              onFermer={onFermer}
+            />
+          ) : (
+            <Resume
+              pile={pile}
+              largeur={largeurResume}
+              apparitions={apparitions}
+              encore={encore}
+              onEncore={preparer}
+              onFermer={onFermer}
+            />
+          )}
+        </ApresUnInstant>
       )}
 
       {/* Indications du bas */}
@@ -1173,6 +1182,20 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
       {scene}
       {etapeGloire === 'eclat' ? <FlashCreateur v={gloire} /> : null}
     </Modal>
+  );
+}
+
+// Ne laisse passer les touchers qu'après DELAI_RESUME (récapitulatif tout juste arrivé).
+function ApresUnInstant({ children }: { children: ReactNode }) {
+  const [actif, setActif] = useState(false);
+  useEffect(() => {
+    const minuteur = setTimeout(() => setActif(true), DELAI_RESUME);
+    return () => clearTimeout(minuteur);
+  }, []);
+  return (
+    <View style={styles.resumeConteneur} pointerEvents={actif ? 'auto' : 'none'}>
+      {children}
+    </View>
   );
 }
 
@@ -1547,6 +1570,9 @@ const styles = StyleSheet.create({
     color: couleurs.texte,
     fontWeight: '800',
     fontSize: 14,
+  },
+  resumeConteneur: {
+    flex: 1,
   },
   milieu: {
     flex: 1,
