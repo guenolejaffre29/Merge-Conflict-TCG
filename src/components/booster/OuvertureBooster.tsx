@@ -847,8 +847,11 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
       <VoileNoel />
       <VoileValentin />
 
-      {/* Barre du haut : fermer avant l'ouverture, passer pendant les cartes */}
-      <View style={styles.barre}>
+      {/* Barre du haut : fermer avant l'ouverture, passer pendant les cartes. Comme le bas, toujours devant
+          les cartes et dans son propre calque : sinon, quand les cartes d'un booster montent du bas de l'écran,
+          Chrome les regroupait dans un nouveau calque pas encore peint et, sur téléphone, la barre et le bas
+          disparaissaient une image sur deux (vu sur la vidéo de l'écran de GornSoup, « Ouvrir 5 »). */}
+      <View style={[styles.barre, CALQUE_A_PART]}>
         {phase === 'dechirer' ? (
           <Pressable onPress={onFermer} accessibilityLabel="Fermer" hitSlop={12} style={styles.rond}>
             <Text style={styles.rondTexte}>✕</Text>
@@ -1103,7 +1106,7 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
 
       {/* Indications du bas */}
       {phase !== 'resume' ? (
-        <View style={styles.bas}>
+        <View style={[styles.bas, CALQUE_A_PART]}>
           {phase === 'pile' && dessus && rare && !cachee ? (
             <Animated.Text
               style={[
@@ -1611,6 +1614,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bas: {
+    zIndex: 2,
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 24,
