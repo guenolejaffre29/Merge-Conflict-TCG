@@ -10,6 +10,7 @@ import { aDebloquer, avancee, EtatSucces, StatistiquesSucces } from '../succes/s
 import { useSucces } from '../succes/SuccesProvider';
 import { useStatistiquesSucces } from '../succes/useStatistiquesSucces';
 import { couleurs, degrades } from '../theme/theme';
+import { PremierPlan } from './PremierPlan';
 import { BarreProgression, Panneau, Texte } from './ui';
 
 // Durée d'affichage de la bannière d'un succès débloqué.
@@ -36,22 +37,25 @@ export function SuccesAutomatiques() {
 
   if (nouveaux.length === 0) return null;
   const premier = succes.find((s) => s.id === nouveaux[0]);
+  // Au premier plan : devant le bandeau du jeu et l'écran d'ouverture des boosters.
   return (
-    <View style={[styles.banniere, { top: top + 10 }]}>
-      <LinearGradient colors={degrades.or} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banniereFond}>
-        <Text style={styles.trophee}>🏆</Text>
-        <View style={styles.banniereTexte}>
-          <Text style={styles.banniereTitre}>
-            {nouveaux.length > 1 ? `${nouveaux.length} succès débloqués !` : 'Succès débloqué !'}
-          </Text>
-          <Text style={styles.banniereNom} numberOfLines={1}>
-            {nouveaux.length > 1
-              ? nouveaux.map((id) => succes.find((s) => s.id === id)?.nom ?? id).join(', ')
-              : (premier?.nom ?? '')}
-          </Text>
-        </View>
-      </LinearGradient>
-    </View>
+    <PremierPlan>
+      <View style={[styles.banniere, { top: top + 10 }]}>
+        <LinearGradient colors={degrades.or} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.banniereFond}>
+          <Text style={styles.trophee}>🏆</Text>
+          <View style={styles.banniereTexte}>
+            <Text style={styles.banniereTitre}>
+              {nouveaux.length > 1 ? `${nouveaux.length} succès débloqués !` : 'Succès débloqué !'}
+            </Text>
+            <Text style={styles.banniereNom} numberOfLines={1}>
+              {nouveaux.length > 1
+                ? nouveaux.map((id) => succes.find((s) => s.id === id)?.nom ?? id).join(', ')
+                : (premier?.nom ?? '')}
+            </Text>
+          </View>
+        </LinearGradient>
+      </View>
+    </PremierPlan>
   );
 }
 

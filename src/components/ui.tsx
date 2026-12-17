@@ -94,7 +94,7 @@ export function Panneau({
     <View style={[styles.panneau, or && styles.panneauOr, style]}>
       <LinearGradient
         colors={or ? degrades.panneauOr : degrades.panneau}
-        style={[StyleSheet.absoluteFill, styles.arrondi]}
+        style={[StyleSheet.absoluteFill, styles.arrondi, styles.fondPanneau]}
         pointerEvents="none"
       />
       {children}
@@ -356,6 +356,11 @@ const styles = StyleSheet.create({
   },
   arrondi: {
     borderRadius: 15,
+  },
+  // Sur le web, un calque en position absolue passe devant les éléments qui ne sont pas positionnés,
+  // comme les champs de texte (`<textarea>`) : le dégradé voilait leur texte. Il reste derrière.
+  fondPanneau: {
+    zIndex: -1,
   },
   // Marges en haut et en bas pour que le halo de la puce choisie ne soit pas coupé.
   rangee: {

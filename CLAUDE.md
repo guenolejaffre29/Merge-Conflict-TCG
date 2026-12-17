@@ -121,6 +121,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
 
+### 2026-12-17 · `main` · texte du pop-up d'avis lisible, bannière des succès au premier plan
+- Signalé par GornSoup : le texte par défaut de « Donner mon avis » se voyait à peine, et la bannière « Succès débloqué ! » passait sous le bandeau du site. Cause du premier : sur le web, le dégradé de `Panneau` (`ui.tsx`, calque en position absolue) passait devant les champs de texte (`<textarea>`, `<input>` ne sont pas positionnés), il voilait aussi le texte tapé. Il est maintenant en `zIndex: -1` (`fondPanneau`) : corrige tous les champs dans un panneau (avis, pseudo du Compte…).
+- Bannière : `PremierPlan` (`src/components/PremierPlan.tsx`, calque `zIndex` 1000 sur téléphone ; `PremierPlan.web.tsx`, portail `react-dom` dans `<body>` en position fixe, `zIndex` 10000) : devant le bandeau et devant l'écran d'ouverture des boosters (où les premiers succès se débloquent). `@types/react-dom` ajouté.
+- Vérifié avec Playwright (1920 × 1080, 960 × 1080, iPhone 13) : pop-up d'avis, booster ouvert qui débloque 3 succès, Compte. Visible sur le site après la prochaine publication.
+
 ### 2026-12-16 · `main` · thème de la Saint-Valentin prêt pour février
 - Demande de GornSoup (« dans la même idée » que Noël, montré avant de pousser) : 3 propositions (cœurs, roses, lettre d'amour), il a gardé la lettre d'amour avec la guirlande de cœurs en papier, des roses posées sur la barre du bas et des cœurs à la place de certains éléments (lumières en cœur), puis « sauvegarde-le pour le 14 février ». Les deux autres propositions sont retirées.
 - `src/valentin/valentin.tsx` (`VALENTIN`, `GuirlandeValentin` avec `Cupidon` sous la 14e lumière ou la dernière, `DecorLogoValentin`, `VoileValentin`, `DecorBarreValentin`), `src/valentin/SachetValentin.tsx` (sceau en relief qui suit l'inclinaison, étiquette). Branché à côté de Noël dans `FondEtoile`, `BandeauJeu` (suffixe « Lettre d'amour » du sous-titre caché sur téléphone, il passait sous le bouton d'avis), `BarreOnglets`, `Paquet`, `OuvertureBooster`, accueil. Ruban or et sceau rendus par `outils/saint-valentin.py`, qui reprend le satin de `outils/noel-ruban.py`.
