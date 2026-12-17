@@ -822,15 +822,20 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
   const sortieHaut = Math.max(hauteurCarte * 0.15, Math.min(hauteurCarte * 0.42, (hauteurMilieu - hauteurCarte) / 2 + marges.top + 4));
 
   // Cartes dessinées, du fond vers le dessus : quelques cartes dessous, celle du dessus, puis celles en vol.
+  // Toujours par numéro décroissant (une carte lancée avant les autres est la plus haute) : l'ordre des
+  // cartes à l'écran ne change jamais. Avant, les cartes en vol étaient ajoutées dans l'ordre des lancers ;
+  // en touchant vite, deux cartes en vol échangeaient leur place, Chrome refaisait leur calque et, sur
+  // téléphone, la carte lancée disparaissait quelques images puis revenait à moitié peinte (GornSoup).
   const dessinees = [
-    ...pile
-      .map((_, i) => i)
-      .filter((i) => i >= indice && i <= indice + DESSOUS)
-      // Plusieurs boosters : seulement les cartes du booster en cours, les suivants sont des piles de dos.
-      .filter((i) => boosterDe[i] === boosterDe[indice])
-      .reverse(),
-    ...envol,
-  ];
+    ...new Set([
+      ...pile
+        .map((_, i) => i)
+        .filter((i) => i >= indice && i <= indice + DESSOUS)
+        // Plusieurs boosters : seulement les cartes du booster en cours, les suivants sont des piles de dos.
+        .filter((i) => boosterDe[i] === boosterDe[indice]),
+      ...envol,
+    ]),
+  ].sort((a, b) => b - a);
 
   const scene = (
     <View style={[styles.scene, { paddingTop: marges.top + 12, paddingBottom: marges.bottom + 16 }]}>
