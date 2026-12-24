@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -69,6 +70,8 @@ import { Bouton, EcranDefilant, Fond, Panneau, Pastille, PastilleIcone, SousTitr
 import { erreursDeck } from '../../decks/decks';
 import { partieDuDefi } from '../../defi/defi';
 import { useDefi } from '../../defi/DefiProvider';
+import { useNotifications } from '../../notifications/NotificationsProvider';
+import { useCombatEnRodage } from '../../combat/rodage';
 import { useDecks } from '../../decks/DecksProvider';
 import { donnees, raretesDeCarte } from '../../donnees';
 import { useCompte } from '../../enLigne/CompteProvider';
@@ -95,7 +98,6 @@ import {
 } from '../../partiesEnLigne/partieEnLigne';
 import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { useQuetes } from '../../quetes/QuetesProvider';
-import { useEstAdmin } from '../../retours/useEstAdmin';
 import { jouerSon, vibrer } from '../../sons/sons';
 import { couleurs, degrades, polices } from '../../theme/theme';
 import { actionAttendue, actionsDeLEtape, erreurDuTutoriel, partieDuTutoriel } from '../../tutoriel/tutoriel';
@@ -125,11 +127,12 @@ type Pose = {
   nombre: number;
 };
 
-// Le combat est en rodage (GornSoup, 2026-12-01) : toute la page le dit, sauf pour les admins
-// (document admins/{uid}) qui continuent à jouer. Ouvert avec `expo start` pour les essais (EXPO_PUBLIC_RODAGE=1 pour voir la page).
+// Le combat est en rodage : toute la page le dit, sauf pour les admins (voir src/combat/rodage.ts).
 export default function Combat() {
-  const admin = useEstAdmin();
-  if (!admin && (!__DEV__ || process.env.EXPO_PUBLIC_RODAGE === '1')) return <EnRodage />;
+  const enRodage = useCombatEnRodage();
+  const { marquerDefiVu } = useNotifications();
+  useFocusEffect(marquerDefiVu);
+  if (enRodage) return <EnRodage />;
   return <CombatOuvert />;
 }
 

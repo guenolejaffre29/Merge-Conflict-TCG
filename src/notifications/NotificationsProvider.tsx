@@ -2,15 +2,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 import { useAmis } from '../amis/AmisProvider';
+import { jourLocal } from '../boosters/boostersDuJour';
 import { useBoosters } from '../boosters/BoostersProvider';
 import { useCollection } from '../collection/CollectionProvider';
+import { useCombatEnRodage } from '../combat/rodage';
 import { useDefi } from '../defi/DefiProvider';
 import { useEchanges } from '../echanges/EchangesProvider';
 import { usePartiesEnLigne } from '../partiesEnLigne/PartiesEnLigneProvider';
 import { recompensesEnAttente } from '../quetes/progression';
 import { useQuetes } from '../quetes/QuetesProvider';
 import { useSucces } from '../succes/SuccesProvider';
-import { clesPossedees, lireVus, nonVus, RIEN_DE_VU, Vus } from './notifications';
+import { clesPossedees, defiASignaler, lireVus, nonVus, RIEN_DE_VU, Vus } from './notifications';
 
 const CLE_VUS = 'merge-conflict/vus/v1';
 
@@ -24,6 +26,8 @@ type ContexteNotifications = {
   quetesARecuperer: number;
   marquerCartesVues: () => void;
   marquerSuccesVus: () => void;
+  // À appeler quand l'onglet Combat s'affiche : éteint la pastille du défi du jour jusqu'au lendemain.
+  marquerDefiVu: () => void;
 };
 
 const Contexte = createContext<ContexteNotifications | null>(null);
@@ -39,6 +43,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { demandes } = useAmis();
   const { recus } = useEchanges();
   const { defis, partieEnCours } = usePartiesEnLigne();
+  const enRodage = useCombatEnRodage();
   const [vus, setVus] = useState<Vus>(RIEN_DE_VU);
   const [vusCharges, setVusCharges] = useState(false);
 
@@ -73,19 +78,27 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     if (succesAJour) setVus((v) => ({ ...v, succes: succes.debloques.map((d) => d.id) }));
   }, [succesAJour, succes]);
 
+  // Le jour est relu à chaque rendu : la pastille revient à minuit.
+  const aujourdhui = jourLocal(new Date());
+  const marquerDefiVu = useCallback(() => {
+    if (vusCharges) setVus((v) => (v.defi === jourLocal(new Date()) ? v : { ...v, defi: jourLocal(new Date()) }));
+  }, [vusCharges]);
+  const defiDuJour = vusCharges && defiCharge && defiASignaler(enRodage, gagneAujourdhui, vus.defi, aujourdhui);
+
   const nombre = (n: number) => (n > 0 ? n : undefined);
   const pastilles = {
     boosters: !boostersCharges ? undefined : illimite ? '∞' : nombre(disponibles),
     collection: nombre(cartesNouvelles.length),
-    // Défi du jour pas encore gagné, défis d'amis reçus et partie en ligne qui attend.
-    combat: nombre((defiCharge && !gagneAujourdhui ? 1 : 0) + defis.length + (partieEnCours ? 1 : 0)),
+    // Défi du jour pas encore vu ni gagné, défis d'amis reçus et partie en ligne qui attend ;
+    // rien tant que le combat est en rodage (le joueur ne peut rien y faire).
+    combat: enRodage ? undefined : nombre((defiDuJour ? 1 : 0) + defis.length + (partieEnCours ? 1 : 0)),
     quetes: nombre(quetesARecuperer),
     compte: nombre(aTraiter),
   };
 
   return (
     <Contexte.Provider
-      value={{ pastilles, cartesNouvelles, succesNouveaux, quetesARecuperer, marquerCartesVues, marquerSuccesVus }}
+      value={{ pastilles, cartesNouvelles, succesNouveaux, quetesARecuperer, marquerCartesVues, marquerSuccesVus, marquerDefiVu }}
     >
       {children}
     </Contexte.Provider>

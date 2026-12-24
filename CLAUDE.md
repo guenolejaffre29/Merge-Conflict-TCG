@@ -80,6 +80,8 @@ Une ligne par décision, avec la date et qui l'a prise. Ne pas revenir dessus sa
 - 2026-12-16 (GornSoup) : thème de Noël « Nuit de givre » affiché tout seul du 1er au 31 décembre (mois de l'appareil du joueur, vu au chargement) : voile bleuté, neige qui tombe (pas sur l'écran d'ouverture des boosters depuis le 2026-12-17 : elle y faisait sauter des images sur téléphone ; le voile y couvre tout l'écran), guirlande qui scintille sous le bandeau, neige sur le logo, la barre d'onglets et le bloc des chances, sachet avec ruban et nœud rouges (pas de neige sur le sachet), traîneau du père Noël caché sous la 26e ampoule. Code dans `src/noel/` (`NOEL`), images de `outils/noel-ruban.py` dans `assets/noel/` ; `EXPO_PUBLIC_NOEL=aucun` le coupe, `givre` le force hors décembre.
 - 2026-12-16 (GornSoup) : thème de la Saint-Valentin « Lettre d'amour » affiché tout seul du 7 au 15 février (date de l'appareil du joueur, vue au chargement), jamais en même temps que Noël : voile rose, guirlande sous le bandeau (cœurs en papier sur une ficelle, lumières en cœur qui scintillent), cœurs en papier, pétales et trois roses posés sur la barre d'onglets et le bloc des chances, sachet avec ruban or et sceau de cire frappé d'un cœur, étiquette « ♥ 14 FÉVRIER », Cupidon caché sous la 14e lumière. Code dans `src/valentin/` (`VALENTIN`), images de `outils/saint-valentin.py` dans `assets/saint-valentin/` ; `EXPO_PUBLIC_VALENTIN=aucun` le coupe, `lettre` le force hors février.
 
+- 2026-12-24 (GornSoup) : la pastille de l'onglet Combat ne compte plus le défi du jour tant que le combat est en rodage (`useCombatEnRodage()` de `src/combat/rodage.ts`, qui décide aussi de la page « En cours de rodage ») ; pour les admins, elle s'éteint dès l'ouverture de l'onglet dans la journée (`defi` dans les vus, `marquerDefiVu()` de `useNotifications()`) et revient le lendemain.
+
 ## Conventions
 
 - Code, commits, docs et interface en français.
@@ -120,6 +122,11 @@ Qui fait quoi en ce moment, pour éviter que deux sessions touchent les mêmes f
 ## Journal des sessions
 
 Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait, ce qui a été appris, ce qui reste. Ne pas réécrire les entrées des autres sessions.
+
+### 2026-12-24 · `main` · plus de « 1 » permanent sur l'onglet Combat
+- Question de GornSoup (« pourquoi toujours un petit 1 sur l'onglet combat ? ») : la pastille comptait le défi du jour tant qu'il n'était pas gagné (`NotificationsProvider`). Or le combat est en rodage pour les non-admins depuis le 2026-12-01 : le défi n'était jamais jouable, donc la pastille restait à 1 pour toujours ; chez un admin, jusqu'à une victoire au défi.
+- Correctif : rien sur Combat tant qu'il est en rodage ; sinon le défi s'éteint à l'ouverture de l'onglet dans la journée (`defiASignaler()` de `src/notifications/notifications.ts`, testé). Défis d'amis et partie en ligne qui attend comptent toujours. La règle du rodage est partagée par `src/combat/rodage.ts`.
+- Aucun changement de mise en page (même pastille de `BarreOnglets` sur PC, demi-écran et téléphone). Visible sur le site après la prochaine publication.
 
 ### 2026-12-17 · `main` (PC de GornSoup) · ouverture des boosters sur téléphone : neige de Noël retirée, plus de bandes sombres
 - Signalé par GornSoup (« sûrement à cause du thème de Noël », « encore le cache ») : pas le cache. Le téléphone chargeait bien les fichiers publiés (mêmes noms à empreinte que `index.html` en ligne), aucun service worker, pages HTML en `no-cache` et fichiers JavaScript à empreinte (`firebase.json`) : un rechargement suffit toujours à prendre la nouvelle version.
