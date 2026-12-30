@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { useBoosters } from '../boosters/BoostersProvider';
+import { useJourLocal } from '../boosters/useJourLocal';
 import { useCollection } from '../collection/CollectionProvider';
 import { donnees, idsDesCartesComptees, Quete, raretesDeCarte } from '../donnees';
 import { mesurerCollection, quetesDuJoueur } from './objectifs';
@@ -54,6 +55,9 @@ export function QuetesProvider({ children }: { children: ReactNode }) {
   }, [suivi, charge]);
 
   useSauvegardeEnLigne({ nom: 'quetes', valeur: suivi, charge, lire: lireSuivi, remplacer: setSuivi });
+
+  // Relu à minuit et au retour au premier plan : les quêtes du jour se renouvellent même appli ouverte.
+  useJourLocal();
 
   const signaler = (evenement: Evenement) =>
     setSuivi((actuel) => signalerQuetes(actuel, quetes, evenement, new Date()));

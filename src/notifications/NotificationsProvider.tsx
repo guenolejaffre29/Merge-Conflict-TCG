@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 
 import { useAmis } from '../amis/AmisProvider';
 import { jourLocal } from '../boosters/boostersDuJour';
+import { useJourLocal } from '../boosters/useJourLocal';
 import { useBoosters } from '../boosters/BoostersProvider';
 import { useCollection } from '../collection/CollectionProvider';
 import { useCombatEnRodage } from '../combat/rodage';
@@ -78,8 +79,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     if (succesAJour) setVus((v) => ({ ...v, succes: succes.debloques.map((d) => d.id) }));
   }, [succesAJour, succes]);
 
-  // Le jour est relu à chaque rendu : la pastille revient à minuit.
-  const aujourdhui = jourLocal(new Date());
+  // La pastille revient à minuit.
+  const aujourdhui = useJourLocal();
   const marquerDefiVu = useCallback(() => {
     if (vusCharges) setVus((v) => (v.defi === jourLocal(new Date()) ? v : { ...v, defi: jourLocal(new Date()) }));
   }, [vusCharges]);

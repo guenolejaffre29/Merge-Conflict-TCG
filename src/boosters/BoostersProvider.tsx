@@ -13,7 +13,6 @@ import {
   boostersDisponibles,
   BoostersDuJour,
   gratuitsRestants,
-  jourLocal,
   lireBoostersSauvegardes,
   noterOuverture,
   noterRarete,
@@ -22,6 +21,7 @@ import { BOOSTERS_ILLIMITES } from './modeTest';
 import { chargerBoostersDuJour, sauvegarderBoostersDuJour } from './stockage';
 import { prochainEstGodPack } from './godPack';
 import { contientRareteGarantie, prochainBoosterGaranti } from './tirage';
+import { useJourLocal } from './useJourLocal';
 
 type ContexteBoosters = {
   // Faux tant que l'état sauvegardé n'est pas relu.
@@ -91,7 +91,7 @@ export function BoostersProvider({ children }: { children: ReactNode }) {
     remplacer: (relue) => setEtat(relue.valeur),
   });
 
-  const aujourdhui = jourLocal(new Date());
+  const aujourdhui = useJourLocal();
   const disponibles = boostersDisponibles(etat, aujourdhui, parJour);
 
   const consommer = (nombre = 1) => {

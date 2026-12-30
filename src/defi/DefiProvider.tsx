@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo } from 'react';
 
-import { jourLocal } from '../boosters/boostersDuJour';
+import { useJourLocal } from '../boosters/useJourLocal';
 import { useBoosters } from '../boosters/BoostersProvider';
 import { catalogueDePartie } from '../combat/preparation';
 import { donnees } from '../donnees';
@@ -41,8 +41,8 @@ export function DefiProvider({ children }: { children: ReactNode }) {
     vide: AUCUN_DEFI,
     lire: lireEtatDefi,
   });
-  // Le jour est relu à chaque rendu : le défi change à minuit, même appli ouverte.
-  const aujourdhui = jourLocal(new Date());
+  // Le défi change à minuit, même appli ouverte.
+  const aujourdhui = useJourLocal();
   const defi = useMemo(
     () => defiDuJour(aujourdhui, reglages, catalogueDePartie({ personnages, sorts }, regles), regles),
     [aujourdhui, reglages, personnages, sorts, regles],
