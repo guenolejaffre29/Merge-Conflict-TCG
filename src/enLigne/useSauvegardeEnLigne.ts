@@ -48,9 +48,16 @@ export function useSauvegardeEnLigne<T>(options: {
       }
     };
     synchro.current = { synchro: etat, appliquer };
+    // Sans réseau au lancement, Firestore envoie tout de suite un instantané tiré du cache, où le
+    // document n'existe pas encore : pris pour une première connexion, il faisait envoyer la
+    // sauvegarde de l'appareil, qui remplaçait la vraie copie en ligne au retour du réseau (une
+    // collection vide sur un nouveau téléphone, par exemple). On attend donc la réponse du serveur.
+    let serveurLu = false;
     const arreter = onSnapshot(
       reference,
       (instantane) => {
+        if (!serveurLu && instantane.metadata.fromCache) return;
+        serveurLu = true;
         const donnees = instantane.data()?.donnees;
         appliquer(etat.recu(typeof donnees === 'string' ? donnees : null));
         setLueDe(uid);
