@@ -4,9 +4,13 @@
 //
 //   npm run equilibrage                    rapport par carte (docs/rapport-equilibrage.md)
 //   npm run equilibrage -- --regler        règle vie et attaque des personnages, puis écrit le rapport
+//   npm run equilibrage -- --mesurer       mesure chaque personnage (decks jumeaux), sans rien écrire
 //
 // Options : --parties 8000 (rapport), --paires 150 et --tours 4 (réglage), --graine 1,
-// --sortie docs/rapport-equilibrage.md.
+// --sortie docs/rapport-equilibrage.md, --en-ligne <fichier> (cartes modifiées en ligne).
+// --en-ligne : copie des cartes de l'éditeur (Firestore), telle que le site la garde sur l'appareil
+// (clé `merge-conflict/cartes-en-ligne/v1` du localStorage). Elles passent par-dessus data/ comme
+// chez un joueur qui n'est pas admin (cartes « admins seulement » retirées).
 // Le réglage modifie data/cartes/personnages.json (vie et attaque seulement). Une carte dont
 // les stats ne sont pas sur l'échelle de src/equilibrage/reglage.ts a été réglée à la main :
 // elle n'est pas touchée.
@@ -15,7 +19,8 @@ import { readFileSync, writeFileSync } from 'fs';
 import { availableParallelism } from 'os';
 import { join } from 'path';
 import { isMainThread, parentPort, Worker, workerData } from 'worker_threads';
-import { donneesDuJeu } from '../src/donnees';
+import { donnees, donneesDuJeu, utiliserModifs } from '../src/donnees';
+import { lireModifsSauvegardees } from '../src/cartesEnLigne/modifs';
 import { rapport } from '../src/equilibrage/rapport';
 import { avecStats, cran, ECHELLE, Mesure, mesurerCarte, nouveauCran, Stats, taux } from '../src/equilibrage/reglage';
 import { Bilan, fusionner, simuler } from '../src/equilibrage/simulation';
@@ -31,8 +36,23 @@ function option(nom: string, defaut: string): string {
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : defaut;
 }
 
+// Fichier des cartes en ligne, passé aux fils de calcul par l'environnement.
+const VARIABLE_EN_LIGNE = 'EQUILIBRAGE_EN_LIGNE';
+let enLigneLu = false;
+
 function catalogue() {
-  const d = donneesDuJeu();
+  const fichier = process.env[VARIABLE_EN_LIGNE];
+  if (fichier && !enLigneLu) {
+    enLigneLu = true;
+    const brut = JSON.parse(readFileSync(fichier, 'utf8'));
+    const bilan = utiliserModifs(lireModifsSauvegardees(typeof brut === 'string' ? JSON.parse(brut) : brut), false);
+    if (!bilan) throw new Error('Données de data/ invalides.');
+    if (isMainThread) {
+      process.stdout.write(`Cartes en ligne : ${bilan.retenues.length} gardées, ${bilan.rejetees.length} laissées de côté.\n`);
+      for (const r of bilan.rejetees) process.stdout.write(`  ${r.id} : ${r.erreurs.join(' ; ')}\n`);
+    }
+  }
+  const d = fichier ? donnees() : donneesDuJeu();
   return { catalogue: { personnages: d.personnages, sorts: d.sorts }, regles: d.regles };
 }
 
@@ -125,9 +145,34 @@ async function regler(graine: number) {
   process.stdout.write(`\nVie et attaque écrites dans data/cartes/personnages.json.\n`);
 }
 
+// Mesure tous les personnages, réglés à la main compris, sans rien modifier.
+async function mesurer(graine: number) {
+  const paires = Number(option('paires', '150'));
+  const { catalogue: cat, regles } = catalogue();
+  const essai = regles.partie_essai;
+  const stats: Record<string, Stats> = {};
+  for (const p of cat.personnages) stats[p.id] = { vie: p.vie ?? essai.vie, attaque: p.attaque ?? essai.attaque };
+  const ids = Object.keys(stats);
+  const fils = nombreDeFils();
+  const lots = Array.from({ length: fils }, (_, f) => ids.filter((_, i) => i % fils === f));
+  const mesures = (
+    await enParallele<Mesure[]>(lots.map((lot, f) => ({ genre: 'mesurer', ids: lot, stats, paires, graine: graine * 100000 + f * 100 })))
+  ).flat();
+  const incertitude = 1 / Math.sqrt(2 * paires);
+  process.stdout.write(`Mesure de ${ids.length} personnages, ${2 * paires} parties chacun (incertitude ±${(100 * incertitude).toFixed(1)} points) :\n`);
+  for (const m of mesures.sort((a, b) => taux(b) - taux(a))) {
+    const nom = cat.personnages.find((p) => p.id === m.id)!.nom;
+    process.stdout.write(`  ${nom.padEnd(28)} ${(100 * taux(m)).toFixed(1).padStart(5)} %  ${stats[m.id].vie} / ${stats[m.id].attaque}\n`);
+  }
+}
+
 async function principal() {
+  const enLigne = option('en-ligne', '');
+  if (enLigne) process.env[VARIABLE_EN_LIGNE] = enLigne;
   const graine = Number(option('graine', '1'));
-  if (process.argv.includes('--regler')) {
+  if (process.argv.includes('--mesurer')) {
+    await mesurer(graine);
+  } else if (process.argv.includes('--regler')) {
     await regler(graine);
     // Le rapport se fait sur les nouvelles valeurs : on relance un processus pour relire data/.
     process.stdout.write('Relance `npm run equilibrage` pour le rapport avec ces valeurs.\n');

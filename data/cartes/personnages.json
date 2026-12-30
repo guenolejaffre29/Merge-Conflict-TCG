@@ -40,7 +40,7 @@
   {
     "id": "staddon",
     "nom": "Staddon",
-    "vie": 3,
+    "vie": 2,
     "attaque": 0,
     "effet": {
       "nom": "sudo rm -rf /",
@@ -60,7 +60,7 @@
   {
     "id": "edward-torvalds",
     "nom": "Edward Torvalds",
-    "vie": 4,
+    "vie": 3,
     "attaque": 2,
     "effet": {
       "nom": "Kernel Panic !",
@@ -244,7 +244,7 @@
   {
     "id": "godin",
     "nom": "Godin",
-    "vie": 3,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Pas besoin de micro",
@@ -265,7 +265,7 @@
   {
     "id": "paf-godin",
     "nom": "Godeux",
-    "vie": 1,
+    "vie": 3,
     "attaque": 1,
     "effet": {
       "nom": "Paf Paf Paf",
@@ -412,7 +412,7 @@
   {
     "id": "raut",
     "nom": "Raut",
-    "vie": 5,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Pas plus de 15 !",
@@ -599,7 +599,7 @@
   {
     "id": "lamari",
     "nom": "Lamari",
-    "vie": 3,
+    "vie": 2,
     "attaque": 0,
     "effet": {
       "nom": "3h de TD",
@@ -644,7 +644,7 @@
   {
     "id": "ndreveloarisoa",
     "nom": "Ndreveloarisoa",
-    "vie": 5,
+    "vie": 4,
     "attaque": 2,
     "effet": {
       "nom": "Bienveillance",
@@ -787,8 +787,8 @@
   {
     "id": "le-hockeyeur",
     "nom": "Le Hockeyeur",
-    "vie": null,
-    "attaque": null,
+    "vie": 4,
+    "attaque": 2,
     "effet": null,
     "raretes": [
       "Secrète"
