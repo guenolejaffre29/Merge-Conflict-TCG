@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { aleatoireAvecGraine } from '../boosters/tirage';
 import { useCollection } from '../collection/CollectionProvider';
 import { joueurQuiJoue } from '../combat/partie';
+import { useCombatEnRodage } from '../combat/rodage';
 import { cartesDuDeck, catalogueDePartie, deckAuHasard } from '../combat/preparation';
 import { erreursDeck } from '../decks/decks';
 import { useDecks } from '../decks/DecksProvider';
@@ -33,8 +34,6 @@ type ContexteEnLigne = {
   // Faux sans compte : on ne joue en ligne qu'une fois connecté.
   connecte: boolean;
   monClassement: Classement | null;
-  // Les meilleurs joueurs (au moins une partie jouée).
-  classement: Classement[];
   // Recherche en cours : n'importe quel adversaire (ami null) ou un ami défié.
   recherche: { ami: AmiDefie | null } | null;
   // Défis reçus d'amis, encore valables.
@@ -68,7 +67,6 @@ export function PartiesEnLigneProvider({ children }: { children: ReactNode }) {
   const version = useMemo(() => versionDuJeu(catalogue, regles), [catalogue, regles]);
 
   const [monClassement, setMonClassement] = useState<Classement | null>(null);
-  const [classement, setClassement] = useState<Classement[]>([]);
   const [recherche, setRecherche] = useState<{ ami: AmiDefie | null } | null>(null);
   const [monAttente, setMonAttente] = useState<Attente | null>(null);
   const [attentes, setAttentes] = useState<Attente[]>([]);
@@ -93,24 +91,29 @@ export function PartiesEnLigneProvider({ children }: { children: ReactNode }) {
     [deckValide, deckChoisi, catalogue, regles],
   );
 
-  // Classement : le sien (créé à zéro au besoin) et les meilleurs.
+  // Tant que le combat est en rodage pour ce joueur (onglet fermé), rien n'est suivi en ligne :
+  // une cinquantaine de lectures Firestore de moins à chaque lancement. Une recherche lancée
+  // quand même (défi depuis la page d'un ami) rallume le suivi.
+  const enRodage = useCombatEnRodage();
+  const suivi = uid !== null && (!enRodage || recherche !== null);
+
+  // Classement du joueur (créé à zéro au besoin). Les meilleurs : useClassement(), plus bas.
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || !suivi) return;
     preparerClassement(uid, pseudo).catch(() => undefined);
-  }, [uid, pseudo]);
+  }, [uid, pseudo, suivi]);
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || !suivi) return;
     const arreter = ecouterMonClassement(uid, setMonClassement);
     return () => {
       arreter();
       setMonClassement(null);
     };
-  }, [uid]);
-  useEffect(() => ecouterClassement(TAILLE_CLASSEMENT, setClassement), []);
+  }, [uid, suivi]);
 
   // Défis reçus, parties en cours, et parties finies à compter au classement.
   useEffect(() => {
-    if (!uid) return;
+    if (!uid || !suivi) return;
     const arrets = [
       ecouterAttentes(uid, setDefisRecus),
       ecouterMesParties(uid, 'enCours', (parties) => {
@@ -128,7 +131,7 @@ export function PartiesEnLigneProvider({ children }: { children: ReactNode }) {
       setDefisRecus([]);
       setEnCours([]);
     };
-  }, [uid]);
+  }, [uid, suivi]);
 
   // L'heure avance, pour oublier les défis dont l'auteur est parti.
   useEffect(() => {
@@ -238,7 +241,6 @@ export function PartiesEnLigneProvider({ children }: { children: ReactNode }) {
   const valeur: ContexteEnLigne = {
     connecte: uid !== null,
     monClassement: uid ? monClassement : null,
-    classement: classement.filter((c) => c.victoires + c.defaites > 0),
     recherche,
     defis,
     partieEnCours: uid ? partieEnCours : null,
@@ -249,6 +251,14 @@ export function PartiesEnLigneProvider({ children }: { children: ReactNode }) {
     refuserDefi,
   };
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
+}
+
+// Les meilleurs joueurs (au moins une partie jouée), suivis seulement pendant qu'un écran les
+// montre : avant, les 50 documents du classement étaient relus à chaque lancement du jeu.
+export function useClassement(): Classement[] {
+  const [classement, setClassement] = useState<Classement[]>([]);
+  useEffect(() => ecouterClassement(TAILLE_CLASSEMENT, setClassement), []);
+  return useMemo(() => classement.filter((c) => c.victoires + c.defaites > 0), [classement]);
 }
 
 export function usePartiesEnLigne(): ContexteEnLigne {

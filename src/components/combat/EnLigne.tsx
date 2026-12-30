@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { MINUTES_SANS_JOUER, POINTS_DEFAITE, POINTS_VICTOIRE } from '../../partiesEnLigne/partieEnLigne';
-import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
+import { useClassement, usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { couleurs } from '../../theme/theme';
 import { Bouton, Panneau, Pastille, SousTitre, Texte, TuileStat } from '../ui';
 
@@ -48,7 +48,8 @@ function Recherche({ texte, onAnnuler }: { texte: string; onAnnuler: () => void 
 
 // Choix « En ligne » : son classement, la recherche d'un adversaire et les meilleurs joueurs.
 export function PanneauEnLigne() {
-  const { connecte, monClassement, classement, recherche, chercher, arreterRecherche } = usePartiesEnLigne();
+  const { connecte, monClassement, recherche, chercher, arreterRecherche } = usePartiesEnLigne();
+  const classement = useClassement();
   const compact = useWindowDimensions().width < 640;
   if (!connecte) {
     return (
