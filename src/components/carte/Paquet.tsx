@@ -3,8 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, GestureResponderEvent, Platform, StyleSheet, View } from 'react-native';
 
-import { DecorSachetNoel, IMAGE_SACHET_NOEL, SACHET_DE_NOEL } from '../../noel/SachetNoel';
-import { DecorSachetValentin, IMAGE_SACHET_VALENTIN, SACHET_VALENTIN } from '../../valentin/SachetValentin';
+import { IMAGE_SACHET_NOEL, SACHET_DE_NOEL } from '../../noel/saison';
+import { DecorSachetNoel, DecorSachetValentin } from '../../saisons/decors';
+import { IMAGE_SACHET_VALENTIN, SACHET_VALENTIN } from '../../valentin/saison';
 import { boucleBalayage, boucleVaEtVient } from '../boucles';
 type Props = {
   largeur?: number;

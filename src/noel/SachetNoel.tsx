@@ -8,13 +8,9 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 
-import { NOEL } from './noel';
-
-export const SACHET_DE_NOEL = NOEL === 'givre';
 // Ruban rouge (choix de GornSoup), images écrites par outils/noel-ruban.py.
 const IMAGE_NOEUD = require('../../assets/noel/noeud-rouge.webp');
 const OMBRE_NOEUD = require('../../assets/noel/noeud-ombre.webp');
-export const IMAGE_SACHET_NOEL = require('../../assets/noel/booster-noel-rouge.webp');
 
 // Mêmes cotes que outils/booster-noel.py.
 const RUBAN_V = 0.2;

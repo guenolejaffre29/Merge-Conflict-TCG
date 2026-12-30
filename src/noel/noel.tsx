@@ -7,41 +7,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { Animated, Dimensions, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Stop, LinearGradient as SvgLinear } from 'react-native-svg';
 
-export type VarianteNoel = 'givre';
-
-// Le thème s'affiche tout seul en décembre (heure de l'appareil, vue au chargement de la page),
-// en givre. EXPO_PUBLIC_NOEL force une variante toute l'année ; « aucun » le coupe, même en décembre.
-const v = process.env.EXPO_PUBLIC_NOEL;
-export const EN_DECEMBRE = new Date().getMonth() === 11;
-export const NOEL: VarianteNoel | null =
-  v === 'givre' ? v : v === 'aucun' ? null : EN_DECEMBRE ? 'givre' : null;
-
-type Palette = {
-  // Voile posé sur le ciel étoilé.
-  voile: readonly [string, string, ...string[]];
-  // Ce qui tombe du ciel.
-  flocons: string[];
-  nombreFlocons: number;
-  formeFlocon: 'rond' | 'cristal' | 'etoile';
-  // Ampoules de la guirlande (null : boules suspendues à la place).
-  ampoules: string[];
-  sousTitre: string;
-};
-
-export const PALETTES: Record<VarianteNoel, Palette> = {
-  givre: {
-    voile: ['rgba(120,170,255,0.20)', 'rgba(40,20,80,0.05)', 'rgba(200,230,255,0.16)'],
-    flocons: ['#FFFFFF', '#E3F0FF', '#CFE3FF'],
-    nombreFlocons: 70,
-    formeFlocon: 'cristal',
-    ampoules: ['#FFFFFF', '#F5D98A', '#BFE0FF'],
-    sousTitre: 'Édition de givre',
-  },
-};
-
-export function palette() {
-  return NOEL ? PALETTES[NOEL] : null;
-}
+import { NOEL, palette, type Palette } from './saison';
 
 // Petit générateur reproductible : les mêmes flocons à chaque rendu.
 function hasard(graine: number) {

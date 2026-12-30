@@ -4,8 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { couleurs, polices } from '../theme/theme';
 import { BoutonAvis } from './DonnerAvis';
-import { DecorLogo, Guirlande, palette } from '../noel/noel';
-import { DecorLogoValentin, GuirlandeValentin, paletteValentin } from '../valentin/valentin';
+import { palette } from '../noel/saison';
+import { DecorLogo, DecorLogoValentin, Guirlande, GuirlandeValentin } from '../saisons/decors';
+import { paletteValentin } from '../valentin/saison';
 
 // Bandeau en haut de tous les onglets, comme l'« En-tête » du fichier Figma : le logo (le médaillon
 // du dos de carte, branche seule, assets/logo-icone.webp), le titre du jeu et le bouton « Donner mon avis », sur un voile violet

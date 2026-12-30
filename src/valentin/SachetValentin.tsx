@@ -5,14 +5,11 @@
 import { Image } from 'expo-image';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
-import { VALENTIN, paletteValentin } from './valentin';
-
-export const SACHET_VALENTIN = VALENTIN;
+import { paletteValentin, VALENTIN } from './saison';
 
 const SCEAU = require('../../assets/saint-valentin/sceau.webp');
 const OMBRE_SCEAU = require('../../assets/saint-valentin/sceau-ombre.webp');
 
-export const IMAGE_SACHET_VALENTIN = require('../../assets/saint-valentin/booster-or.webp');
 
 // Mêmes cotes que outils/noel-ruban.py.
 const RUBAN_V = 0.2;

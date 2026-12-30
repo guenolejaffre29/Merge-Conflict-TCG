@@ -1,7 +1,6 @@
 // Briques d'interface communes aux écrans, dans le thème des cartes.
 
-import { Neige, VoileNoel } from '../noel/noel';
-import { VoileValentin } from '../valentin/valentin';
+import { Neige, VoileNoel, VoileValentin } from '../saisons/decors';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ReactNode } from 'react';
 import {

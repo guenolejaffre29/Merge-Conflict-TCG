@@ -11,8 +11,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-na
 import { couleurs } from '../theme/theme';
 import { IconeStat, LogoStat } from './accueil/PastillesStats';
 import { usePleinEcran } from './PleinEcran';
-import { DecorBarre } from '../noel/noel';
-import { DecorBarreValentin } from '../valentin/valentin';
+import { DecorBarre, DecorBarreValentin } from '../saisons/decors';
 
 // Hauteur de la barre avec sa marge en bas (sans la zone du bas de l'écran du téléphone).
 export const HAUTEUR_BARRE_ONGLETS = 92;

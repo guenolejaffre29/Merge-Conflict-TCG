@@ -17,8 +17,7 @@ import { EcranDefilant, Gemme, Panneau, RangeeDefilante, SousTitre, Surtitre, Te
 import { useCollection } from '../../collection/CollectionProvider';
 import { chancesAffichees, donnees, raretesDeCarte } from '../../donnees';
 import { useQuetes } from '../../quetes/QuetesProvider';
-import { DecorBarre } from '../../noel/noel';
-import { DecorBarreValentin } from '../../valentin/valentin';
+import { DecorBarre, DecorBarreValentin } from '../../saisons/decors';
 import { useSucces } from '../../succes/SuccesProvider';
 import { couleurs, degrades, gemme, polices, styleRarete } from '../../theme/theme';
 
