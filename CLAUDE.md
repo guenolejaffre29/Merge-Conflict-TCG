@@ -128,7 +128,7 @@ Le plus récent en haut. Trois à cinq lignes par entrée : ce qui a été fait,
 ### 2026-12-30 · `main` · équilibrage de la vie et de l'attaque par simulation
 - Demande de GornSoup. Nouveau mode `npm run equilibrage -- --mesurer` (decks jumeaux, tous les personnages, réglés à la main compris, rien n'est écrit) et option `--en-ligne <fichier>` pour simuler avec les cartes de l'éditeur (copie du localStorage du site, cartes « admins seulement » retirées comme chez un joueur).
 - Changés : Raut et Ndreveloarisoa 4 / 2, Edward Torvalds 3 / 2, Staddon et Lamari 2 / 0, Godeux 3 / 1, Godin 4 / 2, Le Hockeyeur 4 / 2 (avant sans stats). Personnages entre 43 et 61 % (38 à 65 avant), premier joueur 53,1 %, 15,4 tours (8 000 parties, `docs/rapport-equilibrage.md`).
-- Reste : Papa Nours (80 %), Sixteven (67 %, son effet), Merciol (61 %) à trancher par GornSoup ; simuler avec les cartes en ligne quand on a la copie (Firestore refuse un compte non invité, donc le conteneur).
+- Papa Nours (80 %), Sixteven (67 %, son effet) et Merciol (61 %) gardés tels quels (GornSoup). Reste : simuler avec les cartes en ligne quand on a la copie (Firestore refuse un compte non invité, donc le conteneur).
 - Appris : `.equilibrage/` garde la copie de `data/` du dernier `tsc` (JSON compilés) ; une simulation lancée par `node .equilibrage/...` sans recompiler mesure les anciennes stats.
 
 ### 2026-12-24 · `main` · plus de « 1 » permanent sur l'onglet Combat
