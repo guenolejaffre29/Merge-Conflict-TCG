@@ -6,11 +6,11 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useIllustrationEnLigne } from '../../cartesEnLigne/IllustrationsProvider';
 import { estReserveeAuxAdmins } from '../../donnees';
 import { useReglagesOuDefaut } from '../../sons/ReglagesProvider';
-import { couleurs, degradeIllustration, StyleRarete, styleRarete, STYLES_TYPE_SORT } from '../../theme/theme';
+import { couleurs, StyleRarete, styleRarete } from '../../theme/theme';
 import { CarteSort } from './CarteSort';
 import { useCarteEnGrand } from './contexteCarteEnGrand';
 import { avecOpacite, ContourCorps, Eclats, FondDecor } from './decor';
-import { Coeur, Etincelle, IconeCategorie, Points, Silhouette } from './dessins';
+import { Coeur, Points, Silhouette } from './dessins';
 import { GABARIT as G, tailleNom } from './gabarit';
 import { BlocEffetLegendaire } from './BlocEffetLegendaire';
 import { CalqueMelange } from './CalqueMelange';
@@ -140,24 +140,16 @@ function CartePersonnage({
   const epuree = useReglagesOuDefaut().cartesEpurees && style.pleineIllustration;
   const carte = epuree ? { ...carteComplete, texte: null, etiquette: null } : carteComplete;
   const f = largeur / G.largeur;
-  // En petit, les textes et badges gardent une taille lisible.
-  const t = (taille: number, minimum: number) => Math.max(minimum, taille * f);
   const hauteur = largeur * G.format;
   const bord = Math.max(2.5, G.cadre * f);
   const rayon = G.rayon * f;
   const plein = style.pleineIllustration;
-  const sort = carte.genre === 'sort';
   const numero = texteNumero(carte, rarete);
   const fb = Math.max(f, miniature ? 0.42 : 0.6);
-  const typeSort = carte.typeSort ? STYLES_TYPE_SORT[carte.typeSort] : null;
   const petit = largeur < 80;
   // Le nom s'écrit en entier, plus petit s'il le faut, dans la place laissée par les badges.
-  // À droite du nom : le cœur de vie, ou pour un sort son bandeau BONUS / MALUS / AU CHOIX.
-  const droite = !sort
-    ? G.entete.coeur * fb
-    : typeSort && !miniature
-      ? typeSort.libelle.length * (t(7, 5.5) * 0.72 + 0.5) + 8 * f
-      : G.entete.badge * fb;
+  // À droite du nom : le cœur de vie.
+  const droite = G.entete.coeur * fb;
   const placeNom = largeur - 2 * bord - 2 * (petit ? 4 : G.marge) * f - G.entete.badge * fb - droite - 12 * f;
   const nomCalcule = tailleNom(carte.nom, Math.max(0, placeNom), f);
   const nom = miniature
@@ -175,11 +167,7 @@ function CartePersonnage({
   const entete = (
     <View style={[styles.ligne, { height: G.entete.hauteur * fb, gap: 5 * f }]}>
       <BadgeCarre f={fb} style={style}>
-        {sort ? (
-          <IconeCategorie categorie={carte.categorie ?? 'autres'} taille={17 * fb} couleur={style.badgeTexte} />
-        ) : (
-          <Text style={[styles.badgeTexte, { fontSize: 16 * fb, color: style.badgeTexte }]}>{carte.attaque ?? '?'}</Text>
-        )}
+        <Text style={[styles.badgeTexte, { fontSize: 16 * fb, color: style.badgeTexte }]}>{carte.attaque ?? '?'}</Text>
       </BadgeCarre>
       <Text
         style={[
@@ -197,22 +185,9 @@ function CartePersonnage({
       >
         {carte.nom.toUpperCase()}
       </Text>
-      {sort ? (
-        typeSort && !miniature ? (
-          <LinearGradient
-            colors={typeSort.couleurs}
-            style={[styles.typeSort, { borderRadius: 4 * f, paddingHorizontal: 4 * f, paddingVertical: 2 * f }]}
-          >
-            <Text style={[styles.typeSortTexte, { fontSize: t(7, 5.5), color: typeSort.texte }]}>{typeSort.libelle}</Text>
-          </LinearGradient>
-        ) : (
-          <View style={{ width: G.entete.badge * fb }} />
-        )
-      ) : (
-        <BadgeCoeur f={fb} style={style}>
-          {carte.vie ?? '?'}
-        </BadgeCoeur>
-      )}
+      <BadgeCoeur f={fb} style={style}>
+        {carte.vie ?? '?'}
+      </BadgeCoeur>
     </View>
   );
 
@@ -261,7 +236,7 @@ function CartePersonnage({
                     },
                   ]}
                 >
-                  {sort ? 'SORT' : 'EFFET'}
+                  EFFET
                 </Text>
               </LinearGradient>
               {carte.etiquette ? (
@@ -484,7 +459,7 @@ function Holo({
   );
 }
 
-// Illustration de la carte, ou sa place réservée : silhouette de prof (ou étincelle de sort) et initiales.
+// Illustration de la carte, ou sa place réservée : silhouette de prof et initiales (les sorts ont CarteSort).
 function Illustration({
   carte,
   rarete,
@@ -503,14 +478,13 @@ function Illustration({
   floue: boolean;
   plein?: boolean;
 }) {
-  const sort = carte.genre === 'sort';
   const image = illustrationDe(carte.id, rarete, largeurImage, floue);
   // Image envoyée par un admin depuis l'éditeur de cartes : elle passe avant celle d'assets/.
   const affichee = illustrationAffichee(useIllustrationEnLigne(carte.id), image);
   const encre = style.or ? couleurs.orClair : '#FFFFFF';
   const taille = (plein ? 190 : 150) * f;
   const etoile = style.decor === 'etoiles' || style.decor === 'etoilesLegendaire';
-  const fond = sort ? degradeIllustration(true, style.or) : etoile ? style.corps : style.illustration;
+  const fond = etoile ? style.corps : style.illustration;
   return (
     <View style={StyleSheet.absoluteFill}>
       <LinearGradient colors={fond} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -520,35 +494,27 @@ function Illustration({
       ) : (
         <>
           {!etoile ? <Points couleur={encre} ecart={Math.max(6, 11 * f)} opacite={0.14} /> : null}
-          <View
-            style={[StyleSheet.absoluteFill, sort ? styles.centre : styles.basCentre, plein && { bottom: '38%' }]}
-          >
-            {sort ? (
-              <Etincelle taille={taille * 0.85} couleur={encre} opacite={0.55} />
-            ) : (
-              <Silhouette taille={taille * 0.95} couleur={encre} opacite={0.2} />
-            )}
+          <View style={[StyleSheet.absoluteFill, styles.basCentre, plein && { bottom: '38%' }]}>
+            <Silhouette taille={taille * 0.95} couleur={encre} opacite={0.2} />
           </View>
-          {!sort ? (
-            <View
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              styles.basCentre,
+              { paddingBottom: taille * 0.14 },
+              plein && { bottom: '38%' },
+            ]}
+          >
+            <Text
               style={[
-                StyleSheet.absoluteFill,
-                styles.basCentre,
-                { paddingBottom: taille * 0.14 },
-                plein && { bottom: '38%' },
+                styles.initiales,
+                { fontSize: (plein ? 46 : 36) * f, color: style.initiales, letterSpacing: 3 * f },
+                etoile ? (style.decor === 'etoilesLegendaire' ? styles.ombreLegendaire : styles.ombreOr) : null,
               ]}
             >
-              <Text
-                style={[
-                  styles.initiales,
-                  { fontSize: (plein ? 46 : 36) * f, color: style.initiales, letterSpacing: 3 * f },
-                  etoile ? (style.decor === 'etoilesLegendaire' ? styles.ombreLegendaire : styles.ombreOr) : null,
-                ]}
-              >
-                {initiales(carte.nom)}
-              </Text>
-            </View>
-          ) : null}
+              {initiales(carte.nom)}
+            </Text>
+          </View>
         </>
       )}
       {/* Sur une photo, le reflet reste léger pour qu'on voie l'image (GornSoup), sauf sur une
@@ -699,13 +665,6 @@ const styles = StyleSheet.create({
   },
   badgeTexte: {
     fontWeight: '900',
-  },
-  typeSort: {
-    alignSelf: 'center',
-  },
-  typeSortTexte: {
-    fontWeight: '900',
-    letterSpacing: 0.5,
   },
   cadreIllustration: {
     overflow: 'hidden',
