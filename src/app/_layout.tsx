@@ -1,5 +1,6 @@
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
 import { StyleSheet, View } from 'react-native';
 
@@ -36,6 +37,10 @@ export default function RootLayout() {
   }
   return (
     <View style={styles.racine} onLayout={cacherDemarrage}>
+      {/* Titre de l'onglet du navigateur (web seulement) : sans lui, il restait vide. */}
+      <Head>
+        <title>Merge Conflict</title>
+      </Head>
       {/* Compte Google d'abord : sur le site publié, le jeu ne s'ouvre qu'aux invités. */}
       <CompteProvider>
         <PorteInvitation>
