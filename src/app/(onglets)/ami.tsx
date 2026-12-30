@@ -16,6 +16,7 @@ import { donnees } from '../../donnees';
 import type { CarteEchangee } from '../../echanges/echanges';
 import { useEchanges } from '../../echanges/EchangesProvider';
 import { useCollectionAmi } from '../../echanges/useCollectionAmi';
+import { useCombatEnRodage } from '../../combat/rodage';
 import { usePartiesEnLigne } from '../../partiesEnLigne/PartiesEnLigneProvider';
 import { couleurs, estRareteOr } from '../../theme/theme';
 
@@ -24,6 +25,8 @@ export default function Ami() {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const { amis, retirer } = useAmis();
   const { chercher, recherche } = usePartiesEnLigne();
+  // Pas de défi tant que le combat est en rodage : l'ami ne pourrait pas le jouer.
+  const enRodage = useCombatEnRodage();
   const ami = amis.find((a) => a.uid === uid);
   const profil = ami?.profil ?? null;
 
@@ -61,19 +64,23 @@ export default function Ami() {
           <ListeSucces etat={{ debloques: profil.succes.map((id) => ({ id, date: '' })) }} />
         </>
       ) : null}
-      <SousTitre>Défier</SousTitre>
-      <Texte doux>
-        Une partie en ligne avec ton deck choisi, comptée au classement. {nomJoueur(profil)} reçoit le défi dans son
-        onglet Combat.
-      </Texte>
-      <Bouton
-        titre={recherche?.ami?.uid === ami.uid ? 'Défi envoyé…' : `Défier ${nomJoueur(profil)}`}
-        desactive={recherche?.ami?.uid === ami.uid}
-        onPress={() => {
-          chercher({ uid: ami.uid, pseudo: nomJoueur(profil) });
-          router.push('/combat');
-        }}
-      />
+      {enRodage ? null : (
+        <>
+          <SousTitre>Défier</SousTitre>
+          <Texte doux>
+            Une partie en ligne avec ton deck choisi, comptée au classement. {nomJoueur(profil)} reçoit le défi dans son
+            onglet Combat.
+          </Texte>
+          <Bouton
+            titre={recherche?.ami?.uid === ami.uid ? 'Défi envoyé…' : `Défier ${nomJoueur(profil)}`}
+            desactive={recherche?.ami?.uid === ami.uid}
+            onPress={() => {
+              chercher({ uid: ami.uid, pseudo: nomJoueur(profil) });
+              router.push('/combat');
+            }}
+          />
+        </>
+      )}
       <SousTitre>Échanger</SousTitre>
       <EchangesEnCours ami={ami.uid} />
       <Proposition ami={ami.uid} nom={nomJoueur(profil)} />

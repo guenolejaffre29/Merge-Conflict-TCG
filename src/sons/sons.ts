@@ -30,14 +30,30 @@ export function appliquerReglages(reglages: { son: boolean; vibrations: boolean 
   vibrationsActives = reglages.vibrations;
 }
 
+function lecteurDe(nom: NomSon): AudioPlayer {
+  let lecteur = lecteurs.get(nom);
+  if (!lecteur) {
+    lecteur = createAudioPlayer(FICHIERS[nom]);
+    lecteurs.set(nom, lecteur);
+  }
+  return lecteur;
+}
+
+// Prépare des sons sans les jouer : le premier son d'une ouverture de booster arrivait en retard
+// (fichier chargé au moment de le jouer). À appeler dès que l'écran qui les jouera s'ouvre.
+export function prechargerSons(noms: readonly NomSon[]) {
+  if (!sonActif) return;
+  try {
+    for (const nom of noms) lecteurDe(nom);
+  } catch {
+    // Sans son préparé, il sera chargé au moment de le jouer, comme avant.
+  }
+}
+
 export function jouerSon(nom: NomSon) {
   if (!sonActif) return;
   try {
-    let lecteur = lecteurs.get(nom);
-    if (!lecteur) {
-      lecteur = createAudioPlayer(FICHIERS[nom]);
-      lecteurs.set(nom, lecteur);
-    }
+    const lecteur = lecteurDe(nom);
     lecteur.seekTo(0).catch(() => {});
     lecteur.play();
   } catch {

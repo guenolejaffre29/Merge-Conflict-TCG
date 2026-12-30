@@ -28,12 +28,11 @@ import {
   secousses,
 } from '../../boosters/ouverture';
 import { retourDeCarte } from '../../sons/retours';
-import { jouerSon, vibrer } from '../../sons/sons';
+import { jouerSon, prechargerSons, vibrer } from '../../sons/sons';
 import { couleurs, styleRarete } from '../../theme/theme';
 import { CarteVisuelle, DosDeCarte, FORMAT_CARTE } from '../carte/CarteVisuelle';
 import { Rayons } from '../carte/dessins';
-import { VoileNoel } from '../../noel/noel';
-import { VoileValentin } from '../../valentin/valentin';
+import { VoileNoel, VoileValentin } from '../../saisons/decors';
 import {
   DUREE_FLASH,
   DUREE_ONDE,
@@ -246,6 +245,10 @@ export function OuvertureBooster({ raretes, nombre = 1, tirer, encore, onFermer 
     },
     [],
   );
+  // Sons de l'ouverture prêts avant la découpe (sinon le premier arrivait en retard).
+  useEffect(() => {
+    prechargerSons(['dechirure', 'retourne', 'rare', 'tres-rare', 'secrete']);
+  }, []);
 
   // Remise à zéro à chaque nouveau sachet.
   const preparer = () => {
