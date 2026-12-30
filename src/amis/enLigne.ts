@@ -31,9 +31,11 @@ function lire(donnees: unknown): ProfilPublic | null {
 }
 
 // Code ami du joueur : celui de son profil public, ou un nouveau code réservé pour lui.
-export async function obtenirCode(uid: string): Promise<string> {
-  const existant = lire((await getDoc(profil(uid))).data()?.donnees);
-  if (existant) return existant.code;
+// `publie` : le profil public déjà en ligne (texte JSON), pour ne pas le republier tel quel.
+export async function obtenirCode(uid: string): Promise<{ code: string; publie: string | null }> {
+  const texte = (await getDoc(profil(uid))).data()?.donnees;
+  const existant = lire(texte);
+  if (existant) return { code: existant.code, publie: typeof texte === 'string' ? texte : null };
   for (let essai = 0; essai < 5; essai++) {
     const code = genererCode(Math.random);
     const reserve = await runTransaction(base(), async (transaction) => {
@@ -42,7 +44,7 @@ export async function obtenirCode(uid: string): Promise<string> {
       transaction.set(reference, { uid });
       return true;
     });
-    if (reserve) return code;
+    if (reserve) return { code, publie: null };
   }
   throw new Error('Impossible de créer un code ami.');
 }

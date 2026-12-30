@@ -73,7 +73,12 @@ export function AmisProvider({ children }: { children: ReactNode }) {
     if (!uid) return;
     let actif = true;
     obtenirCode(uid)
-      .then((c) => actif && setCodeDe({ uid, code: c }))
+      .then(({ code: c, publie: dejaPublie }) => {
+        if (!actif) return;
+        // Le profil déjà en ligne n'est pas republié à l'identique (une écriture de moins par lancement).
+        publie.current = dejaPublie;
+        setCodeDe({ uid, code: c });
+      })
       .catch(() => signalerErreur('Impossible de créer ton code ami pour l’instant.'));
     const arreterAmis = ecouterListe(uid, 'amis', setUidsAmis);
     const arreterDemandes = ecouterListe(uid, 'demandes', setUidsDemandes);
