@@ -54,8 +54,3 @@ export function lireModifsSauvegardees(brut: unknown): ModifCarte[] {
 export function modifsASauvegarder(modifs: ModifCarte[]): (DocumentCarte & { id: string })[] {
   return modifs.map((m) => ({ id: m.id, ...documentDeModif(m) }));
 }
-
-// Deux listes donnent-elles les mêmes cartes ?
-export function memesModifs(a: ModifCarte[], b: ModifCarte[]): boolean {
-  return JSON.stringify(modifsASauvegarder(a)) === JSON.stringify(modifsASauvegarder(b));
-}
