@@ -6,15 +6,21 @@ import {
   collection,
   deleteDoc,
   doc,
+  getCountFromServer,
   getDocs,
   onSnapshot,
+  query,
+  QueryDocumentSnapshot,
   serverTimestamp,
   setDoc,
+  Timestamp,
   Unsubscribe,
+  where,
 } from 'firebase/firestore';
 
 import type { ModifCarte } from '../donnees';
 import { base } from '../enLigne/firebase';
+import type { Horodatage, IllustrationDatee } from './cacheIllustrations';
 import { IllustrationEnLigne, lireIllustration, versDocument } from './illustrations';
 import { documentDeModif, lireModif } from './modifs';
 
@@ -59,6 +65,35 @@ export function ecouterIllustrations(
       ),
     erreur,
   );
+}
+
+// Version datée, pour la copie de l'appareil (cacheIllustrations.ts) : seulement les documents
+// modifiés après `depuis` (tous si null), suivis en direct.
+function lireDatee(d: QueryDocumentSnapshot): [string, IllustrationDatee][] {
+  const illustration = lireIllustration(d.data());
+  const modifie = d.data().modifie;
+  if (!illustration || !(modifie instanceof Timestamp)) return [];
+  return [[d.id, { illustration, modifie: { secondes: modifie.seconds, nanos: modifie.nanoseconds } }]];
+}
+
+export function ecouterIllustrationsDepuis(
+  depuis: Horodatage | null,
+  recu: (illustrations: [string, IllustrationDatee][]) => void,
+  erreur: () => void,
+): Unsubscribe {
+  const toutes = collection(base(), 'illustrations');
+  const requete =
+    depuis === null ? toutes : query(toutes, where('modifie', '>', new Timestamp(depuis.secondes, depuis.nanos)));
+  return onSnapshot(requete, (instantane) => recu(instantane.docs.flatMap(lireDatee)), erreur);
+}
+
+// Nombre de documents (une seule lecture facturée) : s'il diffère de la copie, des images ont été supprimées.
+export async function compterIllustrations(): Promise<number> {
+  return (await getCountFromServer(collection(base(), 'illustrations'))).data().count;
+}
+
+export async function lireToutesIllustrations(): Promise<[string, IllustrationDatee][]> {
+  return (await getDocs(collection(base(), 'illustrations'))).docs.flatMap(lireDatee);
 }
 
 export function enregistrerIllustration(id: string, illustration: IllustrationEnLigne, uid: string): Promise<void> {

@@ -18,9 +18,10 @@ import { chargerModifs, sauvegarderModifs } from './stockage';
 const DELAI_EN_LIGNE = 2500;
 const DELAI_AVEC_COPIE = 1000;
 
-type Etat = { pret: boolean; bilan: BilanModifs | null };
+// admin : le compte connecté au lancement est admin (documents admins/{uid}).
+type Etat = { pret: boolean; bilan: BilanModifs | null; admin: boolean };
 
-const Contexte = createContext<Etat>({ pret: true, bilan: null });
+const Contexte = createContext<Etat>({ pret: true, bilan: null, admin: false });
 
 function avant<T>(promesse: Promise<T>, delai: number): Promise<T | null> {
   return new Promise((resoudre) => {
@@ -39,7 +40,7 @@ function avant<T>(promesse: Promise<T>, delai: number): Promise<T | null> {
 }
 
 export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
-  const [etat, setEtat] = useState<Etat>({ pret: false, bilan: null });
+  const [etat, setEtat] = useState<Etat>({ pret: false, bilan: null, admin: false });
   // Connexion au lancement (déjà connue : <PorteInvitation> attend le compte).
   const { utilisateur } = useCompte();
   const [uidAuLancement] = useState(utilisateur?.uid ?? null);
@@ -49,7 +50,7 @@ export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
     if (uidAuLancement === null) {
       chargerModifs().then((copie) => {
         const bilan = utiliserModifs(copie ?? []);
-        if (actif) setEtat({ pret: true, bilan });
+        if (actif) setEtat({ pret: true, bilan, admin: false });
       });
       return () => {
         actif = false;
@@ -66,7 +67,7 @@ export function CartesEnLigneProvider({ children }: { children: ReactNode }) {
       })
       .then(([modifs, estUnAdmin]) => {
         const bilan = utiliserModifs(modifs ?? [], estUnAdmin === true);
-        if (actif) setEtat({ pret: true, bilan });
+        if (actif) setEtat({ pret: true, bilan, admin: estUnAdmin === true });
       });
     return () => {
       actif = false;

@@ -35,13 +35,23 @@ export async function envoyerRetour(retour: NouveauRetour): Promise<void> {
   }
 }
 
-// Vrai si le joueur peut lire les retours.
-export async function estAdmin(uid: string): Promise<boolean> {
-  try {
-    return (await getDoc(doc(base(), 'admins', uid))).exists();
-  } catch {
-    return false;
-  }
+// Vrai si le joueur peut lire les retours. La réponse est gardée pour la session : le lancement,
+// les boosters, le Compte et l'éditeur la demandent chacun (une lecture Firestore de moins à chaque
+// ouverture d'onglet). Une erreur (pas de réseau) n'est pas gardée.
+const reponses = new Map<string, Promise<boolean>>();
+
+export function estAdmin(uid: string): Promise<boolean> {
+  const connue = reponses.get(uid);
+  if (connue) return connue;
+  const reponse = getDoc(doc(base(), 'admins', uid)).then(
+    (d) => d.exists(),
+    () => {
+      reponses.delete(uid);
+      return false;
+    },
+  );
+  reponses.set(uid, reponse);
+  return reponse;
 }
 
 export function ecouterRetours(recu: (liste: Retour[]) => void, erreur: () => void): Unsubscribe {
