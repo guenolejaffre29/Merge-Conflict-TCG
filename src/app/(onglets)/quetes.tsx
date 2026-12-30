@@ -20,6 +20,7 @@ import { estActive, estTerminee, suiviActuel } from '../../quetes/progression';
 import { useQuetes } from '../../quetes/QuetesProvider';
 import { libelleObjectif } from '../../quetes/objectifs';
 import { couleurs, polices } from '../../theme/theme';
+import { useMaintenant } from '../../boosters/useJourLocal';
 
 const TITRES: Record<PeriodeQuete, string> = {
   jour: 'Quêtes du jour',
@@ -61,7 +62,7 @@ const BOUTONS: Record<PeriodeQuete, string> = {
 
 export default function Quetes() {
   const { quetes, suivi, charge, reclamer, reclamerTout } = useQuetes();
-  const maintenant = new Date();
+  const maintenant = useMaintenant();
   const telephone = useWindowDimensions().width < 640;
 
   const sections = (Object.keys(TITRES) as PeriodeQuete[])

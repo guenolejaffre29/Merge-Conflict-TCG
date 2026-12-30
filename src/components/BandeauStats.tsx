@@ -12,6 +12,7 @@ import { useSucces } from "../succes/SuccesProvider";
 import { useWindowDimensions } from "react-native";
 
 import { RangeePastilles } from "./accueil/PastillesStats";
+import { useMaintenant } from '../boosters/useJourLocal';
 
 function useCartes() {
   const { collection } = useCollection();
@@ -33,7 +34,7 @@ export function StatsPrincipales() {
   const { quetes, suivi } = useQuetes();
   const { etat: succes } = useSucces();
   const { versionsPossedees, versionsTotal, exemplaires } = useCartes();
-  const maintenant = new Date();
+  const maintenant = useMaintenant();
   const actives = quetes.filter((q) => estActive(q, maintenant));
   const terminees = actives.filter((q) =>
     estTerminee(suivi, q, maintenant),

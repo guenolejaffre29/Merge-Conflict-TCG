@@ -13,6 +13,7 @@ import {
   EtatSucces,
   lireEtatSucces,
 } from './succes';
+import { useMaintenant } from '../boosters/useJourLocal';
 
 type ContexteSucces = {
   etat: EtatSucces;
@@ -69,7 +70,7 @@ export function SuccesProvider({ children }: { children: ReactNode }) {
 
   // Quêtes terminées : chacune compte une fois par période pour « finir des quêtes ».
   const { quetes, suivi, charge: quetesChargees } = useQuetes();
-  const maintenant = new Date();
+  const maintenant = useMaintenant();
   const terminees = quetes
     .filter((q) => estActive(q, maintenant) && estTerminee(suivi, q, maintenant))
     .map((q) => `${q.id}@${clePeriode(q, maintenant)}`)

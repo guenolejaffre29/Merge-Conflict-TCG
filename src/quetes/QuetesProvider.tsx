@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
 import { useBoosters } from '../boosters/BoostersProvider';
-import { useJourLocal } from '../boosters/useJourLocal';
+import { useJourLocal, useMaintenant } from '../boosters/useJourLocal';
 import { useCollection } from '../collection/CollectionProvider';
 import { donnees, idsDesCartesComptees, Quete, raretesDeCarte } from '../donnees';
 import { mesurerCollection, quetesDuJoueur } from './objectifs';
@@ -72,6 +72,7 @@ export function QuetesProvider({ children }: { children: ReactNode }) {
   const ordre = boosters.raretes.map((r) => r.nom);
   const raretesDe = (id: string) => raretesDeCarte(id, d);
   const quetes = quetesDuJoueur(d.quetes, cartesDuJeu, raretesDe, ordre);
+  const maintenant = useMaintenant();
   const suiviComplet = chargee
     ? signalerQuetes(
         suivi,
@@ -80,7 +81,7 @@ export function QuetesProvider({ children }: { children: ReactNode }) {
           type: 'collection',
           mesurer: (objectif) => mesurerCollection(objectif, collection, cartesDuJeu, raretesDe, ordre),
         },
-        new Date(),
+        maintenant,
       )
     : suivi;
 

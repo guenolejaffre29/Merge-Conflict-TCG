@@ -3,7 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 
 import { useAmis } from '../amis/AmisProvider';
 import { jourLocal } from '../boosters/boostersDuJour';
-import { useJourLocal } from '../boosters/useJourLocal';
+import { useJourLocal, useMaintenant } from '../boosters/useJourLocal';
 import { useBoosters } from '../boosters/BoostersProvider';
 import { useCollection } from '../collection/CollectionProvider';
 import { useCombatEnRodage } from '../combat/rodage';
@@ -61,6 +61,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     if (vusCharges) AsyncStorage.setItem(CLE_VUS, JSON.stringify(vus)).catch(() => {});
   }, [vus, vusCharges]);
 
+  const maintenant = useMaintenant();
   const cles = clesPossedees(collection);
   const idsSucces = succes.debloques.map((d) => d.id);
 
@@ -68,7 +69,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   // la première visite de la Collection ou du Compte fixe ce qui est déjà vu.
   const cartesNouvelles = vusCharges && chargee ? nonVus(cles, vus.cartes) : [];
   const succesNouveaux = vusCharges ? nonVus(idsSucces, vus.succes) : [];
-  const quetesARecuperer = quetesChargees ? recompensesEnAttente(suivi, quetes, new Date()).length : 0;
+  const quetesARecuperer = quetesChargees ? recompensesEnAttente(suivi, quetes, maintenant).length : 0;
   const aTraiter = demandes.length + recus.length + succesNouveaux.length;
 
   // Rien n'est marqué avant la fin du chargement : sinon tout paraîtrait nouveau ensuite.

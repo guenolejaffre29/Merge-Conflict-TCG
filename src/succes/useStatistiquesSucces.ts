@@ -9,6 +9,7 @@ import { estActive, estTerminee } from '../quetes/progression';
 import { useQuetes } from '../quetes/QuetesProvider';
 import { mesureDeCollection, StatistiquesSucces } from './succes';
 import { useSucces } from './SuccesProvider';
+import { useMaintenant } from '../boosters/useJourLocal';
 
 // Chiffres du joueur pour les succès, tirés de la collection, des combats, du défi, des amis,
 // des quêtes, de la vitrine et des compteurs gardés avec les succès.
@@ -30,7 +31,7 @@ export function useStatistiquesSucces(): { stats: StatistiquesSucces; pret: bool
     id,
     genre: idsPersonnages.has(id) ? ('personnage' as const) : ('sort' as const),
   }));
-  const maintenant = new Date();
+  const maintenant = useMaintenant();
   const quetesDuJour = quetes.filter((q) => q.periode === 'jour' && estActive(q, maintenant));
   return {
     pret: collectionAJour && historiqueCharge && defiCharge && quetesChargees,
