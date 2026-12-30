@@ -3,6 +3,7 @@
 // seulement comment entrer. Ailleurs (téléphone, développement), il laisse passer, une fois la
 // connexion connue : les cartes en ligne se lisent avec le compte.
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ReactNode, useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -16,6 +17,11 @@ import { Bouton, FondEtoile, Panneau, Surtitre, Texte } from './ui';
 type Acces = 'attente' | 'oui' | 'non' | 'erreur';
 type Reponse = { uid: string; acces: Acces };
 
+// Dernier compte entré sur cet appareil : avec un réseau trop lent pour que Firestore réponde, il
+// entre quand même (il joue sur sa sauvegarde de l'appareil) au lieu de rester sur « Vérification ».
+// La base reste fermée aux autres par les règles : cet écran n'est qu'une porte d'accueil.
+const CLE_ACCES = 'merge-conflict/acces/v1';
+
 // Le compte peut-il entrer ? Admin (document admins/{uid}), ou adresse dans invites/, suivie en
 // direct : le jeu s'ouvre dès qu'un admin ajoute l'adresse, et se ferme s'il la retire.
 function useAcces(utilisateur: Utilisateur | null): Acces {
@@ -23,6 +29,12 @@ function useAcces(utilisateur: Utilisateur | null): Acces {
   const adresse = utilisateur?.email ?? null;
   const [admin, setAdmin] = useState<Reponse | null>(null);
   const [invite, setInvite] = useState<Reponse | null>(null);
+  const [dernierEntre, setDernierEntre] = useState<string | null>(null);
+  useEffect(() => {
+    AsyncStorage.getItem(CLE_ACCES)
+      .then(setDernierEntre)
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (uid === null) return;
@@ -35,7 +47,7 @@ function useAcces(utilisateur: Utilisateur | null): Acces {
         ? undefined
         : ecouterMonInvitation(
             adresse,
-            (oui) => setInvite({ uid, acces: oui ? 'oui' : 'non' }),
+            (oui) => setInvite({ uid, acces: oui === null ? 'attente' : oui ? 'oui' : 'non' }),
             () => setInvite({ uid, acces: 'erreur' }),
           );
     return () => {
@@ -48,14 +60,32 @@ function useAcces(utilisateur: Utilisateur | null): Acces {
   // Les réponses ne valent que pour le compte qui les a demandées.
   const parAdmin = admin?.uid === uid ? admin.acces : 'attente';
   const parInvite = adresse === null ? 'non' : invite?.uid === uid ? invite.acces : 'attente';
-  if (parAdmin === 'oui' || parInvite === 'oui') return 'oui';
-  if (parAdmin === 'attente' || parInvite === 'attente') return 'attente';
-  return parInvite === 'erreur' ? 'erreur' : 'non';
+  const acces: Acces =
+    parAdmin === 'oui' || parInvite === 'oui'
+      ? 'oui'
+      : parAdmin === 'attente' || parInvite === 'attente'
+        ? dernierEntre === uid
+          ? 'oui'
+          : 'attente'
+        : parInvite === 'erreur'
+          ? 'erreur'
+          : 'non';
+  return acces;
+}
+
+// Garde le compte entré (ou l'oublie quand Firestore répond qu'il n'est plus invité).
+function useRetenirAcces(uid: string | null, acces: Acces) {
+  useEffect(() => {
+    if (uid === null) return;
+    if (acces === 'oui') AsyncStorage.setItem(CLE_ACCES, uid).catch(() => {});
+    else if (acces === 'non') AsyncStorage.removeItem(CLE_ACCES).catch(() => {});
+  }, [uid, acces]);
 }
 
 export function PorteInvitation({ children }: { children: ReactNode }) {
   const { utilisateur, pret } = useCompte();
   const acces = useAcces(ACCES_SUR_INVITATION ? utilisateur : null);
+  useRetenirAcces(ACCES_SUR_INVITATION ? (utilisateur?.uid ?? null) : null, acces);
   if (!pret) return null;
   if (!ACCES_SUR_INVITATION || acces === 'oui') return children;
   return <EcranInvitation acces={acces} />;

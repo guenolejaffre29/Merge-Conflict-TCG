@@ -8,13 +8,18 @@ import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, Unsubs
 import { base } from '../enLigne/firebase';
 import { Invite, lireInvite, normaliserAdresse, trierInvites } from './invitations';
 
-// Suit l'invitation d'une adresse : le jeu s'ouvre dès qu'un admin l'ajoute.
+// Suit l'invitation d'une adresse : le jeu s'ouvre dès qu'un admin l'ajoute. null : on ne sait pas
+// encore (sans réseau, Firestore répond d'abord avec son cache, où le document n'existe pas).
 export function ecouterMonInvitation(
   adresse: string,
-  recu: (invite: boolean) => void,
+  recu: (invite: boolean | null) => void,
   erreur: () => void,
 ): Unsubscribe {
-  return onSnapshot(doc(base(), 'invites', normaliserAdresse(adresse)), (d) => recu(d.exists()), erreur);
+  return onSnapshot(
+    doc(base(), 'invites', normaliserAdresse(adresse)),
+    (d) => recu(d.exists() ? true : d.metadata.fromCache ? null : false),
+    erreur,
+  );
 }
 
 export function ecouterInvites(recu: (invites: Invite[]) => void, erreur: () => void): Unsubscribe {
