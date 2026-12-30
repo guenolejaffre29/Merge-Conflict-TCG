@@ -22,13 +22,36 @@ import type { ModifCarte } from '../donnees';
 import { base } from '../enLigne/firebase';
 import type { Horodatage, IllustrationDatee } from './cacheIllustrations';
 import { IllustrationEnLigne, lireIllustration, versDocument } from './illustrations';
+import { copieDatee, DatesCartes, fusionnerModifs, ModifDatee, plusRecenteDate } from './copieCartes';
 import { documentDeModif, lireModif } from './modifs';
 
 const cartes = () => collection(base(), 'cartes');
 
-export async function lireModifsEnLigne(): Promise<ModifCarte[]> {
-  const instantane = await getDocs(cartes());
-  return instantane.docs.flatMap((d) => lireModif(d.id, d.data()) ?? []);
+function lireModifDatee(d: QueryDocumentSnapshot): ModifDatee[] {
+  const modif = lireModif(d.id, d.data());
+  const modifie = d.data().modifie;
+  if (!modif) return [];
+  return [{ modif, modifie: modifie instanceof Timestamp ? { secondes: modifie.seconds, nanos: modifie.nanoseconds } : null }];
+}
+
+// Cartes du lancement. Avec une copie datée sur l'appareil : seulement les cartes modifiées depuis
+// la plus récente, plus un comptage (une lecture) ; si le compte ne tombe pas juste (carte
+// supprimée, document illisible), on relit tout. Sans copie : toute la collection.
+export async function lireModifsEnLigne(
+  copie: ModifCarte[] | null,
+  dates: DatesCartes,
+): Promise<{ modifs: ModifCarte[]; dates: DatesCartes }> {
+  const depuis = plusRecenteDate(dates);
+  if (copieDatee(copie, dates) && depuis !== null) {
+    const [nouvelles, nombre] = await Promise.all([
+      getDocs(query(cartes(), where('modifie', '>', new Timestamp(depuis.secondes, depuis.nanos)))),
+      getCountFromServer(cartes()),
+    ]);
+    const resultat = fusionnerModifs(copie, dates, nouvelles.docs.flatMap(lireModifDatee), false);
+    if (resultat.modifs.length === nombre.data().count) return resultat;
+  }
+  const toutes = await getDocs(cartes());
+  return fusionnerModifs([], {}, toutes.docs.flatMap(lireModifDatee), true);
 }
 
 export function ecouterModifsEnLigne(recu: (modifs: ModifCarte[]) => void, erreur: () => void): Unsubscribe {
